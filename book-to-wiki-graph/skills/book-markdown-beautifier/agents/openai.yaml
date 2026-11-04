@@ -1,0 +1,4 @@
+interface:
+  display_name: "Book Markdown Beautifier"
+  short_description: "Beautify and standardize atom Markdown, Callouts, formulas, images, and tables"
+  default_prompt: "Use $book-markdown-beautifier as an independent post-materialization workflow stage to standardize paragraph spacing, lists, choices, inline/display formulas, single/multi-image HTML layouts, tables, footnotes, and 1-to-2-level quoted Obsidian Callouts while preserving all source content, asset paths, and graph invariants."
