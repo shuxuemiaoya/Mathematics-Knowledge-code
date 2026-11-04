@@ -25,8 +25,8 @@ from textbook_node_architecture import apply_hierarchical_filenames
 
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
-NUMBERED_SECTION_RE = re.compile(r"^\d+\.\d+\s+\S")
-NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\s+\S")
+NUMBERED_SECTION_RE = re.compile(r"^\d+\.\d+\*?\s+\S")
+NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\*?\s+\S")
 SECTION_EXERCISE_RE = re.compile(r"^习题\s*\d+(?:\.\d+)+")
 SUMMARY_RE = re.compile(r"(?:小结|复习参考题)")
 WIKI_EMBED_RE = re.compile(r"^\s*!\[\[([^\]|#]+)(?:\|[^\]]+)?\]\]\s*$", re.M)
@@ -396,6 +396,11 @@ class Builder:
             node_payload["organizer_type"] = organizer_type
         else:
             node_payload["node_type"] = self.leaf_type(path, meta, category)
+            if (
+                parent.get("organizer_type") == "practice"
+                and node_payload["node_type"] == "section-exercise-question"
+            ):
+                node_payload["node_type"] = "practice-question"
         if key in self.nodes:
             node = self.nodes[key]
             self.order_counter += 1
@@ -1036,6 +1041,11 @@ class Builder:
         for node in self.nodes.values():
             node.pop("_ref_path", None)
             node.pop("_source_order", None)
+            if node.get("node_type") in {"worked-example", "practice-question"} or (
+                node.get("node_type") == "organizer"
+                and node.get("organizer_type") == "practice"
+            ):
+                node["category"] = "exercise"
             if node.get("node_type") in {
                 "scenario", "knowledge", "worked-example",
                 "practice-question", "section-exercise-question",

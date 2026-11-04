@@ -22,8 +22,8 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8")
 
 
-LESSON_TITLE_RE = re.compile(r"^\d+(?:\.\d+)+\s+\S")
-NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\s+\S")
+LESSON_TITLE_RE = re.compile(r"^\d+(?:\.\d+)+\*?\s+\S")
+NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\*?\s+\S")
 CHAPTER_TITLE_RE = re.compile(r"^第[一二三四五六七八九十百\d]+章")
 SUMMARY_TITLE_RE = re.compile(r"(?:小结|复习参考题)")
 CONTENT_HEADING_RE = re.compile(r"^#{4,6}\s+(.+?)\s*$")

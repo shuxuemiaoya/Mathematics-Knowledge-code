@@ -13,6 +13,17 @@ SPEC.loader.exec_module(MODULE)
 
 
 class StandardizeMarkdownTests(unittest.TestCase):
+    def test_solution_label_inside_display_math_stays_in_formula(self):
+        source = (
+            "例 1 求导。\n\n解：\n\n$$\n"
+            "\\begin{array}{r l} \\text {解:} f'(1) = -1 \\end{array}\n"
+            "$$\n"
+        )
+        output, _ = MODULE.standardize_text(source)
+        self.assertIn("> > \\begin{array}{r l} \\text {解:} f'(1) = -1 \\end{array}", output)
+        self.assertEqual(output.count("[!success]"), 1)
+        self.assertTrue(all(MODULE.invariants(source, output).values()))
+
     def test_converts_complete_callouts_and_preserves_stem(self):
         source = (
             "## 章节\n\n#### 思考\n\n问题正文\n\n"

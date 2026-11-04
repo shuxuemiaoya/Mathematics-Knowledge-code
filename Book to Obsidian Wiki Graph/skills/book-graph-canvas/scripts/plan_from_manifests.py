@@ -33,6 +33,29 @@ class PlanError(ValueError):
     """Raised when a reviewed canvas plan is incomplete or inconsistent."""
 
 
+def validate_relation_evidence(
+    profile: dict[str, Any], plan: dict[str, Any]
+) -> None:
+    if "textbook" not in str(profile.get("book", {}).get("kind", "")).casefold():
+        return
+    if plan.get("reviewer_confirmed") is not True:
+        raise PlanError("textbook Canvas relations need reviewer confirmation")
+    relations = plan.get("relations", [])
+    if not isinstance(relations, list):
+        raise PlanError("textbook Canvas relations must be a list")
+    for index, relation in enumerate(relations):
+        if not isinstance(relation, dict):
+            raise PlanError(f"Canvas relation {index} must be an object")
+        evidence = relation.get("source_evidence")
+        if not isinstance(evidence, dict):
+            raise PlanError(f"Canvas relation {index} lacks original-PDF evidence")
+        page = evidence.get("pdf_page")
+        quote = evidence.get("source_quote")
+        if (not isinstance(page, int) or isinstance(page, bool) or page < 1 or
+                not isinstance(quote, str) or len(quote.strip()) < 8):
+            raise PlanError(f"Canvas relation {index} has incomplete original-PDF evidence")
+
+
 def read_json(path: Path) -> dict[str, Any]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
@@ -130,6 +153,7 @@ def plan_manifest(
 
     if plan.get("version") != 1:
         raise PlanError("canvas plan version must be 1")
+    validate_relation_evidence(profile, plan)
     source_sha = str(profile.get("source", {}).get("sha256", ""))
     for name, payload in (("split", split), ("concept", concepts)):
         if payload.get("source_sha256") != source_sha:

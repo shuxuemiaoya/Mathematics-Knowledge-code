@@ -379,6 +379,12 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
                         abs(self.source_starts[key]-self.source_starts[owner]),key))
                     label = f"归属 · {len(by_owner[owner])}题"
                     ownership_practice += 1
+                elif visible:
+                    anchor = min(visible,key=lambda key:(
+                        0 if str(self.nodes[key]["parent_key"]) == owner else 1,
+                        abs(self.source_starts[key]-self.source_starts[owner]),key))
+                    label = f"归属 · {len(by_owner[owner])}题"
+                    ownership_practice += 1
                 else:
                     continue
                 edges.append(self.exercise_edge(scope,owner,stable_id("card",anchor),card["id"],label,"primary"))

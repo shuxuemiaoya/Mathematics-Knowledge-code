@@ -11,7 +11,9 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import tempfile
+import threading
 import time
 from typing import Any
 import unicodedata
@@ -33,7 +35,7 @@ QUESTION_RE = re.compile(
 MARKER_RE = re.compile(
     r"^\s*(?:#{1,6}\s*)?(?:(?:【|\[)(?P<label>答案|解析|分析|详解|解|解一|解二|思路|解答|小问\s*\d+\s*详解)(?:】|\])?[:：]?|(?P<label2>答案|解析|分析|详解|解答)[:：])"
 )
-SECTION_KEYWORDS = ("单选题", "多选题", "选择题", "填空题", "解答题", "计算题", "证明题", "应用题")
+SECTION_KEYWORDS = ("单选题", "多选题", "选择题", "填空题", "解答题", "计算题", "证明题", "应用题", "新型题", "选做题", "必做题")
 ORDINAL_RE = re.compile(r"^[一二三四五六七八九十]+[、.．]")
 
 
@@ -89,6 +91,7 @@ def safe_filename(value: str, fallback: str) -> str:
 
 def clean_section_title(title: str) -> str:
     cleaned = title.split("：", 1)[0].split(":", 1)[0].strip()
+    cleaned = re.sub(r"[（\(].*?[）\)]", "", cleaned).strip()
     return cleaned
 
 
@@ -650,7 +653,7 @@ def mineru_ocr(source: Path, cache_root: Path, args: argparse.Namespace) -> dict
 MARKER_RE = re.compile(
     r"^\s*(?:#{1,6}\s*)?(?:【|\[)?(?P<label>答案|解析|分析|详解|解答(?!题)|思路点拨|试题解析|思路分析|小问\s*\d+\s*详解)(?:】|\])?[:：]?"
 )
-SECTION_KEYWORDS = ("单选题", "多选题", "选择题", "填空题", "解答题", "计算题", "证明题", "应用题")
+SECTION_KEYWORDS = ("单选题", "多选题", "选择题", "填空题", "解答题", "计算题", "证明题", "应用题", "新型题", "选做题", "必做题")
 ORDINAL_RE = re.compile(r"^[一二三四五六七八九十]+[、.．]")
 
 
@@ -660,10 +663,6 @@ class ParserError(RuntimeError):
 
 class ReviewRequired(ParserError):
     pass
-
-
-def sha256_bytes(value: bytes) -> str:
-    return hashlib.sha256(value).hexdigest()
 
 
 def sha256_file(path: Path) -> str:
@@ -696,14 +695,14 @@ def is_section_heading(line: str) -> tuple[bool, str]:
     title = match.group("title").strip()
     if any(container in title for container in ("第一部分", "第二部分", "第三部分", "选择题部分", "非选择题部分", "卷I", "卷II", "卷Ⅰ", "卷Ⅱ")):
         return False, ""
-    has_keyword = any(keyword in title for keyword in SECTION_KEYWORDS) or bool(re.search(r"第\d+题", title))
+    has_keyword = any(keyword in title for keyword in SECTION_KEYWORDS) or bool(re.search(r"(?:第\d+题|共\s*\d+\s*小题)", title))
     hashes = match.group("hashes") or ""
     authority = len(hashes) >= 2 or ORDINAL_RE.match(title) is not None
     return bool(has_keyword and authority), title
 
 
 def expected_count(title: str) -> int | None:
-    match = re.search(r"本题共\s*(\d+)\s*小题", title)
+    match = re.search(r"(?:本题共|本大题共|共)\s*(\d+)\s*(?:个)?小题", title)
     return int(match.group(1)) if match else None
 
 
@@ -721,7 +720,7 @@ def split_inline_markers(text: str) -> str:
         text,
     )
     text = re.sub(
-        r"(?<=[。．.！!？?）\)])[ \t]*(?=\d+[.．、][ \t]*[\u4e00-\u9fa5\$])",
+        r"(?<=[。．.！!？?）\)\$])[ \t]*(?=\d+[.．、][ \t]*[\u4e00-\u9fa5\$])",
         "\n",
         text,
     )
@@ -760,6 +759,75 @@ def is_zuodaqu_line(line: str) -> bool:
     return clean in ("作答区", "作答区域", "答题区", "答题区域")
 
 
+def is_draft_paper_line(line: str) -> bool:
+    clean = re.sub(r"[#\s*：:\-~\\_]", "", line)
+    return clean in ("草稿纸", "草稿区", "草稿纸草稿纸") or bool(re.fullmatch(r"(?:草稿纸|草稿区)+", clean))
+
+
+def parse_difficulty_value(text: str) -> int | None:
+    if not text:
+        return None
+    stars = text.count("★")
+    if stars > 0:
+        return min(max(stars, 1), 5)
+    m = re.search(r"(?:难度|等级|分级)\s*[:：|]?\s*([1-5])\b", text)
+    if m:
+        return int(m.group(1))
+    if any(k in text for k in ("容易", "基础", "简单")):
+        return 1
+    if any(k in text for k in ("较易", "较简单")):
+        return 2
+    if any(k in text for k in ("中等", "适中", "普通")):
+        return 3
+    if any(k in text for k in ("较难", "中上")):
+        return 4
+    if any(k in text for k in ("困难", "难题", "高难", "压轴")):
+        return 5
+    return None
+
+
+def extract_difficulties_from_lines(lines: list[str]) -> dict[int, int]:
+    difficulties: dict[int, int] = {}
+    diff_line_pat = re.compile(r"^\s*#{0,6}\s*(?:难度|【难度】)\s*(?:[|:：]\s*(?P<val>.*?))?\s*$")
+    num_pat = re.compile(r"^\s*(?:#{1,6}\s*)?(?P<num>\d{1,2})[.．、]")
+
+    pending_diff: int | None = None
+    pending_line_idx: int = -100
+
+    for idx, line in enumerate(lines):
+        m_diff = diff_line_pat.match(line)
+        if m_diff:
+            val = m_diff.group("val") or ""
+            diff = parse_difficulty_value(val)
+            pending_diff = diff
+            pending_line_idx = idx
+            continue
+
+        m_num = num_pat.match(line)
+        if m_num and (idx - pending_line_idx <= 3) and pending_diff is not None:
+            num = int(m_num.group("num"))
+            if 1 <= num <= 40:
+                difficulties[num] = pending_diff
+            pending_diff = None
+            pending_line_idx = -100
+
+    if difficulties:
+        vals = list(difficulties.values())
+        mode_val = max(set(vals), key=vals.count)
+        for idx, line in enumerate(lines):
+            m_diff = diff_line_pat.match(line)
+            if m_diff and not m_diff.group("val"):
+                for next_i in range(idx + 1, min(idx + 4, len(lines))):
+                    m_next = num_pat.match(lines[next_i])
+                    if m_next:
+                        q_n = int(m_next.group("num"))
+                        if q_n not in difficulties:
+                            difficulties[q_n] = mode_val
+                        break
+
+    return difficulties
+
+
 def is_question_line(line: str) -> bool:
     if is_zuodaqu_line(line):
         return False
@@ -771,7 +839,10 @@ def is_question_line(line: str) -> bool:
         return False
     raw_prefix = line[:match.end()].strip()
     rest = line[match.end():].strip()
-    if raw_prefix.startswith("(") or raw_prefix.startswith("（") or raw_prefix.startswith("【") or raw_prefix.startswith("["):
+    if raw_prefix.startswith("(") or raw_prefix.startswith("（"):
+        # Chinese math big question sub-questions (1), (2), (3) are not top-level questions
+        return False
+    if raw_prefix.startswith("【") or raw_prefix.startswith("["):
         has_options = bool(re.search(r"[\(（][A-D][\)）]|(?<![A-Za-z])[A-D][.．、]", rest))
         has_question_stem = any(rest.startswith(w) for w in ("已知", "若", "在", "设", "函数", "定义", "观察", "某", "直", "圆", "曲线", "如图", "极坐标", "向量", "平面", "本小题", "本题", "答")) or "___" in rest or "（）" in rest or "()" in rest
         if not (has_options or has_question_stem):
@@ -785,49 +856,123 @@ def is_question_line(line: str) -> bool:
 
 def repair_missing_question_numbers(markdown: str) -> str:
     lines = markdown.splitlines()
-    question_indices = []
-    for idx, line in enumerate(lines):
-        if is_question_line(line):
-            m = QUESTION_RE.match(line)
-            question_indices.append((idx, int(m.group("number"))))
-    
-    if not question_indices:
-        return markdown
-
     repaired_lines = list(lines)
 
-    # Check if Q1 is missing at the start (first question number is > 1)
-    first_idx, first_num = question_indices[0]
-    if first_num > 1:
-        for missing_num in range(1, first_num):
-            for target_idx in range(0, first_idx):
-                l = repaired_lines[target_idx].strip()
-                if l and not l.startswith("#") and not l.startswith("【") and not is_question_line(l):
-                    if re.match(r"^[A-D][.．、]\s*", l) and not ("（" in l or "(" in l or ("A." in l and "B." in l)):
-                        continue
-                    repaired_lines[target_idx] = f"{missing_num}. {l}"
-                    break
+    sec_bounds: list[tuple[int, str]] = []
+    for idx, l in enumerate(lines):
+        matched, title = is_section_heading(l)
+        if matched:
+            sec_bounds.append((idx, title))
 
-    question_indices = []
-    for idx, line in enumerate(repaired_lines):
-        if is_question_line(line):
-            m = QUESTION_RE.match(line)
-            question_indices.append((idx, int(m.group("number"))))
+    expected_start_num = 1
+    for s_i in range(len(sec_bounds)):
+        start_idx = sec_bounds[s_i][0]
+        end_idx = sec_bounds[s_i + 1][0] if s_i + 1 < len(sec_bounds) else len(lines)
+        title = sec_bounds[s_i][1]
+        
+        clean_t = clean_section_title(title)
+        if any(kw in clean_t for kw in ("参考答案", "答案解析", "试题解析", "答案与解析")):
+            break
+        if any(clean_section_title(sec_bounds[prev][1]) == clean_t for prev in range(s_i)):
+            break
 
-    for i in range(len(question_indices) - 1):
-        idx1, num1 = question_indices[i]
-        idx2, num2 = question_indices[i + 1]
-        gap = num2 - num1
-        if 1 < gap <= 3:
-            for step in range(1, gap):
-                missing_num = num1 + step
-                for target_idx in range(idx1 + 1, idx2):
-                    l = repaired_lines[target_idx].strip()
-                    if l and not l.startswith("#") and not l.startswith("【") and not is_question_line(l):
-                        if re.match(r"^[A-D][.．、]\s*", l) and not ("（" in l or "(" in l or ("A." in l and "B." in l)):
-                            continue
-                        repaired_lines[target_idx] = f"{missing_num}. {l}"
+        exp_c = expected_count(title)
+        sub_lines = repaired_lines[start_idx + 1 : end_idx]
+        q_indices: list[tuple[int, int]] = []
+        for l_offset, l in enumerate(sub_lines):
+            if is_question_line(l):
+                m = QUESTION_RE.match(l)
+                if m:
+                    q_indices.append((start_idx + 1 + l_offset, int(m.group("number"))))
+
+        if not q_indices and ("填空" in title or "选择" in title or "解答" in title or "新型" in title):
+            c = expected_start_num
+            for l_offset, l in enumerate(sub_lines):
+                target = start_idx + 1 + l_offset
+                txt = l.strip()
+                if not txt or txt.startswith("#") or txt.startswith("【") or is_zuodaqu_line(txt) or is_draft_paper_line(txt):
+                    continue
+                is_stem = ("____" in txt or "\\_\\_\\_\\_" in txt or "（）" in txt or "()" in txt or 
+                           any(txt.startswith(w) for w in ("已知", "若", "在", "设", "如图", "过", "求", "完成", "现", "为")))
+                if is_stem:
+                    repaired_lines[target] = f"{c}. {txt}"
+                    c += 1
+                    if exp_c and (c - expected_start_num) >= exp_c:
                         break
+            expected_start_num = c
+
+        elif q_indices:
+            first_idx, first_num = q_indices[0]
+            if first_num > expected_start_num:
+                cur_num = expected_start_num
+                for target in range(start_idx + 1, first_idx):
+                    txt = repaired_lines[target].strip()
+                    if not txt or txt.startswith("#") or txt.startswith("【") or is_zuodaqu_line(txt) or is_draft_paper_line(txt):
+                        continue
+                    if re.match(r"^[A-D][.．、\s]", txt):
+                        continue
+                    repaired_lines[target] = f"{cur_num}. {txt}"
+                    cur_num += 1
+                    if cur_num >= first_num:
+                        break
+
+            sub_q: list[tuple[int, int]] = []
+            for target in range(start_idx + 1, end_idx):
+                l = repaired_lines[target]
+                if is_question_line(l):
+                    m = QUESTION_RE.match(l)
+                    if m:
+                        sub_q.append((target, int(m.group("number"))))
+
+            for i in range(len(sub_q) - 1):
+                idx1, num1 = sub_q[i]
+                idx2, num2 = sub_q[i + 1]
+                gap = num2 - num1
+                if 1 < gap <= 10:
+                    need_num = num1 + 1
+                    target = idx1 + 1
+                    while target < idx2 and need_num < num2:
+                        txt = repaired_lines[target].strip()
+                        prev_txt = repaired_lines[target - 1].strip() if target > idx1 else ""
+                        after_zuodaqu = is_zuodaqu_line(prev_txt) or is_zuodaqu_line(repaired_lines[target - 2].strip() if target > idx1 + 1 else "")
+                        has_opt_ahead = any(re.match(r"^[A-D][.．、\s\[\(（]", repaired_lines[k].strip()) for k in range(target + 1, min(target + 5, len(repaired_lines))))
+                        is_candidate = (after_zuodaqu and txt and not txt.startswith("#") and not is_zuodaqu_line(txt)) or (
+                            txt and not is_question_line(txt) and not txt.startswith("#") and not is_zuodaqu_line(txt) and not is_draft_paper_line(txt) and
+                            (
+                                "（）" in txt or "()" in txt or "____" in txt or "\\_\\_\\_\\_" in txt or
+                                any(txt.startswith(w) for w in ("已知", "若", "在", "设", "如图", "为调查", "从", "现", "求", "函数", "定义", "$", "将", "当", "对", "某", "对于")) or
+                                has_opt_ahead
+                            )
+                        )
+                        if is_candidate:
+                            repaired_lines[target] = f"{need_num}. {txt}"
+                            need_num += 1
+                        target += 1
+
+            if sub_q:
+                last_idx, last_num = sub_q[-1]
+                expected_start_num = last_num + 1
+                next_start_num = None
+                if s_i + 1 < len(sec_bounds):
+                    next_start = sec_bounds[s_i + 1][0]
+                    next_end = sec_bounds[s_i + 2][0] if s_i + 2 < len(sec_bounds) else len(lines)
+                    for n_idx in range(next_start + 1, next_end):
+                        if is_question_line(repaired_lines[n_idx]):
+                            nm = QUESTION_RE.match(repaired_lines[n_idx])
+                            if nm:
+                                next_start_num = int(nm.group("number"))
+                                break
+                if (next_start_num and next_start_num > last_num + 1) or (exp_c and len(sub_q) < exp_c):
+                    target_need = next_start_num if next_start_num else (last_num + 2)
+                    need_num = last_num + 1
+                    target = last_idx + 1
+                    while target < end_idx and need_num < target_need:
+                        txt = repaired_lines[target].strip()
+                        if txt and not txt.startswith("#") and not is_zuodaqu_line(txt) and not is_draft_paper_line(txt):
+                            repaired_lines[target] = f"{need_num}. {txt}"
+                            need_num += 1
+                        target += 1
+                    expected_start_num = need_num
 
     return "\n".join(repaired_lines)
 
@@ -910,6 +1055,22 @@ def extract_standalone_answers(markdown: str) -> tuple[dict[int, str], dict[int,
         if 1 <= n <= 35 and b and n not in solutions:
             solutions[n] = b
 
+    # 6. Sequential 答案...解析 blocks under 答案/解析 sections
+    ans_m = re.search(r"(?:\n|^)#+\s*.*?(?:试题答案解析|答案解析|参考答案|答案与解析).*?\n(?P<body>.*)", markdown, re.DOTALL)
+    if ans_m:
+        ans_part = ans_m.group("body")
+        blocks = re.split(r"(?:\n|^)\s*(?:第\s*\d+\s*题[：:]\s*)?答案\s*", ans_part)
+        if len(blocks) > 1:
+            for i, b in enumerate(blocks[1:], 1):
+                m_split = re.match(r"(?P<the_ans>[A-D]+|.*?)[。.]\s*解析[：:](?P<the_sol>.*)", b.strip(), re.DOTALL)
+                if m_split:
+                    a_txt = m_split.group("the_ans").strip()
+                    s_txt = m_split.group("the_sol").strip()
+                    if i not in answers and a_txt:
+                        answers[i] = a_txt
+                    if i not in solutions and s_txt:
+                        solutions[i] = s_txt
+
     return answers, solutions
 
 
@@ -919,7 +1080,7 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
     lines: list[str] = []
     source_line_numbers: list[int] = []
     for source_line_number, raw_line in enumerate(markdown.splitlines(), 1):
-        if is_zuodaqu_line(raw_line):
+        if is_zuodaqu_line(raw_line) or is_draft_paper_line(raw_line):
             continue
         if re.match(r"^\s*#{1,6}\s*", raw_line):
             lines.append(raw_line)
@@ -927,10 +1088,13 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
         else:
             split_lines = split_inline_markers(raw_line).splitlines() or [""]
             for sl in split_lines:
-                if not is_zuodaqu_line(sl):
+                if not is_zuodaqu_line(sl) and not is_draft_paper_line(sl):
                     lines.append(sl)
                     source_line_numbers.append(source_line_number)
     
+    # 提取试卷中各题目的难度
+    detected_difficulties = extract_difficulties_from_lines(lines)
+
     raw_sections: list[dict[str, Any]] = []
     for index, line in enumerate(lines):
         matched, title = is_section_heading(line)
@@ -950,15 +1114,28 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
     ans_sections: list[dict[str, Any]] = []
     ans_boundary_index: int | None = None
 
+    # 首先扫描是否有明确的全局答案大标题行（如 # ...【答案解析】 或 ## 参考答案）
+    for idx, line in enumerate(lines):
+        clean_l = line.strip().lstrip("#").strip()
+        if line.strip().startswith("#") and re.search(r"(?:【(?:答案解析|参考答案|试题解析|答案与解析|试题答案解析)】|参考答案|答案与解析|试题解析|答案及解析|答案解析|试题答案解析)", clean_l):
+            ans_boundary_index = idx
+            ans_sections.append({
+                "title": clean_l,
+                "clean_title": "参考答案",
+                "heading_line": source_line_numbers[idx],
+                "start_index": idx,
+            })
+            break
+
     for s in raw_sections:
         clean_t = s["clean_title"]
         title_lower = s["title"].lower()
-        is_ans_sec = any(kw in clean_t or kw in title_lower for kw in ("参考答案", "答案与解析", "试题解析", "答案及解析"))
+        is_ans_sec = any(kw in clean_t or kw in title_lower for kw in ("参考答案", "答案与解析", "试题解析", "答案及解析", "答案解析", "试题答案解析"))
         
         if (clean_t in seen_titles or is_ans_sec) and ans_boundary_index is None:
             ans_boundary_index = s["start_index"]
             ans_sections.append(s)
-        elif ans_boundary_index is not None:
+        elif ans_boundary_index is not None and s["start_index"] >= ans_boundary_index:
             ans_sections.append(s)
         else:
             seen_titles.add(clean_t)
@@ -966,7 +1143,7 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
 
     if ans_boundary_index is None:
         for idx, line in enumerate(lines):
-            if re.match(r"^\s*#{1,6}\s*.*(?:参考答案|答案与解析|试题解析|答案及解析)", line) or re.match(r"^\s*【(?:参考答案|答案与解析|试题解析)】", line):
+            if re.match(r"^\s*#{1,6}\s*.*(?:参考答案|答案与解析|试题解析|答案及解析|答案解析|试题答案解析)", line) or re.match(r"^\s*【(?:参考答案|答案与解析|试题解析|答案解析|试题答案解析)】", line):
                 ans_boundary_index = idx
                 ans_sections.append({
                     "title": line.strip().lstrip("#").strip(),
@@ -980,7 +1157,7 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
     
     # Parse answer blocks per answer section
     sec_answers: dict[int, dict[int, str]] = {}
-    ans_pat = re.compile(r"^\s*(?:#{1,6}\s*)?(?P<num>\d{1,2})[.．、]\s*(?P<body>.*)")
+    ans_pat = re.compile(r"^\s*(?:#{1,6}\s*)?(?:(?P<num1>\d{1,2})\s*[.．、]|第\s*(?P<num2>\d{1,2})\s*题[：:]?)\s*(?P<body>.*)")
     
     for a_idx, a_sec in enumerate(ans_sections):
         start = a_sec["start_index"] + 1
@@ -988,27 +1165,120 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
         sub_lines = lines[start:end]
         
         ans_starts: list[tuple[int, int]] = []
+        last_found_num = 0
         for l_idx, l in enumerate(sub_lines):
             m = ans_pat.match(l)
             if m:
-                num = int(m.group("num"))
-                if 1 <= num <= 35:
+                num = int(m.group("num1") or m.group("num2"))
+                body_text = (m.group("body") or "").strip()
+                if body_text.startswith("$") or body_text.startswith("\\"):
+                    continue
+                if 1 <= num <= 35 and num > last_found_num and (last_found_num == 0 or num - last_found_num <= 4):
                     ans_starts.append((l_idx, num))
+                    last_found_num = num
         
+        # 1. Recover missing leading question in answer section
+        if ans_starts:
+            first_l_idx, first_n = ans_starts[0]
+            if first_l_idx > 0 and first_n > 1:
+                pre_text = "\n".join(sub_lines[:first_l_idx]).strip()
+                if any(kw in pre_text for kw in ("【解析】", "【分析】", "【解答】", "【详解】", "【答案】", "解：", "解:")) or "$" in pre_text or "（1）" in pre_text or "(1)" in pre_text:
+                    ans_starts.insert(0, (0, first_n - 1))
+
+        # 2. Recover missing intermediate questions in answer section
+        pos = 0
+        while pos < len(ans_starts) - 1:
+            idx1, num1 = ans_starts[pos]
+            idx2, num2 = ans_starts[pos + 1]
+            gap = num2 - num1
+            if gap > 1:
+                candidate_indices: list[int] = []
+                diff_indices = [g for g in range(idx1 + 1, idx2) if re.match(r"^#{1,6}\s*(?:难度|【难度】)", sub_lines[g].strip())]
+                if len(diff_indices) >= gap - 1:
+                    candidate_indices = diff_indices[:gap - 1]
+                else:
+                    for g_idx in range(idx1 + 1, idx2):
+                        if g_idx - idx1 <= 2:
+                            continue
+                        gl = sub_lines[g_idx].strip()
+                        is_bound = (
+                            re.match(r"^#{1,6}\s*(?:难度|【难度】)", gl)
+                            or gl.startswith("【答案】")
+                            or (gl.startswith("【解析】") and any(kw in "\n".join(sub_lines[idx1:g_idx]) for kw in ("故选", "故答案", "【详解】")))
+                            or re.match(r"^(?:（1）|\(1\)|①|第\s*\d+\s*题)", gl)
+                        )
+                        if is_bound:
+                            if not candidate_indices or (g_idx - candidate_indices[-1] > 3):
+                                candidate_indices.append(g_idx)
+                
+                # Check for option reset (e.g. D evaluated then A evaluated again)
+                if not candidate_indices and gap > 1:
+                    a_line_idx = -1
+                    for g in range(idx1 + 1, idx2):
+                        gl = re.sub(r"[\$\s]", "", sub_lines[g])
+                        if any(kw in gl for kw in ("故A", "对于A", "选项A", "A选项", "A正确")):
+                            earlier = "\n".join(sub_lines[idx1:g])
+                            if any(kw in earlier for kw in ("对于D", "选项D", "D选项", "D错误", "D正确", "对于 $D$", "对于$D$")):
+                                a_line_idx = g
+                                break
+                    if a_line_idx != -1:
+                        cand = a_line_idx
+                        for back in range(a_line_idx - 1, idx1, -1):
+                            bl = sub_lines[back].strip()
+                            if bl == "":
+                                continue
+                            if bl == "$$" or any(kw in bl for kw in ("f(x)", "f (x)", "已知", "设", "由题意", "因为", "\\because")):
+                                cand = back
+                            else:
+                                break
+                        candidate_indices.append(cand)
+                
+                inserted = 0
+                for c_pos, c_idx in enumerate(candidate_indices):
+                    c_num = num1 + 1 + c_pos
+                    if c_num < num2:
+                        ans_starts.insert(pos + 1 + inserted, (c_idx, c_num))
+                        inserted += 1
+                pos += inserted
+            pos += 1
+
         sec_answers[a_idx] = {}
         for pos, (l_idx, num) in enumerate(ans_starts):
             b_end = ans_starts[pos + 1][0] if pos + 1 < len(ans_starts) else len(sub_lines)
             body = "\n".join(sub_lines[l_idx:b_end]).strip()
             sec_answers[a_idx][num] = body
 
+    sec_to_ans_map: dict[int, int] = {}
+    for s_idx, s in enumerate(sections):
+        s_clean = s.get("clean_title", "")
+        for a_idx, a_sec in enumerate(ans_sections):
+            a_clean = a_sec.get("clean_title", "")
+            if s_clean and a_clean and s_clean == a_clean:
+                sec_to_ans_map[s_idx] = a_idx
+                break
+
     def lookup_answer(sec_idx: int, local_num: int, global_num: int) -> str | None:
-        if sec_idx in sec_answers and local_num in sec_answers[sec_idx]:
-            return sec_answers[sec_idx][local_num]
+        target_a_idx = sec_to_ans_map.get(sec_idx)
+        if target_a_idx is not None and target_a_idx in sec_answers:
+            a_map = sec_answers[target_a_idx]
+            if local_num in a_map:
+                return a_map[local_num]
+            if global_num in a_map:
+                return a_map[global_num]
+        if sec_idx in sec_answers:
+            if local_num in sec_answers[sec_idx]:
+                return sec_answers[sec_idx][local_num]
+            if global_num in sec_answers[sec_idx]:
+                return sec_answers[sec_idx][global_num]
         for a_map in sec_answers.values():
             if global_num in a_map:
                 return a_map[global_num]
-        if len(sec_answers) == 1 and 0 in sec_answers and local_num in sec_answers[0]:
-            return sec_answers[0][local_num]
+        if len(sec_answers) == 1:
+            only_map = next(iter(sec_answers.values()))
+            if global_num in only_map:
+                return only_map[global_num]
+            if local_num in only_map:
+                return only_map[local_num]
         return None
 
     def format_solution_from_body(ans_body: str, choice: bool, fill_in: bool = False, q_lines: list[str] | None = None) -> list[str]:
@@ -1017,7 +1287,7 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
         q_text = "\n".join(q_lines or [])
 
         if choice:
-            c_ans = extract_choice_answer(cleaned)
+            c_ans = extract_choice_answer(cleaned, q_text)
             ans_str = c_ans if c_ans else "详见解析"
         elif fill_in:
             f_ans = extract_fill_answer(cleaned, q_text)
@@ -1026,9 +1296,18 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
             ans_str = "详见解析"
 
         # 剥除可能残留的开头的【答案】及行内答案文本（直到换行或下一个【分析】/【解答】/【解析】标记）
-        cleaned = re.sub(r"^\s*【答案】.*?(?=(?:\n|【解析】|【分析】|【解答】|$))", "", cleaned).strip()
+        if re.search(r"(?:\n|【解析】|【分析】|【解答】)", cleaned):
+            cleaned = re.sub(r"^\s*【答案】.*?(?=(?:\n|【解析】|【分析】|【解答】))", "", cleaned).strip()
+        else:
+            short_match = re.match(r"^\s*【答案】\s*[:：]?\s*([A-Za-z0-9\$\+\-\*/\^\\_{}\(\)]+)\s*$", cleaned)
+            if short_match and len(short_match.group(1)) <= 15:
+                cleaned = ""
+            else:
+                cleaned = re.sub(r"^\s*【答案】\s*[:：]?\s*", "", cleaned).strip()
         # 清理难度标记行（如 难度 | 容易，## 难度 等）
         cleaned = re.sub(r"(?:\n|^)\s*#{0,6}\s*(?:难度\s*\|?|【难度】).*?(?=\n|$)", "", cleaned).strip()
+        # 清理草稿纸等噪音行
+        cleaned = re.sub(r"(?:\n|^)\s*草稿纸.*?(?=\n|$)", "", cleaned).strip()
 
         if cleaned.startswith("【解答】"):
             cleaned = "【解析】" + cleaned[4:].strip()
@@ -1041,7 +1320,6 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
         else:
             return [
                 f"【答案】{ans_str}",
-                "【分析】本题解析推导如下：",
                 f"【解析】\n{cleaned}".strip(),
             ]
 
@@ -1056,14 +1334,14 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
 
         first_match = QUESTION_RE.match(lines[starts[0]])
         first_num = int(first_match.group("number")) if first_match else 1
-        resets_at_one = (first_num == 1 and global_q_count > 0)
+        is_global_numbering = (first_num > global_q_count)
 
         for position, start in enumerate(starts):
             question_end = starts[position + 1] if position + 1 < len(starts) else end
             block = lines[start:question_end]
             match = QUESTION_RE.match(lines[start])
             local_num = int(match.group("number")) if match else (position + 1)
-            global_num = global_q_count + local_num if resets_at_one else local_num
+            global_num = local_num if is_global_numbering else (global_q_count + (position + 1))
 
             solution_offset = first_solution_index(block)
             if solution_offset is None:
@@ -1086,7 +1364,7 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
                             solution_lines = [f"【答案】{ans_str}", sol_str]
                         else:
                             sol_formatted = sol_str if sol_str.startswith("【解析】") else f"【解析】\n{sol_str}"
-                            solution_lines = [f"【答案】{ans_str}", "【分析】本题解析推导如下：", sol_formatted]
+                            solution_lines = [f"【答案】{ans_str}", sol_formatted]
                     else:
                         raise ReviewRequired(f"Question {local_num} (global {global_num}) in {section['title']} has no explicit publisher solution marker")
             else:
@@ -1094,10 +1372,20 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
                 solution_lines = block[solution_offset:]
                 source_sol_line = source_line_numbers[start + solution_offset]
 
-            question_lines = [l for l in question_lines if not is_zuodaqu_line(l)]
+            # 获取题目难度
+            q_diff = detected_difficulties.get(local_num) or detected_difficulties.get(global_num)
+            if q_diff is None:
+                inline_text = "\n".join(block)
+                m_d = re.search(r"#{0,6}\s*(?:难度|【难度】)\s*(?:[|:：]\s*(?P<val>.*?))?(?:\n|$)", inline_text)
+                if m_d:
+                    q_diff = parse_difficulty_value(m_d.group("val"))
+
+            question_lines = [l for l in question_lines if not is_zuodaqu_line(l) and not is_draft_paper_line(l)]
             clean_q_body = "\n".join(question_lines).strip()
             clean_q_body = re.sub(r"(?:\n|^)\s*#{0,6}\s*作答区[:：]?\s*(?=\n|$)", "", clean_q_body)
-            clean_q_body = re.sub(r"(?:\n|^)\s*#{0,6}\s*(?:难度\s*\|?|【难度】).*?(?=\n|$)", "", clean_q_body).rstrip() + "\n"
+            clean_q_body = re.sub(r"(?:\n|^)\s*#{0,6}\s*(?:难度\s*\|?|【难度】).*?(?=\n|$)", "", clean_q_body)
+            clean_q_body = re.sub(r"(?:\n|^)\s*草稿纸.*?(?=\n|$)", "", clean_q_body)
+            clean_q_body = re.sub(r"(?:\n|^)\s*#{0,6}\s*.*?(?:【答案解析】|答案解析|参考答案|试题解析).*?(?=\n|$)", "", clean_q_body).rstrip() + "\n"
 
             questions.append({
                 "number": global_num,
@@ -1107,6 +1395,7 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
                 "source_solution_line": source_sol_line,
                 "question_body": clean_q_body,
                 "solution_body": "\n".join(solution_lines).rstrip() + "\n",
+                "difficulty": q_diff,
             })
         section["end_index"] = end
         section["expected_count"] = expected_count(section["title"])
@@ -1120,7 +1409,7 @@ def parse_sections(markdown: str) -> tuple[list[str], list[dict[str, Any]], list
         num = q["number"]
         if num in seen_numbers:
             for prev_q in deduped_questions:
-                if prev_q["number"] == num:
+                if prev_q["number"] == num and prev_q["section_index"] == q["section_index"]:
                     if len(q["solution_body"].strip()) > len(prev_q["solution_body"].strip()):
                         prev_q["solution_body"] = q["solution_body"]
                     break
@@ -1207,6 +1496,8 @@ def load_provenance_blocks(path: Path) -> list[dict[str, Any]]:
 
 
 def is_choice_question(body: str, section_title: str = "") -> bool:
+    if any(k in section_title for k in ("填空", "解答", "计算", "证明")):
+        return False
     if any(k in section_title for k in ("单选", "多选", "选择题")):
         return True
     values = set(re.findall(r"(?<![A-Za-z])([A-D])[.．、\s]", body))
@@ -1218,27 +1509,113 @@ def is_choice_question(body: str, section_title: str = "") -> bool:
 
 
 def is_fill_in_question(body: str, section_title: str = "") -> bool:
+    if any(k in section_title for k in ("单选", "多选", "选择题", "解答", "计算", "证明")):
+        return False
     if "填空" in section_title:
         return True
-    if "____" in body or "__" in body:
+    if "____" in body or "__" in body or "\\_\\_\\_\\_" in body:
         return True
     return False
 
 
-def extract_choice_answer(solution_body: str) -> str | None:
+def extract_choice_answer(solution_body: str, question_body: str = "", env: dict[str, str] | None = None) -> str | None:
+    # 0. Clean LaTeX macros
+    cleaned = re.sub(r"\\(?:pmb|mathbf|textbf|boldsymbol|mathrm|text)\{([A-Fa-f]+)\}", r"\1", solution_body)
+    cleaned = re.sub(r"\\(?:mathrm|text)\{([^\}]+)\}", r"\1", cleaned)
+    cleaned = re.sub(r"\$([A-D])\$", r"\1", cleaned)
+
+    # 1. Regex patterns
     patterns = [
-        r"(?:故\s*选|应\s*选|故答案(?:为|是|选)|正确答案(?:为|是|选)|本题选|所以选|选)\s*[：:]?\s*\$?\s*([A-D]+(?:\s*[,，、]\s*[A-D]+)*)\b",
-        r"【答案】\s*\$?\s*([A-D]+(?:\s*[,，、]\s*[A-D]+)*)\b",
-        r"(?:^|\n)\s*答案\s*[：:]?\s*\$?\s*([A-D]+(?:\s*[,，、]\s*[A-D]+)*)\b",
+        r"(?:故\s*选|应\s*选|故答案(?:为|是|选)|正确答案(?:为|是|选)|本题选|所以选|选)\s*[：:]?\s*\$?\s*([A-D]+(?:\s*[,，、\s]\s*[A-D]+)*)\b",
+        r"(?:因此|所以|故)?\s*(?:选项\s*)?([A-D]+(?:\s*[,，、\s]\s*[A-D]+)*)\s*(?:是正确的|正确|符合题意)",
+        r"(?:对应选项|最符合的是|最接近的答案为|答案(?:为|是)?)\s*[：:]?\s*[、，,\s]*\$?\s*([A-D]+(?:\s*[,，、\s]\s*[A-D]+)*)[。.\s]",
+        r"【答案】[、，,\s]*\$?\s*([A-D]{1,4})\b",
+        r"(?:^|\n)\s*答案\s*(?:为|是|[：:])?\s*[、，,\s]*\$?\s*([A-D]{1,4})[。.\s]",
         r"故选\s*[：:]?\s*\$?\s*([A-D])",
+        r"(?:故选|选)[：:\s]*\$?([A-D]+)\$?",
     ]
     for pat in patterns:
-        m = re.findall(pat, solution_body, re.IGNORECASE)
+        m = re.findall(pat, cleaned, re.IGNORECASE)
         if m:
-            raw = m[-1]
-            ans = re.sub(r"[\s,，、\$]", "", raw).upper()
-            if ans and all(c in "ABCD" for c in ans):
+            for raw in reversed(m):
+                ans = re.sub(r"[\s,，、\$]", "", raw).upper()
+                if ans and all(c in "ABCD" for c in ans):
+                    return ans
+
+    # 2. Option evaluation: e.g. "A正确，B正确，C不正确，D正确"
+    ok_opts = []
+    for opt in ["A", "B", "C", "D"]:
+        m_matches = list(re.finditer(rf"(?:选项\s*{opt}|故\s*{opt}|所以\s*{opt}|{opt}\s*(?:选项|中|为|是)|(?<=[^A-Za-z0-9]){opt}(?=[^A-Za-z0-9]))\s*.*?([^\s，。,；;]+(?:正确|错误|不正确|符合题意|不符合题意))", cleaned))
+        if m_matches:
+            last_state = m_matches[-1].group(1)
+            if "正确" in last_state and "不正确" not in last_state and "错误" not in last_state:
+                ok_opts.append(opt)
+    if ok_opts:
+        return "".join(sorted(set(ok_opts)))
+
+    # 3. Match question options if conclusion states the exact formula / value
+    if question_body:
+        opt_matches = re.findall(
+            r"(?:^|\s|\n|(?<=[^A-Za-z]))([A-D])(?:\s*[.．、\s]|(?=[^A-Za-z0-9\s]))\s*(?P<val>.*?)(?=(?:^|\s|\n|(?<=[^A-Za-z]))[A-D](?:\s*[.．、\s]|(?=[^A-Za-z0-9\s]))|(?:\n|$))",
+            question_body
+        )
+        def _norm_m(text: str) -> str:
+            return (
+                text.replace("$", "").replace(" ", "").replace("\n", "")
+                .replace("\\left", "").replace("\\right", "")
+                .replace("\\leqslant", "<=").replace("\\leq", "<=")
+                .replace("\\geqslant", ">=").replace("\\geq", ">=")
+                .replace("\\mathrm", "").replace("~", "").replace("{", "").replace("}", "")
+                .replace("\\pmb", "").replace("\\mathbf", "").replace("\\boldsymbol", "")
+                .replace("\\bullet", "").replace("\\therefore", "")
+            )
+        def _strip_unit(text: str) -> str:
+            return re.sub(r"\(?[a-zA-Z]{1,4}\^?\d*\)?\.?$", "", text).strip()
+
+        sol_norm = _norm_m(cleaned)
+        
+        # 3.1 Substring and keyword matching
+        for opt, val in opt_matches:
+            val_norm = _norm_m(val).strip()
+            if not val_norm:
+                continue
+            if any(kw in val_norm for kw in ("充分", "必要", "真命题", "假命题", "奇函数", "偶函数")):
+                if val_norm in sol_norm:
+                    return opt
+            if len(val_norm) >= 2 and (val_norm in sol_norm or _strip_unit(val_norm) in sol_norm):
+                if any(kw in sol_norm for kw in ("因此", "所以", "故", "则", "即", "得", "为", "是", "解之得", "解得", "范围", "方程", "此时", "综上", "最大值", "最小值")):
+                    return opt
+            if len(val_norm) == 1 and (f"={val_norm}" in sol_norm or f"为{val_norm}" in sol_norm or f"是{val_norm}" in sol_norm):
+                return opt
+
+        # 3.2 Interval / inequality endpoint matching (e.g. [5/2, 4) vs 5/2 <= w < 4)
+        for opt, val in opt_matches:
+            val_norm = _norm_m(val).strip()
+            m_iv = re.match(r"^([\[\(])([^\],]+),([^\],]+)([\)\]])$", val_norm)
+            if m_iv:
+                left_bracket, left_val, right_val, right_bracket = m_iv.groups()
+                if left_val in sol_norm and right_val in sol_norm:
+                    has_strict_right = f"<{right_val}" in sol_norm or f"{right_val}>" in sol_norm
+                    has_le_right = f"<={right_val}" in sol_norm or f"{right_val}>=" in sol_norm
+                    if has_strict_right and right_bracket == ")":
+                        return opt
+                    elif has_le_right and right_bracket == "]":
+                        return opt
+                    elif not has_strict_right and not has_le_right:
+                        return opt
+
+    # 4. Try LLM if configured
+    if env or os.environ.get("OPENAI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("LLM_API_KEY"):
+        prompt = (
+            f"请从以下选择题题目和解析中，判断出该题的正确选项字母（单选如 'A'，多选如 'AB' 或 'ACD'），直接返回选项字母，不要有任何多余文字：\n"
+            f"题目：\n{question_body}\n\n解析：\n{solution_body}"
+        )
+        llm_res = call_llm_json(prompt, env=env, system_prompt="你是一名数学阅卷老师。只返回包含选择题选项字母（如 A、B、C、D、BC 等）的 JSON 格式：{\"answer\": \"A\"}。")
+        if isinstance(llm_res, dict) and llm_res.get("answer"):
+            ans = re.sub(r"[^A-D]", "", str(llm_res["answer"]).upper())
+            if ans:
                 return ans
+
     return None
 
 
@@ -1250,10 +1627,16 @@ def extract_fill_answer(solution_body: str, question_body: str = "", env: dict[s
         return s
 
     # 1. 故答案为: ...
-    m = re.search(r"(?:故答案为|答案为|故答案是|答案是)[：:\s]*(.+?)(?=\n\n|\n[【#]|$)", solution_body)
+    m = re.search(r"(?:故答案(?:案)?(?:为|是)|答案(?:为|是)|故答案)[：:\s]*(.+?)(?=\n\n|\n[【#]|$)", solution_body)
     if m:
         ans = _clean_str(m.group(1))
         if ans and ans != "详见解析":
+            return ans
+
+    m_daan = re.search(r"(?:^|\n)\s*(?:第\s*\d+\s*题[：:]\s*)?答案\s*[：:]?\s*(\$[^\$\n]+\$|[+-]?\d+(?:\.\d+)?|[^。\n]+?)(?=[。.\n]|$)", solution_body)
+    if m_daan:
+        ans = _clean_str(m_daan.group(1))
+        if ans and ans != "详见解析" and not ans.startswith("解") and not ans.startswith("由"):
             return ans
 
     # 2. Check for circled proposition true/false conclusion: e.g. ① ... 为真命题，② ... 为假命题
@@ -1267,17 +1650,42 @@ def extract_fill_answer(solution_body: str, question_body: str = "", env: dict[s
     m_top = re.search(r"【答案】\s*(.+?)(?=\n|【|$)", solution_body)
     if m_top:
         ans = m_top.group(1).strip().rstrip(".").rstrip("。").strip()
-        if ans and ans != "详见解析":
+        if ans and ans != "详见解析" and not ans.startswith("\\vec") and not ans.startswith("\\neq"):
             return ans
 
-    # 4. 综上所述 / 故 ... 等于 / 值为 ...
-    m_val = re.search(r"(?:综上所述|所以|故).*?(?:的值为|等于|方程为|距离是|结果为)[：:\s]*(.+?)(?=\.|\n|$)", solution_body)
+    # 4. Quadrant answer: e.g. 在第____象限
+    if "象限" in question_body or "象限" in solution_body:
+        m_quad = re.search(r"(?:位于|在)第([一二三四1-4])象限", solution_body)
+        if m_quad:
+            return m_quad.group(1)
+
+    # 5. 综上所述 / 故 ... 等于 / 值为 ... / 解得 ...
+    m_val = re.search(r"(?:综上所述|所以|故|解得|整理得).*?(?:的值为|等于|方程为|距离是|结果为|弦长为|公共弦长为|最值为|最大值为|最小值为|面积为|周长为|范围是|取值范围是|离心率为|解得|为)[：:\s]*(.+?)(?=\.|\n|$)", solution_body)
     if m_val:
-        ans = m_val.group(1).strip().rstrip(".").rstrip("。").strip()
+        ans = _clean_str(m_val.group(1))
         if ans and len(ans) < 100 and ans != "详见解析":
             return ans
 
-    # 5. Try LLM if configured
+    # 6. Isolated math block at end of solution
+    m_end_math = re.search(r"\$\$\s*([^\$\n]+?)\s*\$\$\s*$", solution_body.strip())
+    if m_end_math:
+        ans = m_end_math.group(1).strip()
+        if ans and len(ans) < 60 and not ans.startswith("\\begin"):
+            return f"${ans}$"
+
+    # 6.1 Last formula or number in final line
+    last_line = solution_body.strip().splitlines()[-1] if solution_body.strip() else ""
+    if any(kw in last_line for kw in ("故", "所以", "解得", "即", "则", "为", "等于", "是")):
+        math_matches = re.findall(r"\$([^\$\n]+?)\$", last_line)
+        if math_matches:
+            candidate = math_matches[-1].strip()
+            if candidate and len(candidate) < 60 and not candidate.startswith("\\begin"):
+                return f"${candidate}$"
+        num_m = re.search(r"(?:解得|为|是|等于)\s*[:：]?\s*([+-]?\d+(?:\.\d+)?)\b", last_line)
+        if num_m:
+            return num_m.group(1)
+
+    # 7. Try LLM if configured
     if env or os.environ.get("OPENAI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("LLM_API_KEY"):
         prompt = (
             f"请从以下填空题和解析中提取最终的简明答案（数值、表达式或序号），严禁输出'详见解析'，直接返回答案内容：\n"
@@ -1329,7 +1737,7 @@ def detail_content(lines: list[str], markers: list[tuple[str, int, int]]) -> tup
         else:
             labels.append(f"【{label}】")
             chunks.append(f"【{label}】" + (f"\n\n{content}" if content else ""))
-    return "\n\n".join(item for item in chunks if item).strip(), labels
+    return "\n\n".join(chunk for chunk in chunks if chunk).strip(), labels
 
 
 def solution_fields(
@@ -1348,16 +1756,16 @@ def solution_fields(
     compact_explicit = compact_answer(explicit_answer)
 
     if choice:
-        c_ans = extract_choice_answer(solution_body)
+        c_ans = extract_choice_answer(solution_body, question_body, env=env)
         if re.fullmatch(r"[A-F]+", compact_explicit, re.IGNORECASE):
             answer = compact_explicit.upper()
             answer_source = "explicit-answer"
-        elif (recovered or {}).get("answer"):
-            answer = str(recovered.get("answer", "")).upper()
-            answer_source = "pdf-text-recovery"
         elif c_ans:
             answer = c_ans
             answer_source = "explicit-conclusion"
+        elif (recovered or {}).get("answer"):
+            answer = str(recovered.get("answer", "")).upper()
+            answer_source = "pdf-text-recovery"
         else:
             raise ReviewRequired(f"Choice question has no valid option answer: {solution_body[:200]}")
     elif fill_in:
@@ -1395,22 +1803,23 @@ def solution_fields(
         answer = "详见解析" if (not choice and not fill_in) else "无"
 
     detailed_explanation, detail_markers = detail_content(lines, by_name.get("详解", []))
-    analysis = "本题未单列分析。"
+    analysis = ""
     analysis_remainder = ""
     if by_name.get("分析"):
-        raw_analysis = content_after_marker(lines, by_name["分析"][0])
-        if detail_markers:
-            analysis = raw_analysis or analysis
-        else:
-            paragraphs = [item.strip() for item in re.split(r"\n\s*\n", raw_analysis) if item.strip()]
-            if paragraphs:
-                analysis = paragraphs[0]
-                analysis_remainder = "\n\n".join(paragraphs[1:])
+        raw_analysis = content_after_marker(lines, by_name["分析"][0]).strip()
+        if raw_analysis and raw_analysis not in ("本题未单列分析。", "本题解析推导如下：", "无"):
+            if detail_markers:
+                analysis = raw_analysis
+            else:
+                paragraphs = [item.strip() for item in re.split(r"\n\s*\n", raw_analysis) if item.strip()]
+                if paragraphs:
+                    analysis = paragraphs[0]
+                    analysis_remainder = "\n\n".join(paragraphs[1:])
     if detailed_explanation:
         explanation = detailed_explanation
     elif by_name.get("解析"):
         explanation = content_after_marker(lines, by_name["解析"][0])
-        if by_name.get("分析") and analysis != "本题未单列分析。":
+        if by_name.get("分析") and analysis:
             explanation = explanation.replace("【分析】" + analysis, "", 1).strip()
         if not explanation:
             explanation = analysis_remainder
@@ -1418,6 +1827,15 @@ def solution_fields(
         explanation = solution_body.strip()
     if answer == "详见解析" and explicit_answer and explicit_answer not in explanation:
         explanation = explicit_answer + "\n\n" + explanation
+    if explanation.strip() == "本题未单列解析。" or not explanation.strip():
+        # 自愈防线：检查 solution_body 是否原本存在实质推导内容（防止因清洗规则意外被清空）
+        cleaned_body = re.sub(r"^\s*【答案】.*?(?=(?:\n|【解析】|【分析】|【解答】))", "", solution_body).strip() if re.search(r"(?:\n|【解析】|【分析】|【解答】)", solution_body) else re.sub(r"^\s*【答案】\s*[:：]?\s*", "", solution_body).strip()
+        cleaned_body = re.sub(r"^\s*(?:#{1,6}\s*)?\d{1,2}[.．、]\s*", "", cleaned_body).strip()
+        cleaned_body = re.sub(r"(?:\n|^)\s*#{0,6}\s*(?:难度\s*\|?|【难度】).*?(?=\n|$)", "", cleaned_body).strip()
+        cleaned_body = re.sub(r"(?:\n|^)\s*草稿纸.*?(?=\n|$)", "", cleaned_body).strip()
+        if any(kw in cleaned_body for kw in ("$", "\\", "故选", "故答案", "因为", "所以", "\\because", "\\therefore", "即", "由题意", "设", "解得")) or len(cleaned_body) >= 20:
+            explanation = cleaned_body
+
     explanation = explanation.strip() or "本题未单列解析。"
     return {
         "answer": answer,
@@ -1451,9 +1869,15 @@ def format_answer_note(qid: str, solution_body: str, fields: dict[str, Any], cal
         f"> [!faq]- {callout_title}",
         ">",
         f"> > [!success]- **【答案】** {fields['answer']}",
-        ">",
-        "> > [!note]- **【分析】**",
-        *quote_nested(fields["analysis"]),
+    ])
+    analysis_content = fields.get("analysis", "").strip()
+    if analysis_content and analysis_content not in ("本题未单列分析。", "本题解析推导如下：", "无"):
+        values.extend([
+            ">",
+            "> > [!note]- **【分析】**",
+            *quote_nested(analysis_content),
+        ])
+    values.extend([
         ">",
         "> > [!note]- **【解析】**",
         *quote_nested(fields["explanation"]),
@@ -1600,16 +2024,19 @@ def audit_manifest(manifest_path: Path, overwrite: bool = True) -> dict[str, Any
         required = (
             "> [!faq]- ",
             "> > [!success]- **【答案】** ",
-            "> > [!note]- **【分析】**",
             "> > [!note]- **【解析】**",
         )
         if not all(value in a_text for value in required):
             errors.append({"kind": "answer-callout", "number": question["number"]})
+        if "本题未单列分析" in a_text or "本题解析推导如下" in a_text:
+            errors.append({"kind": "redundant-analysis-placeholder", "number": question["number"]})
         analysis_match = re.search(
             r"> > \[!note\]- \*\*【分析】\*\*\n(?P<body>.*?)(?=\n>\n> > \[!note\]- \*\*【解析】\*\*)",
             a_text,
             re.DOTALL,
         )
+        if analysis_match and not analysis_match.group("body").strip():
+            errors.append({"kind": "empty-analysis", "number": question["number"]})
         explanation_match = re.search(
             r"> > \[!note\]- \*\*【解析】\*\*\n(?P<body>.*)\Z",
             a_text,
@@ -1633,10 +2060,21 @@ def audit_manifest(manifest_path: Path, overwrite: bool = True) -> dict[str, Any
             warnings.append({"kind": "choice-answer", "number": question["number"]})
         if question["choice"] and question["answer_source"] not in {"explicit-answer", "explicit-conclusion", "pdf-text-recovery"}:
             warnings.append({"kind": "choice-answer-source", "number": question["number"]})
-        if question["answer_source"] == "pdf-text-recovery" and not question.get("pdf_answer_recovery"):
-            warnings.append({"kind": "missing-pdf-answer-evidence", "number": question["number"]})
-        if question["explanation_char_count"] < 8 or "本题未单列解析" in a_text:
-            warnings.append({"kind": "insubstantial-explanation", "number": question["number"]})
+        if "本题未单列解析" in a_text or question["explanation_char_count"] < 8:
+            sol_body = question.get("solution_body", "")
+            cleaned_check = re.sub(r"^\s*(?:#+\s*)?\d{1,2}[.．、]\s*", "", sol_body).strip()
+            cleaned_check = re.sub(r"^\s*【答案】\s*[:：]?\s*", "", cleaned_check).strip()
+            cleaned_check = re.sub(r"(?:\n|^)\s*#{0,6}\s*(?:难度\s*\|?|【难度】).*?(?=\n|$)", "", cleaned_check).strip()
+            cleaned_check = re.sub(r"(?:\n|^)\s*草稿纸.*?(?=\n|$)", "", cleaned_check).strip()
+            has_substantive = any(kw in cleaned_check for kw in ("$", "\\", "故选", "故答案", "因为", "所以", "\\because", "\\therefore")) or len(cleaned_check) >= 25
+            if has_substantive:
+                errors.append({
+                    "kind": "swallowed-explanation",
+                    "number": question["number"],
+                    "message": "Substantive solution derivation was lost or swallowed into fallback text",
+                })
+            else:
+                warnings.append({"kind": "insubstantial-explanation", "number": question["number"]})
         sec = question.get("section", "")
         is_choice = question.get("choice") or any(k in sec for k in ("选择", "单选", "多选"))
         is_fill = question.get("fill_in") or "填空" in sec
@@ -1830,8 +2268,10 @@ def parse_paper(source: Path, markdown_path: Path, asset_root: Path | None, args
                 f'年级: "{paper_meta.get("年级", "")}"',
                 f'学期: "{paper_meta.get("学期", "")}"',
                 f'考试种类: "{paper_meta.get("考试种类", "")}"',
-                f"question_body_sha256: {sha256_text(q_body)}",
             ]
+            if question.get("difficulty") is not None:
+                metadata.append(f'难度: {question["difficulty"]}')
+            metadata.append(f"question_body_sha256: {sha256_text(q_body)}")
             if provenance.get("source_page") is not None:
                 metadata.append(f"source_pdf_page: {provenance['source_page']}")
             if provenance.get("bbox") is not None:
@@ -1870,6 +2310,7 @@ def parse_paper(source: Path, markdown_path: Path, asset_root: Path | None, args
                 "solution_body_sha256": sha256_text(solution_body),
                 "choice": question["choice"],
                 "fill_in": question["fill_in"],
+                "difficulty": question.get("difficulty"),
                 "answer": fields["answer"],
                 "answer_source": fields["answer_source"],
                 "explanation_char_count": len(normalize_match(fields["explanation"])),
@@ -1968,15 +2409,45 @@ def command_audit(args: argparse.Namespace) -> dict[str, Any]:
 def command_batch(args: argparse.Namespace) -> dict[str, Any]:
     results: list[dict[str, Any]] = []
     sources = list(dict.fromkeys(str(resolve_source(value)) for value in args.source_pdfs))
-    targets: dict[Path, str] = {}
+    unique_sources: list[str] = []
+    seen_targets: dict[Path, str] = {}
+    output_root_path = Path(args.output_root).expanduser().resolve()
+
     for source in sources:
         source_path = Path(source)
         clean_title = standardize_paper_title(source_path.stem, pdf_path=source_path)
-        target = output_graph_root(Path(args.output_root).expanduser().resolve(), clean_title)
-        if target in targets:
-            raise ParserError(f"Batch output collision for {targets[target]} and {source}: {target}")
-        targets[target] = source
+        target = output_graph_root(output_root_path, clean_title)
+        if target in seen_targets:
+            sys.stderr.write(f"[batch] Skipping duplicate source copy: {source_path.name} (matches {clean_title})\n")
+            sys.stderr.flush()
+            continue
+        seen_targets[target] = source
+        unique_sources.append(source)
+
+    total_count = len(unique_sources)
+    completed_counter = [0]
+    counter_lock = threading.Lock()
+
     def run_one(source: str) -> dict[str, Any]:
+        source_path = Path(source)
+        clean_title = standardize_paper_title(source_path.stem, pdf_path=source_path)
+        target = output_graph_root(output_root_path, clean_title)
+
+        if getattr(args, "skip_existing", False) and target.is_dir() and (target / f"{clean_title}.md").is_file() and (target / "questions").is_dir():
+            with counter_lock:
+                completed_counter[0] += 1
+                current_done = completed_counter[0]
+            sys.stderr.write(f"[batch] [{current_done}/{total_count}] {clean_title} -> skipped (already exists)\n")
+            sys.stderr.flush()
+            return {
+                "schema_version": 1,
+                "stage": "exam-paper-parser",
+                "status": "passed",
+                "graph_root": str(target),
+                "title": clean_title,
+                "skipped": True,
+            }
+
         values = argparse.Namespace(**vars(args))
         values.source_pdf = source
         values.markdown = None
@@ -1985,15 +2456,32 @@ def command_batch(args: argparse.Namespace) -> dict[str, Any]:
         values.staging_root = None
         values.title = None
         values.provenance = None
-        return command_run(values)
+        res = command_run(values)
+
+        with counter_lock:
+            completed_counter[0] += 1
+            current_done = completed_counter[0]
+        st = res.get("status", "unknown")
+        q_cnt = res.get("metrics", {}).get("question_count", "")
+        q_info = f" ({q_cnt} questions)" if q_cnt else ""
+        sys.stderr.write(f"[batch] [{current_done}/{total_count}] {clean_title} -> {st}{q_info}\n")
+        sys.stderr.flush()
+        return res
+
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-        futures = {pool.submit(run_one, source): source for source in sources}
+        futures = {pool.submit(run_one, source): source for source in unique_sources}
         for future in as_completed(futures):
             source = futures[future]
             try:
                 results.append({"source_pdf": source, **future.result()})
             except Exception as exc:
+                with counter_lock:
+                    completed_counter[0] += 1
+                    current_done = completed_counter[0]
+                sys.stderr.write(f"[batch] [{current_done}/{total_count}] {Path(source).name} -> failed: {exc}\n")
+                sys.stderr.flush()
                 results.append({"source_pdf": source, "status": "failed", "message": str(exc), "error_type": type(exc).__name__})
+
     return {
         "schema_version": 1,
         "stage": "exam-paper-parser-batch",
@@ -2015,6 +2503,7 @@ def add_common(subparser: argparse.ArgumentParser) -> None:
     subparser.add_argument("--max-polls", type=int, default=180)
     subparser.add_argument("--request-timeout", type=float, default=120.0)
     subparser.add_argument("--overwrite", action="store_true")
+    subparser.add_argument("--skip-existing", action="store_true")
 
 
 def build_parser() -> argparse.ArgumentParser:

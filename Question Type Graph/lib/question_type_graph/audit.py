@@ -227,8 +227,12 @@ def valid_solution_note(
         )
         if expected_fragment_marker not in text:
             return False, "solution-fragment-provenance-drift"
-    if not re.search(r"(?m)^> \[!(?:faq|success)\]-\s+\S", text):
+    m_callout = re.search(r"(?m)^> \[!(?:faq|success)\]-\s+(\S.*)$", text)
+    if not m_callout:
         return False, "solution-callout-invalid"
+    callout_heading = m_callout.group(1).strip()
+    if callout_heading in ("答案与解析", "参考答案与解析", "参考答案", "AI生成解析"):
+        return False, "solution-callout-generic-placeholder"
     answer_field = re.search(
         r"(?m)^> > \[!success\]-?\s+\*\*【答案】\*\*\s+(\S.*?)\s*$",
         text,
@@ -254,7 +258,7 @@ def valid_solution_note(
         return False, "solution-explanation-callout-missing"
     lexical = re.sub(r"(?m)^>\s*>\s*", "", lexical)
     lexical = re.sub(r"(?m)^>\s*", "", lexical)
-    lexical = re.sub(r"\[!(?:faq|success|note|tip|warning|info)\]-|\*\*【.*?】\*\*|[-*_#]", "", lexical)
+    lexical = re.sub(r"\[!(?:faq|success|note|tip|warning|info)\]-?|\*\*【.*?】\*\*|[-*_#]", "", lexical)
     lexical = re.sub(r"本题未单列(?:分析|解析)[。.]?", "", lexical)
     lexical = re.sub(r"\s+", "", lexical)
     if len(lexical) < 8 or re.search(r"待.*生成|暂无解析|仅占位|placeholder", lexical, re.IGNORECASE):

@@ -54,6 +54,13 @@ def content_tokens(text: str) -> list[str]:
     spaces inside TeX text commands. No OCR digit repair or punctuation deletion.
     """
     _, text = parse_frontmatter(text)
+    def unlink_labels_outside_code(line: str) -> str:
+        parts = re.split(r"(`[^`\n]*`)", line)
+        return "".join(
+            part if index % 2 else LINK.sub(lambda match: match.group(1), part)
+            for index, part in enumerate(parts)
+        )
+
     lines = []
     verbatim = None
     quote_prefix = ""
@@ -77,12 +84,15 @@ def content_tokens(text: str) -> list[str]:
         # documented presentation-only removals, never arbitrary paragraphs.
         if re.fullmatch(r"#{4,6}\s+(?:人民教育出版社|[●•·\s]+)", line):
             continue
+        if re.fullmatch(r"[●•·\s]+", line) and any(mark in line for mark in "●•·"):
+            continue
         if quote_prefix and re.fullmatch(r"(?:#{4,6}\s+)?[●•·\s]+", line):
             continue
         if re.fullmatch(r"\s*(?:\d{1,3}\s*)?第[一二三四五六七八九十]+章\s+[^。！？!?；;：:\[\]()（）]{1,40}\s*", line):
             continue
         line = re.sub(r"^\[![^\]]+\][+-]?\s*", "", line)
         line = re.sub(r"^#{1,6}\s+", "", line)
+        line = unlink_labels_outside_code(line)
         lines.append(line)
         if line.startswith(("```", "~~~")):
             verbatim = line[:3]

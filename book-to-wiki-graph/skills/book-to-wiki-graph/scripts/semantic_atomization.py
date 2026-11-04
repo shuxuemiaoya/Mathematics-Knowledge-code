@@ -51,9 +51,9 @@ DEFAULT_ATOMIZATION = {
 }
 FORMAL_STANDALONE_KINDS = {"formal-definition", "theorem", "law"}
 FORBIDDEN_DECISION_FIELDS = {"body", "content", "markdown", "source_text", "rewritten_text"}
-EXAMPLE_RE = re.compile(r"^\s*(?:#{1,6}\s*)?【?例题?\s*(?:\d+|[一二三四五六七八九十]+)】?(?:\s|[.．、：:]|$)")
-EXERCISE_RE = re.compile(r"^\s*(?:#{1,6}\s*)?\d+[.．、]\s*\S+")
-EXERCISE_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s*)?【?(?:练习|习题|复习题)[^】]*】?(?:\s|[.．、：:]|$)")
+EXAMPLE_RE = re.compile(r"^\s*(?:#{1,6}\s*)?【?例题?\s*(?:\d+|[一二三四五六七八九十]+)】?(?:\s|[.．、：:]|$)", re.MULTILINE)
+EXERCISE_RE = re.compile(r"^\s*(?:#{1,6}\s*)?(?:\\\*|\*)?\s*\d+[.．、]\s*\S+", re.MULTILINE)
+EXERCISE_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s*)?【?(?:练习|习题|复习题)[^】]*】?(?:\s|[.．、：:]|$)", re.MULTILINE)
 ACTIVITY_MARKER_RE = re.compile(
     r"^\s*(?:#{1,6}\s*)?(?:\*\*|__)?"
     r"(?:观察|思考|尝试|操作|交流|探究|探索|讨论|做一做|议一议)"
@@ -70,7 +70,12 @@ SECTION_SCOPE_QUESTION_RE = re.compile(
     r"在.{0,36}(?:已经)?(?:学习|研究|接触)).{0,180}?(?:是否|能否|可否|有没有|也有|又有).{0,100}?[？?]",
     re.DOTALL,
 )
-SOLUTION_LANGUAGE_RE = re.compile(r"(?:解法[一二三四五六七八九十\d]+|^\s*(?:解|证明|分析)\s*[：:]|因此|所以|可得|叫作|称为|法则)", re.MULTILINE)
+SOLUTION_LANGUAGE_RE = re.compile(
+    r"(?:解法[一二三四五六七八九十\d]+|^\s*(?:解|证明|分析|作法)\s*[：:\d]|"
+    r"\\text\s*\{\s*(?:解|证明|分析|作法)?\s*[：:]\s*\}|"
+    r"作法|因此|所以|可得|由.+[可知得出]|叫作|称为|法则|即为|则有|故有)",
+    re.MULTILINE,
+)
 CONTINUATION_TITLE_RE = re.compile(
     r"(?:^|[\s·・、_-])(?:续(?:\s*\d+)?|continued|continuation|part\s*\d+)(?:$|[\s·・、_-])",
     re.IGNORECASE,

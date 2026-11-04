@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import importlib.util
+import argparse
 import json
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = (
@@ -21,6 +24,54 @@ SPEC.loader.exec_module(MODULE)
 
 
 class AssetLinkTests(unittest.TestCase):
+    def test_resume_batch_reuses_uploaded_job_without_uploading(self) -> None:
+        batch_id = "7b3e7d2f-bb05-4a72-ba34-a2ade8b62200"
+        with tempfile.TemporaryDirectory() as temp_name:
+            root = Path(temp_name)
+            source = root / "book.pdf"
+            source.write_bytes(b"frozen source")
+            target = root / "staging" / "book.raw.md"
+            part = MODULE.PdfPart(source, 1, 1, 1, 1, "frozen-part-id")
+
+            class ExistingBatchClient:
+                def __init__(self, settings):
+                    pass
+
+                def request_upload_urls(self, parts):
+                    raise AssertionError("resume must not request upload URLs")
+
+                def upload(self, url, part):
+                    raise AssertionError("resume must not upload the PDF")
+
+                def poll(self, actual_batch_id):
+                    if actual_batch_id != batch_id:
+                        raise AssertionError("wrong batch ID")
+                    return [{
+                        "data_id": part.data_id,
+                        "state": "done",
+                        "full_zip_url": "https://example.test/result.zip",
+                    }]
+
+                def download(self, url, zip_path):
+                    zip_path.parent.mkdir(parents=True, exist_ok=True)
+                    with zipfile.ZipFile(zip_path, "w") as archive:
+                        archive.writestr("full.md", "# Page\n")
+                        archive.writestr(
+                            "content_list.json",
+                            json.dumps([{"page_idx": 0}]),
+                        )
+
+            args = argparse.Namespace(overwrite=False, resume_batch_id=batch_id)
+            with patch.object(MODULE, "pdf_page_count", return_value=1), \
+                patch.object(MODULE, "prepare_parts", return_value=[part]), \
+                patch.object(MODULE, "load_settings", return_value=None), \
+                patch.object(MODULE, "MineruClient", ExistingBatchClient):
+                report = MODULE.convert(source, target, None, args)
+
+            self.assertEqual(target.read_text(encoding="utf-8"), "# Page\n")
+            self.assertEqual(report["mineru_batch_ids"], [batch_id])
+            self.assertEqual(report["status"], "completed")
+
     def test_rewrites_redundant_parent_prefix(self) -> None:
         markdown = "![](测试/images/figure.jpg)"
         self.assertEqual(

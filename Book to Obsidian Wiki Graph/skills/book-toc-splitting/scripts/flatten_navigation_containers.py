@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 
-NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\s+\S")
+NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\*?\s+\S")
 HEADING_RE = re.compile(r"^#{1,6}\s+")
 DISPLAY_DELIMITER_RE = re.compile(r"^\$\$\s*$")
 EXAMPLE_RE = re.compile(r"^例(?:题)?\s*\d+")

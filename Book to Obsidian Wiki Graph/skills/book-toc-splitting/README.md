@@ -29,6 +29,31 @@ section exercises, retains other headings by default, and creates a blocking
 content-review entry for every long generated knowledge node, including
 numbered H4-H6 subsections.
 
+For PDF-only reviews, build a hash-bound text layer cache once with
+`cache_original_pdf_text.py <profile> <staging>/pdf-page-text-cache.json`.
+Run `validate_pdf_toc_pages.py <toc-page-index> <pdf-page-text-cache>
+<staging>/pdf-toc-page-verification.json` and visually inspect only entries
+marked `visual_review_required` by rendering those original PDF pages. The
+text layer may omit headings or formula glyphs, so an unmatched title is a
+review queue item rather than proof of a wrong TOC page.
+
+After the numbered exercise proposal exists, run
+`verify_question_atoms_against_pdf.py <profile> <toc-page-index>
+<split-manifest> <question-atom-proposal> <formatted-markdown>
+<pdf-page-text-cache> <staging>/question-pdf-corroboration.json`.
+It searches each proposed question's source prose only within its owning TOC
+page span. Render and review the unmatched questions at their PDF pages before
+accepting the question atoms. A text match corroborates source content; it
+does not by itself approve a lesson's teaching boundaries.
+
+For each lesson, review the entire source-ordered Markdown range against the
+original PDF pages. Record every contiguous functional part in a JSON plan,
+including its line range, role, contextual title, and source-based reason.
+`write_lesson_review_record.py <formatted-markdown> <split-manifest> <plan>
+<output>` verifies the current PDF and Markdown hashes, rendered page images,
+and complete range coverage before writing a lesson review record. The plan is
+the reviewer's decision; the script does not infer or auto-approve boundaries.
+
 When the profile freezes a `same-book-content-and-style` reference, generate
 the reference range evidence immediately after this draft:
 
@@ -74,8 +99,9 @@ Review every numbered lesson and numbered in-lesson subsection as one ordered
 teaching sequence. Resolve every `draft_findings` item and adjust child ranges
 before marking the lesson flow passed. Then complete `node_architecture`:
 section organizers own only source-ordered links; knowledge-theme organizers
-own contiguous related scenario/knowledge atoms; each knowledge atom owns its
-worked examples; each `练习 N` owns only its inline-practice questions; and the
+own contiguous related scenario/knowledge atoms; each knowledge atom links its
+worked examples stored under `习题`; each `练习 N` and its inline-practice
+questions are stored under `习题`; and the
 section exercise aggregate owns only its own questions. The deterministic draft
 must split retained ranges at every functional heading or label, exposition or
 formal-definition cue, worked-example label, and practice heading. Validation
@@ -170,6 +196,13 @@ For textbooks, always use:
 - `knowledge` → `知识点`;
 - `concept` → `概念`;
 - `exercise` → `习题`.
+
+Use category `exercise` for every `worked-example`, printed inline `练习 N`
+organizer, and `practice-question`. Their paths mirror the lesson/topic owner
+folders below `习题`, while the knowledge tree retains the original source-order
+links. For an already published book, preview exact moves with
+`scripts/reclassify_textbook_exercises.py` before applying them; protect
+post-publication manual edits with the baseline final-audit snapshot.
 
 When evidenced by the source and enabled in the profile, also use:
 

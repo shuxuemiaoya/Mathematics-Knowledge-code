@@ -65,6 +65,19 @@ retained node/edge, or flattened retained group-containment relationship.
 6. Build canvas links from the profile's canvas link mode.
 7. Keep the manifest in staging for review.
 
+For textbooks, review meaningful relations among the visible teaching atoms
+against the original PDF. Each `canvas-plan.json` relation needs a PDF page and
+a short source quote under `source_evidence`. Section-order arrows are labelled
+`书序` and never count as semantic relations. If a v12-style reference is
+configured, the style comparator also checks that chapter maps retain a
+meaningful share of learning relations; layout similarity alone cannot pass.
+After the first graph draft, run `prepare_canvas_relation_review.py <profile>
+<split-manifest> <graph-manifest> <review-queue>` to find sections whose visible
+teaching atoms have no mathematical links. Its adjacent pairs are review cues,
+not proposed facts. Check the original PDF, record evidence in the Canvas plan,
+rebuild the graph, and rerun the queue and style comparison. Do not create a
+relation solely to satisfy a numeric target.
+
 For a same-book reference canvas, the reviewed manifest must preserve its
 domain/topic grouping and meaningful topology unless a source-backed
 deviation is recorded. A chapter-only grid is not an acceptable replacement.
@@ -82,6 +95,8 @@ Wikilinks, plain dead cards, or invalid topology in the reference.
 
 ## Compile
 
+For a non-textbook single graph, compile the manifest directly:
+
 ```powershell
 python scripts\build_canvas.py `
   "<staging>\graph-manifest.json" `
@@ -90,23 +105,70 @@ python scripts\build_canvas.py `
   --profile "<staging>\book-profile.json"
 ```
 
-The compiler must reject invalid fields, keys, colors, endpoints, links, or an existing output unless explicit overwrite is authorized.
+The compiler must reject invalid fields, keys, colors, endpoints, links, or an
+existing output unless explicit overwrite is authorized. The single graph is
+not the final Canvas presentation for a textbook.
 
-Then compare the compiled Canvas with the frozen same-series reference:
+For a Canvas-enabled textbook, build the three-level learning map from the
+reviewed split and semantic graph. The source PDF remains the content
+authority; a prior Canvas can supply visual style without supplying note text:
+
+```powershell
+python scripts\build_textbook_canvas_bundle.py `
+  "<staging>\book-profile.json" `
+  "<staging>\split-manifest.json" `
+  "<staging>\graph-manifest.json" `
+  "<book_root>\Canvas" --apply
+```
+
+Run without `--apply` first to preview counts. The bundle contains
+`Canvas/overview.canvas`, `Canvas/chapters/*.canvas`,
+`Canvas/sections/*.canvas` for knowledge sections with at least two teaching
+cards, `Canvas/canvas-index.json`, and one
+PNG per Canvas. Chapter maps display teaching nodes in section regions with
+click-through portals and exercise counts. Section maps expose note cards and
+exercise organizer portals; individual questions remain in Markdown. A chapter
+map must be planned at chapter scale, never cropped from the full-book layout.
+Reading, tool, summary-only, and exercise-only items stay as linked cards in
+the chapter map; do not generate single-card or empty section canvases for them.
+The builder refuses to overwrite an existing bundle. Run `--check` on the
+result, then generate the per-map review queue:
+
+```powershell
+python scripts\review_textbook_canvas_bundle.py prepare `
+  "<book_root>\Canvas\canvas-index.json" `
+  "<staging>\canvas-review-jobs.json"
+```
+
+Inspect every listed PNG, recording `logic`, `visual`, and a specific
+`review_note` in a JSON `decisions` array keyed by the exact relative Canvas
+`path`. Bind decisions to `index_sha256` from the jobs file. Finalize with
+`review_textbook_canvas_bundle.py finalize <index> <decisions> <report>`;
+unreviewed maps or failed decisions block Canvas-stage completion. Finish with
+`book-graph-audit --stage final --require-textbook-canvas-bundle`.
+
+When a style reference is configured, compare the corresponding zoom level.
+For a chapter reference such as the verified v12 map, pass a generated chapter
+map from `Canvas/chapters/`; never compare it with the book overview:
 
 ```powershell
 python scripts\compare_canvas_style.py `
   "<staging>\book-profile.json" `
-  "<book_root>\<book>.canvas" `
+  "<book_root>\Canvas\chapters\<matching-chapter>.canvas" `
   --output "<staging>\canvas-style-report.json"
 ```
 
-If the report is `style_review_required`, revise the semantic manifest and
-layout, rebuild, and rerun the comparison. Do not complete the Canvas stage by
-waiving or relabeling a blocking visual difference.
+If the report is `style_review_required`, revise the graph/layout, rebuild,
+and rerun the comparison. Inspect every generated PNG at overview, chapter,
+and section scale; a single style report is not a substitute for bundle review.
+Do not complete the stage by waiving a blocking visual difference.
 
 ## Handoff
 
 Return manifest, Canvas, and style-report paths plus node, group, edge, color,
 unresolved-link, and style metrics. A configured style reference requires
 `canvas-style-report.status: passed`; completion still requires the final audit.
+For a textbook Canvas-stage handoff, declare the overview as `file`, the
+reviewed semantic graph as `graph-manifest`, the index as
+`canvas-bundle-index`, and the passed review as `canvas-bundle-review`.
+Also declare the compared chapter map as `file` when a style report targets it.

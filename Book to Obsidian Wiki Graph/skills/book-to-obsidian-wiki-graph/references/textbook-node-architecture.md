@@ -14,8 +14,8 @@ ownership with the folder-index convention:
 1. every node that owns lower-level notes has a same-named folder;
 2. the owner's note is stored inside that folder with the same name;
 3. each leaf note is stored in its direct owner's folder;
-4. a cross-category child restarts under its category root while retaining its
-   chapter context.
+4. a cross-category example or practice child restarts under `习题` and mirrors
+   its chapter, lesson, and knowledge-topic context.
 
 For example, the reviewed `1.1 集合的概念` architecture is physically shaped
 like this (the exact theme names still come from semantic review):
@@ -31,12 +31,13 @@ like this (the exact theme names still come from semantic review):
 │   ├── 集合的表达方式.md
 │   ├── 情景导入 2.md
 │   ├── 列举法/
-│   │   ├── 列举法.md
-│   │   └── 例题 1.md
+│   │   └── 列举法.md
 │   ├── 描述法/
-│   │   ├── 描述法.md
-│   │   └── 例题 2.md
+│   │   └── 描述法.md
 │   └── 自然语言、列举法和描述法表示集合时各自的特点.md
+习题/第一章 集合与常用逻辑用语/1.1 集合的概念/
+├── 列举法/例题 1.md
+├── 描述法/例题 2.md
 └── 练习 1/
     ├── 练习 1.md
     ├── 课内练习 1.md
@@ -62,6 +63,11 @@ Create source atoms only for complete source-backed units:
 - `practice-question`: one inline-practice question;
 - `section-exercise-question`: one question belonging to the section exercise
   aggregate.
+
+Set category `exercise` for `worked-example`, `practice-question`, and the
+`practice` organizer. Preserve their logical parent links in the knowledge
+tree, but store their files in the mirrored `习题` directory. A knowledge atom
+that owns a cross-category worked example keeps its folder-index path.
 
 Do not create a source atom for a bare section lead-in or a synthesized
 summary. Do not split a complete knowledge process merely to increase node

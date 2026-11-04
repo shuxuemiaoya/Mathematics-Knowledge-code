@@ -1,52 +1,138 @@
-# Output contract
+# Exam Paper Parser Output Contract (输出契约)
 
-The graph root contains a completely flat layout without section subfolders and without canvas:
+试卷产物严格遵循 MathMap 主金库的题库标准拓扑与原子结构，无缝对接知识图谱体系。
+
+---
+
+## 1. 目录拓扑结构规范
+
+试卷目录采用标准的三层结构（试卷主笔记、`questions/`、`questions/answers/`），不按题型创建额外子文件夹，不生成 Canvas：
 
 ```text
-<paper>.md                    # Master paper note embedding all Q*.md under section headings
-images/                       # Extracted images (if any)
-Q00000001.md                 # Atomic question note embedding Q00000001A1.md
-Q00000001A1.md               # Standalone authoritative solution callout note
-Q00000002.md
-Q00000002A1.md
-...
+<试卷根目录>/
+  ├── <试卷名>.md                     # 试卷主笔记（大题分节嵌入题目卡片）
+  ├── images/                        # 试卷配图（如有）
+  └── questions/                     # 原子题目目录
+      ├── Q00090154.md               # 题目笔记
+      ├── Q00090155.md
+      └── answers/                   # 独立解析目录
+          ├── Q00090154A1.md         # 权威答案笔记
+          └── Q00090155A1.md
 ```
 
-Each question note has source identity, printed number, page/bbox when available,
-body digest, `重要程度: "重要"`, a source block, and exactly one answer embed.
+---
 
-Each answer note records whether its exact answer came from an explicit answer
-marker, an explicit publisher conclusion, or PDF-text recovery, and has exactly
-this callout hierarchy:
+## 2. Frontmatter 元数据属性规范
 
+### 2.1 试卷主笔记 (`<试卷名>.md`)
+必须包含 6 大核心元数据属性：
+```yaml
+---
+title: "2018-2019学年内蒙古包头昆都仑区包头市第九中学高一下学期期中数学试卷"
+type: "exam_paper"
+年份: "2018-2019"
+学校: "包头市第九中学"
+地区: "内蒙古包头"
+年级: "高一"
+学期: "下"
+考试种类: "期中"
+question_count: 22
+created_at: "2026-09-21"
+---
+```
+
+### 2.2 题目笔记 (`questions/Q*.md`)
+每道题目笔记必须注入 6 大核心属性及 `难度`（若源卷存在）：
+```yaml
+---
+question_id: "exam:93767e648c98:1:1"
+question_number: "1"
+context_key: "93767e648c98"
+question_source: "[[...]]"
+source_paper: "[[2018-2019学年内蒙古包头昆都仑区包头市第九中学高一下学期期中数学试卷]]"
+section: "一、选择题"
+年份: "2018-2019"
+学校: "包头市第九中学"
+地区: "内蒙古包头"
+年级: "高一"
+学期: "下"
+考试种类: "期中"
+难度: 5
+question_body_sha256: ...
+source_pdf_page: 1
+source_pdf_bbox: [65, 206, 501, 439]
+source_markdown_line: 7
+question_kind: "exam-question"
+answer_handling: "external"
+重要程度: "重要"
+answer_status: matched
+---
+```
+
+---
+
+## 3. 题目与答案解析正文规范
+
+### 3.1 题目正文 (`Q*.md`)
+- 保持原卷印刷题号（如 `1. 已知...`）；
+- 题干中**严禁残留**：
+  - 作答区提示语（`作答区`、`2B 铅笔涂卡` 等）；
+  - 扫描噪点行（`草稿纸`、`草稿区`）；
+  - 答案解析总标题行（`# ...【答案解析】`）；
+  - 难度标记（`## 难度 | ★★★★★`、`## 难度`、`【难度】`）。
+- 尾部嵌入独立答案：`![[Q00090154A1]]`。
+
+### 3.2 答案解析正文 (`questions/answers/Q*A1.md`)
+采用标准折叠 Callout 结构（【分析】按需渲染，无实质分析时严禁输出）：
 ```markdown
-> [!faq]- <paper>解析
+> [!faq]- <试卷名>解析
 >
-> > [!success]- **【答案】** <exact result or 详见解析>
+> > [!success]- **【答案】** <具体选项 / 具体填空值 / 详见解析>
 >
-> > [!note]- **【分析】**
+> > [!note]- **【分析】** （仅当原卷有真实分析段落时出现，严禁使用虚假占位符）
 > > ...
 >
 > > [!note]- **【解析】**
 > > ...
 ```
+无实质分析时的标准呈现（与《必刷题》规范一致）：
+```markdown
+> [!faq]- <试卷名>解析
+>
+> > [!success]- **【答案】** <具体选项 / 具体填空值 / 详见解析>
+>
+> > [!note]- **【解析】**
+> > ...
+```
 
-Choice questions require an exact A-F result. `详见解析` is allowed only for
-non-choice questions with a substantive publisher solution.
+---
 
-The analysis callout contains only the publisher's strategy overview. Preserve
-all `【小问 n 详解】` markers and their derivations in the explanation callout;
-never duplicate `【分析】` inside the analysis body.
+## 4. 答案提取与硬性质量门禁
 
-The final audit requires continuous global numbering, section-count agreement,
-one question and answer note per number, stable embeds, intact source digests,
-resolved local images, unchanged source hashes, no unexpected `.canvas` files,
-and no unsafe generated path characters.
+1. **选择题与填空题严禁“详见解析”**：
+   - 选择题必须提取到具体选项（`A`~`F` 或组合，如 `B`、`ACD`）；
+   - 填空题必须提取到具体的计算数值、表达式或序号推导（如 `6`、`\frac{2\sqrt{39}}{3}`、`①③`）；
+   - 严禁出现行内题号、Markdown 标题或 `【答案】` 重合引起的答案重复（如 `6 6`、`5 ## 15`）；
+   - 仅解答题允许为 `详见解析`。
+2. **难度等级映射规则**：
+   - `★★★★★` -> 5
+   - `★★★★` -> 4
+   - `★★★` -> 3
+   - `★★` -> 2
+   - `★` -> 1
+   - 默认/未注明 -> 3
+   - 中文语义：容易/基础 -> 1，较易 -> 2，中等 -> 3，较难 -> 4，困难/压轴 -> 5。
+   - 难度信息在 Frontmatter 中以 `难度: <1~5>` 记录，原文中彻底剥离。
+3. **解析零吞噬（Zero Explanation Swallowing）**：
+   - 凡原卷答案解析包含实质推导内容（公式、证明或说明文字），必须 100% 完整保留在 `【解析】` 中，严禁因正则剥离而降级为“本题未单列解析。”；
+   - 当 `【答案】` 后面紧跟长推导公式与结论时，仅剥除开头的 `【答案】` 标记，推导内容完整作为解析保留；
+   - 包含实质推导却输出“本题未单列解析”将被判定为致命缺陷，审计门禁直接触发 `swallowed-explanation` 硬拦截。
+4. **严禁虚假分析占位符 (Forbid Analysis Placeholder)**：
+   - 答案笔记中严禁出现“本题未单列分析。”或“本题解析推导如下：”等占位语；
+   - 无单列真实分析时，答案栏目仅包含【答案】与【解析】。
+5. **全卷无意外 Canvas**：
+   - 绝不允许生成 `.canvas` 文件。
+6. **审计门禁 (audit_manifest)**：
+   - 全卷题目数与答案数 100% 对应；
+   - 严禁任何虚假分析占位符与答案吞噬现象。
 
-## Deterministic Parser Contract
-
-- **Standalone & Tail Answer Section Recovery**: `extract_standalone_answers` extracts short fill-in answers (`1. \pi`), choice HTML tables (`<td>13</td><td>C</td>`), choice conclusions (`故选：D`), fill conclusions (`故答案为：-5`), and sequential solution blocks (`【分析】... 【解答】...`) when answer keys are placed at the top or bottom of the document.
-- **Preamble Guideline Filter**: Ignores preamble rating guidelines containing `评分标准`, `评阅`, `本解答列出`, `阅到底` to prevent misattributing rules to Q1/Q2.
-- **Sub-question & Section Isolation**: Differentiates sub-questions `(1)`, `(2)`, `(3)` in free-response solutions from top-level questions `(1)`, `(2)`, `(3)` in choice/fill sections by checking question stem keywords (`已知`, `若`, `设`, `在`, `某`, `___`) and choice options `(A)`, `(B)`.
-- **Numerical & Province Section Normalization**: Normalizes numerical range headers (`第12题至第15题`) and special province section titles (`【必做题】`, `【选做题】`, `【附加题】`) into canonical sections (`选择题`, `填空题`, `解答题`).
-- **Marker Splitting & Regex Safety**: Requires brackets `【` / `[` or colons `:` / `：` for section markers, preventing plain words (e.g. `目标函数得\n答案`) from breaking line parsing. Preserves LaTeX math symbols starting with `\` (`\triangle`, `\left`, `\vec`, `\alpha`, `\int`, `\lim`, `\frac`, `\log`, `\cos`, `\sin`, `\sqrt`) at the beginning of question lines.

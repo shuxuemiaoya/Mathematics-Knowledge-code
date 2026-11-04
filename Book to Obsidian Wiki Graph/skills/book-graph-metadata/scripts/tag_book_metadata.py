@@ -98,9 +98,9 @@ def write_json_atomic(path: Path, payload: Any, overwrite: bool = True) -> None:
 def format_frontmatter(metadata: dict[str, Any], body: str) -> str:
     """Serialize frontmatter dictionary and append body content."""
     import yaml
-    rendered = "---\n" + yaml.safe_dump(metadata, allow_unicode=True, sort_keys=False) + "---\n" + body
+    rendered = "---\n" + yaml.safe_dump(metadata, allow_unicode=True, sort_keys=False) + "---\n\n" + body.lstrip("\n")
     restored, restored_body = parse_frontmatter(rendered)
-    if restored != metadata or restored_body != body:
+    if restored != metadata or restored_body != "\n" + body.lstrip("\n"):
         raise ValueError("YAML round-trip changed metadata or body")
     return rendered
 
@@ -337,6 +337,7 @@ def process_book_metadata(
     override_grade: str | None = None,
     overwrite: bool = True,
     split_manifest_path: Path | None = None,
+    coverage_manifest_path: Path | None = None,
 ) -> dict[str, Any]:
     book_root = book_root.resolve()
     profile_path = profile_path.resolve()
@@ -362,7 +363,9 @@ def process_book_metadata(
         split_manifest, profile, book_root
     )
 
-    md_files, evidence = managed_notes(profile, profile_path)
+    md_files, evidence = managed_notes(
+        profile, profile_path, coverage_manifest_path=coverage_manifest_path
+    )
     guards.update(evidence)
     tagged_count = 0
     errors: list[str] = []
@@ -434,6 +437,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--override-source", help="Optional override for 来源 metadata field")
     parser.add_argument("--override-grade", help="Optional override for 年级 metadata field")
     parser.add_argument("--split-manifest", type=Path)
+    parser.add_argument("--coverage-manifest", type=Path)
     parser.add_argument("--no-overwrite", action="store_false", dest="overwrite")
     return parser.parse_args(argv)
 
@@ -449,6 +453,7 @@ def main(argv: list[str] | None = None) -> int:
             override_grade=args.override_grade,
             overwrite=args.overwrite,
             split_manifest_path=args.split_manifest,
+            coverage_manifest_path=args.coverage_manifest,
         )
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["status"] == "passed" else 1

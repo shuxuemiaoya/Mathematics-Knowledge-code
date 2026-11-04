@@ -289,7 +289,14 @@ def parse_answer_blocks(path: Path, adapter: dict[str, Any]) -> tuple[list[dict[
             raise ConfigurationError("Recovered answer body must start with its reviewed number")
         identity = (answer_context, number)
         if identity in recovered_keys:
-            raise ConfigurationError("Recovered answer duplicates a parsed context-number identity")
+            if item.get("replace_corrupted_ocr") is True:
+                answers = [
+                    existing
+                    for existing in answers
+                    if (str(existing.get("context")), str(existing.get("number"))) != identity
+                ]
+            else:
+                raise ConfigurationError("Recovered answer duplicates a parsed context-number identity")
         recovered_keys.add(identity)
         answers.append(
             {
@@ -577,7 +584,15 @@ def extract_choice_answer(body: str) -> str | None:
     if m_ans:
         return m_ans.group(1).upper()
 
-    # 2. Numbered option header on line (e.g. 1. D, 1. 【答案】 C)
+    # 2. Conclusive choice phrase (故选 C, 选 D, 故选: $A$, B项正确)
+    m_conc = re.search(
+        r"(?:故选|因此选|故选[：:]|选[：:]|选(?!项))\s*[:：]?\s*\$?([A-D]+)\$?(?:\b|[。\s\n$])|(?:故|则)?\s*\$?([A-D])\$?\s*项正确",
+        body,
+    )
+    if m_conc:
+        return (m_conc.group(1) or m_conc.group(2)).upper()
+
+    # 3. Numbered option header on line (e.g. 1. D, 1. 【答案】 C)
     lines = body.strip().splitlines()
     for l in lines[:3]:
         header = re.match(
@@ -586,14 +601,6 @@ def extract_choice_answer(body: str) -> str | None:
         )
         if header:
             return header.group(1).upper()
-
-    # 3. Conclusive choice phrase (故选 C, 选 D, 故选: $A$, B项正确)
-    m_conc = re.search(
-        r"(?:故选|因此选|故选[：:]|选[：:]|选(?!项))\s*[:：]?\s*\$?([A-D]+)\$?(?:\b|[。\s\n$])|(?:故|则)?\s*\$?([A-D])\$?\s*项正确",
-        body,
-    )
-    if m_conc:
-        return (m_conc.group(1) or m_conc.group(2)).upper()
 
     # 4. Trailing conclusion pattern
     conclusion_pattern = re.compile(
@@ -733,6 +740,12 @@ def format_answer_callout_with_metadata(
         source_body,
     )
     if analysis_match is not None:
+        pre_analysis = re.sub(
+            r"(?m)^\s*【(?:解析|详解|解答|解法)】\s*$",
+            "",
+            source_body[:analysis_match.start()],
+        ).strip()
+        pre_analysis = re.sub(r"^\s*【(?:正确答案|答案)】\s*", "", pre_analysis).strip()
         resolution_match = re.search(
             r"(?m)^\s*(?:#{1,6}\s*)?(?:【(?:解析|详解|解答|解法)】|(?:解析|详解|解答|解法)(?:\s|[：:]|▶|$))",
             source_body[analysis_match.end():],
@@ -752,6 +765,8 @@ def format_answer_callout_with_metadata(
                 raw_analysis = source_body[analysis_match.start():].strip()
                 analysis_text = re.sub(r"^\s*(?:#{1,6}\s*)?(?:【(?:分析|思路导航)】|(?:分析|思路导航)\s*[：:]?)\s*", "", raw_analysis).strip()
                 resolution_body = "本题未单列解析。"
+        if pre_analysis:
+            resolution_body = f"{pre_analysis}\n{resolution_body}".strip()
 
     # Check 故选: A / 选 C / 项正确 (authoritative conclusion wins over damaged header)
     if not answer_value:
@@ -778,9 +793,9 @@ def format_answer_callout_with_metadata(
                 resolution_body = resolution_body[m_head.end():].strip()
                 confidence = "HIGH"
 
-    # Check leading option header (e.g. 1. D, 7. AC, 7. ABD)
+    # Check leading option header (e.g. 1. D, 7. AC, 7. ABD, 【2】C)
     if not answer_value:
-        m_opt_head = re.search(r"^\s*(?:#{1,6}\s*)?(?:[1-9]\d?[.．、]\s*)?([A-D]{1,4})(?:\s*[【\n\s]|$)", source_body)
+        m_opt_head = re.search(r"^\s*(?:#{1,6}\s*)?(?:(?:【\d+】|[1-9]\d?[.．、])\s*)?([A-D]{1,4})(?:\s*[【\n\s]|$)", source_body)
         if m_opt_head:
             val = m_opt_head.group(1).strip()
             # Ensure it is not a Roman numeral or accidental word
@@ -796,9 +811,9 @@ def format_answer_callout_with_metadata(
             resolution_body = resolution_body[:m_ans_line.start()] + "\n" + resolution_body[m_ans_line.end():]
             confidence = "MEDIUM"
 
-    # Check leading number option header (e.g. 1. D or 2. AC or 3. B解法1：)
+    # Check leading number option header (e.g. 1. D or 2. AC or 3. B解法1： or 【22】BCD)
     if not answer_value:
-        m_lead = re.search(r"^\s*(?:#{1,6}\s*)?(?:(?:[1-9]\d?|例\s*\d+|变式(?:题)?\s*\d*)[.．、\s]*)?([A-D]{1,4})(?:\s*[【\n\s解法解析详解分析]|$)", resolution_body)
+        m_lead = re.search(r"^\s*(?:#{1,6}\s*)?(?:(?:【\d+】|[1-9]\d?|例\s*\d+|变式(?:题)?\s*\d*)[.．、\s]*)?([A-D]{1,4})(?:\s*[【\n\s解法解析详解分析]|$)", resolution_body)
         if m_lead:
             val = m_lead.group(1).strip().upper()
             if val and all(c in "ABCD" for c in val):
@@ -889,6 +904,20 @@ def format_answer_callout_with_metadata(
                     answer_value = prefix
                     resolution_body = resolution_body[marker.start():].strip()
                     confidence = "MEDIUM"
+            else:
+                first_line_match = re.match(r"^\s*【\d+】\s*(\S[^\n]*)\n+([\s\S]+)$", resolution_body)
+                if first_line_match:
+                    prefix = first_line_match.group(1).strip()
+                    rest = first_line_match.group(2).strip()
+                    if (
+                        prefix
+                        and len(prefix) <= 200
+                        and not re.search(r"^(?:解析|详解|证明)[：:]?", prefix)
+                        and prefix not in {"详见解析", "答案见解析", "证明见解析", "略"}
+                    ):
+                        answer_value = prefix
+                        resolution_body = rest
+                        confidence = "MEDIUM"
 
     if not answer_value and question_body:
         deduced_opt = match_option_from_stem_and_answer(question_body, resolution_body)
@@ -901,9 +930,32 @@ def format_answer_callout_with_metadata(
         confidence = "FALLBACK"
 
     answer_value = re.sub(r"\s+", " ", answer_value).strip()
+    answer_value = re.sub(r"^(?:\*\*)*【?(?:正确答案|答案)】?(?:\*\*)*\s*[：:]?\s*", "", answer_value).strip()
+    if not answer_value:
+        answer_value = "详见解析"
 
-    # Clean leading headers from resolution_body
+    # Clean leading headers and answer prefix from resolution_body
+    if answer_value != "详见解析":
+        marker = re.search(r"【(?:解析|详解|分析|思路导航|解答|解法|证法|证明)】|(?<!见)(?:解析|详解)\s*[：:]", resolution_body)
+        if marker:
+            prefix = re.sub(r"^【?\d+】?[\.、\s]*", "", resolution_body[:marker.start()]).strip()
+            prefix = re.sub(r"^(?:【答案】|答案\s*[：:])\s*", "", prefix).strip()
+            if prefix and len(prefix) <= 400 and not re.search(r"因为|所以|由题意|可得|解得|综上|当.*时", prefix):
+                leading_assets = [
+                    line.strip()
+                    for line in prefix.splitlines()
+                    if re.fullmatch(r"!\[[^]]*\]\([^)]+\)", line.strip())
+                ]
+                resolution_body = resolution_body[marker.start():].strip()
+                if leading_assets:
+                    resolution_body = "\n".join([*leading_assets, resolution_body]).strip()
     resolution_body = re.sub(r"^\s*【?\d+】?[\.、\s]*", "", resolution_body.strip())
+    if answer_value and re.match(r"^[A-F]{1,4}$", answer_value):
+        resolution_body = re.sub(
+            r"^\s*" + re.escape(answer_value) + r"\s*(?=(?:【?(?:解析|详解|分析|思路导航|解答|解法|证法|证明)】?|(?:解析|详解|解答)\s*[：:]|\n|$))",
+            "",
+            resolution_body,
+        ).strip()
     resolution_body = re.sub(r"^\s*【(?:解析|详解|解答|解法)】\s*", "", resolution_body).strip()
     resolution_body = re.sub(r"^\s*(?:解析|详解|解答)\s*[：:]\s*", "解析：", resolution_body)
 
@@ -940,6 +992,7 @@ def format_answer_callout_with_metadata(
         main_res = resolution_body.strip()
 
     # Clean ①② sub items in main resolution
+    main_res = re.sub(r"^解析[：:]\s*(?=(?:对于\s*)?[①②③④⑤⑥⑦⑧⑨⑩])", "", main_res)
     raw_sub_items = re.split(r"\n(?=(?:对于\s*)?[①②③④⑤⑥⑦⑧⑨⑩])|(?<=[；;。])\s*(?=(?:对于\s*)?[①②③④⑤⑥⑦⑧⑨⑩])", main_res)
     resolution_lines = []
     conclusion_line = None
@@ -954,7 +1007,7 @@ def format_answer_callout_with_metadata(
             conclusion_line = re.sub(r"故选\s*[：:]?\s*([A-F]+)\b", r"故选 **\1**", conclusion)
 
         if re.match(r"^(?:对于\s*)?[①②③④⑤⑥⑦⑧⑨⑩]", sub_str):
-            sub_str = re.sub(r"^(对于\s*[①②③④⑤⑥⑦⑧⑨⑩]|[①②③④⑤⑥⑦⑧⑨⑩])[\s：:]*", r"- **\1**：", sub_str)
+            sub_str = re.sub(r"^(对于\s*[①②③④⑤⑥⑦⑧⑨⑩]+|[①②③④⑤⑥⑦⑧⑨⑩]+)[\s：:，,]*", r"- **\1**：", sub_str)
             item_lines = sub_str.splitlines()
             resolution_lines.append(item_lines[0])
             for extra_line in item_lines[1:]:
@@ -970,9 +1023,9 @@ def format_answer_callout_with_metadata(
 
     # Build output
     callout_lines = [
-        f"> [!faq]- {callout_title}",
+        f"> [!success]- {callout_title}",
         ">",
-        f"> > [!success]- **【答案】** {answer_value}",
+        f"> > [!success] **【答案】** {answer_value}",
     ]
     if analysis_text and analysis_text.strip():
         callout_lines.extend([
@@ -1090,7 +1143,25 @@ def apply_matches(profile_path: Path, manifest_path: Path, overwrite: bool) -> d
 
         adapter_path = Path(manifest.get("adapter", profile["format"]["adapter"]))
         adapter_data = load_json(adapter_path) if adapter_path.is_file() else {}
-        callout_title = adapter_data.get("answers", {}).get("callout_title", "答案与解析")
+        callout_title = adapter_data.get("answers", {}).get("callout_title") or adapter_data.get("answers", {}).get("source_label")
+        if not callout_title or callout_title.strip() in ("答案与解析", "参考答案与解析", "参考答案"):
+            # Automatically deduce source name from graph_root parent or source PDF
+            graph_root = Path(profile.get("paths", {}).get("graph_root", ""))
+            parent_name = graph_root.parent.name if graph_root.parent else ""
+            cleaned = re.sub(r"^(?:高中|初中)?(?:数学)?", "", parent_name).strip()
+            if cleaned:
+                callout_title = cleaned
+            elif parent_name and parent_name not in ("", "题库", "课堂同步", "高中", "初中"):
+                callout_title = parent_name
+            else:
+                for src in profile.get("sources", []):
+                    stem = Path(src.get("path", "")).stem
+                    stem = re.sub(r"[-—_]?(?:答案|解析|答案解析|答案与解析)$", "", stem).strip()
+                    if stem:
+                        callout_title = stem
+                        break
+        if not callout_title:
+            callout_title = profile.get("title", "答案与解析")
         choice_answer_overrides = {
             (
                 str(item["context"]),
@@ -1136,6 +1207,8 @@ def apply_matches(profile_path: Path, manifest_path: Path, overwrite: bool) -> d
             text = GENERATED_ANSWER_EMBED_RE.sub("", text).rstrip() + "\n"
             status = "matched" if q_matches else "unmatched"
             text = re.sub(r"(?m)^answer_status:\s*\S+", f"answer_status: {status}", text, count=1)
+            q_body_match = QUESTION_BODY_RE.search(text)
+            question_body = q_body_match.group(1) if q_body_match else ""
             q_basename = note.stem
 
             answers_dir = note.parent / "answers"
@@ -1184,6 +1257,7 @@ def apply_matches(profile_path: Path, manifest_path: Path, overwrite: bool) -> d
                     callout_title=callout_title,
                     reviewed_choice_answer=reviewed_choice_answer,
                     reviewed_short_answer=reviewed_short_answer,
+                    question_body=question_body,
                 )
                 answer_text = "\n".join(
                     [

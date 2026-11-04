@@ -1,5 +1,26 @@
 # Canvas Manifest And Logic Grammar
 
+## Textbook three-level bundle
+
+For `mathematics-textbook`, the single graph manifest is semantic input, not
+the final visible Canvas layout. `build_textbook_canvas_bundle.py` compiles it
+with the reviewed split into a `Canvas/` bundle:
+
+- `overview.canvas` contains only the book hub and chapter or standalone
+  method-unit portals;
+- `chapters/*.canvas` contains section regions, teaching cards, drill-down
+  portals, and counts of collapsed exercise questions;
+- `sections/*.canvas` contains the teaching cards and one linked entry for
+  each top-level exercise organizer. Individual exercise questions remain in
+  Markdown and do not become Canvas cards.
+
+Every Canvas has a PNG preview. `canvas-index.json` binds all three levels,
+file and preview digests, source identity, and chapter/section ownership.
+The builder refuses to overwrite an existing bundle. Final audit uses
+`--require-textbook-canvas-bundle`; checking a single `.canvas` cannot
+certify the textbook layout. Inspect every preview for collisions, misleading
+or reversed routes, and excessive density before completing the Canvas stage.
+
 ## Contents
 
 1. Manifest schema
@@ -128,10 +149,19 @@ Use named edges sparingly for genuine mathematical relationships supported by th
 - parameter effect;
 - application.
 
+For a textbook, each reviewed semantic relation in `canvas-plan.json` records
+`source_evidence.pdf_page` and `source_evidence.source_quote` from the original
+PDF. Prefer relations between the teaching atoms that appear in chapter and
+section maps. A relation only between section organizers cannot replace the
+mathematical connections among visible knowledge cards. `书序` is navigation,
+never evidence of a mathematical dependency; a v12-style comparison blocks a
+bundle that substitutes `书序` for reviewed learning relations.
+
 Default mathematics-textbook edge colors:
 
 | Color | Relation |
 | --- | --- |
+| `3` | labelled source-order / learning navigation |
 | `2` | reasoning/inference |
 | `4` | inspiration/method transfer |
 | `5` | calculation |

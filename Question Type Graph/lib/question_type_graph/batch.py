@@ -148,7 +148,7 @@ def process_single_source(
             raw_target = raw_dir / "questions.raw.md"
             if not raw_target.exists() or overwrite:
                 raw_target.write_text(source_file.read_text(encoding="utf-8-sig"), encoding="utf-8")
-        build_archetype_adapter(profile_path, archetype=archetype, output_path=adapter_path, overwrite=overwrite)
+            build_archetype_adapter(profile_path, archetype=archetype, output_path=adapter_path, overwrite=overwrite)
 
     # 3. Pipeline Execution Loop with controlled resume
     args = argparse.Namespace(

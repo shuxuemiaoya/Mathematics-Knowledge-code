@@ -188,6 +188,11 @@ def create_profile(
         },
         "canvas": {
             "enabled": True,
+            "layout_mode": (
+                "three-level-constellation"
+                if "textbook" in book_kind.casefold()
+                else "single-graph"
+            ),
             "node_colors": {
                 "super_core": "1",
                 "knowledge_or_concept": "2",
@@ -198,6 +203,7 @@ def create_profile(
                 "tool": "#c800ff",
             },
             "edge_colors": {
+                "source_order": "3",
                 "reasoning": "2",
                 "method_transfer": "4",
                 "calculation": "5",
@@ -418,6 +424,12 @@ def profile_errors(profile: Any) -> list[str]:
     if not isinstance(canvas, dict):
         errors.append("canvas must be an object")
     else:
+        if (
+            "textbook" in str(profile.get("book", {}).get("kind", "")).casefold()
+            and canvas.get("enabled", False)
+            and canvas.get("layout_mode") not in (None, "three-level-constellation")
+        ):
+            errors.append("Canvas-enabled textbook requires three-level-constellation")
         style_reference = canvas.get("style_reference")
         if style_reference is not None:
             if not isinstance(style_reference, dict):

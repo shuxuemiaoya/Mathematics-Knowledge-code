@@ -846,7 +846,7 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
         raise ConfigurationError(
             "content.reviewed_semantic_line_exclusions must be a list"
         )
-    exclusion_keys: set[tuple[str, int]] = set()
+    exclusion_keys: set[tuple[str, int, int]] = set()
     for index, item in enumerate(semantic_exclusions):
         if not isinstance(item, dict):
             raise ConfigurationError(
@@ -857,14 +857,16 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
         reason = str(item.get("reason", "")).strip()
         try:
             raw_line = int(item.get("raw_line"))
+            raw_column = int(item.get("raw_column", 0))
         except (TypeError, ValueError) as exc:
             raise ConfigurationError(
                 f"content.reviewed_semantic_line_exclusions[{index}].raw_line must be positive"
             ) from exc
-        identity = (context, raw_line)
+        identity = (context, raw_line, raw_column)
         if (
             not context
             or raw_line < 1
+            or raw_column < 0
             or not source_page
             or not reason
             or identity in exclusion_keys

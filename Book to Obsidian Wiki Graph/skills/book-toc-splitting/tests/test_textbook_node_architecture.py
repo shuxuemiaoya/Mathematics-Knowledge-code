@@ -79,15 +79,15 @@ class TextbookNodeArchitectureTests(unittest.TestCase):
             node("scenario", "情景导入 2", "theme", "knowledge", 2, 5, "scenario"),
             node("knowledge", "列举法", "theme", "knowledge", 6, 50, "knowledge"),
             node(
-                "example", "例题 1", "knowledge", "knowledge", 20, 30,
+                "example", "例题 1", "knowledge", "exercise", 20, 30,
                 "worked-example",
             ),
             node(
-                "practice", "练习 1", "section", "knowledge", 51, 60,
+                "practice", "练习 1", "section", "exercise", 51, 60,
                 "organizer", organizer_type="practice",
             ),
             node(
-                "practice-q", "课内练习 1", "practice", "knowledge", 52, 59,
+                "practice-q", "课内练习 1", "practice", "exercise", 52, 59,
                 "practice-question",
             ),
             node(
@@ -125,6 +125,24 @@ class TextbookNodeArchitectureTests(unittest.TestCase):
         self.assertEqual(report["status"], "passed")
         self.assertEqual(report["atom_count"], 5)
 
+    def test_accepts_practice_inside_numbered_knowledge_theme(self) -> None:
+        theme = next(item for item in self.nodes if item["key"] == "theme")
+        practice = next(item for item in self.nodes if item["key"] == "practice")
+        theme["end_line"] = 60
+        practice["parent_key"] = "theme"
+        MODULE.apply_hierarchical_filenames(self.manifest)
+
+        report = MODULE.validate_manifest(self.manifest, self.profile)
+        self.assertEqual(report["status"], "passed")
+        self.assertIn("集合的表达方式", practice["filename"])
+
+    def test_rejects_example_or_practice_in_knowledge_category(self) -> None:
+        example = next(item for item in self.nodes if item["key"] == "example")
+        example["category"] = "knowledge"
+        MODULE.apply_hierarchical_filenames(self.manifest)
+        with self.assertRaisesRegex(MODULE.ArchitectureError, "category exercise"):
+            MODULE.validate_manifest(self.manifest, self.profile)
+
     def test_physical_paths_mirror_reviewed_ownership(self) -> None:
         filenames = {item["key"]: item["filename"] for item in self.nodes}
         section = "第一章/1.1 集合的概念"
@@ -151,7 +169,7 @@ class TextbookNodeArchitectureTests(unittest.TestCase):
         )
         self.assertEqual(
             filenames["section-q"],
-            "第一章/习题1.1 集合的概念/习题1.1 第1题.md",
+            f"{section}/习题1.1 集合的概念/习题1.1 第1题.md",
         )
 
     def test_rejects_flat_filename_after_hierarchy_review(self) -> None:

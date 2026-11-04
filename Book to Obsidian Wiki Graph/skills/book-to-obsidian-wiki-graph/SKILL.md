@@ -57,10 +57,12 @@ refinement does not authorize whole-tree replacement.
 1. Invoke `book-graph-intake` to freeze source identity and create `book-profile.json`.
    If the user names an approved corpus, freeze its path, digest, and scope in
    the profile before any conversion work.
-   If a same-book reference is supplied only after splitting, do not append it
-   to a completed run and continue downstream. Rebind intake identity, invalidate
-   the old split and every dependent artifact, then resume from the deterministic
-   split draft so reference semantic review still precedes lesson flow.
+   If a same-book **content** reference is supplied only after splitting, do
+   not append it to a completed run and continue downstream. Rebind intake
+   identity, invalidate the old split and every dependent artifact, then resume
+   from the deterministic split draft so semantic review precedes lesson flow.
+   A Canvas supplied strictly for visual style binds to
+   `canvas.style_reference` and never changes the PDF-based content review.
    For directory or series builds with Canvas enabled, discover the nearest
    completed same-publisher, same-series sibling Canvas before creating each
    profile and freeze it as `canvas.style_reference`. Prefer an explicitly
@@ -89,8 +91,25 @@ refinement does not authorize whole-tree replacement.
    comparator, revise and rebuild until `canvas-style-report.status: passed`,
    then provide that report to runtime completion. Canonical Markdown links
    and valid topology override defects inherited from a legacy reference.
+   Review semantic relations among visible teaching atoms against the original
+   PDF and record page/quote evidence in `canvas-plan.json`. `书序` navigation
+   does not satisfy the v12-style mathematical-relation gate. Use
+   `prepare_canvas_relation_review.py` after the first graph draft to locate
+   sections needing PDF review, then rebuild the graph from reviewed relations.
+   Its adjacent-pair list is only a review cue, never automatic evidence.
+   For a textbook, use `build_textbook_canvas_bundle.py` to compile
+   `Canvas/overview.canvas`, `Canvas/chapters/*.canvas`, and
+   `Canvas/sections/*.canvas` from the reviewed split and semantic graph.
+   Review each generated PNG and require a complete, identity-bound
+   `Canvas/canvas-index.json` and a passed report from
+   `review_textbook_canvas_bundle.py`. Never treat a cropped whole-book graph as a
+   chapter knowledge map. A configured visual reference is a layout reference
+   only; the original PDF remains the authority for note content.
 10. Invoke `book-graph-metadata` to derive, inject, and validate Frontmatter metadata properties for all notes in the vault, producing `metadata-report.json`.
-11. Invoke `book-graph-audit --stage final` for the final gate.
+11. Invoke `book-graph-audit --stage final --require-textbook-canvas-bundle`
+    for a Canvas-enabled textbook. The bundle index, all chapter/section maps,
+    previews, review decisions, and resolving links must pass; the Canvas stage cannot complete
+    with only one `.canvas` and a graph manifest.
     A configured reference also requires a passed, profile-bound
     `reference-parity-report`; the runtime must not complete without it.
 
@@ -106,6 +125,9 @@ Never invoke `mathos-pdf-to-md`, `mathos-formatting`, or `mathos-segmentation`.
 - Always use `知识点`, `概念`, and `习题` for textbooks. Add only
   source-supported profile roles among `趣味阅读`, `数学历史`, `思维或方法`, and
   `工具`; never create an empty auxiliary directory.
+- Put every worked example and printed inline `练习` organizer with its
+  questions in `习题`. Mirror the lesson and topic folders there. Keep each
+  ownership link at its original source position in the knowledge tree.
 - Record LLM-selected categories in the profile before splitting other books.
 - Retain a link in the parent at every moved child block's original position.
 - Render every organizer-to-child ownership link as an embedded Markdown note
@@ -140,9 +162,10 @@ Never invoke `mathos-pdf-to-md`, `mathos-formatting`, or `mathos-segmentation`.
   require complete source-ordered lesson-flow and node-architecture review.
   A section is an organizer, not a summary page: its body is its source heading
   plus ordered links. Move source-backed introductions to `scenario` atoms,
-  complete explanations to `knowledge` atoms, and each worked example under
-  the knowledge atom it demonstrates. Put inline questions under their
-  printed `练习 N` organizer and keep `习题X.Y` as a separate section-exercise
+  complete explanations to `knowledge` atoms, and link each worked example
+  from the knowledge atom it demonstrates while storing the example in `习题`.
+  Put inline questions under their printed `练习 N` organizer in `习题`, and
+  keep `习题X.Y` as a separate section-exercise
   organizer. Reject direct section-to-example links and practice-to-section-
   exercise links.
 - Group contiguous, semantically related scenario/knowledge atoms under a
@@ -155,7 +178,8 @@ Never invoke `mathos-pdf-to-md`, `mathos-formatting`, or `mathos-segmentation`.
   section-exercise, or knowledge atom that owns examples is a same-named
   folder-index note; its direct leaves live inside that folder. Keep category
   roots as the top-level partition and keep embedded note links authoritative
-  for source order. Require `node_architecture.physical_hierarchy: passed`.
+  for source order. Cross-category examples and practice mirror the owner
+  folder path under `习题`. Require `node_architecture.physical_hierarchy: passed`.
 - Split every printed `习题X.Y` and `复习参考题X` into one atom per complete
   top-level numbered question. Preserve printed `复习巩固`、`综合运用`、`拓广探索`
   labels in the exercise organizer and require question numbers to form the

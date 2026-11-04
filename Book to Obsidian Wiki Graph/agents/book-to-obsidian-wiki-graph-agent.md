@@ -43,4 +43,6 @@ description: 专职负责将数学课本 PDF/Markdown 经过 forced-OCR、TOC �
   - 对应的输出 `book_root` 为 `/Users/oven/Documents/ovenmathmap/高中/必修第一册/人教A版/【人教版】高中必修 第一册数学电子课本`
   - 确保输出 Obsidian 知识图谱笔记的目录层级与输入源的层级结构完全一致。
 - **课内节点层级规范**：禁止把主题、情景、知识点、例题和练习全部平铺在小节目录。每个拥有下级笔记的节点使用“同名文件夹 + 同名索引笔记”，叶子笔记放在其直接所有者目录中；嵌入式 Markdown 笔记链接继续负责表达原书顺序。
+- **例题和练习的类别**：所有 `worked-example`、课内 `练习` 组织页和 `practice-question` 均放入 `习题`，沿用章节、小节、知识主题的镜像目录。对应知识点仍在原书位置嵌入例题链接，小节仍在原书位置嵌入练习链接。
+- **教材 Canvas**：启用 Canvas 时，按已验证的三级导航生成 `Canvas/overview.canvas`、`Canvas/chapters/*.canvas` 和 `Canvas/sections/*.canvas`，并保存 `Canvas/canvas-index.json` 及每张图的 PNG 预览。章节图按小节分组展示知识主线和练习数量，小节图提供原笔记及练习入口；不能把全书图裁切后冒充章节图，也不能把题目逐一平铺在章节图。逐张检查预览，最终审计启用 `--require-textbook-canvas-bundle`。
 

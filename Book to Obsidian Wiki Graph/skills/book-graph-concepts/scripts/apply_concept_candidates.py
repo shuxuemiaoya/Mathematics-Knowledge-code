@@ -155,6 +155,18 @@ def validate_candidate(
         previous_end = end
 
     definition = "\n\n".join(piece for piece in pieces if piece)
+    excerpt = candidate.get("definition_excerpt")
+    if excerpt is not None:
+        if len(ranges) != 1 or not isinstance(excerpt, str) or not excerpt.strip():
+            raise ValueError(
+                f"{candidate['name']}: definition_excerpt needs one nonempty source range"
+            )
+        excerpt = excerpt.strip()
+        if definition.count(excerpt) != 1 or anchor not in excerpt:
+            raise ValueError(
+                f"{candidate['name']}: definition_excerpt must exactly match the reviewed source and contain the anchor"
+            )
+        definition = excerpt
     anchor = candidate["anchor_text"]
     link_text = candidate.get("link_text", candidate["name"])
     if anchor_segments != 1:

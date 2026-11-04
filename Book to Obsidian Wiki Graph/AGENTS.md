@@ -54,7 +54,8 @@ Do not insert `mathos-pdf-to-md`, `mathos-formatting`, or `mathos-segmentation`.
 - `concept-manifest.json`
 - audit reports
 - `pipeline-state.json`, optional `review-queue.json`, `note-workplan.json`, and `note-results.json`
-- optional `graph-manifest.json`, `.canvas`, and `canvas-style-report.json`
+- optional `graph-manifest.json`, `Canvas/canvas-index.json`, the indexed
+  Canvas/PNG bundle, `canvas-review-report.json`, and `canvas-style-report.json`
 - `metadata-report.json`
 
 Every machine-readable handoff carries the same absolute profile path and frozen source digest. Markdown-derived stages also carry their immediate input digest.
@@ -88,8 +89,9 @@ from another book or an older run.
   lesson-flow finding and the complete textbook node architecture. A section
   organizer owns only ordered links. Route source-backed situation
   introductions and complete exposition to `scenario` and `knowledge` atoms;
-  nest each worked example under its corresponding knowledge atom; route each
-  printed `练习 N` to a practice organizer; and keep the section exercise
+  link each worked example from its corresponding knowledge atom while storing
+  it under `习题`; route each printed `练习 N` and its questions under `习题`;
+  and keep the section exercise
   aggregate separate. Treat every functional boundary as a hard boundary.
 - Reject a section organizer with teaching prose, a direct example/question
   link, or an oversized retained teaching block. Require the same passed
@@ -105,6 +107,12 @@ For textbooks, always enable:
 - `knowledge` → `知识点`;
 - `concept` → `概念`;
 - `exercise` → `习题`.
+
+For textbooks, every `worked-example`, `practice` organizer, and
+`practice-question` uses category `exercise`. Keep its source-order ownership
+link in the knowledge note or section organizer, and mirror its lesson/topic
+folders beneath `习题`. Do not store example or inline-practice Markdown in
+`知识点`.
 
 Enable `reading` → `趣味阅读`, `history` → `数学历史`, `method` →
 `思维或方法`, or `tool` → `工具` only when supported by the printed TOC/source
@@ -147,6 +155,23 @@ For non-textbooks, inspect the book and let the LLM propose useful categories. R
 - Route low-confidence or ambiguous decisions to a blocking review queue.
 - Parallelize only independent notes from a frozen workplan with one owner per note and output path.
 - Require the final applicable audit to pass before completion.
+- For a Canvas-enabled textbook, use the reviewed split and semantic graph to
+  compile a three-level bundle under `Canvas/`: `overview.canvas`, one
+  `chapters/*.canvas` per chapter or standalone TOC method unit, and one
+  `sections/*.canvas` per substantive knowledge section with at least two
+  visible teaching cards. Reading, tool, summary-only, and exercise-only items
+  remain linked cards in the chapter map; they do not get empty or single-card
+  section maps. Each Canvas has a PNG preview and an
+  entry in `Canvas/canvas-index.json`. Chapter maps show teaching nodes,
+  grouped by section, with section portals and exercise counts; section maps
+  show the teaching nodes and one practice portal per exercise organizer.
+  Individual exercise questions stay in Markdown. Do not substitute a crop
+  of the whole-book graph for the chapter map. Require final audit with
+  `--require-textbook-canvas-bundle` and a passed, index-bound review of every
+  PNG before completing the Canvas stage. Review learning relations between
+  visible teaching atoms against the original PDF, retaining page and quote
+  evidence. `书序` means navigation and cannot be counted as a mathematical
+  relation or used to pass v12-style parity.
 - Before a Canvas-enabled series build, freeze an explicitly named or
   deterministically discovered same-series sibling Canvas in the profile.
   When configured, require the identity-bound style report to pass; iterate
@@ -155,10 +180,11 @@ For non-textbooks, inspect the book and let the LLM propose useful categories. R
   groups and placement as the first canvas plan, rebase only resolving current
   notes, then add current-only source-supported nodes. Do not replace the
   reference layout with a chapter-only grid.
-- If a same-book reference is introduced after splitting, invalidate the old
-  split, lesson flow, notes, concepts, formatting, and canvas. Rebind intake and
-  rerun from the deterministic split draft; never treat final parity or canvas
-  comparison as retroactive approval of the old decomposition.
+- If a same-book **content** reference is introduced after splitting, invalidate
+  the old split, lesson flow, notes, concepts, formatting, and canvas. Rebind
+  intake and rerun from the deterministic split draft; never treat final parity
+  or canvas comparison as retroactive approval of the old decomposition. A
+  Canvas used only for visual style does not change source content identity.
 
 ## Global Discovery
 

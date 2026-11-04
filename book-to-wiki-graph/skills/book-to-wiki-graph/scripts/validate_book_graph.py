@@ -55,7 +55,7 @@ SCOPED_INTRO_ROLES = {
     "book-introduction", "chapter-introduction", "section-introduction",
 }
 EXERCISE_ORGANIZER_RE = re.compile(
-    r"^(?:(?:练习|习题|复习题|复习参考题|基础巩固|复习巩固|综合运用|拓广探索|章末检测|测试|检测|作业)(?:\s|$|[\d一二三四五六七八九十（(])|(?:exercise|practice|review\s+questions?)\b)",
+    r"^(?:.*?\s)?(?:(?:练习|习题|复习题|复习参考题|基础巩固|复习巩固|综合运用|拓广探索|章末检测|测试|检测|作业)(?:\s|$|[\d一二三四五六七八九十（(])|(?:exercise|practice|review\s+questions?)\b)",
     re.IGNORECASE,
 )
 

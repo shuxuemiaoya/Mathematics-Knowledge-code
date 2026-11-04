@@ -729,7 +729,7 @@ class TestEdgeCases(unittest.TestCase):
 
         self.assertEqual(extract_choice_answer(body), "D")
         rendered = format_answer_callout(body, callout_title="全练一本通解析")
-        self.assertIn("> > [!success]- **【答案】** D", rendered)
+        self.assertIn("> > [!success] **【答案】** D", rendered)
         self.assertNotIn("> > [!note]- **【分析】**", rendered)
         self.assertIn("> > [!note]- **【解析】**", rendered)
 
@@ -740,8 +740,8 @@ class TestEdgeCases(unittest.TestCase):
             callout_title="例题解析",
         )
 
-        self.assertIn("> [!faq]- 例题解析", rendered)
-        self.assertIn("> > [!success]- **【答案】** 详见解析", rendered)
+        self.assertIn("> [!success]- 例题解析", rendered)
+        self.assertIn("> > [!success] **【答案】** 详见解析", rendered)
         self.assertIn("> > [!note]- **【分析】**", rendered)
         self.assertIn("> > 考察奇函数在对称区间上的性质。", rendered)
         self.assertIn("> > [!note]- **【解析】**", rendered)
@@ -2227,7 +2227,7 @@ class TestEdgeCases(unittest.TestCase):
     def test_missing_analysis_or_summary_is_completely_omitted_without_placeholders(self) -> None:
         body = "【正确答案】D\n\n【解析】由集合元素互异性知选项 D 正确。"
         rendered = format_answer_callout(body)
-        self.assertIn("> > [!success]- **【答案】** D", rendered)
+        self.assertIn("> > [!success] **【答案】** D", rendered)
         self.assertIn("> > [!note]- **【解析】**", rendered)
         self.assertNotIn("【分析】", rendered)
         self.assertNotIn("【总结】", rendered)

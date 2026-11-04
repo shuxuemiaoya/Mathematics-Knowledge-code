@@ -41,7 +41,7 @@ EXTERNAL_RE = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 INVALID_FILENAME_RE = re.compile(r'[<>:"/\\|?*]')
 CONTENT_HEADING_RE = re.compile(r"^(#{4,6})\s+(.+?)\s*$")
 ANY_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
-NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\s+\S")
+NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\*?\s+\S")
 SECTION_EXERCISE_RE = re.compile(r"^习题\s*\d+(?:\.\d+)+(?:\s|$)")
 TEXTBOOK_CORE_ROLES = {"knowledge", "concept", "exercise"}
 TEXTBOOK_AUXILIARY_ROLES = {"reading", "history", "method", "tool"}
@@ -220,6 +220,10 @@ def load_nodes(
             node.start_line == parent.start_line
             and node.end_line == parent.end_line
             and parent.category != "root"
+            and not (
+                parent.node_type == "knowledge"
+                and node.node_type == "worked-example"
+            )
         ):
             raise SplitError(f"Split node {node.key!r} duplicates its parent range")
         children[parent.key].append(node)

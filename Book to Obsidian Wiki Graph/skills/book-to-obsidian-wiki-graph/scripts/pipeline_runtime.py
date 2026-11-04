@@ -50,6 +50,8 @@ PASS_STATUS_KINDS = {
     "audit-report",
     "reference-parity-report",
     "canvas-style-report",
+    "canvas-bundle-index",
+    "canvas-bundle-review",
     "metadata-report",
 }
 STAGE_AUDIT_NAMES = {
@@ -303,6 +305,30 @@ ARTIFACT_FIELDS: dict[str, dict[str, type | tuple[type, ...]]] = {
         "metrics": dict,
         "blocking_differences": list,
     },
+    "canvas-bundle-index": {
+        "schema_version": int,
+        "stage": str,
+        "status": str,
+        "profile": str,
+        "source_sha256": str,
+        "layout.mode": str,
+        "atlas": dict,
+        "chapter_maps": list,
+        "section_maps": list,
+    },
+    "canvas-bundle-review": {
+        "schema_version": int,
+        "stage": str,
+        "status": str,
+        "profile": str,
+        "source_sha256": str,
+        "index.path": str,
+        "index.sha256": str,
+        "decisions.path": str,
+        "decisions.sha256": str,
+        "reviewed_maps": int,
+        "blocking_differences": list,
+    },
     "metadata-report": {
         "schema_version": int,
         "stage": str,
@@ -362,6 +388,8 @@ PROFILE_BOUND_KINDS = {
     "audit-report",
     "reference-parity-report",
     "canvas-style-report",
+    "canvas-bundle-index",
+    "canvas-bundle-review",
     "metadata-report",
     "review-queue",
     "note-workplan",
@@ -670,6 +698,43 @@ def artifact_errors(
             errors.append(
                 "canvas-style-report: passed status requires no blocking differences"
             )
+        metrics = payload.get("metrics", {})
+        reference_metrics = metrics.get("reference", {}) if isinstance(metrics, dict) else {}
+        candidate_metrics = metrics.get("candidate", {}) if isinstance(metrics, dict) else {}
+        reference_semantic = reference_metrics.get("semantic_edge_ratio") if isinstance(reference_metrics, dict) else None
+        candidate_semantic = candidate_metrics.get("semantic_edge_ratio") if isinstance(candidate_metrics, dict) else None
+        if (not isinstance(reference_semantic, (int, float)) or
+                not isinstance(candidate_semantic, (int, float))):
+            errors.append("canvas-style-report: semantic edge metrics are required")
+        elif (reference_semantic >= 0.40 and
+              candidate_semantic < max(0.25, reference_semantic * 0.45)):
+            errors.append("canvas-style-report: source-order edges cannot replace learning relations")
+    if kind == "canvas-bundle-index":
+        if payload.get("stage") != "textbook-canvas-bundle":
+            errors.append("canvas-bundle-index: unexpected stage")
+        if payload.get("status") != "passed":
+            errors.append("canvas-bundle-index: status must be passed")
+        layout = payload.get("layout", {})
+        if layout.get("mode") != "three-level-constellation" or layout.get("zoom_levels") != [
+            "book-chapters", "chapter-core", "section-detail"
+        ]:
+            errors.append("canvas-bundle-index: three zoom levels are required")
+        chapters = payload.get("chapter_maps", [])
+        sections = payload.get("section_maps", [])
+        if not chapters or not sections:
+            errors.append("canvas-bundle-index: chapter and section maps are required")
+        if len({item.get("root_key") for item in chapters if isinstance(item, dict)}) != len(chapters):
+            errors.append("canvas-bundle-index: chapter keys are not unique")
+        if len({item.get("root_key") for item in sections if isinstance(item, dict)}) != len(sections):
+            errors.append("canvas-bundle-index: section keys are not unique")
+    if kind == "canvas-bundle-review":
+        if payload.get("stage") != "textbook-canvas-review" or payload.get("status") != "passed":
+            errors.append("canvas-bundle-review: passed review is required")
+        if payload.get("blocking_differences"):
+            errors.append("canvas-bundle-review: unresolved visual or logic issues")
+        for field in ("index.sha256", "decisions.sha256"):
+            if not is_sha256(nested(payload, field)):
+                errors.append(f"canvas-bundle-review: {field} must be SHA-256")
     if kind == "graph-manifest":
         node_keys: set[str] = set()
         for index, node in enumerate(payload.get("nodes", [])):
@@ -1463,6 +1528,13 @@ def required_output_kinds(
     style_reference = profile.get("canvas", {}).get("style_reference")
     if stage_name == "canvas" and isinstance(style_reference, dict):
         required.add("canvas-style-report")
+    if (
+        stage_name == "canvas"
+        and profile.get("canvas", {}).get("enabled", False)
+        and "textbook" in str(profile.get("book", {}).get("kind", "")).casefold()
+    ):
+        required.add("canvas-bundle-index")
+        required.add("canvas-bundle-review")
     return required
 
 
@@ -1572,19 +1644,70 @@ def complete_stage(
                 raise IdentityError(
                     "canvas style report candidate digest does not match the Canvas file"
                 )
+            reference_path = Path(configured_style.get("path", "")).resolve()
+            if (
+                "textbook" in str(profile.get("book", {}).get("kind", "")).casefold()
+                and reference_path.parent.name == "chapters"
+                and candidate_path.parent.name != "chapters"
+            ):
+                raise IdentityError("chapter style reference must compare a chapter map")
+        if kind == "canvas-bundle-index":
+            bundle_root = Path(path).resolve().parent
+            if bundle_root != Path(profile["paths"]["book_root"]).resolve() / "Canvas":
+                raise IdentityError("Canvas bundle index must live in the book Canvas directory")
+            entries = [payload["atlas"], *payload["chapter_maps"], *payload["section_maps"]]
+            chapter_keys = {item["root_key"] for item in payload["chapter_maps"]}
+            if any(item.get("chapter_key") not in chapter_keys for item in payload["section_maps"]):
+                raise IdentityError("Canvas section map has no chapter owner")
+            for entry in entries:
+                canvas_path = (bundle_root / str(entry.get("path", ""))).resolve()
+                preview_path = (bundle_root / str(entry.get("png_path", ""))).resolve()
+                if (not canvas_path.is_relative_to(bundle_root) or
+                        not canvas_path.is_file() or
+                        sha256_file(canvas_path) != entry.get("sha256")):
+                    raise IdentityError(f"Canvas bundle file is missing or changed: {canvas_path}")
+                if (not preview_path.is_relative_to(bundle_root) or
+                        not preview_path.is_file() or
+                        sha256_file(preview_path) != entry.get("png_sha256")):
+                    raise IdentityError(f"Canvas preview is missing or changed: {preview_path}")
+        if kind == "canvas-bundle-review":
+            index_path = Path(payload["index"]["path"]).resolve()
+            index_paths = {p.resolve() for k, p in declared if k == "canvas-bundle-index"}
+            if index_path not in index_paths or sha256_file(index_path) != payload["index"]["sha256"]:
+                raise IdentityError("Canvas review is not bound to the declared bundle index")
+            decisions_path = Path(payload["decisions"]["path"]).resolve()
+            if not decisions_path.is_file() or sha256_file(decisions_path) != payload["decisions"]["sha256"]:
+                raise IdentityError("Canvas review decisions changed")
+            bundle = read_json(index_path)
+            expected = 1 + len(bundle["chapter_maps"]) + len(bundle["section_maps"])
+            if payload["reviewed_maps"] != expected:
+                raise IdentityError("Canvas review did not cover every map")
     expected_audit_stage = STAGE_AUDIT_NAMES.get(stage_name)
     if expected_audit_stage is not None:
         audit_paths = [
             path for kind, path in declared if kind == "audit-report"
         ]
+        audit_payloads = [read_json(path) for path in audit_paths]
         if not any(
-            read_json(path).get("stage") == expected_audit_stage
-            for path in audit_paths
+            payload.get("stage") == expected_audit_stage
+            for payload in audit_payloads
         ):
             raise PipelineError(
                 f"stage {stage_name} requires audit stage "
                 f"{expected_audit_stage}"
             )
+        if (
+            stage_name == "final-audit"
+            and profile.get("canvas", {}).get("enabled", False)
+            and "textbook" in str(profile.get("book", {}).get("kind", "")).casefold()
+            and not any(
+                isinstance(payload.get("canvas_bundle"), dict)
+                and payload["canvas_bundle"].get("chapters", 0) > 0
+                and payload["canvas_bundle"].get("sections", 0) > 0
+                for payload in audit_payloads
+            )
+        ):
+            raise PipelineError("final textbook audit requires the three-level Canvas bundle")
     if review_queue is not None:
         queue_result = validate_artifact(
             review_queue,

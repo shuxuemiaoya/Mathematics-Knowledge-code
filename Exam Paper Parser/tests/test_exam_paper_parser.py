@@ -354,3 +354,115 @@ def test_choice_and_fill_in_forbid_xiangjianjiexi() -> None:
         parser.solution_fields("本题直接代入公式计算得到结果。", choice=False, recovered=None, fill_in=True)
 
 
+def test_draft_paper_filtering_and_difficulty_parsing() -> None:
+    md = """# 模拟考试卷
+
+## 一、选择题
+
+## 难度 | ★★★★★
+
+1. 已知 $x > 0$ ，则 $x + 1/x$ 的最小值为（）.
+A. 1 B. 2 C. 3 D. 4
+
+## 难度 | ★★★
+
+2. 若数列是等差数列，则公差为（）.
+A. 1 B. 2 C. 3 D. 4
+
+## 二、解答题
+
+3. 求函数的值域。
+
+草稿纸
+草稿纸
+草稿纸
+
+# 模拟考试卷【答案解析】
+
+## 一、选择题
+
+## 难度 | ★★★★★
+
+1. 【答案】B
+【解析】由均值不等式得最小值为2，故选：B.
+
+## 难度 | ★★★
+
+2. 【答案】A
+【解析】公差为1，故选：A.
+
+## 二、解答题
+
+3. 【答案】详见解析
+【解析】解：值域为全体实数。
+"""
+    lines, sections, questions = parser.parse_sections(md)
+    assert len(questions) == 3
+
+    # Difficulty check
+    assert questions[0]["difficulty"] == 5
+    assert questions[1]["difficulty"] == 3
+
+    # Draft paper must be completely stripped from question 3
+    q3_body = questions[2]["question_body"]
+    assert "草稿纸" not in q3_body
+    assert "答案解析" not in q3_body
+    assert "求函数的值域" in q3_body
+
+
+def test_inline_explanation_protection_no_swallowing(tmp_path: Path) -> None:
+    # 1. Test solution_fields with inline derivation right after 【答案】
+    inline_sol = "6、【答案】 $f(n) = -1 + 3 - 5 + \\cdots + (-1)^n (2n - 1)$ , $\\therefore f(k) = -1 + 3 - 5 + \\cdots + (-1)^k (2k - 1)$ , $\\therefore f(k + 1) - f(k) = (-1)^{k+1} (2k + 1).$ 故选：D."
+    fields = parser.solution_fields(
+        inline_sol,
+        choice=True,
+        recovered=None,
+        fill_in=False,
+        question_body="6、若记 $f(n)=\\cdots$，则 $f(k+1)-f(k)=(\\quad)$ A... B... C... D...",
+    )
+    assert fields["answer"] == "D"
+    assert "本题未单列解析" not in fields["explanation"]
+    assert "f(k + 1) - f(k)" in fields["explanation"]
+
+    # 2. Test full parse_sections pipeline
+    raw_md = """# 测试试卷
+## 一、单选题
+1、若 $x=1$ ，则 $x+1=(\\quad)$ A 1 B 2 C 3 D 4
+
+# 测试试卷【答案解析】
+## 一、单选题
+1、【答案】 因为 $x=1$ ，所以 $x+1=2$ ，故选：B.
+"""
+    lines, sections, questions = parser.parse_sections(raw_md)
+    assert len(questions) == 1
+    q1 = questions[0]
+    sol_fields = parser.solution_fields(
+        q1["solution_body"],
+        choice=True,
+        recovered=None,
+        fill_in=False,
+        question_body=q1["question_body"],
+    )
+    assert sol_fields["answer"] == "B"
+    assert "本题未单列解析" not in sol_fields["explanation"]
+    assert "因为 $x=1$" in sol_fields["explanation"]
+
+    # 3. Test format_answer_note omits 【分析】 completely when absent
+    note_without_analysis = parser.format_answer_note("Q00000001", q1["solution_body"], sol_fields, "测试试卷解析")
+    assert "【分析】" not in note_without_analysis
+    assert "本题未单列分析" not in note_without_analysis
+    assert "本题解析推导如下" not in note_without_analysis
+    assert "> > [!success]- **【答案】** B" in note_without_analysis
+    assert "> > [!note]- **【解析】**" in note_without_analysis
+
+    # 4. Test format_answer_note includes 【分析】 when substantive analysis exists
+    fields_with_analysis = {
+        "answer": "B",
+        "answer_source": "explicit-answer",
+        "analysis": "利用待定系数法求解。",
+        "explanation": "设函数解析式并代入计算得出 B。",
+    }
+    note_with_analysis = parser.format_answer_note("Q00000002", "sol", fields_with_analysis, "测试试卷解析")
+    assert "> > [!note]- **【分析】**" in note_with_analysis
+    assert "利用待定系数法求解。" in note_with_analysis
+    assert "> > [!note]- **【解析】**" in note_with_analysis

@@ -66,10 +66,10 @@ NESTED_CALLOUT_DETAIL_RE = re.compile(
 )
 NESTED_CALLOUT_PREFIX_RE = re.compile(r"^>\s+>\s*\[!")
 EXAMPLE_CALLOUT_WITH_STEM_RE = re.compile(
-    r"^>\s*\[!example\][+-]?\s+例(?:题)?\s*\d+\s+\S"
+    r"^>\s*\[!example\][+-]?\s+例(?:题)?\s*\d+\s*\S"
 )
 SUBPART_RE = re.compile(
-    r"(?:^|[；;：:\n]|例\s*\d+\s*)\s*(?:>\s*)*[（(]([1-9]\d*)[）)]",
+    r"(?:^|[；;：:？?\n]|\$\s+|例\s*\d+\s*)\s*(?:>\s*)*[（(]([1-9]\d*)[）)]",
     re.MULTILINE,
 )
 FORMAL_DEFINITION_CUE_RE = re.compile(r"(?:叫做|称为|定义为|称之为)")
@@ -110,7 +110,7 @@ RUNNING_PUBLISHER_HEADING_RE = re.compile(r"^#{4,6}\s+人民教育出版社\s*$"
 PLAIN_RUNNING_CHAPTER_RE = re.compile(
     r"^(?:\d{1,3}\s+)?第[〇零一二三四五六七八九十百\d]+章\s+\S.*$"
 )
-SPACED_DIGITS_RE = re.compile(r"(?<![\d.])\d(?:[ \t]+\d)+(?![\d.])")
+SPACED_DIGITS_RE = re.compile(r"(?<![\d.^_])\d(?:[ \t]+\d)+(?![\d.])")
 HTML_TABLE_RE = re.compile(r"<table\b.*?</table\s*>", re.IGNORECASE | re.DOTALL)
 
 
@@ -229,7 +229,7 @@ def is_unstandardized_worked_example(line: str) -> bool:
         return False
     suffix = match.group(2).lstrip()
     return not suffix.startswith(
-        ("中", "的", "给出", "所述", "所得", "证明用到")
+        ("中", "的", "是", "给出", "所述", "所得", "证明用到")
     )
 
 
@@ -1170,6 +1170,8 @@ def audit_book(
     expected_source_sha256: str | None = None,
     allow_wikilinks: bool = False,
     require_canvas: bool = False,
+    require_chapter_canvases: bool = False,
+    require_textbook_canvas_bundle: bool = False,
     coverage_manifest: Path | None = None,
     concept_manifest: Path | None = None,
     lesson_flow_manifest: Path | None = None,
@@ -1430,7 +1432,8 @@ def audit_book(
     all_images = sorted(
         path
         for path in book_root.rglob("*")
-        if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS
+        if (path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS and
+            not path.is_relative_to(book_root / "Canvas"))
     )
     category_files: collections.Counter[str] = collections.Counter()
     transitions: collections.Counter[str] = collections.Counter()
@@ -1798,18 +1801,146 @@ def audit_book(
             }
         )
 
-    audit_canvas_files = stage in {"pre-canvas", "final"} or require_canvas
-    canvas_paths = sorted(book_root.glob("*.canvas")) if audit_canvas_files else []
-    if require_canvas and not canvas_paths:
+    audit_canvas_files = (stage in {"pre-canvas", "final"} or require_canvas or
+                          require_chapter_canvases or require_textbook_canvas_bundle)
+    root_canvas_paths = sorted(book_root.glob("*.canvas")) if audit_canvas_files else []
+    canvas_paths = sorted(book_root.rglob("*.canvas")) if audit_canvas_files else []
+    bundle_overview = book_root / "Canvas" / "overview.canvas"
+    if require_canvas and not root_canvas_paths and not bundle_overview.is_file():
         errors.append({"code": "required-canvas-missing"})
-    if len(canvas_paths) > 1:
+    if len(root_canvas_paths) > 1:
         warnings.append(
             {
                 "code": "multiple-book-root-canvases",
-                "count": len(canvas_paths),
-                "paths": [str(path) for path in canvas_paths],
+                "count": len(root_canvas_paths),
+                "paths": [str(path) for path in root_canvas_paths],
             }
         )
+    if require_chapter_canvases:
+        if not isinstance(split_manifest_payload, dict):
+            errors.append({"code": "chapter-canvas-split-manifest-missing"})
+        else:
+            chapters = [node for node in split_manifest_payload.get("nodes", [])
+                        if node.get("parent_key") == "book-root"
+                        and node.get("category") == "knowledge"
+                        and node.get("organizer_type") == "chapter"]
+            if not chapters:
+                errors.append({"code": "chapter-canvas-chapters-missing"})
+            for chapter in chapters:
+                expected = (book_root / "知识点" / Path(chapter["filename"]).parent
+                            / f"{chapter['title']}.canvas")
+                if not expected.is_file():
+                    errors.append({"code": "chapter-canvas-missing",
+                                   "chapter": chapter["key"], "path": str(expected)})
+    canvas_bundle_summary: dict[str, Any] | None = None
+    if require_textbook_canvas_bundle:
+        index_path = book_root / "Canvas" / "canvas-index.json"
+        if not index_path.is_file():
+            errors.append({"code": "textbook-canvas-bundle-index-missing",
+                           "path": str(index_path)})
+        elif not isinstance(split_manifest_payload, dict):
+            errors.append({"code": "textbook-canvas-bundle-split-manifest-missing"})
+        else:
+            try:
+                bundle_index = json.loads(index_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                errors.append({"code": "textbook-canvas-bundle-index-invalid",
+                               "detail": str(exc)})
+            else:
+                if not isinstance(bundle_index, dict):
+                    bundle_index = {}
+                    errors.append({"code": "textbook-canvas-bundle-index-invalid-shape"})
+                split_nodes = split_manifest_payload.get("nodes", [])
+                expected_roots = [node for node in split_nodes
+                                  if node.get("parent_key") == "book-root" and
+                                  ((node.get("category") == "knowledge" and
+                                    node.get("organizer_type") == "chapter") or
+                                   (node.get("category") == "method" and
+                                    node.get("organizer_type") == "section"))]
+                expected_root_keys = {node["key"] for node in expected_roots}
+                children_by_key: dict[str, list[dict[str, Any]]] = {}
+                for node in split_nodes:
+                    children_by_key.setdefault(str(node.get("parent_key")), []).append(node)
+
+                def is_teaching_card(node: dict[str, Any]) -> bool:
+                    if (node.get("node_type") == "organizer" or
+                            node.get("category") not in
+                            {"knowledge", "method", "reading", "history", "tool"}):
+                        return False
+                    children = children_by_key.get(node["key"], [])
+                    if (node.get("node_type") == "knowledge" and children and
+                            all(child.get("node_type") == "worked-example"
+                                for child in children) and
+                            min(child["start_line"] for child in children) ==
+                            node.get("start_line") and
+                            max(child["end_line"] for child in children) ==
+                            node.get("end_line")):
+                        return False
+                    return True
+
+                expected_section_keys = set()
+                for root in expected_roots:
+                    direct = children_by_key.get(root["key"], [])
+                    for section in direct:
+                        if (section.get("category") != "knowledge" or
+                                section.get("organizer_type") != "section" or
+                                section.get("title", "").strip().endswith("小结")):
+                            continue
+                        pending = [section]
+                        visible_count = 0
+                        while pending:
+                            item = pending.pop()
+                            visible_count += is_teaching_card(item)
+                            pending.extend(children_by_key.get(item["key"], []))
+                        if visible_count >= 2:
+                            expected_section_keys.add(section["key"])
+                chapters = bundle_index.get("chapter_maps", [])
+                sections = bundle_index.get("section_maps", [])
+                if not isinstance(chapters, list) or not all(isinstance(item, dict) for item in chapters):
+                    chapters = []
+                    errors.append({"code": "textbook-canvas-bundle-chapters-invalid"})
+                if not isinstance(sections, list) or not all(isinstance(item, dict) for item in sections):
+                    sections = []
+                    errors.append({"code": "textbook-canvas-bundle-sections-invalid"})
+                layout = bundle_index.get("layout")
+                if not isinstance(layout, dict):
+                    layout = {}
+                if (bundle_index.get("status") != "passed" or
+                        layout.get("mode") != "three-level-constellation" or
+                        layout.get("zoom_levels") !=
+                        ["book-chapters", "chapter-core", "section-detail"]):
+                    errors.append({"code": "textbook-canvas-bundle-layout-invalid"})
+                if {item.get("root_key") for item in chapters} != expected_root_keys:
+                    errors.append({"code": "textbook-canvas-bundle-chapter-coverage"})
+                if {item.get("root_key") for item in sections} != expected_section_keys:
+                    errors.append({"code": "textbook-canvas-bundle-section-coverage"})
+                atlas = bundle_index.get("atlas")
+                if not isinstance(atlas, dict):
+                    atlas = {}
+                    errors.append({"code": "textbook-canvas-bundle-atlas-invalid"})
+                entries = [atlas, *chapters, *sections]
+                indexed_paths = set()
+                for entry in entries:
+                    relative = Path(str(entry.get("path", "")))
+                    path = (index_path.parent / relative).resolve()
+                    preview = (index_path.parent / str(entry.get("png_path", ""))).resolve()
+                    indexed_paths.add(path)
+                    if (not path.is_relative_to(index_path.parent) or
+                            not path.is_file() or
+                            sha256_file(path) != entry.get("sha256")):
+                        errors.append({"code": "textbook-canvas-bundle-map-invalid",
+                                       "path": str(path)})
+                    if (not preview.is_relative_to(index_path.parent) or
+                            not preview.is_file() or
+                            sha256_file(preview) != entry.get("png_sha256")):
+                        errors.append({"code": "textbook-canvas-bundle-preview-invalid",
+                                       "path": str(preview)})
+                if indexed_paths != set(index_path.parent.rglob("*.canvas")):
+                    errors.append({"code": "textbook-canvas-bundle-unindexed-map"})
+                canvas_bundle_summary = {"path": str(index_path),
+                                         "chapters": len(chapters),
+                                         "sections": len(sections),
+                                         "canvases": len(entries)}
     canvas_summaries: list[dict[str, Any]] = []
     for canvas_path in canvas_paths:
         summary, canvas_errors, canvas_warnings = audit_canvas(
@@ -1881,6 +2012,7 @@ def audit_book(
         },
         "transitions": dict(sorted(transitions.items())),
         "canvases": canvas_summaries,
+        "canvas_bundle": canvas_bundle_summary,
         "errors": errors,
         "warnings": warnings,
     }
@@ -1897,6 +2029,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--expected-source-sha256")
     parser.add_argument("--allow-wikilinks", action="store_true")
     parser.add_argument("--require-canvas", action="store_true")
+    parser.add_argument("--require-chapter-canvases", action="store_true")
+    parser.add_argument("--require-textbook-canvas-bundle", action="store_true")
     parser.add_argument(
         "--stage",
         choices=AUDIT_STAGES,
@@ -1925,6 +2059,8 @@ def main(argv: list[str] | None = None) -> int:
             expected_source_sha256=args.expected_source_sha256,
             allow_wikilinks=args.allow_wikilinks,
             require_canvas=args.require_canvas,
+            require_chapter_canvases=args.require_chapter_canvases,
+            require_textbook_canvas_bundle=args.require_textbook_canvas_bundle,
             coverage_manifest=(
                 args.coverage_manifest.resolve() if args.coverage_manifest else None
             ),

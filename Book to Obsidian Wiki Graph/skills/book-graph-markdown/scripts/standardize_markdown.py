@@ -34,10 +34,10 @@ HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 EXAMPLE_RE = re.compile(r"^(例(?:题)?\s*\d+)\s*(.*)$")
 CONTEXT_RE = re.compile(r"^(问题\s*\d+)\s*(.*)$")
 NESTED_TIP_RE = re.compile(
-    r"^\s*(?:\*\*)?(分析|思路|点拨)(?:\s*[：:])?(?:\*\*)?\s*(.*)$"
+    r"^\s*(?:\*\*)?(分析|思路|点拨)(?:\s*[：:]|\s+|$)(?:\*\*)?\s*(.*)$"
 )
 NESTED_SUCCESS_RE = re.compile(
-    r"^\s*(?:\*\*)?(解|证明|解析|解答)(?:\s*[：:])?(?:\*\*)?\s*(.*)$"
+    r"^\s*(?:\*\*)?(解|证明|解析|解答)(?:\s*[：:]|\s+|$)(?:\*\*)?\s*(.*)$"
 )
 INLINE_SUCCESS_RE = re.compile(
     r"(?<![\w])(?:\*\*)?(解|证明|解析|解答)\s*[：:](?:\*\*)?\s*"
@@ -48,6 +48,7 @@ EXAMPLE_LABEL_ONLY_CALLOUT_RE = re.compile(
     r"^> \[!example\]-?\s+(例(?:题)?\s*\d+)\s*$"
 )
 ORNAMENT_HEADING_RE = re.compile(r"^[●•·\s]+$")
+PLAIN_ORNAMENT_RE = re.compile(r"^(?:[●•·]\s*){2,}$")
 QUOTED_ORNAMENT_RE = re.compile(
     r"^(?:>\s*)+(?:#{4,6}\s+)?[●•·\s]+$"
 )
@@ -74,7 +75,8 @@ EXPOSITION_CUE_RE = re.compile(
     r"由上述.{0,40}?(?:可以得到|可得|得到)|我们规定)"
 )
 FORMAL_DEFINITION_CUE_RE = re.compile(
-    r"(?:叫做|称为|定义为|称之为|记作|规定[：:]?)"
+    r"(?:叫做|称为|定义为|称之为|记作|规定[：:]?|"
+    r"(?:我们称|并称)[^，。；]{0,120}为|^为随机变量[^，。；]{0,100}方差)"
 )
 
 
@@ -85,6 +87,7 @@ def marker_for(title: str) -> str | None:
     if compact.startswith(
         (
             "思考",
+            "问题",
             "观察",
             "讨论",
             "交流",
@@ -125,11 +128,11 @@ def ensure_blank_before(output: list[str]) -> None:
 
 def is_example_cross_reference(stem: str) -> bool:
     compact = stem.lstrip()
-    return compact.startswith(("中", "的", "给出", "所述", "所得", "证明用到"))
+    return compact.startswith(("中", "的", "是", "和", "与", "及", "给出", "所述", "所得", "证明用到"))
 
 
 def is_context_cross_reference(stem: str) -> bool:
-    return stem.lstrip().startswith(("中", "的", "和", "与", "给出", "所述", "所得"))
+    return stem.lstrip().startswith(("中", "的", "是", "和", "与", "给出", "所述", "所得"))
 
 
 def plain_marker_for(line: str) -> str | None:
@@ -194,12 +197,19 @@ def append_quoted_body(
     """Append one complete callout body, preserving every line at quote depth."""
 
     nested_depth: str | None = None
+    in_display_math = False
     stem_pending = example and not stem_in_marker
     trimmed_body = trim_blank_edges(body)
     if stem_in_marker and not trimmed_body:
         output.append(">")
         return
     for raw in trimmed_body:
+        if in_display_math or "$$" in raw:
+            prefix = nested_depth or ">"
+            output.append(prefix if not raw else f"{prefix} {raw}")
+            if raw.count("$$") % 2:
+                in_display_math = not in_display_math
+            continue
         if stem_pending and raw:
             output.append(f"> {raw}")
             stem_pending = False
@@ -396,7 +406,20 @@ def standardize_text(
     demoted_question_headings = 0
     removed_artifact_headings = 0
     repaired_ocr_math_fragments = 0
+    fence: str | None = None
     for line in input_lines:
+        if fence is not None:
+            cleaned.append(line)
+            if line.lstrip().startswith(fence):
+                fence = None
+            continue
+        if line.lstrip().startswith(("```", "~~~")):
+            cleaned.append(line)
+            fence = line.lstrip()[:3]
+            continue
+        if PLAIN_ORNAMENT_RE.fullmatch(line):
+            removed_artifact_headings += 1
+            continue
         if QUOTED_ORNAMENT_RE.fullmatch(line):
             removed_artifact_headings += 1
             continue
@@ -495,7 +518,8 @@ def standardize_text(
                 end += 1
             body = cleaned[index + 1 : end]
             ensure_blank_before(output)
-            marker_label = f"{label} {stem}".rstrip()
+            separator = " " if line[len(label):].startswith((" ", "\t")) else ""
+            marker_label = f"{label}{separator}{stem}".rstrip()
             output.append(f"> [!example]- {marker_label}")
             append_quoted_body(
                 output,
@@ -513,6 +537,7 @@ def standardize_text(
             context
             and not line.startswith("#")
             and not is_context_cross_reference(context.group(2))
+            and not FORMAL_DEFINITION_CUE_RE.search(context.group(2))
         ):
             label, stem = context.groups()
             end = index + 1
@@ -689,6 +714,7 @@ def run(
     profile_path: Path,
     report_path: Path,
     lesson_flow_manifest_path: Path | None = None,
+    coverage_manifest_path: Path | None = None,
 ) -> dict:
     profile_path = profile_path.resolve()
     guards = {profile_path: hashlib.sha256(profile_path.read_bytes()).hexdigest()}
@@ -722,7 +748,9 @@ def run(
     book_root = Path(profile["paths"]["book_root"]).resolve()
     if report_path.resolve().is_relative_to(book_root):
         raise ValueError("Keep the Markdown report outside the managed corpus")
-    files, evidence = managed_notes(profile, profile_path)
+    files, evidence = managed_notes(
+        profile, profile_path, coverage_manifest_path=coverage_manifest_path
+    )
     guards.update(evidence)
     before_items: list[tuple[str, str]] = []
     after_items: list[tuple[str, str]] = []
@@ -819,6 +847,7 @@ def main() -> int:
     parser.add_argument("profile", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("--lesson-flow-manifest", type=Path)
+    parser.add_argument("--coverage-manifest", type=Path)
     args = parser.parse_args()
     try:
         result = run(
@@ -828,6 +857,9 @@ def main() -> int:
                 args.lesson_flow_manifest.resolve()
                 if args.lesson_flow_manifest
                 else None
+            ),
+            coverage_manifest_path=(
+                args.coverage_manifest.resolve() if args.coverage_manifest else None
             ),
         )
     except Exception as exc:

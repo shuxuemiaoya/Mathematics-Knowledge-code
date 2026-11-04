@@ -161,6 +161,19 @@ def canvas_metrics(canvas: Any) -> dict[str, Any]:
         "colored_edge_ratio": rounded(
             ratio(sum("color" in edge for edge in edges), len(edges))
         ),
+        "semantic_edge_ratio": rounded(
+            ratio(
+                sum(
+                    bool(str(edge.get("label", "")).strip())
+                    and str(edge.get("label", "")).strip() not in {"书序", "归属"}
+                    and not str(edge.get("label", "")).strip().startswith(
+                        ("练习 ·", "包含 ·")
+                    )
+                    for edge in edges
+                ),
+                len(edges),
+            )
+        ),
         "colored_text_ratio": rounded(
             ratio(sum("color" in node for node in text_nodes), len(text_nodes))
         ),
@@ -240,6 +253,17 @@ def compare_metrics(reference: dict[str, Any], candidate: dict[str, Any]) -> lis
                 metric,
                 f"absolute difference <= {tolerance:.2f}",
             )
+    if (
+        reference["semantic_edge_ratio"] >= 0.40
+        and candidate["semantic_edge_ratio"] <
+        max(0.25, reference["semantic_edge_ratio"] * 0.45)
+    ):
+        block(
+            "semantic-edge-density",
+            "The candidate replaces reviewed learning relations with navigation edges.",
+            "semantic_edge_ratio",
+            "candidate >= max(0.25, 0.45 × reference)",
+        )
     if reference["nested_text_ratio"] >= 0.10 and candidate["nested_text_ratio"] < 0.05:
         block(
             "nested-clusters",

@@ -24,6 +24,20 @@ def write_json(path: Path, value: dict) -> None:
 
 
 class ApplyConceptCandidatesTests(unittest.TestCase):
+    def test_exact_excerpt_excludes_example_after_definition(self):
+        line = "我们把有序的一列数称为数列。例如，1，2，3 是数列。"
+        candidate = {
+            "name": "数列", "definition_start_line": 1,
+            "definition_end_line": 1, "anchor_text": "数列",
+            "definition_excerpt": "我们把有序的一列数称为数列。",
+        }
+        ranges, definition = MODULE.validate_candidate(candidate, [line])
+        self.assertEqual(ranges, [(1, 1)])
+        self.assertEqual(definition, candidate["definition_excerpt"])
+        candidate["definition_excerpt"] = "我们把无序的一列数称为数列。"
+        with self.assertRaisesRegex(ValueError, "exactly match"):
+            MODULE.validate_candidate(candidate, [line])
+
     def test_detaches_quoted_formula_when_naming_sentence_is_unquoted(self):
         definition = (
             "> 根据性质得\n>\n> $$\n> x = 1\n> $$\n\n"

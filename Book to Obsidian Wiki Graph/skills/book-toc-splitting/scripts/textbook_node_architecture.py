@@ -171,6 +171,19 @@ def _is_physical_folder_owner(
     return bool(
         _organizer_type(node) in PHYSICAL_FOLDER_ORGANIZERS
         or _owns_same_category_child(node, nodes)
+        or (
+            _node_type(node) == "knowledge"
+            and any(
+                _node_type(child) == "worked-example"
+                for child in _children(str(node["key"]), nodes)
+            )
+        )
+    )
+
+
+def _is_exercise_routed(node: dict[str, Any]) -> bool:
+    return _node_type(node) in {"worked-example", "practice-question"} or (
+        _node_type(node) == "organizer" and _organizer_type(node) == "practice"
     )
 
 
@@ -222,8 +235,18 @@ def hierarchical_filenames(manifest: dict[str, Any]) -> dict[str, str]:
                 if organizer_type == "book":
                     continue
                 if organizer_type == "chapter" or (
-                    ancestor_category == category
-                    and _is_physical_folder_owner(ancestor, nodes)
+                    _is_physical_folder_owner(ancestor, nodes)
+                    and (
+                        ancestor_category == category
+                        or (
+                            category == "exercise"
+                            and ancestor_category == "knowledge"
+                            and (
+                                _is_exercise_routed(node)
+                                or organizer_type == "section"
+                            )
+                        )
+                    )
                 ):
                     directories.append(_folder_name(ancestor))
             if _is_physical_folder_owner(node, nodes):
@@ -332,9 +355,23 @@ def validate_manifest(
                     raise ArchitectureError(
                         f"knowledge-theme {key} must group at least two atoms"
                     )
-                _require_children_of_type(
-                    node, children, {"scenario", "knowledge"}
-                )
+                invalid = [
+                    child for child in children
+                    if _node_type(child) not in {"scenario", "knowledge"}
+                    and not (
+                        _node_type(child) == "organizer"
+                        and _organizer_type(child) == "practice"
+                    )
+                ]
+                if invalid:
+                    raise ArchitectureError(
+                        f"knowledge-theme {key} owns invalid child types: "
+                        + ", ".join(str(child["key"]) for child in invalid)
+                    )
+                if not any(_node_type(child) == "knowledge" for child in children):
+                    raise ArchitectureError(
+                        f"knowledge-theme {key} needs a knowledge atom"
+                    )
             elif organizer_type == "practice":
                 _require_children_of_type(node, children, {"practice-question"})
             elif organizer_type == "section-exercise":
@@ -426,15 +463,29 @@ def validate_manifest(
         parent = lookup.get(str(node.get("parent_key")))
         parent_type = _node_type(parent) if parent else ""
         parent_organizer = _organizer_type(parent) if parent else None
+        if _is_exercise_routed(node) and node.get("category") != "exercise":
+            raise ArchitectureError(
+                f"example or lesson practice {key} must use category exercise"
+            )
         if parent is not None and (
             parent_organizer
             in {"knowledge-theme", "practice", "section-exercise"}
             or (parent_type == "knowledge" and node_type == "worked-example")
         ) and str(node.get("category")) != str(parent.get("category")):
-            raise ArchitectureError(
-                f"node {key} must share category with its physical owner "
-                f"{parent.get('key')}"
-            )
+            if not (
+                node_type == "worked-example"
+                and parent_type == "knowledge"
+                and node.get("category") == "exercise"
+            ) and not (
+                node_type == "organizer"
+                and _organizer_type(node) == "practice"
+                and parent_organizer == "knowledge-theme"
+                and node.get("category") == "exercise"
+            ):
+                raise ArchitectureError(
+                    f"node {key} must share category with its physical owner "
+                    f"{parent.get('key')}"
+                )
         if node_type == "worked-example" and parent_type != "knowledge":
             raise ArchitectureError(
                 f"worked example {key} must be owned by a knowledge atom"

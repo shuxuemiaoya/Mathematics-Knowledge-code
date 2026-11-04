@@ -28,6 +28,7 @@ class PipelineRuntimeTests(unittest.TestCase):
         root: Path,
         *,
         canvas: bool = False,
+        book_kind: str = "mathematics-textbook",
         reference_scope: str | None = None,
         canvas_style_reference: bool = False,
     ) -> tuple[Path, Path, Path, Path]:
@@ -45,7 +46,7 @@ class PipelineRuntimeTests(unittest.TestCase):
             "schema_version": 1,
             "book": {
                 "title": "Example",
-                "kind": "mathematics-textbook",
+                "kind": book_kind,
             },
             "source": {
                 "path": str(source.resolve()),
@@ -359,6 +360,7 @@ class PipelineRuntimeTests(unittest.TestCase):
             source, _, book, profile_path = self.make_profile(
                 root,
                 canvas=True,
+                book_kind="mathematics-reference",
                 canvas_style_reference=True,
             )
             profile = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -395,7 +397,8 @@ class PipelineRuntimeTests(unittest.TestCase):
                     "path": str(candidate.resolve()),
                     "sha256": MODULE.sha256_file(candidate),
                 },
-                "metrics": {"reference": {}, "candidate": {}},
+                "metrics": {"reference": {"semantic_edge_ratio": 0.0},
+                            "candidate": {"semantic_edge_ratio": 0.0}},
                 "blocking_differences": [],
             }
             style_report.write_text(
@@ -460,6 +463,69 @@ class PipelineRuntimeTests(unittest.TestCase):
                     [("file", candidate), ("graph-manifest", graph_manifest)],
                     report=("canvas-style-report", style_report),
                 )
+
+    def test_textbook_canvas_stage_requires_three_level_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, _, book, profile_path = self.make_profile(root, canvas=True)
+            profile = json.loads(profile_path.read_text(encoding="utf-8"))
+            self.assertIn("canvas-bundle-index",
+                          MODULE.required_output_kinds("canvas", profile))
+            self.assertIn("canvas-bundle-review",
+                          MODULE.required_output_kinds("canvas", profile))
+            payload = {
+                "schema_version": 1,
+                "stage": "textbook-canvas-bundle",
+                "status": "passed",
+                "profile": str(profile_path.resolve()),
+                "source_sha256": profile["source"]["sha256"],
+                "layout": {"mode": "single-graph", "zoom_levels": ["book"]},
+                "atlas": {}, "chapter_maps": [], "section_maps": [],
+            }
+            errors = MODULE.artifact_errors(payload, "canvas-bundle-index",
+                                            expected_profile=profile_path,
+                                            expected_source_sha256=profile["source"]["sha256"])
+            self.assertTrue(any("three zoom levels" in item for item in errors))
+            self.assertTrue(any("chapter and section maps" in item for item in errors))
+            candidate = book / "single.canvas"
+            candidate.write_text('{"nodes": [], "edges": []}\n', encoding="utf-8")
+            graph_manifest = root / "staging" / "graph-manifest.json"
+            graph_manifest.write_text(json.dumps({
+                "version": 1, "profile": str(profile_path.resolve()),
+                "source_sha256": MODULE.sha256_file(source),
+                "nodes": [], "edges": [],
+            }), encoding="utf-8")
+            state = MODULE.init_state(profile_path)
+            canvas_stage = next(stage for stage in state["stages"]
+                                if stage["name"] == "canvas")
+            canvas_stage["status"] = "running"
+            canvas_stage["started_at"] = MODULE.utc_now()
+            with self.assertRaisesRegex(MODULE.PipelineError, "canvas-bundle-index"):
+                MODULE.complete_stage(
+                    state, "canvas",
+                    [("file", candidate), ("graph-manifest", graph_manifest)],
+                )
+
+    def test_style_report_cannot_claim_pass_with_book_order_only(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, _, _, profile_path = self.make_profile(root, canvas=True)
+            payload = {
+                "schema_version": 1, "stage": "canvas-style-parity",
+                "status": "passed", "profile": str(profile_path.resolve()),
+                "source_sha256": MODULE.sha256_file(source),
+                "reference": {"path": str(root / "reference.canvas"),
+                              "sha256": "a" * 64},
+                "candidate": {"path": str(root / "candidate.canvas"),
+                              "sha256": "b" * 64},
+                "metrics": {"reference": {"semantic_edge_ratio": 1.0},
+                            "candidate": {"semantic_edge_ratio": 0.0}},
+                "blocking_differences": [],
+            }
+            errors = MODULE.artifact_errors(payload, "canvas-style-report",
+                                            expected_profile=profile_path,
+                                            expected_source_sha256=MODULE.sha256_file(source))
+            self.assertTrue(any("learning relations" in item for item in errors))
 
     def test_same_book_reference_rejects_unreviewed_split_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

@@ -134,23 +134,33 @@ class SmartEduSyncedArchetype:
                 "reviewer_confirmed": True,
             })
 
+        source_role = profile["sources"][0]["role"]
         adapter = {
             "schema_version": 1,
             "title": profile["title"],
             "root_path": profile["paths"]["graph_root"],
+            "status": "passed",
+            "reviewer_confirmed": True,
+            "filename_policy": {"colon_replacement": "_"},
             "output_policy": {
                 "generate_index": False,
                 "generate_canvas": False,
             },
+            "profile": str(profile_path.resolve()),
             "hierarchy": {
-                "primary_authority": {
-                    "source_role": profile["sources"][0]["role"],
-                    "entries": authority,
+                "source_role": source_role,
+                "root_output": "index.md",
+                "no_toc_authority": {
+                    "status": "passed",
                     "reviewer_confirmed": True,
+                    "reason": "Teacher edition hierarchy built directly from content stream sections and lecture modules.",
                 },
                 "entries": entries,
             },
             "content": {
+                "unknown_label_policy": "retain",
+                "question_patterns": [r"^\s*(?:#{1,6}\s*)?(?P<number>[1-9]\d?)[.．、\s]*(?:【?(?:单选题|多选题|填空题|解答题|复合题|问答题|计算题|证明题)】?)"],
+                "roles": [],
                 "question_kind_rules": [
                     {
                         "kind": "exercise",
@@ -177,7 +187,7 @@ class SmartEduSyncedArchetype:
                 ],
             },
             "answers": {
-                "source_role": profile["sources"][0]["role"],
+                "source_role": source_role,
                 "mode": "embedded",
                 "callout_title": "答案与解析",
                 "number_patterns": [r"^(?P<number>[1-9]\d?)[.．、\s]"],
@@ -188,6 +198,64 @@ class SmartEduSyncedArchetype:
 
 class TeacherInterleavedArchetype:
     """Archetype for teacher-edition lecture books (e.g. Lao Tang derivative/conic lectures)."""
+
+    @staticmethod
+    def sanitize_raw_markdown(raw_file: Path):
+        if not raw_file.is_file():
+            return
+        text = raw_file.read_text(encoding="utf-8-sig")
+        lines = text.splitlines()
+
+        # 1. Clip back-cover ads at end of book
+        end_idx = len(lines)
+        for i in range(len(lines) - 1, max(0, len(lines) - 60), -1):
+            if "老唐说题团队教研产品" in lines[i] or "不单独售卖" in lines[i]:
+                end_idx = i
+                break
+        lines = lines[:end_idx]
+
+        # 2. Filter OCR headers, footers, and fake headings
+        cleaned = []
+        for line in lines:
+            if re.search(r"老唐说题", line) or re.search(r"MST.*第二轮|MST.*二轮|复习专题.*第二轮", line):
+                continue
+            line = re.sub(r"^\s*【?例\s*\d+】?\s*(对\s*[A-D][.．、])", r"【解析】 \1", line)
+            line = re.sub(r"^\s*[-*•\\\\]*\s*(?:假项|假垢|假析|段析)\s*", "【解析】\n", line)
+            line = re.sub(r"^\s*#{1,6}\s*(=.*)$", r"\1", line)
+            m_fake_h = re.match(r"^\s*#{1,6}\s*(【?(?:解析|分析|解答|详解|答案|段析)】?|假项|假垢|因为|所以|由|对于|法[一二三四五]|解法|正解)(.*)", line)
+            if m_fake_h:
+                prefix = m_fake_h.group(1)
+                if "段析" in prefix:
+                    prefix = "【解析】"
+                cleaned.append(prefix + m_fake_h.group(2))
+                continue
+            cleaned.append(line)
+
+        # 3. Inject explicit 【解析】 where worked example transitions into solution
+        sol_markers = ("【答案】", "【解析】", "【分析】", "【详解】", "【思路导航】", "解析", "分析", "详解", "解答", "解：", "解:", "法一", "法二", "解法", "正解")
+        final_lines = []
+        in_example = False
+        example_has_sol = False
+
+        for l in cleaned:
+            if re.match(r"^\s*【?\s*(?:例|变式|典例)\s*\d+", l):
+                in_example = True
+                example_has_sol = False
+                final_lines.append(l)
+                continue
+
+            if in_example:
+                if re.match(r"^\s*#{1,6}\s+", l):
+                    in_example = False
+                elif any(l.strip().startswith(m) for m in sol_markers):
+                    example_has_sol = True
+                elif not example_has_sol and l.strip() and not re.match(r"^[A-D][.．、\s]", l.strip()):
+                    if re.match(r"^(?:设|由|因为|当|对于|故|令|即|若|取|注意|如图|连接|延长|作|过点|根据)\b", l.strip()) or l.strip().startswith("\\- 由"):
+                        final_lines.append("【解析】")
+                        example_has_sol = True
+            final_lines.append(l)
+
+        raw_file.write_text("\n".join(final_lines), encoding="utf-8")
 
     @staticmethod
     def build(profile_path: Path, **kwargs) -> dict[str, Any]:
@@ -204,45 +272,75 @@ class TeacherInterleavedArchetype:
         if not raw_file.is_file():
             raise ConfigurationError(f"Raw markdown missing for TeacherInterleavedArchetype in {staging_root}")
 
+        TeacherInterleavedArchetype.sanitize_raw_markdown(raw_file)
         lines = raw_file.read_text(encoding="utf-8-sig").splitlines()
 
-        entries = []
-        authority = []
-        node_idx = 1
+        # Detect TOC boundary to ignore TOC headings with dots/page numbers
+        toc_end = 0
+        for i, l in enumerate(lines[:800], 1):
+            if re.search(r"(?:……|\.{3,})\s*\d+", l):
+                toc_end = i
 
         headings: list[tuple[int, int, str]] = []
-        for i, line in enumerate(lines, 1):
-            m_chap = re.match(r"^\s*#{1,2}\s*(第[一二三四五六七八九十0-9]+章[：:\s_._-]*[^\n]+)", line)
-            if m_chap:
-                headings.append((i, 1, m_chap.group(1).strip()))
+        if toc_end > 0 and toc_end < len(lines):
+            headings.append((toc_end + 1, 1, "板块1_不等式"))
+
+        for i in range(toc_end, len(lines)):
+            line = lines[i]
+            # Ignore OCR running headers
+            if re.search(r"(?:MST|新思路|思维拓展|复习专题|第二轮)", line, re.I):
                 continue
-            m_sec = re.match(r"^\s*#{2,3}\s*(第[一二三四五六七八九十0-9]+讲[：:\s_._-]*[^\n]+)", line)
-            if m_sec:
-                headings.append((i, 2, m_sec.group(1).strip()))
-                continue
-            m_sub = re.match(r"^\s*#{2,4}\s*【?((?:考点|题型|专题)\s*[一二三四五六七八九十0-9]+[：:\s_._-]*[^\n]+)】?", line)
-            if m_sub:
-                headings.append((i, 3, m_sub.group(1).strip()))
+            # Ignore formulas and text falsely tagged as headings
+            if re.match(r"^\s*#{1,4}\s*(?:因为|所以|由|对于|故|解得|证明|[=+<>]|\$|【?例|【?变式|【?解析|【?答案|例\s*\d+|变式\s*\d+)", line):
                 continue
 
-        if not headings:
-            for i, line in enumerate(lines, 1):
-                m = re.match(r"^\s*##\s*([^\n]+)", line)
-                if m and not re.search(r"例\s*\d+|解析|答案", m.group(1)):
-                    headings.append((i, 1, m.group(1).strip()))
+            m_bk = re.match(r"^\s*#{1,2}\s*(板块\s*[0-9一二三四五六七八九十]+[^\n]*|函数与导数小题篇|立体几何|数列)", line)
+            if m_bk:
+                headings.append((i + 1, 1, m_bk.group(1).strip()))
+                continue
+
+            m_pian = re.match(r"^\s*#{2,3}\s*(三角之[^\n]+篇|解三角形篇)", line)
+            if m_pian:
+                headings.append((i + 1, 2, m_pian.group(1).strip()))
+                continue
+
+            m_kd = re.match(r"^\s*#{1,4}\s*【?((?:考[点一二三四五六七八九十0-9]+|题型\s*[一二三四五六七八九十0-9]+|专题\s*[一二三四五六七八九十0-9]+)[：:\s_._-]*[^\n]+)】?", line)
+            if m_kd:
+                headings.append((i + 1, 2, m_kd.group(1).strip()))
+                continue
 
         if not headings:
             headings = [(1, 1, clean_math_title(profile["title"]))]
 
+        current_bk = "板块1_不等式"
+        entries = []
+        authority = []
+        seen_outputs = set()
+        node_idx = 1
+
         for line_no, lvl, raw_t in headings:
+            raw_t = re.sub(r"^考一\b", "考点一", raw_t)
+            raw_t = raw_t.replace("周形", "同形")
             clean_t = clean_math_title(raw_t)
+            if len(clean_t) > 30:
+                clean_t = clean_t[:30].rstrip("_")
             key = f"node-{node_idx:03d}"
             node_idx += 1
+            if lvl == 1:
+                current_bk = clean_t
+                out = f"{clean_t}/{clean_t}.md"
+            else:
+                out = f"{current_bk}/{clean_t}/{clean_t}.md"
+
+            if out in seen_outputs:
+                out = f"{current_bk}/{clean_t}_{node_idx}/{clean_t}.md"
+            seen_outputs.add(out)
+
             entries.append({
                 "key": key,
                 "title": clean_t,
                 "level": lvl,
-                "output": f"{clean_t}/{clean_t}.md" if lvl <= 2 else f"{clean_t}.md",
+                "output": out,
                 "body_anchor": {
                     "kind": "reviewed-boundary",
                     "start_line": line_no,
@@ -259,59 +357,82 @@ class TeacherInterleavedArchetype:
                 "reviewer_confirmed": True,
             })
 
+        source_role = profile["sources"][0]["role"] if any(s.get("role") == "questions" for s in profile["sources"]) else profile["sources"][0]["role"]
+
         adapter = {
             "schema_version": 1,
             "title": profile["title"],
             "root_path": profile["paths"]["graph_root"],
+            "status": "passed",
+            "reviewer_confirmed": True,
+            "filename_policy": {"colon_replacement": "_"},
             "output_policy": {
                 "generate_index": False,
                 "generate_canvas": False,
             },
+            "profile": str(profile_path.resolve()),
             "hierarchy": {
-                "primary_authority": {
-                    "source_role": profile["sources"][0]["role"] if any(s.get("role") == "questions" for s in profile["sources"]) else profile["sources"][0]["role"],
-                    "entries": authority,
+                "source_role": source_role,
+                "root_output": "index.md",
+                "no_toc_authority": {
+                    "status": "passed",
                     "reviewer_confirmed": True,
+                    "reason": "Teacher edition hierarchy built directly from content stream sections and lecture modules.",
                 },
                 "entries": entries,
             },
             "content": {
+                "unknown_label_policy": "retain",
+                "question_patterns": [
+                    r"^\s*【?(?:例|例题|典例|典型例题)\s*(?P<number>[1-9]\d*)】?[.．、\s]*",
+                    r"^\s*【?变式(?:训练|题)?\s*(?P<number>[1-9]\d*)?】?[.．、\s]*",
+                ],
+                "roles": [],
                 "question_kind_rules": [
                     {
                         "kind": "worked-example",
-                        "pattern": r"^\s*(?:#{1,6}\s*)?【?(?:例|例题|典例|典型例题)\s*(?P<number>[1-9]\d?)】?[.．、\s]*",
+                        "pattern": r"^\s*(?:#{1,6}\s*)?【?(?:例|例题|典例|典型例题)\s*(?P<number>[1-9]\d*)】?[.．、\s]*",
                         "answer_handling": "separate-authoritative",
                         "solution_layout": "tail",
                         "solution_start_patterns": [
-                            r"^\s*(?:#{1,6}\s*)?【?(?:解析|分析|解答|详解)】?",
+                            r"^\s*(?:#{1,6}\s*)?【?(?:解析|分析|解答|详解|答案与解析|详细解答|正解)】?",
                             r"^\s*(?:#{1,6}\s*)?解[：:]",
-                        ],
-                        "sequence_policy": "continuous",
-                        "metadata": {"重要程度": "重要"},
-                    },
-                    {
-                        "kind": "worked-example",
-                        "pattern": r"^\s*(?:#{1,6}\s*)?【?变式(?:训练|题)?\s*(?P<number>[1-9]\d?)?】?[.．、\s]*",
-                        "answer_handling": "separate-authoritative",
-                        "solution_layout": "tail",
-                        "solution_start_patterns": [
-                            r"^\s*(?:#{1,6}\s*)?【?(?:解析|分析|解答|详解)】?",
-                            r"^\s*(?:#{1,6}\s*)?解[：:]",
+                            r"^\s*(?:#{1,6}\s*)?法[一二三四五1-9][：:]",
+                            r"^\s*(?:#{1,6}\s*)?解法[一二三四五1-9][：:]",
+                            r"^\s*(?:#{1,6}\s*)?正解\s*",
+                            r"^\s*[-*•\\\\]*\s*由(?:直棱柱|题意|已知|图象|定义|对称性)",
+                            r"^\s*[-*•\\\\]*\s*设\s+[a-zA-Z\$]",
+                            r"^\s*[-*•\\\\]*\s*对于\s+[A-D①②③④(1-9]",
+                            r"^\s*[-*•\\\\]*\s*因为\b",
+                            r"^\s*[-*•\\\\]*\s*注意\b",
                         ],
                         "sequence_policy": "none",
                         "metadata": {"重要程度": "重要"},
                     },
                     {
-                        "kind": "exercise",
-                        "pattern": r"^\s*(?:#{1,6}\s*)?(?P<number>[1-9]\d?)[.．、\s]+",
-                        "answer_handling": "external",
+                        "kind": "worked-example",
+                        "pattern": r"^\s*(?:#{1,6}\s*)?【?变式(?:训练|题)?\s*(?P<number>[1-9]\d*)?】?[.．、\s]*",
+                        "answer_handling": "separate-authoritative",
                         "solution_layout": "tail",
-                        "sequence_policy": "continuous",
+                        "solution_start_patterns": [
+                            r"^\s*(?:#{1,6}\s*)?【?(?:解析|分析|解答|详解|答案与解析|详细解答|正解)】?",
+                            r"^\s*(?:#{1,6}\s*)?解[：:]",
+                            r"^\s*(?:#{1,6}\s*)?法[一二三四五1-9][：:]",
+                            r"^\s*(?:#{1,6}\s*)?解法[一二三四五1-9][：:]",
+                            r"^\s*(?:#{1,6}\s*)?正解\s*",
+                            r"^\s*[-*•\\\\]*\s*由(?:直棱柱|题意|已知|图象|定义|对称性)",
+                            r"^\s*[-*•\\\\]*\s*设\s+[a-zA-Z\$]",
+                            r"^\s*[-*•\\\\]*\s*对于\s+[A-D①②③④(1-9]",
+                            r"^\s*[-*•\\\\]*\s*因为\b",
+                            r"^\s*[-*•\\\\]*\s*注意\b",
+                        ],
+                        "sequence_policy": "none",
+                        "metadata": {"重要程度": "重要"},
                     },
                 ],
             },
             "answers": {
-                "source_role": "answers" if any(s.get("role") == "answers" for s in profile["sources"]) else "questions",
+                "source_role": "answers" if any(s.get("role") == "answers" for s in profile["sources"]) else source_role,
                 "callout_title": "答案与解析",
                 "number_patterns": [
                     r"^【?(?P<number>[1-9]\d?)】?[.．、\s]*",

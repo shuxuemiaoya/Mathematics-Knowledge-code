@@ -158,6 +158,13 @@ class IntegrityTests(unittest.TestCase):
             self.assertFalse(markdown.invariants(source, changed)["source_order"])
         self.assertNotEqual(content_sha256("```py\nx = 1\n```"), content_sha256("```py\nx = 2\n```"))
         self.assertNotEqual(content_sha256("$$\\text{a b}$$"), content_sha256("$$\\text{ab}$$"))
+        self.assertEqual(
+            content_sha256("定义前 $n$ 项和。"),
+            content_sha256("定义[前 $n$ 项和](/概念/前n项和.md)。"),
+        )
+        self.assertNotEqual(
+            content_sha256("`[x](a)`"), content_sha256("`[x](b)`"),
+        )
         quoted = "> [!question] 思考\n> $$\n> x>0\n>\n> y>0\n> $$\n"
         self.assertEqual(content_sha256("#### 思考\n$$\nx>0\n\ny>0\n$$\n"), content_sha256(quoted))
 

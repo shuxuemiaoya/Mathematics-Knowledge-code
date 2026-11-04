@@ -27,6 +27,29 @@ style_comparator = load_script("compare_canvas_style")
 
 
 class CanvasCompilerTests(unittest.TestCase):
+    def test_textbook_semantic_relations_require_pdf_evidence(self) -> None:
+        profile = {"book": {"kind": "mathematics-textbook"}}
+        plan = {"reviewer_confirmed": True,
+                "relations": [{"from": "a", "to": "b", "label": "发展"}]}
+        with self.assertRaisesRegex(manifest_planner.PlanError, "original-PDF evidence"):
+            manifest_planner.validate_relation_evidence(profile, plan)
+        plan["relations"][0]["source_evidence"] = {
+            "pdf_page": 12, "source_quote": "集合间的关系可以用包含表示",
+        }
+        manifest_planner.validate_relation_evidence(profile, plan)
+
+    def test_style_comparator_blocks_book_order_substitution(self) -> None:
+        required = style_comparator.canvas_metrics({
+            "nodes": [],
+            "edges": [{"id": "e", "label": "主线 · 发展", "color": "3"}],
+        })
+        substituted = style_comparator.canvas_metrics({
+            "nodes": [],
+            "edges": [{"id": "e", "label": "书序", "color": "3"}],
+        })
+        differences = style_comparator.compare_metrics(required, substituted)
+        self.assertIn("semantic-edge-density", {item["code"] for item in differences})
+
     def test_style_comparator_passes_similar_canvas_and_blocks_flat_grid(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -19,6 +19,17 @@ SPEC.loader.exec_module(MODULE)
 
 
 class LessonFlowManifestTests(unittest.TestCase):
+    def test_starred_numbered_lesson_is_in_review_flow(self) -> None:
+        nodes = [
+            {"key": "chapter", "title": "第四章 数列", "category": "knowledge", "parent_key": None, "start_line": 1, "end_line": 8},
+            {"key": "starred", "title": "4.4* 数学归纳法", "category": "knowledge", "parent_key": "chapter", "start_line": 2, "end_line": 8},
+        ]
+
+        self.assertEqual(
+            [node["key"] for node in MODULE.lesson_nodes({"nodes": nodes})],
+            ["starred"],
+        )
+
     def test_detects_preview_that_strands_an_attached_figure(self) -> None:
         lines = [
             "如图 2 所示，移动点会形成一条曲线。",

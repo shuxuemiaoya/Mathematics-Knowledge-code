@@ -844,6 +844,24 @@ class GraphAuditTests(unittest.TestCase):
             codes = {item["code"] for item in report["errors"]}
             self.assertIn("required-canvas-missing", codes)
 
+    def test_textbook_bundle_gate_rejects_chapter_only_canvas(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            source, vault, book, profile_path, coverage, concepts = self.make_profiled_book(
+                Path(temporary)
+            )
+            (book / "第一章.canvas").write_text(
+                '{"nodes": [], "edges": []}\n', encoding="utf-8"
+            )
+            report = audit_tool.audit_book(
+                book.resolve(), vault.resolve(), source=source.resolve(),
+                profile_path=profile_path.resolve(),
+                coverage_manifest=coverage.resolve(),
+                concept_manifest=concepts.resolve(), stage="final",
+                require_textbook_canvas_bundle=True,
+            )
+            codes = {item["code"] for item in report["errors"]}
+            self.assertIn("textbook-canvas-bundle-index-missing", codes)
+
     def test_canvas_audit_rejects_residual_wikilinks(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

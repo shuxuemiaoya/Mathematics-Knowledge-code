@@ -639,6 +639,11 @@ def convert(
     profile_path: Path | None,
     args: argparse.Namespace,
 ) -> dict[str, Any]:
+    if args.resume_batch_id and not re.fullmatch(
+        r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}",
+        args.resume_batch_id,
+    ):
+        raise ConfigurationError("--resume-batch-id must be a MinerU batch UUID")
     original_hash = sha256_file(source)
     page_count = pdf_page_count(source)
     asset_root = target.parent / "images" / source.stem
@@ -651,20 +656,31 @@ def convert(
         temp_dir = Path(temp_name)
         parts = prepare_parts(source, temp_dir / "parts")
         validate_coverage(parts, page_count)
+        batches = chunked(parts)
+        if args.resume_batch_id and len(batches) != 1:
+            raise ConfigurationError(
+                "--resume-batch-id requires a conversion with exactly one MinerU batch"
+            )
         markdown_parts: dict[int, str] = {}
         page_evidence: dict[int, dict] = {}
+        batch_ids: list[str] = []
         total_assets = 0
         staged_assets_base = temp_dir / "final-assets"
 
         part_by_id = {part.data_id: part for part in parts}
-        for batch_number, batch in enumerate(chunked(parts), start=1):
-            batch_id, upload_urls = client.request_upload_urls(batch)
-            for part, upload_url in zip(batch, upload_urls):
-                print(
-                    f"Uploading part {part.index}/{part.count} in batch {batch_number}",
-                    file=sys.stderr,
-                )
-                client.upload(upload_url, part)
+        for batch_number, batch in enumerate(batches, start=1):
+            if args.resume_batch_id:
+                batch_id = args.resume_batch_id
+                print(f"Resuming MinerU batch {batch_id}", file=sys.stderr)
+            else:
+                batch_id, upload_urls = client.request_upload_urls(batch)
+                for part, upload_url in zip(batch, upload_urls):
+                    print(
+                        f"Uploading part {part.index}/{part.count} in batch {batch_number}",
+                        file=sys.stderr,
+                    )
+                    client.upload(upload_url, part)
+            batch_ids.append(batch_id)
             for result in client.poll(batch_id):
                 data_id = str(result.get("data_id", ""))
                 part = part_by_id.get(data_id)
@@ -743,6 +759,7 @@ def convert(
         "enable_formula": True,
         "enable_table": True,
         "part_count": len(parts),
+        "mineru_batch_ids": batch_ids,
         "parts": [
             {
                 "index": part.index,
@@ -782,6 +799,10 @@ def build_parser() -> argparse.ArgumentParser:
     converter.add_argument("--max-polls", type=int, default=180)
     converter.add_argument("--request-timeout", type=float, default=120.0)
     converter.add_argument("--overwrite", action="store_true")
+    converter.add_argument(
+        "--resume-batch-id",
+        help="Poll an already uploaded single MinerU batch without uploading again",
+    )
     return parser
 
 

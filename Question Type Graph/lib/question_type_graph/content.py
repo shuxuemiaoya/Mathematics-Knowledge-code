@@ -944,14 +944,26 @@ def apply_reviewed_recovered_questions(
         match = match_question(body, patterns)
         if match is None or str(match.group("number")).strip() != str(item["number"]).strip():
             raise ConfigurationError("Recovered question body must start with its reviewed number")
-        insertion = max(
-            (
-                index + 1
-                for index, line in enumerate(result)
-                if int(line["raw_line"]) <= after_line
-            ),
-            default=0,
-        )
+        after_column = item.get("after_column")
+        if after_column is not None:
+            insertion = max(
+                (
+                    index + 1
+                    for index, line in enumerate(result)
+                    if int(line["raw_line"]) == after_line
+                    and int(line["raw_column"]) == int(after_column)
+                ),
+                default=0,
+            )
+        else:
+            insertion = max(
+                (
+                    index + 1
+                    for index, line in enumerate(result)
+                    if int(line["raw_line"]) <= after_line
+                ),
+                default=0,
+            )
         raw_column = max(
             (
                 int(line["raw_column"])
@@ -995,7 +1007,7 @@ def apply_reviewed_recovered_question_fragments(
     it cannot replace or delete OCR text and therefore cannot silently rewrite
     a damaged question.
     """
-    result = [{**line} for line in virtual_lines]
+    result = [{**line, "_orig_len": len(str(line["text"]))} for line in virtual_lines]
     recoveries = [
         item
         for item in adapter.get("content", {}).get(
@@ -1039,7 +1051,7 @@ def apply_reviewed_recovered_question_fragments(
             if int(line["raw_line"]) != raw_line:
                 continue
             start = int(line["raw_column"])
-            end = start + len(str(line["text"])) - 1
+            end = start + int(line.get("_orig_len", len(str(line["text"])))) - 1
             if start <= raw_column <= end:
                 candidates.append((index, start))
         if len(candidates) != 1:
@@ -1108,15 +1120,24 @@ def apply_reviewed_semantic_line_exclusions(
             raise ConfigurationError(
                 "Reviewed semantic line exclusion anchor_pattern drifted"
             )
+        raw_col = item.get("raw_column")
         matched = [
-            line for line in result if int(line["raw_line"]) == raw_line
+            line
+            for line in result
+            if int(line["raw_line"]) == raw_line
+            and (raw_col is None or int(line["raw_column"]) == int(raw_col))
         ]
         if not matched:
             raise ConfigurationError(
                 "Reviewed semantic line exclusion did not resolve"
             )
         result = [
-            line for line in result if int(line["raw_line"]) != raw_line
+            line
+            for line in result
+            if not (
+                int(line["raw_line"]) == raw_line
+                and (raw_col is None or int(line["raw_column"]) == int(raw_col))
+            )
         ]
         evidence = {
             "context": str(note_key),
@@ -1321,6 +1342,11 @@ def plan_note(
         matched = match_role(line, rules)
         if matched:
             rule, match = matched
+            min_line = int((rule.get("min_line_by_context") or {}).get(str(note_entry.get("key")), 1))
+            if index < min_line:
+                matched = None
+        if matched:
+            rule, match = matched
             title = match.groupdict().get("title") or visible_label(line)
             role_occurrences[rule["role"]] = role_occurrences.get(rule["role"], 0) + 1
             occurrence = role_occurrences[rule["role"]]
@@ -1391,8 +1417,15 @@ def plan_note(
         values = {"ordinal": ordinal, "title": label["title"], "role": label["role"]}
         folder_name = functional_folder_template.format(**values)
         file_name = functional_file_template.format(**values)
-        folder = parent_path / safe_name(folder_name, label["role"])[:component_limit]
-        output = folder / safe_name(file_name, f"{label['role']}.md")[:component_limit]
+        folder_component = safe_name(folder_name, label["role"])[:component_limit]
+        file_component = safe_name(file_name, f"{label['role']}.md")[:component_limit]
+        if adapter.get("content", {}).get("collapse_underscores") is True:
+            folder_component = re.sub(r"_{2,}", "_", folder_component).strip("_") or "node"
+            stem_part = re.sub(r"\.md$", "", file_component, flags=re.IGNORECASE)
+            stem_part = re.sub(r"_{2,}", "_", stem_part).strip("_") or "node"
+            file_component = f"{stem_part}.md"
+        folder = parent_path / folder_component
+        output = folder / file_component
         if output.suffix.casefold() != ".md":
             output = output.with_suffix(".md")
         output = bounded_output_path(graph_root, output, path_limit, label["key"])
@@ -1417,7 +1450,7 @@ def plan_note(
             match = _OverrideMatch()
         if match:
             question_config = classify_question(line, question_kind_rules)
-            if coordinate in number_overrides and question_config.get("question_kind") == "exercise":
+            if not isinstance(match, re.Match) and question_config.get("question_kind") == "exercise":
                 question_config["question_kind"] = "practice"
                 question_config["answer_handling"] = "external"
                 question_config["folder"] = "强化训练"

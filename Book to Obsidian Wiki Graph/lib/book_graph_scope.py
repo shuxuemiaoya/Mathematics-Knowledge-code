@@ -7,12 +7,23 @@ from pathlib import Path
 from book_graph_integrity import sha256_file
 
 
-def managed_notes(profile: dict, profile_path: Path) -> tuple[list[Path], dict[Path, str]]:
+def managed_notes(
+    profile: dict,
+    profile_path: Path,
+    coverage_manifest_path: Path | None = None,
+    concept_manifest_path: Path | None = None,
+) -> tuple[list[Path], dict[Path, str]]:
     root = Path(profile["paths"]["book_root"]).resolve()
     staging = Path(profile["paths"]["staging_root"]).resolve()
-    manifests = [(staging / "coverage-manifest.json", "units")]
+    coverage = (coverage_manifest_path or staging / "coverage-manifest.json").resolve()
+    if not coverage.is_relative_to(staging):
+        raise ValueError("Coverage manifest must remain in task staging")
+    manifests = [(coverage, "units")]
     if any(item.get("role") == "concept" and item.get("enabled", True) for item in profile.get("categories", [])):
-        manifests.append((staging / "concept-manifest.json", "concepts"))
+        concepts = (concept_manifest_path or staging / "concept-manifest.json").resolve()
+        if not concepts.is_relative_to(staging):
+            raise ValueError("Concept manifest must remain in task staging")
+        manifests.append((concepts, "concepts"))
     expected = set()
     evidence = {}
     for path, field in manifests:

@@ -20,7 +20,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
-NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\s+\S")
+NUMBERED_SUBSECTION_RE = re.compile(r"^\d+(?:\.\d+){2,}\*?\s+\S")
 NUMBER_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)*)\b")
 SECTION_EXERCISE_RE = re.compile(r"^习题\s*\d+(?:\.\d+)+(?:\s|$)")
 SECTION_EXERCISE_NUMBER_RE = re.compile(r"^习题\s*(\d+(?:\.\d+)+)")
