@@ -20,7 +20,7 @@ import validate_book_graph
 
 
 class SemanticAtomizationTests(unittest.TestCase):
-    def make_base(self, root: Path) -> dict[str, Path]:
+    def make_base(self, root: Path, reflection: bool = False) -> dict[str, Path]:
         lines = [
             "# Book", "## 第一章", "### 第一节",
             "观察并思考：观察纸张折叠和灯光投影形成的图形，记录点、线、面在运动中的变化，比较不同操作产生的共同特征，并说明这些现象如何帮助我们认识几何体。",
@@ -33,6 +33,8 @@ class SemanticAtomizationTests(unittest.TestCase):
             "解：该图形满足棱柱定义，因此是棱柱。", "结论：判断时需要同时使用定义中的全部条件。",
             "1. 判断下列图形是不是棱柱，并说明理由。", "（1）图形甲；", "（2）图形乙。",
         ]
+        if reflection:
+            lines[13:16] = ["举例说明，自然语言、列举法和描述法表示集合时各自的特点。", "比较这三种表示方法。", "说明你自己的理解。"]
         source = root / "source.md"
         source.write_text("\n".join(lines) + "\n", encoding="utf-8")
         staging, book = root / "base-staging", root / "base-book"
@@ -43,6 +45,9 @@ class SemanticAtomizationTests(unittest.TestCase):
         profile["atomization"]["mode"] = "llm-two-pass"
         profile["atomization"].pop("teaching_role_audit", None)
         profile["atomization"].pop("role_correction_confidence_threshold", None)
+        profile["atomization"].pop("knowledge_unit_policy", None)
+        profile["atomization"].pop("independent_reading_review", None)
+        profile["markdown_rendering"].pop("knowledge_filename_policy", None)
         profile_path = staging / "book-profile.json"
         profile_path.write_text(json.dumps(profile, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         old = [
@@ -70,6 +75,11 @@ class SemanticAtomizationTests(unittest.TestCase):
 
     def atom(self, atom_id: str, source_range: list[int], category: str, title: str, confidence: float = 0.98, **extra: Any) -> dict[str, Any]:
         result = {"atom_id": atom_id, "owner_key": "lesson", "source_range": source_range, "category": category, "title": title, "boundary_reason": "Both boundaries separate independently reusable teaching units.", "cohesion_reason": "These exact source lines form one complete teaching unit.", "confidence": confidence}
+        if category == "knowledge":
+            result.update({"learning_objective": f"理解并运用{title}", "independence_review": {
+                "subject": "closed", "conditions_notation": "closed", "figures_references": "not-needed", "reasoning_conclusion": "closed",
+                "can_study_independently": True, "rationale": "这些原文范围包含对象、所需条件和完整说明，独立阅读即可完成学习目标。", "evidence_ranges": [list(source_range)],
+            }})
         result.update(extra)
         return result
 
@@ -100,8 +110,8 @@ class SemanticAtomizationTests(unittest.TestCase):
         }
         base["manifest"].write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    def passed(self, root: Path) -> dict[str, Any]:
-        base = self.make_base(root)
+    def passed(self, root: Path, reflection: bool = False) -> dict[str, Any]:
+        base = self.make_base(root, reflection=reflection)
         jobs = self.write_artifact(base["staging"] / "atomization-jobs.json", semantic.prepare_jobs(base["manifest"], ["chapter"]))
         job = jobs["jobs"][0]
         round1_atoms = [self.atom("r1-prompt", [4, 5], "scenario", "观察提示"), self.atom("r1-fragment", [6, 7], "knowledge", "点线面体"), self.atom("r1-misaligned", [8, 9], "knowledge", "结论和下一定义"), self.atom("r1-example", [10, 13], "worked-example", "例 1"), self.atom("r1-exercise", [14, 16], "exercise", "习题 1")]
@@ -250,6 +260,27 @@ class SemanticAtomizationTests(unittest.TestCase):
             concept_node = next(node for node in graph["nodes"] if node.get("concept_key") == "c2")
             self.assertEqual(concept["evidence"][0]["source_range"], [8, 9])
             self.assertEqual(concept_node["source_range"], [9, 9])
+            concept_card_text = (root / "book-v7" / concept_node["filename"]).read_text(encoding="utf-8")
+            for required_prop in (
+                "concept_name", "concept_key", "concept_kind", "aliases",
+                "definition_summary", "derived_from", "defined_in_file",
+                "defined_in_title", "chapter_title", "section_title",
+                "prerequisite_concepts", "related_concepts", "applied_in_atoms",
+                "is_definition_card",
+            ):
+                self.assertIn(f"{required_prop}:", concept_card_text)
+            self.assertNotIn("[[棱柱]]", "\n".join(validate_book_graph.strip_frontmatter(concept_card_text)))
+            k_node = next(node for node in graph["nodes"] if node["key"] == keys["k"])
+            k_path = root / "book-v7" / k_node["filename"]
+            k_text = k_path.read_text(encoding="utf-8")
+            k_body = "\n".join(validate_book_graph.strip_frontmatter(k_text))
+            self.assertEqual(k_body.count("[[棱柱]]"), 1)
+            self.assertIn("[[棱柱]]的上下底面互相平行且形状相同", k_body)
+            # Duplicate wikilink for the same concept must be rejected
+            k_path.write_text(k_text + "\n再次出现 [[棱柱]]。\n", encoding="utf-8")
+            dup_report = validate_book_graph.validate_graph(output_manifest, root / "book-v7")
+            self.assertIn("concept-wikilink-duplicate", {item["code"] for item in dup_report["errors"]})
+            k_path.write_text(k_text, encoding="utf-8")
 
     def test_teaching_role_review_resegments_a_mixed_question_atom(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -302,6 +333,95 @@ class SemanticAtomizationTests(unittest.TestCase):
         hashed_asset = "![](images/" + "a" * 300 + ".jpg)"
         self.assertEqual(semantic.normalized_char_count([hashed_asset, "定义。"]), 3)
 
+    def test_caption_fragment_cannot_claim_to_be_an_independent_law(self) -> None:
+        lines = ["![](images/" + "a" * 300 + ".jpg)", "从左面看", "![](images/b.jpg)", "从上面看", "图1-23"]
+        atom = self.atom("caption", [1, 5], "knowledge", "从左面看", standalone_kind="law", standalone_reason="这些图注被错误地声称为一条可以独立阅读的几何规律。")
+        codes = {item["code"] for item in semantic.quality_issues(atom, lines, semantic.DEFAULT_ATOMIZATION, "test", final=True)}
+        self.assertIn("knowledge-media-caption-fragment", codes)
+        complete = ["棱柱的上下底面互相平行且形状相同，侧面都是平行四边形。"]
+        definition = self.atom("definition", [1, 1], "knowledge", "棱柱", standalone_kind="formal-definition", standalone_reason="给出对象与完整条件的正式定义，可以独立命名和复用。")
+        self.assertEqual(semantic.quality_issues(definition, complete, semantic.DEFAULT_ATOMIZATION, "test", final=True), [])
+        self.assertEqual(validate_book_graph.knowledge_fragment_issues(["$a+b=b+a$"]), [])
+        self.assertEqual(validate_book_graph.knowledge_fragment_issues(["解：（1） $180+(-10)=170$;"]), ["knowledge-solution-without-stem"])
+        self.assertEqual(validate_book_graph.knowledge_fragment_issues(["计算："]), ["knowledge-label-only-fragment"])
+        self.assertEqual(validate_book_graph.knowledge_fragment_issues(["计算 180+(-10)，并说明依据。", "解：180+(-10)=170。"]), [])
+
+    def test_materialize_rechecks_resealed_final_and_source_coverage(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            items = self.passed(root)
+            target = items["final"]["atoms"][0]
+            target["source_range"] = [4, 4]
+            target.pop("source_text_sha256", None)
+            final = semantic.seal_artifact(items["final"])
+            items["final_path"].write_text(json.dumps(final, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(materialize_book.MaterializationError, "final-scope-source-coverage-mismatch"):
+                materialize_book.materialize(items["manifest"], items["final_path"], root / "bad-book", root / "bad-graph.json")
+            self.assertFalse((root / "bad-book").exists())
+
+    def test_final_units_reject_owner_swap_and_boolean_confidence(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            items = self.passed(Path(temporary))
+            base = json.loads(items["manifest"].read_text(encoding="utf-8"))
+            lesson = next(node for node in base["nodes"] if node["key"] == "lesson")
+            lesson["children"].remove("old-independent")
+            baseline_definition = next(node for node in base["nodes"] if node["key"] == "old-independent")
+            baseline_definition["parent_key"] = "lesson-b"
+            base["nodes"].append({"key": "lesson-b", "layer": "organizer", "parent_key": "chapter", "heading_ranges": [], "children": ["old-independent"]})
+            next(node for node in base["nodes"] if node["key"] == "chapter")["children"].append("lesson-b")
+            atoms = items["final"]["atoms"]
+            atoms[0]["owner_key"] = "lesson-b"
+            atoms[1]["confidence"] = True
+            issues = semantic.final_unit_issues(atoms, items["source"].read_text(encoding="utf-8").splitlines(), items["final"]["atomization"], base=base, scope_root_keys=["chapter"])
+            codes = {item["code"] for item in issues}
+            self.assertIn("final-source-owner-mismatch", codes)
+            self.assertIn("decision-confidence-invalid", codes)
+            self.assertIn("short-knowledge-not-independent", codes)
+
+    def test_fake_role_status_does_not_authorize_owner_reassignment(self) -> None:
+        with self.assertRaisesRegex(semantic.AtomizationError, "bound atom_role_jobs"):
+            semantic.reviewed_owner_reassignments({"role_review": {"status": "passed"}, "bindings": {}})
+
+    def test_validator_recomputes_short_independence_in_sealed_final(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            items = self.passed(root)
+            output_book, output_manifest = root / "book", root / "graph.json"
+            materialize_book.materialize(items["manifest"], items["final_path"], output_book, output_manifest)
+            items["final"]["atoms"][1]["standalone_reason"] = ""
+            final = semantic.seal_artifact(items["final"])
+            items["final_path"].write_text(json.dumps(final, ensure_ascii=False), encoding="utf-8")
+            graph = json.loads(output_manifest.read_text(encoding="utf-8"))
+            graph["atomization_review"]["final_artifact"]["sha256"] = final["artifact_sha256"]
+            output_manifest.write_text(json.dumps(graph, ensure_ascii=False), encoding="utf-8")
+            report = validate_book_graph.validate_graph(output_manifest, output_book)
+            self.assertIn("short-knowledge-not-independent", {item["code"] for item in report["errors"]})
+
+    def test_feedback_cannot_reintroduce_short_knowledge_fragments(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            items = self.passed(Path(temporary))
+            final = items["final"]
+            job = {"feedback_id": "f", "packet_sha256": "packet", "atom_ids": ["final-unit"], "owner_key": "lesson", "source_range": [4, 8], "current_atoms": [final["atoms"][0]]}
+            jobs = semantic.seal_artifact({"kind": "atomization-feedback-jobs", "atomization_final_sha256": final["artifact_sha256"], "source_markdown": str(items["source"]), "source_markdown_sha256": final["source_markdown_sha256"], "atomization": final["atomization"], "feedback_cycle": 1, "max_cycles": 2, "relation_final_sha256": "relation", "jobs": [job]})
+            atoms = [self.atom("bad", [4, 4], "knowledge", "孤立提示"), self.atom("rest", [5, 8], "knowledge", "后续说明", standalone_kind="law", standalone_reason="后续的说明和结论构成一条完整且可独立复用的规律。")]
+            decision = {"feedback_id": "f", "packet_sha256": "packet", "atoms": atoms, "knowledge_signatures": [{"atom_id": atom["atom_id"], "teaches": [atom["title"]], "assumes": [], "outputs": [], "global_relation_needed": True, "independent_reason": ""} for atom in atoms], "local_relations": [], "derived_card_candidates": []}
+            decisions = semantic.seal_artifact({"kind": "atomization-feedback-decisions", "feedback_jobs_sha256": jobs["artifact_sha256"], "decisions": [decision]})
+            updated, queue = semantic.finalize_feedback(final, jobs, decisions)
+            self.assertEqual(updated["status"], "review_required")
+            self.assertIn("short-knowledge-not-independent", {item["code"] for item in queue["items"]})
+
+    def test_role_keep_cannot_approve_a_caption_fragment(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "source.md"
+            source.write_text("![](image.jpg)\n从左面看\n图1-23\n", encoding="utf-8")
+            atom = self.atom("caption", [1, 3], "knowledge", "从左面看", standalone_kind="law", standalone_reason="错误的独立性解释不能使一个图注变成完整的知识规律。")
+            atom.update({"requires_decision": True, "flags": ["knowledge-media-caption-fragment"]})
+            jobs = semantic.seal_artifact({"kind": "atom-role-jobs", "source_markdown": str(source), "source_markdown_sha256": semantic.sha256_file(source), "atomization": {**semantic.DEFAULT_ATOMIZATION, "mode": "llm-two-pass"}, "atoms": [atom]})
+            decisions = semantic.seal_artifact({"kind": "atom-role-decisions", "atom_role_jobs_sha256": jobs["artifact_sha256"], "decisions": [{"atom_id": "caption", "action": "keep", "confidence": 0.99, "rationale": "错误地保留这些图片图注作为一个已经审核的完整知识单元。"}]})
+            report = semantic.validate_role_review(jobs, decisions)
+            self.assertIn("knowledge-media-caption-fragment", {item["code"] for item in report["review_items"]})
+
     def test_post_knowledge_reflection_is_scenario_semantic_but_stored_as_thought_question(self) -> None:
         lines = ["举例说明，用自然语言、列举法和描述法表示集合时各自的特点."]
         atom = self.atom(
@@ -312,7 +432,7 @@ class SemanticAtomizationTests(unittest.TestCase):
         self.assertEqual(issues, [])
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            items = self.passed(root)
+            items = self.passed(root, reflection=True)
             target = next(value for value in items["final"]["atoms"] if value["atom_id"] == "final-exercise")
             target.update({
                 "category": "scenario",

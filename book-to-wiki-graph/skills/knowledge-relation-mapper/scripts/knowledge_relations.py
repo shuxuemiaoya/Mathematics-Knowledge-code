@@ -1664,6 +1664,8 @@ def finalize_relations(
             continue
         if issue["code"] == "concept-transitive-redundancy" and issue.get("evidence_kind") == "explicit":
             continue
+        if issue["code"] == "knowledge-motivation-bridge-incomplete" and issue.get("outgoing_motivates", 0) > 0 and issue.get("atom_key") in independent_atoms:
+            continue
         review.append(issue)
     boundary_feedback = validate_boundary_feedback(decision.get("boundary_feedback", []), atoms, concept_jobs["relation_analysis"], errors, review)
     feedback_cycle = concept_jobs.get("feedback_cycle") or {"cycle": 0, "max_cycles": 0, "history": []}

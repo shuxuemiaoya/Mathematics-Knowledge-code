@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "title": "GraphSnapshot v1",
+  "required": [
+    "schema_version",
+    "graph_id",
+    "version",
+    "nodes",
+    "edges",
+    "sources",
+    "aliases",
+    "redirects",
+    "assets",
+    "pending"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "graph-snapshot/v1"
+    },
+    "graph_id": {
+      "const": "mathmap"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{24}$"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "atom_ids",
+          "source_ids",
+          "page",
+          "content_hash"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "knowledge",
+              "concept_formula",
+              "question",
+              "answer",
+              "problem",
+              "organizer",
+              "guide"
+            ]
+          },
+          "page": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": "string"
+          },
+          "atom_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "target",
+          "type",
+          "origin",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "prerequisite",
+              "motivates",
+              "derives",
+              "continuation",
+              "practices",
+              "applies",
+              "has_answer",
+              "contains",
+              "references",
+              "scope",
+              "contrasts",
+              "analogous",
+              "broader"
+            ]
+          },
+          "origin": {
+            "enum": [
+              "source",
+              "editorial"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array"
+    },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "redirects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "assets": {
+      "type": "object"
+    },
+    "pending": {
+      "type": "array"
+    }
+  }
+}

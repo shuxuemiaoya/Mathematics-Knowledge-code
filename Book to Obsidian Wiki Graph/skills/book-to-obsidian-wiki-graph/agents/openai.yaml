@@ -1,4 +1,0 @@
-interface:
-  display_name: "Book to Obsidian Wiki Graph"
-  short_description: "Build source-ordered Obsidian textbook graphs"
-  default_prompt: "Use $book-to-obsidian-wiki-graph to convert or refine this book with preserved source atoms, reviewed organizer ownership, exact expansion order, strict artifact gates, and progressive audits."

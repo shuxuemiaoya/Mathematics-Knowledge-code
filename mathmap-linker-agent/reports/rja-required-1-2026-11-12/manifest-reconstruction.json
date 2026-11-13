@@ -1,0 +1,506 @@
+{
+  "derived_indexes": 9,
+  "metadata_owner_additions": [
+    {
+      "key": "atom-derived-bec9554a64f46cbf",
+      "owner": "node-toc-005",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-6acbce17fbbaab69",
+      "owner": "topic-2-1-comparison-and-inequality",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-ecd045f36ffce2dd",
+      "owner": "node-toc-013",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-362a232ced203480",
+      "owner": "semantic-04357",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-dace8c91ab2faeee",
+      "owner": "semantic-05149",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-7a23286f9dd6a5ef",
+      "owner": "semantic-05149",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-5497c543266fac30",
+      "owner": "semantic-06842",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-10e9ecf71dcfa442",
+      "owner": "semantic-07363",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-7146d9e0f24578c6",
+      "owner": "node-toc-047",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-dc5cb3cdc8e2ff59",
+      "owner": "node-toc-047",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-7be077fc8f4ec7c4",
+      "owner": "node-toc-049",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-ee2db6b019971953",
+      "owner": "topic-5-5-1-cos-diff",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-2df11fd965f68664",
+      "owner": "topic-5-5-1-sum-diff-formulas",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-7cb7d3e35e71976f",
+      "owner": "topic-5-5-1-sum-diff-formulas",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-cbd4261893cd83f8",
+      "owner": "topic-5-5-1-double-angle-formulas",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-f02d10023f72fc61",
+      "owner": "semantic-04357",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-f0a13f6c16fcd9e5",
+      "owner": "node-toc-014",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-82ae807bef2f6828",
+      "owner": "semantic-07094",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-91ed98818a0bc2cf",
+      "owner": "node-toc-046",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-f77b53bf1f2c4d11",
+      "owner": "semantic-05586",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-e4e6ad9961fc6647",
+      "owner": "topic-2-1-comparison-and-inequality",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-15651e8dcda2c599",
+      "owner": "topic-2-1-equality-and-inequality-properties",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-4e3caee219af66e6",
+      "owner": "topic-5-5-1-sum-diff-formulas",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-a81d688e69f60f9d",
+      "owner": "topic-5-5-1-cos-diff",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-c1e6228de47cd4f8",
+      "owner": "topic-5-5-1-double-angle-formulas",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-b7ed97966bf32dba",
+      "owner": "node-toc-014",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-c82945ad4f1e53c1",
+      "owner": "topic-1-3-intersection",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-a6e791be5ec30454",
+      "owner": "semantic-06704",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-23ede68f938cdbed",
+      "owner": "semantic-07094",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-ccbb462a85235938",
+      "owner": "semantic-07924",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-90eadd7c5319c754",
+      "owner": "node-toc-032",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-0d912a0416c8bf02",
+      "owner": "semantic-03603",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-25fdda8e19895ab7",
+      "owner": "semantic-00916",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-ecc010baa26724b8",
+      "owner": "semantic-01069",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-69ef32f29e017053",
+      "owner": "semantic-01292",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-049187b47f2f57f0",
+      "owner": "semantic-01404",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-b46cb362ac692c91",
+      "owner": "topic-1-3-complement",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-5dd37eacc6ba44af",
+      "owner": "node-toc-007",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-4088104df868b68e",
+      "owner": "node-toc-054",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-742b8b7b924dc337",
+      "owner": "semantic-02746",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-f93245f9f6554e11",
+      "owner": "node-toc-019",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-a3230f69a4a524b5",
+      "owner": "topic-3-2-1-monotonicity",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-4456d6a1b27c2e4c",
+      "owner": "topic-3-2-1-extrema",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-90cf2253dd536297",
+      "owner": "semantic-02746",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-432aa2696f717042",
+      "owner": "semantic-05778",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-30339948443e509a",
+      "owner": "semantic-05778",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-a7b0f5cac9cbcf13",
+      "owner": "semantic-04357",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-95fa4300599b83c7",
+      "owner": "semantic-03001",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-9d91822afe7bc449",
+      "owner": "topic-1-1-set-representation",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-fd2cb55fc1ea534a",
+      "owner": "semantic-00916",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-70bc4116d61b2425",
+      "owner": "node-toc-050",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-37c370611e921576",
+      "owner": "semantic-09473",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-10f4028c991b58f1",
+      "owner": "semantic-02746",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-26045d833ef2f4c0",
+      "owner": "semantic-09513",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-f527e1f244b8e779",
+      "owner": "semantic-05452",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-c7df16f573fade93",
+      "owner": "semantic-07363",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-6cd3890e41255570",
+      "owner": "topic-5-4-2-periodicity-and-parity",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-5dea1faf4f75cfe0",
+      "owner": "node-toc-013",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-dbc88d6a0b986312",
+      "owner": "semantic-03603",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-2243a715b63708e2",
+      "owner": "node-toc-003",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-a950c386b517c7b0",
+      "owner": "semantic-01292",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-b2ea54b7aae6e6a5",
+      "owner": "semantic-05044",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-7f0637ffc1d93f7e",
+      "owner": "semantic-05371",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-bd569fdb47d621af",
+      "owner": "semantic-05452",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-1f98381dd34da01f",
+      "owner": "node-toc-034",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-5a5b0ecf08c06368",
+      "owner": "semantic-05149",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-c3a7190a8a49d16f",
+      "owner": "semantic-05149",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-fbfa1ff4c11e3672",
+      "owner": "node-toc-022",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-ae608cd9b8964d33",
+      "owner": "node-toc-022",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-4cf88523deec3efd",
+      "owner": "topic-1-3-union",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-15d0f7331af2e06c",
+      "owner": "semantic-06842",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-f5e01eb6ef4d4871",
+      "owner": "semantic-00916",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-08283f6210bd329a",
+      "owner": "semantic-04649",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-6b257776dee41aeb",
+      "owner": "semantic-04853",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-93ea2701a20587eb",
+      "owner": "node-toc-055",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-64d24cc8babc8df6",
+      "owner": "topic-1-1-set-representation",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-661a65acd3d15e84",
+      "owner": "semantic-01069",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-5250ea27214468cb",
+      "owner": "node-toc-039",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-2c3c74c296465a7c",
+      "owner": "semantic-04534",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-76cda87a58707c9d",
+      "owner": "node-toc-005",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-0633077605d0cfbb",
+      "owner": "semantic-08468",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-511a2f00dcd895e0",
+      "owner": "semantic-08468",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-fb75c2bc8f1f0c03",
+      "owner": "topic-5-4-2-monotonicity-and-extrema",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-ac700586d3a27d90",
+      "owner": "semantic-07924",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-bb7d16f1788dc3e7",
+      "owner": "semantic-05850",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-d0e5de2cddedf07a",
+      "owner": "node-toc-021",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-3e5902d28743ca7c",
+      "owner": "node-toc-003",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-01b9a7b8693c89eb",
+      "owner": "node-toc-009",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-03870e2b2b2bf080",
+      "owner": "node-toc-026",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-db21e4b0bb98a23c",
+      "owner": "node-toc-015",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-365de90f5d0a040d",
+      "owner": "node-toc-056",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-79deaed986bee2b2",
+      "owner": "node-toc-040",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-a116a881e0b44e84",
+      "owner": "topic-2-1-equality-and-inequality-properties",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-2bd78881f44a4379",
+      "owner": "semantic-06704",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-5696b743327b3cb3",
+      "owner": "semantic-06842",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-dd75e6b05ba95c25",
+      "owner": "node-toc-047",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-7c421aea5099776f",
+      "owner": "node-toc-047",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-c5dc5835bdbb0f39",
+      "owner": "topic-2-1-comparison-and-inequality",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-22f021fe22063103",
+      "owner": "node-toc-002",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    },
+    {
+      "key": "atom-derived-d2f6dcdb82cf201f",
+      "owner": "node-toc-003",
+      "reason": "显式owner_key归属；父页未链接的派生卡片按来源范围补入。"
+    }
+  ],
+  "nodes": 987
+}

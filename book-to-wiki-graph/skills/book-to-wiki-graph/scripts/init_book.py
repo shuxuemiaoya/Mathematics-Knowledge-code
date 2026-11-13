@@ -24,6 +24,8 @@ ATOM_SUBCATEGORY_PATHS = {"reflection-question": "原子层/思考题"}
 DEFAULT_ATOMIZATION = {
     "mode": "llm-category-aware-graph",
     "knowledge_granularity": "complete-teaching-unit",
+    "knowledge_unit_policy": "objective-and-context-closed",
+    "independent_reading_review": "required-round2",
     "scenario_policy": "preserve-and-role-classify-activities",
     "activity_prompt_policy": "preserve-marker-and-explicit-disposition",
     "teaching_role_audit": "integrated",
@@ -45,12 +47,21 @@ DEFAULT_ORGANIZATION = {
 DEFAULT_MARKDOWN_RENDERING = {
     "atom_heading_policy": "omit",
     "atom_filename_policy": "per-folder-sequence-category-code",
+    "knowledge_filename_policy": "title-stable-number",
     "leaf_organizer_policy": "flat-note",
     "organizer_frontmatter_policy": "required",
     "organizer_self_heading_policy": "omit",
     "organizer_child_heading": "relative-depth",
     "organizer_filename_policy": "clear-title",
     "concept_filename_policy": "preferred-label-collision-safe",
+}
+DEFAULT_MARKDOWN_BEAUTIFICATION = {
+    "enabled": False,
+    "skill": "book-markdown-beautifier",
+    "theme": "minimal-callout",
+    "available_themes": ["minimal-clean", "minimal-callout", "rich-callout"],
+    "image_mode": "obsidian-native-markdown",
+    "repair_spaced_digits": True,
 }
 DEFAULT_RELATION_ANALYSIS = {
     "mode": "llm-three-pass",
@@ -130,7 +141,14 @@ def atomic_json(path: Path, payload: dict[str, Any], overwrite: bool) -> None:
         raise
 
 
-def create_profile(source: Path, staging_root: Path, book_root: Path) -> dict[str, Any]:
+def create_profile(
+    source: Path,
+    staging_root: Path,
+    book_root: Path,
+    *,
+    enable_beautification: bool = False,
+    beautification_theme: str = "minimal-callout",
+) -> dict[str, Any]:
     source = source.expanduser().resolve()
     if not source.is_file():
         raise FileNotFoundError(f"Source does not exist: {source}")
@@ -141,6 +159,10 @@ def create_profile(source: Path, staging_root: Path, book_root: Path) -> dict[st
         kind = "markdown"
     else:
         raise ValueError("Source must be a PDF or Markdown file")
+    beautification_cfg = dict(DEFAULT_MARKDOWN_BEAUTIFICATION)
+    beautification_cfg["enabled"] = bool(enable_beautification)
+    if beautification_theme in beautification_cfg["available_themes"]:
+        beautification_cfg["theme"] = beautification_theme
     return {
         "schema_version": 1,
         "source": {
@@ -160,6 +182,7 @@ def create_profile(source: Path, staging_root: Path, book_root: Path) -> dict[st
         "atomization": DEFAULT_ATOMIZATION,
         "relation_analysis": DEFAULT_RELATION_ANALYSIS,
         "markdown_rendering": DEFAULT_MARKDOWN_RENDERING,
+        "markdown_beautification": beautification_cfg,
         "canvas": DEFAULT_CANVAS,
     }
 
@@ -171,13 +194,25 @@ def main() -> int:
     parser.add_argument("book_root", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--enable-beautification", action="store_true")
+    parser.add_argument(
+        "--beautification-theme",
+        choices=["minimal-clean", "minimal-callout", "rich-callout"],
+        default="minimal-callout",
+    )
     args = parser.parse_args()
     output = (
         args.output.expanduser().resolve()
         if args.output
         else args.staging_root.expanduser().resolve() / "book-profile.json"
     )
-    profile = create_profile(args.source, args.staging_root, args.book_root)
+    profile = create_profile(
+        args.source,
+        args.staging_root,
+        args.book_root,
+        enable_beautification=args.enable_beautification,
+        beautification_theme=args.beautification_theme,
+    )
     atomic_json(output, profile, args.overwrite)
     print(
         json.dumps(

@@ -18,7 +18,8 @@ from datetime import date
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from semantic_atomization import ATOM_CATEGORY_NAMES, verify_artifact
+from semantic_atomization import ATOM_CATEGORY_NAMES, verify_artifact, final_unit_issues, reviewed_owner_reassignments, objective_units
+from knowledge_numbering import LEGACY_POLICY, NAMED_POLICY, POLICIES, knowledge_filename, merge_ledgers, reserve_number
 from validate_book_graph import artifact_digest, load_json, sha256_file, validate_organizer_review
 
 
@@ -48,10 +49,20 @@ MD_IMAGE_RE = re.compile(r"(!\[[^\]]*\]\()((?:[^()]|\([^()]*\))*)(\))")
 HTML_IMAGE_RE = re.compile(r"(<img\b[^>]*?\bsrc=[\"'])([^\"']+)([\"'])", re.I)
 ATOM_HEADING_RE = re.compile(r"^\s{0,3}#{1,6}(?:\s+.*)?$")
 ACTIVITY_TITLE_RE = re.compile(
-    r"^(?:观察|思考|尝试|操作|交流|探究|探索|讨论|做一做|议一议)"
-    r"(?:[·・、]\s*(?:观察|思考|尝试|操作|交流|探究|探索|讨论))?(?:\s*[：:].*)?$"
+    r"^(?:观察|思考|尝试|操作|交流|探究|探索|讨论|做一做|议一议|回顾|反思|阅读|欣赏)"
+    r"(?:[·・、]\s*(?:观察|思考|尝试|操作|交流|探究|探索|讨论|回顾|反思|阅读|欣赏))?(?:\s*[：:].*)?$"
 )
-DEFINITION_FORM_RE = re.compile(r"(?:一般地|定义(?:为)?|称为|叫做|称作|是指|:=|\bis called\b|\bis defined as\b|\bwe call\b|\bmeans\b)", re.I)
+DEFINITION_FORM_RE = re.compile(
+    r"(?:一般地|定义(?:为)?|称为|统称为|统称|简称为|简称|叫做|叫作|称作|是指|规定|法则|定理|性质|公理|:=|\bis called\b|\bis defined as\b|\bwe call\b|\bmeans\b)",
+    re.I,
+)
+PROTECTED_INLINE_SPAN_RE = re.compile(
+    r"\$\$.*?\$\$|(?<!\$)\$(?!\$).*?(?<!\$)\$(?!\$)|`[^`]+`|!?\[\[[^\]]+\]\]|!?\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)|<[^>]+>",
+    re.DOTALL,
+)
+DEFINITION_CUE_BEFORE_TERM_RE = re.compile(
+    r"(?:叫做|叫作|称为|称作|统称为|统称|简称为|简称|定义为|是指|把|规定)\s*(?:[“\"'‘*`\s]{0,6})$"
+)
 
 
 class MaterializationError(ValueError):
@@ -111,6 +122,125 @@ def render_atom_source(lines: list[str], source_range: list[int]) -> str:
     while rendered and not rendered[-1].strip():
         rendered.pop()
     return "\n".join(rendered) + "\n"
+
+
+def _protected_spans(line: str) -> list[tuple[int, int]]:
+    return [(m.start(), m.end()) for m in PROTECTED_INLINE_SPAN_RE.finditer(line)]
+
+
+def _inject_single_concept_wikilink(
+    rendered_entries: list[tuple[int, str]],
+    concept_node: dict[str, Any],
+) -> bool:
+    """Inject [[概念名字]] at the single definition site inside a knowledge atom without altering prose."""
+    title = str(concept_node.get("title", "")).strip()
+    if not title:
+        return False
+    stem = PurePosixPath(str(concept_node.get("filename", f"{title}.md"))).stem
+    preferred_label = str(concept_node.get("preferred_label", title)).strip()
+    aliases = [str(a).strip() for a in concept_node.get("aliases", []) if str(a).strip()]
+    candidates: list[str] = []
+    for term in [title, preferred_label, *aliases]:
+        if term and term not in candidates:
+            candidates.append(term)
+    c_range = concept_node.get("source_range", [])
+    def_start, def_end = (
+        (int(c_range[0]), int(c_range[1]))
+        if isinstance(c_range, list) and len(c_range) == 2
+        else (0, 10**12)
+    )
+
+    # Precompute multiline math ($$...$$) and code fence (```...```) block lines
+    in_block = [False] * len(rendered_entries)
+    in_display_math = False
+    in_code_fence = False
+    for idx, (_, line_text) in enumerate(rendered_entries):
+        stripped = line_text.strip()
+        if stripped.startswith("```"):
+            in_code_fence = not in_code_fence
+            in_block[idx] = True
+            continue
+        if stripped.startswith("$$"):
+            count = stripped.count("$$")
+            if count % 2 == 1:
+                in_display_math = not in_display_math
+                in_block[idx] = True
+                continue
+            elif count >= 2:
+                in_block[idx] = True
+                continue
+        if in_display_math or in_code_fence:
+            in_block[idx] = True
+
+    for in_def_range_only in (True, False):
+        for term in candidates:
+            matches: list[tuple[int, int, int, int]] = []
+            for idx, (line_no, line_text) in enumerate(rendered_entries):
+                if in_block[idx]:
+                    continue
+                if in_def_range_only and not (def_start <= line_no <= def_end):
+                    continue
+                spans = _protected_spans(line_text)
+                for m in re.finditer(re.escape(term), line_text):
+                    s, e = m.start(), m.end()
+                    if any(ps <= s < pe or ps < e <= pe for ps, pe in spans):
+                        continue
+                    prefix = line_text[max(0, s - 16) : s]
+                    is_cued = bool(DEFINITION_CUE_BEFORE_TERM_RE.search(prefix)) or (
+                        s >= 2 and line_text[s - 2 : s] == "**" and line_text[e : e + 2] == "**"
+                    )
+                    priority = 0 if is_cued else 1
+                    matches.append((priority, idx, s, e))
+            if matches:
+                matches.sort(key=lambda item: (item[0], item[1], item[2]))
+                _, chosen_idx, s, e = matches[0]
+                line_no, line_text = rendered_entries[chosen_idx]
+                matched_surface = line_text[s:e]
+                wikilink = (
+                    f"[[{stem}]]"
+                    if stem == matched_surface
+                    else f"[[{stem}|{matched_surface}]]"
+                )
+                rendered_entries[chosen_idx] = (
+                    line_no,
+                    line_text[:s] + wikilink + line_text[e:],
+                )
+                return True
+    return False
+
+
+def render_knowledge_source(
+    lines: list[str],
+    source_range: list[int],
+    derived_concepts: list[dict[str, Any]] | None = None,
+) -> str:
+    """Render knowledge atom source and inject single definition-site [[概念名字]] wikilinks."""
+    start, end = source_range
+    entries: list[tuple[int, str]] = []
+    for offset, line in enumerate(lines[start - 1 : end]):
+        line_no = start + offset
+        if not ATOM_HEADING_RE.match(line):
+            entries.append((line_no, line))
+            continue
+        title = re.sub(r"^\s{0,3}#{1,6}\s*", "", line).strip()
+        if ACTIVITY_TITLE_RE.fullmatch(title):
+            entries.append((line_no, title))
+    while entries and not entries[0][1].strip():
+        entries.pop(0)
+    while entries and not entries[-1][1].strip():
+        entries.pop()
+    if derived_concepts:
+        seen_targets: set[str] = set()
+        for concept_node in sorted(
+            derived_concepts,
+            key=lambda item: (int(item.get("source_range", [10**12])[0]), str(item.get("key", ""))),
+        ):
+            stem = PurePosixPath(str(concept_node.get("filename", ""))).stem.casefold()
+            if not stem or stem in seen_targets:
+                continue
+            if _inject_single_concept_wikilink(entries, concept_node):
+                seen_targets.add(stem)
+    return "\n".join(text for _, text in entries) + "\n"
 
 
 def render_definition_source(lines: list[str], source_range: list[int]) -> str:
@@ -173,7 +303,7 @@ def atom_frontmatter(
     if category == "knowledge":
         difficulty = "basic" if chars < 500 else ("intermediate" if chars < 1400 else "advanced")
         importance = "core"
-        objectives = [f"理解并能复述：{node.get('title', '')}"]
+        objectives = [str(node.get("learning_objective") or f"理解并能复述：{node.get('title', '')}")]
     elif category == "scenario":
         if node.get("scenario_role") == "reflection-question":
             difficulty, importance, objectives = "inquiry", "extension", ["比较、综合已有知识并提出可继续探究的问题"]
@@ -209,6 +339,8 @@ def atom_frontmatter(
     lines.append("learning_objectives:")
     lines.extend(f"  - {_yaml_string(item)}" for item in objectives)
     if category == "knowledge":
+        if "knowledge_number" in node:
+            lines.append(f"knowledge_number: {node['knowledge_number']}")
         prerequisites: list[str] = []
         if relation_final is not None:
             for relation in relation_final.get("relations", []):
@@ -216,8 +348,20 @@ def atom_frontmatter(
                     source_node = by_key.get(str(relation.get("from_key")))
                     if source_node and source_node.get("layer") == "atom":
                         prerequisites.append(str(source_node.get("title", "")))
+        defined_concepts = [
+            str(item.get("title", ""))
+            for item in by_key.values()
+            if item.get("layer") == "atom"
+            and item.get("category") == "concept"
+            and item.get("derived_from_key") == node.get("key")
+        ]
         lines += ["knowledge_granularity: \"complete-teaching-unit\"", "is_definition_card: false", "prerequisites:"]
         lines.extend(f"  - {_yaml_string(item)}" for item in sorted(set(prerequisites)))
+        if defined_concepts:
+            lines.append("defined_concepts:")
+            lines.extend(f"  - {_yaml_string(item)}" for item in defined_concepts)
+        else:
+            lines.append("defined_concepts: []")
         lines += ["keywords:", f"  - {_yaml_string(str(node.get('title', '')))}"]
     elif category == "scenario":
         role = str(node.get("scenario_role", "knowledge-motivation"))
@@ -233,9 +377,82 @@ def atom_frontmatter(
     elif category == "exercise":
         lines.append("exercise_scope: \"top-level-question\"")
     if category in DERIVED_CATEGORIES:
-        lines += [f"derived_from: {_yaml_string(str(node.get('derived_from_key', '')))}", f"derived_kind: {_yaml_string(category)}"]
+        source_atom = by_key.get(str(node.get("derived_from_key", "")), {})
+        lines += [
+            f"derived_from: {_yaml_string(str(node.get('derived_from_key', '')))}",
+            f"derived_kind: {_yaml_string(category)}",
+            f"defined_in_file: {_yaml_string(str(source_atom.get('filename', '')))}",
+            f"defined_in_title: {_yaml_string(str(source_atom.get('title', '')))}",
+        ]
         if category == "concept":
-            lines += [f"concept_name: {_yaml_string(str(node.get('title', '')))}", "is_definition_card: true"]
+            concept_key = str(node.get("concept_key", ""))
+            concept_kind = str(node.get("concept_kind", "concept"))
+            preferred_label = str(node.get("preferred_label", node.get("title", ""))).strip()
+            aliases = [str(a).strip() for a in node.get("aliases", []) if str(a).strip()]
+            definition_summary = str(node.get("definition_summary", "")).strip()
+            chapter_title = chain[1] if len(chain) > 1 else (chain[0] if chain else "")
+            section_title = chain[-1] if chain else ""
+            related_concepts: list[str] = []
+            prerequisite_concepts: list[str] = []
+            applied_in_atoms: list[str] = []
+            if relation_final is not None and concept_key:
+                concept_labels = {
+                    str(c.get("key")): concept_card_title(str(c.get("preferred_label", c.get("key", ""))))
+                    for c in relation_final.get("concepts", [])
+                    if isinstance(c, dict) and c.get("key")
+                }
+                for rel in relation_final.get("concept_relations", []):
+                    if not isinstance(rel, dict):
+                        continue
+                    if rel.get("to_key") == concept_key and rel.get("type") in {"prerequisite", "develops", "derives"}:
+                        lbl = concept_labels.get(str(rel.get("from_key", "")))
+                        if lbl and lbl not in prerequisite_concepts:
+                            prerequisite_concepts.append(lbl)
+                    if rel.get("from_key") == concept_key:
+                        lbl = concept_labels.get(str(rel.get("to_key", "")))
+                        if lbl and lbl not in related_concepts:
+                            related_concepts.append(lbl)
+                    elif rel.get("to_key") == concept_key:
+                        lbl = concept_labels.get(str(rel.get("from_key", "")))
+                        if lbl and lbl not in related_concepts:
+                            related_concepts.append(lbl)
+                for link in relation_final.get("atom_concept_links", []):
+                    if isinstance(link, dict) and link.get("concept_key") == concept_key:
+                        a_node = by_key.get(str(link.get("atom_key", "")))
+                        if a_node:
+                            a_title = str(a_node.get("title", "")).strip()
+                            if a_title and a_title not in applied_in_atoms:
+                                applied_in_atoms.append(a_title)
+            lines += [
+                f"concept_name: {_yaml_string(str(node.get('title', '')))}",
+                f"concept_key: {_yaml_string(concept_key)}",
+                f"concept_kind: {_yaml_string(concept_kind)}",
+                f"preferred_label: {_yaml_string(preferred_label)}",
+                f"definition_summary: {_yaml_string(definition_summary)}",
+                f"chapter_title: {_yaml_string(chapter_title)}",
+                f"section_title: {_yaml_string(section_title)}",
+                "is_definition_card: true",
+            ]
+            if aliases:
+                lines.append("aliases:")
+                lines.extend(f"  - {_yaml_string(item)}" for item in aliases)
+            else:
+                lines.append("aliases: []")
+            if prerequisite_concepts:
+                lines.append("prerequisite_concepts:")
+                lines.extend(f"  - {_yaml_string(item)}" for item in prerequisite_concepts)
+            else:
+                lines.append("prerequisite_concepts: []")
+            if related_concepts:
+                lines.append("related_concepts:")
+                lines.extend(f"  - {_yaml_string(item)}" for item in related_concepts)
+            else:
+                lines.append("related_concepts: []")
+            if applied_in_atoms:
+                lines.append("applied_in_atoms:")
+                lines.extend(f"  - {_yaml_string(item)}" for item in applied_in_atoms)
+            else:
+                lines.append("applied_in_atoms: []")
     lines.append("---")
     return "\n".join(lines) + "\n\n"
 
@@ -384,7 +601,7 @@ def definition_evidence_range(
         start, end = int(atom_range[0]), int(atom_range[1])
     if not source_lines:
         return [start, end]
-    cues = re.compile(r"一般地|定义|称为|叫做|称作|记作|表示.*方法|是指|组成的集合")
+    cues = re.compile(r"一般地|定义|称为|统称为|统称|简称为|简称|叫做|叫作|称作|记作|表示.*方法|是指|组成的集合|法则|性质")
     reject = re.compile(r"^\s*(?:例|思考|练习|习题|看下面|[（(]?\d+[）).、])|[？?]\s*$")
     candidates: list[int] = []
     for number in range(start, end + 1):
@@ -398,10 +615,10 @@ def definition_evidence_range(
         # Keep a short adjacent formula/condition block only when the defining
         # sentence explicitly introduces one.
         preferred = [n for n in candidates if "一般地" in source_lines[n - 1] or "定义" in source_lines[n - 1]]
-        named_definition = [n for n in candidates if re.search(r"称为|叫做|称作|是指", source_lines[n - 1])]
+        named_definition = [n for n in candidates if re.search(r"称为|统称为|统称|简称为|简称|叫做|叫作|称作|是指", source_lines[n - 1])]
         chosen = preferred[0] if preferred else (named_definition[0] if named_definition else candidates[0])
         chosen_line = source_lines[chosen - 1]
-        if "一般地" in chosen_line and ("称为" in chosen_line or "叫做" in chosen_line):
+        if "一般地" in chosen_line and any(w in chosen_line for w in ("称为", "叫做", "叫作", "统称", "简称")):
             return [chosen, chosen]
         if "一般地" in chosen_line:
             left = chosen
@@ -411,10 +628,10 @@ def definition_evidence_range(
                 if ATOM_HEADING_RE.match(nxt) or re.match(r"^\s*(?:例|思考|练习|习题|观察|尝试)", nxt):
                     break
                 right = number
-                if "称为" in nxt or "叫做" in nxt or "称作" in nxt:
+                if any(w in nxt for w in ("称为", "叫做", "叫作", "称作", "统称", "简称")):
                     break
             return [left, right]
-        if re.search(r"称为|叫做|称作|是指", chosen_line):
+        if re.search(r"称为|统称为|统称|简称为|简称|叫做|叫作|称作|是指", chosen_line):
             return [chosen, chosen]
         # Include immediately adjacent display-math/conditions, stopping at a
         # new activity or example marker.
@@ -477,7 +694,11 @@ def anchor(node: dict[str, Any], nodes: dict[str, dict[str, Any]], cache: dict[s
     return cache[key]
 
 
-def prepare_nodes(base: dict[str, Any], final: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
+def prepare_nodes(base: dict[str, Any], final: dict[str, Any], knowledge_policy: str = LEGACY_POLICY, knowledge_numbering: dict[str, Any] | None = None) -> tuple[list[dict[str, Any]], str]:
+    if knowledge_policy not in POLICIES:
+        raise MaterializationError("Unsupported knowledge filename policy")
+    if knowledge_numbering is None:
+        knowledge_numbering = merge_ledgers(base.get("knowledge_numbering"))
     raw = base.get("nodes")
     if not isinstance(raw, list):
         raise MaterializationError("Base manifest nodes must be an array")
@@ -524,7 +745,16 @@ def prepare_nodes(base: dict[str, Any], final: dict[str, Any]) -> tuple[list[dic
             category_path, category_code = SCENARIO_ROLE_PATHS[str(scenario_role)]
         folder_sequences[category_path] += 1
         filename = f"{category_path}/{folder_sequences[category_path]:04d}-{category_code}.md"
+        if atom["category"] == "knowledge" and knowledge_policy == NAMED_POLICY:
+            number = reserve_number(knowledge_numbering, key)
+            filename = f"{category_path}/{knowledge_filename(title, number)}"
         nodes[key] = {"key": key, "title": title, "layer": "atom", "parent_key": str(atom["owner_key"]), "category": atom["category"], "coverage_role": "primary", "filename": filename, "source_range": list(atom["source_range"]), "atomization_id": atom["atom_id"]}
+        if atom["category"] == "knowledge":
+            for field in ("learning_objective", "independence_review"):
+                if atom.get(field) is not None:
+                    nodes[key][field] = copy.deepcopy(atom[field])
+            if knowledge_policy == NAMED_POLICY:
+                nodes[key]["knowledge_number"] = number
         if scenario_role is not None:
             nodes[key]["scenario_role"] = scenario_role
     # Populate every organizer before resolving descendant-based anchors.
@@ -598,11 +828,22 @@ def add_derived_nodes(
         parent_key = str(by_key[source_key]["parent_key"])
         concept_sequence += 1
         key = f"atom-derived-{hashlib.sha256(('concept:' + str(concept['key']) + ':' + str(source_range)).encode()).hexdigest()[:16]}"
+        card_title = concept_card_title(str(concept.get("preferred_label", f"Concept {concept_sequence}")))
+        preferred_label = str(concept.get("preferred_label", card_title)).strip()
+        raw_aliases = [str(a).strip() for a in concept.get("aliases", []) if str(a).strip()]
+        aliases: list[str] = []
+        for item in [preferred_label, *raw_aliases]:
+            if item and item != card_title and item not in aliases:
+                aliases.append(item)
         node = {
-            "key": key, "title": concept_card_title(str(concept.get("preferred_label", f"Concept {concept_sequence}"))),
+            "key": key, "title": card_title,
             "layer": "atom", "parent_key": parent_key, "category": "concept", "coverage_role": "derived",
             "filename": concept_filenames[str(concept["key"])], "source_range": source_range,
             "derived_from_key": source_key, "concept_key": str(concept["key"]),
+            "concept_kind": str(concept.get("kind", "concept")),
+            "preferred_label": preferred_label,
+            "aliases": aliases,
+            "definition_summary": str(concept.get("definition", "")).strip(),
         }
         concept["derived_atom_key"] = key
         derived.append(node)
@@ -760,7 +1001,14 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
     if not source.is_file() or sha256_file(source) != final.get("source_markdown_sha256"):
         raise MaterializationError("Final atomization source is stale")
     base_profile = load_json(Path(str(base["profile"])).expanduser().resolve())
+    if objective_units(base_profile.get("atomization", {})) and not objective_units(final.get("atomization", {})):
+        raise MaterializationError("Final atomization dropped the required objective-and-context-closed policy")
     rendering_profile = base_profile.get("markdown_rendering")
+    knowledge_policy = str(rendering_profile.get("knowledge_filename_policy", LEGACY_POLICY)) if isinstance(rendering_profile, dict) else LEGACY_POLICY
+    previous = load_json(output_manifest) if output_manifest.is_file() and output_manifest != base_path else {}
+    if previous.get("knowledge_numbering") and previous.get("source_sha256") != base.get("source_sha256"):
+        raise MaterializationError("Previous knowledge numbering belongs to a different book")
+    knowledge_numbering = merge_ledgers(base.get("knowledge_numbering"), previous.get("knowledge_numbering"))
     self_heading_policy = (
         str(rendering_profile.get("organizer_self_heading_policy", "omit"))
         if isinstance(rendering_profile, dict) else "omit"
@@ -771,13 +1019,24 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
         # navigation value and makes embedded notes visibly duplicate it.
         self_heading_policy = "omit"
     lines = source.read_text(encoding="utf-8-sig").splitlines()
-    output_nodes, root = prepare_nodes(base, final)
+    unit_issues = final_unit_issues(
+        final.get("atoms", []), lines, final.get("atomization", {}),
+        "materialize", base=base, scope_root_keys=final.get("scope_root_keys", []),
+        owner_reassignments=reviewed_owner_reassignments(final),
+    )
+    if unit_issues:
+        raise MaterializationError("Final atomization has incomplete teaching units: " + json.dumps(unit_issues, ensure_ascii=False))
+    output_nodes, root = prepare_nodes(base, final, knowledge_policy, knowledge_numbering)
     derived_order: list[str] = []
     concepts: list[dict[str, Any]] = []
     formulas: list[dict[str, Any]] = []
     if relation_final is not None:
         output_nodes, derived_order, concepts, formulas = add_derived_nodes(output_nodes, relation_final, lines)
     by_key = {str(node["key"]): node for node in output_nodes}
+    derived_concepts_by_source: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for node in output_nodes:
+        if node.get("layer") == "atom" and node.get("category") == "concept" and node.get("coverage_role") == "derived":
+            derived_concepts_by_source[str(node.get("derived_from_key", ""))].append(node)
     index_specs = derived_index_specs(output_nodes, derived_order, root)
     book_root.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix=f".{book_root.name}.materialize-", dir=book_root.parent))
@@ -788,10 +1047,19 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
             note = temporary / str(node["filename"])
             note.parent.mkdir(parents=True, exist_ok=True)
             if node["layer"] == "atom":
-                source_text = render_definition_source(lines, node["source_range"]) if node.get("category") == "concept" else render_atom_source(lines, node["source_range"])
+                if node.get("category") == "concept":
+                    source_text = render_definition_source(lines, node["source_range"])
+                elif node.get("category") == "knowledge":
+                    source_text = render_knowledge_source(
+                        lines,
+                        node["source_range"],
+                        derived_concepts_by_source.get(str(node["key"])),
+                    )
+                else:
+                    source_text = render_atom_source(lines, node["source_range"])
                 # Preserve exact source in the body while exposing provenance
                 # and study metadata as Obsidian properties.
-                metadata = atom_frontmatter(node, by_key, root, base_profile, relation_final) if (new_mode or relation_final is not None) else ""
+                metadata = atom_frontmatter(node, by_key, root, base_profile, relation_final) if (new_mode or relation_final is not None or knowledge_policy == NAMED_POLICY) else ""
                 note.write_text(metadata + rewrite_assets(source_text, source, note, temporary, copied, unresolved), encoding="utf-8")
             else:
                 links = []
@@ -869,6 +1137,7 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
     # own duplicated heading.
     base_profile["markdown_rendering"] = {
         **MARKDOWN_RENDERING,
+        "knowledge_filename_policy": knowledge_policy,
         "organizer_self_heading_policy": self_heading_policy,
     }
     output_profile.parent.mkdir(parents=True, exist_ok=True)
@@ -897,6 +1166,8 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
         "concept_relations": [] if relation_final is None else relation_final.get("concept_relations", []),
         "relations": [] if relation_final is None else relation_final.get("relations", []),
     }
+    if knowledge_policy == NAMED_POLICY:
+        manifest["knowledge_numbering"] = knowledge_numbering
     if relation_final is not None:
         featured = sorted(item["atom_key"] for item in relation_final.get("atom_roles", []) if item.get("role") == "bridge")
         manifest["relation_review"] = {

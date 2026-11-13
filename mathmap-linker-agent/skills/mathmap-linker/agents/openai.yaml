@@ -1,4 +1,4 @@
 interface:
   display_name: "MathMap Linker"
-  short_description: "Safely link and audit MathMap vault imports"
-  default_prompt: "Use $mathmap-linker to preview and safely apply this graph import to my MathMap vault."
+  short_description: "Import reviewed books into eight MathMap folders"
+  default_prompt: "Use $mathmap-linker to import the explicitly selected source into eight MathMap folders with reviewed atom identities, complete provenance, independent organizations, and evidence-backed learning links."

@@ -1,15 +1,15 @@
 {
   "name": "mathmap-linker-agent",
-  "version": "1.1.0",
-  "description": "Safely bootstrap, link, deduplicate, audit, and additively visualize an Obsidian MathMap knowledge graph.",
+  "version": "1.6.0",
+  "description": "Integrate mathematics sources into eight atom/organization folders and a persistent cross-source Wiki with an interactive, personalizable graph.",
   "author": {
     "name": "Oven"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "MathMap Linker",
-    "shortDescription": "Safely link and audit MathMap vaults",
-    "longDescription": "Bootstrap legacy identity, protect manual Obsidian edits, preview and apply tiered MathMap imports, audit graph topology, and update Canvas files additively.",
+    "shortDescription": "Fuse sources into Mathmap atoms, Wiki and graph",
+    "longDescription": "Import explicitly selected native book graphs into flat exercise, solution, knowledge, motivating-problem and concept/formula atoms, independent organization trees including formula summaries, and per-container attachments. Review exact text coverage, duplicates, source corrections and learning links; preserve source archives and manual edits. Preserve source-provided thought organization when present; record zero classification pages when absent. Editorial synthesis requires a separate explicit user request. Coordinate mathmap-wiki to compile cross-source identities, synthesized explanations and evidence-backed graph snapshots for an independent interactive website with private user edits.",
     "developerName": "Oven",
     "category": "Productivity",
     "capabilities": [
@@ -17,9 +17,10 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Preview linking this graph output into my MathMap vault.",
+      "Import this selected textbook into MathMap with reviewed atoms, source organizations, attachments and learning links.",
       "Bootstrap and audit my existing MathMap registry.",
-      "Add these audited nodes to my MathMap Canvas."
+      "Add these audited nodes to my MathMap Canvas.",
+      "Fuse these imported sources into my persistent Mathmap Wiki and update its interactive graph."
     ]
   }
 }

@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from audit_mathmap import audit, full_paths
 from bootstrap_registry import bootstrap
 from link_to_mathmap import LinkPlan, archive_and_link_mathmap, discover_source_assets, render_kp_mount
+from mathmap_dedup import MathMapDedupEngine, compare_qt_titles
 from mathmap_registry import UNLINKED_QUESTION_TYPES_DIR, RegistryStore, sha256_bytes
 from update_canvas_additive import update_canvas
 
@@ -217,6 +218,30 @@ class LinkerWorkflowTests(unittest.TestCase):
         self.assertFalse(changed)
         self.assertEqual(len(plan.conflicts), 1)
         self.assertEqual(path.read_text(encoding="utf-8"), "# 用户手工修改\n")
+
+    def test_tier2_matching_uses_title_and_knowledge_point_index(self) -> None:
+        first = "mathmap/习题/题型整理/题型 1 集合判断.md"
+        second = "mathmap/习题/题型整理/题型 2 集合判断.md"
+        self.write(self.vault, first, "# first\n")
+        self.write(self.vault, second, "# second\n")
+        store = RegistryStore(self.vault)
+        store.adopt_file(first, "legacy:first", "题型整理", "hash", knowledge_points=["集合"])
+        store.adopt_file(second, "legacy:second", "题型整理", "hash", knowledge_points=["函数"])
+        engine = MathMapDedupEngine(self.vault, registry=store)
+
+        self.assertIs(engine.registry, store)
+        self.assertEqual(engine.match_problem_type("题型 3 集合判断.md", "集合"), (Path(first).name, 1.0))
+        self.assertEqual(engine.match_problem_type("题型 3 集合判断.md", "函数"), (Path(second).name, 1.0))
+        self.assertEqual(engine.match_problem_type("题型 3 集合判断.md"), (Path(second).name, 1.0))
+        self.assertEqual(compare_qt_titles("题型 3 集合判断.md", Path(first).name), (True, 1.0))
+
+    def test_unreadable_tier2_note_is_not_selected(self) -> None:
+        bad = self.vault / "mathmap/习题/题型整理/题型 2 集合判断.md"
+        bad.write_bytes(b"\xff")
+        engine = MathMapDedupEngine(self.vault)
+
+        self.assertIsNone(engine.match_problem_type("题型 3 集合判断.md"))
+        self.assertEqual(len(engine.index_warnings), 1)
 
     def test_mount_insertion_stays_inside_target_heading(self) -> None:
         text = "# X\n\n# 题型\n## 来源：书A\n![[old]]\n\n# 公式与结论\n## 来源：书A\n![[formula]]\n"

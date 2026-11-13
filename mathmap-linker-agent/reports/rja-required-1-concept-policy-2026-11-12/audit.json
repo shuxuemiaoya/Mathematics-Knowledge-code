@@ -1,0 +1,28 @@
+{
+  "errors": [],
+  "passed": true,
+  "source_id": "rja-required-1",
+  "summary": {
+    "archived_files": 1450,
+    "assets": 339,
+    "atoms": {
+      "answer": 109,
+      "concept_formula": 32,
+      "guide": 28,
+      "knowledge": 91,
+      "problem": 35,
+      "question": 609
+    },
+    "checked_links": 4595,
+    "classified_problems": 0,
+    "errors": 0,
+    "knowledge_components": 0,
+    "owned_files": 1505,
+    "problem_organization_status": "not-in-source",
+    "source_markdown": 996,
+    "source_unchanged": true,
+    "thought_categories": 0,
+    "thought_memberships": 0,
+    "verified_primary_parts": 904
+  }
+}

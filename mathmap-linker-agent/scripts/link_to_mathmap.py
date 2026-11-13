@@ -280,7 +280,7 @@ class PlannedChange:
 
 
 def _run_id() -> str:
-    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 
 
 def _safe_component(value: str) -> str:
@@ -320,6 +320,7 @@ class LinkPlan:
         self.question_registrations: list[Dict[str, Any]] = []
         self.reserved: set[str] = set()
         self.required_directories: set[str] = set()
+        self.expected_contents: Dict[str, Optional[str]] = {}
 
     def absolute(self, destination: str) -> Path:
         path = (self.vault / destination).resolve()
@@ -377,6 +378,7 @@ class LinkPlan:
             return True
 
         current = self.virtual_bytes(destination)
+        self.expected_contents.setdefault(destination, sha256_bytes(current) if current is not None else None)
         if current == content:
             self.unchanged.add(destination)
             self.adoptions.setdefault(
@@ -528,6 +530,13 @@ class LinkPlan:
         }
 
     def apply(self, allow_audit_errors: bool = False, backup: bool = True) -> Path:
+        # A long planning pass must not overwrite edits made after its initial read.
+        for destination, expected in self.expected_contents.items():
+            path = self.absolute(destination)
+            current = sha256_bytes(path.read_bytes()) if path.is_file() else None
+            if current != expected:
+                self.add_conflict(destination, "规划后目标发生变化，请重新生成计划", "apply-preflight",
+                                  self.changes[destination].content if destination in self.changes else None)
         if self.conflicts:
             review_dir = self.store.state_dir / "review" / self.run_id
             review_dir.mkdir(parents=True, exist_ok=True)
@@ -825,7 +834,7 @@ def build_link_plan(
     }
     unlinked_question_types = vault / UNLINKED_QUESTION_TYPES_DIR
     plan.ensure_directory(UNLINKED_QUESTION_TYPES_DIR)
-    dedup_engine = MathMapDedupEngine(vault)
+    dedup_engine = MathMapDedupEngine(vault, registry=store)
     name_map: Dict[str, str] = {}
     tier_map: Dict[str, str] = {}
     assignments: Dict[str, str] = {}
@@ -872,7 +881,7 @@ def build_link_plan(
     for asset in by_type["questions"]:
         normalized = normalize_latex(extract_stem(asset.content))
         normalized_hash = sha256_text(normalized)
-        matched_q = store.find_qid_by_stem_hash(normalized_hash) or dedup_engine.match_question(extract_stem(asset.content))
+        matched_q = store.find_qid_by_stem_hash(normalized_hash) or dedup_engine.match_question_hash(normalized_hash)
         qid = asset.path.stem
         existing_qid = store.qids["questions"].get(qid) if re.fullmatch(r"Q\d+", qid) else None
         if existing_qid and existing_qid.get("normalized_stem_hash") != normalized_hash and not matched_q:
@@ -987,17 +996,20 @@ def build_link_plan(
 
     kp_dir = mathmap / "知识点"
     kp_index = build_kp_index(kp_dir)
+    kp_matches: Dict[str, Optional[str]] = {}
     higher_assignments: list[Dict[str, Any]] = []
     for node_type in ("公式合集", "公式整理", "独立公式", "题集", "题型整理"):
         for asset in by_type[node_type]:
-            knowledge_point = kp_for_section(
-                asset.section,
-                kp_index,
-                kp_dir,
-                SECTION_KP_MAP,
-                CHAPTER_KP_MAP,
-                allow_create=allow_create_knowledge_points,
-            )
+            if allow_create_knowledge_points or asset.section not in kp_matches:
+                kp_matches[asset.section] = kp_for_section(
+                    asset.section,
+                    kp_index,
+                    kp_dir,
+                    SECTION_KP_MAP,
+                    CHAPTER_KP_MAP,
+                    allow_create=allow_create_knowledge_points,
+                )
+            knowledge_point = kp_matches[asset.section]
             matched_qt = (
                 dedup_engine.match_problem_type(asset.path.name, knowledge_point=knowledge_point)
                 if node_type == "题型整理" and knowledge_point

@@ -19,11 +19,19 @@ Obsidian Wiki Graph` 保持独立，不复用其中针对某本教材的层级�
   直接链接原子的末级组织不加标题，只写原子嵌入；它以清晰名称直接保存
   在父目录中，不创建单文件文件夹。组织笔记正文不重复自己的文件名或标题。
 - `原子层/`：知识点、例题、习题、情景引入四类主原子，以及从知识原文
-  派生的概念卡、公式卡。主原子负责无重叠源覆盖；派生卡复制来源主原子内
-  最小连续原文，不参与覆盖统计。原子
-  无子节点、无指向其他笔记的链接，正文不保留任何 Markdown 标题，只保留
-  属于原文的教学正文与本地资源嵌入。文件名使用数字加类别字母的编号，如
-  `0001-K.md`，且编号在每个目标文件夹内独立递增，不使用内容标题。
+  派生的概念卡（`原子层/概念/<概念名字>.md`）、公式卡（`原子层/公式/`）。主原子负责无重叠源覆盖；派生卡复制来源主原子内
+  最小连续原文，不参与覆盖统计。
+  - **概念提取与单点双链铁律**：
+    1. 提取的概念独立存放在 `原子层/概念/<概念名字>.md` 文件夹中，重名时才加稳定短哈希后缀。
+    2. 提取概念**绝对不能改动或删减原文内容**：主知识点原子（`原子层/知识点/`）完整保留原文所有语句，**仅在概念被正式定义的位置**将该概念词包裹为一次 `[[概念名字]]`（即全书范围内每个概念最多只被 `[[概念名字]]` 双链链接一次；例题、习题、情景引入及概念卡自身均不加双链）。
+    3. 提取出来的概念文件必须在 YAML frontmatter 中写清完整相关属性：`title`、`atom_type: "concept"`、`concept_name`、`concept_key`、`concept_kind`、`preferred_label`、`aliases`、`definition_summary`、`atom_key`、`derived_from`、`derived_kind`、`defined_in_file`、`defined_in_title`、`owner_key`、`chapter_title`、`section_title`、`source`、`source_pdf`、`source_sha256`、`source_range`、`used_by`、`organizers`、`prerequisite_concepts`、`related_concepts`、`applied_in_atoms`、`updated_at`、`review_status`、`estimated_learning_minutes`、`difficulty`、`importance`、`learning_objectives`、`is_definition_card: true`。
+  - 原子无子节点、正文不保留任何 Markdown 标题，只保留属于原文的教学正文与本地资源嵌入。新知识点文件名使用 `知识点名称--000001.md`（**知识点必须有具体、明确的标题名称，严禁使用数字加字母如 `0001-K.md`、严禁带 `·核心概念` 等泛化后缀、严禁使用无主语的纯序号如 `1. 周期性` 或页眉噪点**），写入 `knowledge_number`；按每书 manifest 的 `knowledge_numbering` 台账稳定追加编号，改名不改号、不改 atom_key。其他主原子及公式卡保持数字加类别字母的旧规则。旧配置缺少 knowledge_filename_policy 时保留旧格式。
+  - **开篇情境与正式定义严格剥离铁律**：
+    1. **开篇情景引入（问题袋）**：教材小节开篇的生活实例、引例呈现、启发观察与思考题（例如 1.1 开头的偶数/正方形/四大洋例(1)~(6)与思考“上面的例(3)到例(6)也能组成集合吗？”），必须独立切分为情景引入原子（`原子层/情景引入/`，角色为 `section-introduction` 或 `knowledge-motivation`），并由节级组织层链接引入。
+    2. **知识点纯净起笔**：知识点原子（`原子层/知识点/`）必须纯净起笔于正式数学定义语句（例如“一般地，我们把研究对象统称为元素（element）...把一些元素组成的总体叫做集合...”），并完整涵盖该概念的主体、必要条件、符号记法、互异性/确定性等基本性质与数集记号（如 $\mathbf{N},\mathbf{Z},\mathbf{Q},\mathbf{R}$）。**严禁将开篇情景实例/思考题混入知识点，亦严禁因为原文带有 `#### 思考` 等标记就把紧随其后的正式定义/性质吞入情景中**。
+  - **知识点的组织层（子组织节点）与相对完整性铁律**：
+    1. **知识点的组织层**：当某一节内部包含由多个独立子方法、表示形式或子知识点共同组成的知识专题时，必须在 `组织层` 中建立子组织节点（如 `组织层/.../1.1 集合的概念/集合的表示方法.md`），再由该子组织节点串联链接下属的具体知识点（如《列举法》、《描述法》）、例题与比较思考，严禁将整个方法群强行压平成一个庞杂大词条。
+    2. **顶层组织规范**：全书阅读顺序、导读与章节结构必须严格统一归纳于 `组织层/`，彻底对齐 MathMap 顶层规范。
 
 组织节点可以同时拥有组织子节点和原子，必须服从 `children` 的混合书序。
 通常最底层组织节点才链接原子，但不得为了套固定层数而虚构组织节点。
@@ -95,7 +103,28 @@ Obsidian Wiki Graph` 保持独立，不复用其中针对某本教材的层级�
     概念卡以规范概念名命名，重名时增加稳定短后缀；公式卡使用
     `NNNN-F.md`。按章建立不进 Canvas
     的概念索引和公式索引。
-11. 校验书库，生成全书图、章节核心图和小节细图；构建器为每一张 Canvas
+11. （可选阶段）物化完成后，若用户要求进行格式排版美化或在 `book-profile.json` 中启用了
+    `markdown_beautification.enabled: true`，可调用插件内独立排版美化 Skill
+    `$book-markdown-beautifier`（`../book-markdown-beautifier/scripts/beautify_book_markdown.py`），
+    对所有 `原子层/` 笔记执行独立的 Markdown 标准化与主题美化流程：
+    - **Obsidian 原生图片路径保护**：图片始终保持标准 Markdown `![alt](图片路径)` 语法
+      （若存在独立 `<img src="图片路径" />` 行则自动归一化为 `![](图片路径)`），图注紧贴图片下方，
+      图片块前后保留干净空行。**绝不使用 HTML `<div align="center">` 或 `<table>` 包裹图片**，
+      确保 Obsidian 软件能够自动识别并同步更新图片路径。
+    - **提供 3 个可选主题（`--theme`）**：
+      1. `minimal-clean`（极简纯净主题，无 Callout）：不使用任何 `> [!]` Callout，
+         将栏目/例题/解析标签统一为简洁粗体引导（`**思考·交流**`、`**例 1** 题干`、
+         `**分析：**`、`**解：**`、`**结论：**`），同时完成 TeX 数字空格修复、OCR 噪点清理、
+         同行挤压小问 `(1)...(2)...` 拆分、选择题选项规范化、脚注转换与原生图片留白。
+      2. `minimal-callout`（轻量单层主题，默认推荐）：仅使用单层 `> [!example]-`、
+         `> [!question]`、`> [!info]`、`> [!summary]`、`> [!warning]` Callout，
+         不在内部叠加二级 `> >` Callout；例题内部的 `> **分析：**`、`> **解：**` 与
+         栏目内的结论均保持在一级 `>` 引用内以粗体呈现，并在正式定义句（`一般地`、`我们规定`、
+         `叫做`、`称为`）前自动闭合 `question`/`info` Callout。
+      3. `rich-callout`（经典双层主题）：例题使用 `> [!example]-` 搭配二级
+         `> > [!tip]- 分析` 与 `> > [!success]- 解`，成对探究结论使用二级
+         `> > [!abstract]` 或 `> > [!summary]`。
+12. 校验书库，生成全书图、章节核心图和小节细图；构建器为每一张 Canvas
     生成同名 PNG。运行 `canvas_review.py prepare`，由当前 Agent 用图像查看器
     打开并查看每张 PNG，优先评价知识逻辑完整性、关系方向、孤点和端口，再评价美观与密度；
     `canvas_review.py finalize` 通过后，用 `--canvas-index --canvas-review`
@@ -142,9 +171,9 @@ Canvas 评价决策必须绑定 `canvas_sha256` 与 `png_sha256`，并分别给�
   全部小问、图表和材料。
 - 目录所有权、排除范围、显式例题起点和顶层习题题号是硬边界；空行、
   图片、公式、框内结论和普通活动标题只是软边界。
-- 少于 150 个规范化字符或只有一条非空行的知识点必须进入碎片审计。
-  只有正式定义、定理或法则在给出具体独立性理由且置信度不低于 0.95 时
-  才能单独保留。
+- 每个知识点围绕一个可命名、可复用的学习目标，核心正文须自行交代对象、必要条件与符号、图文引用、推理和结论；链接只扩展学习，不能替残片补上下文。新配置启用 knowledge_unit_policy=objective-and-context-closed 及 independent_reading_review=required-round2。
+- 二轮对每个知识点显式提交 learning_objective 与 independence_review：subject、conditions_notation、figures_references、reasoning_conclusion 的闭合判断、can_study_independently、具体理由及本原子内部 evidence_ranges。未切分的单元也须审核。
+- 少于150字或一条非空行仅触发复核，不能据此合并完整方法、性质或正式定义；有正文证据、独立阅读通过且置信度不低于0.95即可保留。旧冻结配置沿用旧审查协议，不能静默升级已通过的final。
 - 每个原子都必须写入 `atom_key`、`owner_key`、来源 PDF、来源摘要、源行
   范围、全部所属组织层、更新时间、审核状态、预计学习时间、难度、重要度
   和学习目标。知识点还必须包含前置知识与关键词；例题、习题、情景、概念

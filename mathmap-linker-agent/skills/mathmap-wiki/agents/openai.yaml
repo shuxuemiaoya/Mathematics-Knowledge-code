@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mathmap Wiki"
+  short_description: "Fuse Mathmap sources into a growing Wiki and graph"
+  default_prompt: "Use $mathmap-wiki with $mathmap-linker to integrate these sources into the shared mathematics Wiki, preserving source treatments, reviewed identities, evidence and personal graph edits."

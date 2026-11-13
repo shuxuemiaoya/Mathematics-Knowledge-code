@@ -106,17 +106,37 @@ Assign exactly one category:
 
 The scenario subrole `reflection-question` uses `原子层/思考题/NNNN-T.md`.
 
-Atoms have no children and no outgoing note links. Reject Wikilinks, ordinary
-Markdown note links, embedded note links, and HTML anchors in atom bodies.
+Atoms have no children and no outgoing Markdown/HTML note links or note embeds.
+Only a primary `knowledge` atom may contain a single definition-site
+`[[概念名字]]` wikilink for each derived `concept` card defined in that atom
+(`derived_from_key == atom_key`); concept extraction never deletes or alters
+original prose in the knowledge atom, and each concept is wikilinked at most
+once across the entire book.
 Local source image/media embeds are allowed. Render atom bodies without
-Markdown heading lines. Store primary atoms and formulas under opaque
-sequence-and-category codes:
-`K` knowledge, `W` worked example, `E` exercise, `S` scenario, and `T` thought
-question (for example, `0001-K.md` or `0013-T.md`). Definition-only concept
-cards are the filename exception: use the canonical concept name, adding a
-stable short suffix only for collisions. Human-readable primary-atom titles
-remain manifest metadata and link labels, not filenames or headings inside
-atom notes.
+Markdown heading lines. New knowledge filenames use meaningful names and
+stable book-local numbers as specified below. Other primary atoms keep `W`
+worked example, `E` exercise, `S` scenario and `T` thought question codes;
+formula cards keep `F`. Definition-only concept
+cards (`原子层/概念/<概念名字>.md`) are the filename exception: use the canonical
+concept name, adding a stable short suffix only for collisions, and write full
+concept YAML attributes (`concept_name`, `concept_key`, `concept_kind`,
+`preferred_label`, `aliases`, `definition_summary`, `derived_from`,
+`defined_in_file`, `defined_in_title`, `chapter_title`, `section_title`,
+`prerequisite_concepts`, `related_concepts`, `applied_in_atoms`,
+`is_definition_card: true`). Titles remain manifest metadata and link labels; knowledge titles also appear
+in their filenames. Atom bodies still contain no generated title headings.
+
+New profiles use `markdown_rendering.knowledge_filename_policy: title-stable-number`:
+knowledge files are `原子层/知识点/知识点名称--000001.md`, carry
+`knowledge_number`, and retain their existing `atom_key`. Each book manifest's
+`knowledge_numbering` ledger is `{version: 1, next_number: 2, by_key: {atom_key: 1}}`.
+Allocate initially in source order; later additions append, retired numbers stay
+reserved, and renaming never changes a number or source key. Resume from the
+base/previous output manifest ledger; conflicting ledgers block the run. The
+number is book-local display metadata, not the global Mathmap KID. Old profiles
+without this field retain `0001-K.md`. Other primary categories keep their
+per-folder sequence/category codes; concept and formula rules stay unchanged.
+
 
 Every organization note carries YAML properties independent of its visible
 heading policy. The properties identify the organizer, immediate parent,
@@ -133,11 +153,22 @@ top-level exercise starts are hard constraints. Empty lines, images, formulas,
 and boxed conclusions are soft boundary evidence. Activity labels are source
 content and require an explicit disposition.
 
-Knowledge under 150 normalized characters or containing one nonblank line is
-always audited. It remains independent only when it is a formal definition,
-theorem, or law, has a concrete independence reason, and meets the configured
-short-atom confidence threshold (default `0.95`). General decisions must meet
-the configured confidence threshold (default `0.90`).
+One knowledge atom teaches one named, independently reusable learning objective.
+Its own source body closes the subject, necessary conditions and notation,
+figure references, core explanation, reasoning and conclusion. Prerequisite
+links extend learning; they never make a fragment complete. New profiles set
+`knowledge_unit_policy: objective-and-context-closed` and
+`independent_reading_review: required-round2`. In round two every knowledge atom,
+even an unsplit one, returns `learning_objective` and `independence_review`:
+`subject`, `conditions_notation`, `figures_references`, `reasoning_conclusion`
+are `closed`, genuinely `not-needed`, or `missing`; `subject` must be `closed`.
+Also return `can_study_independently: true`, a concrete `rationale`, and nonempty
+`evidence_ranges` wholly inside that atom. Missing core context blocks finalization.
+Fewer than 150 normalized characters or one line recalls review, never chooses a
+merge: a complete method, property, definition or theorem may remain independent
+with source-grounded reading evidence and confidence at least 0.95. Frozen old
+profiles without this policy retain their existing short-form review contract.
+General decisions meet the configured confidence threshold (default 0.90).
 
 ## Coverage and order
 

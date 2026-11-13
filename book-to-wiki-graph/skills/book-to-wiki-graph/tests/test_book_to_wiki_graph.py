@@ -16,11 +16,25 @@ if str(SCRIPT_DIRECTORY) not in sys.path:
 
 import build_canvas
 import init_book
-from semantic_atomization import seal_artifact
+from semantic_atomization import DEFAULT_ATOMIZATION, quality_issues, seal_artifact
 import validate_book_graph
 
 
 class BookToWikiGraphTests(unittest.TestCase):
+    def test_legacy_corpus_without_atomization_config_rejects_caption_fragment(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            lines = ["# Book", "## Chapter", "从左面看", "图1-23"]
+            nodes = [
+                {"key": "book", "title": "Book", "layer": "organizer", "parent_key": None, "organizer_level": 1, "filename": "组织层/Book/Book.md", "heading_ranges": [[1, 1]], "children": ["chapter"]},
+                {"key": "chapter", "title": "Chapter", "layer": "organizer", "parent_key": "book", "organizer_level": 2, "filename": "组织层/Book/Chapter/Chapter.md", "heading_ranges": [[2, 2]], "children": ["caption"]},
+                {"key": "caption", "title": "从左面看", "layer": "atom", "parent_key": "chapter", "category": "knowledge", "filename": "原子层/知识点/caption.md", "source_range": [3, 4]},
+            ]
+            items = self.materialize_graph(root, lines, nodes, reviewed_relations=False)
+            self.assertNotIn("atomization", json.loads(items["profile"].read_text(encoding="utf-8")))
+            report = validate_book_graph.validate_graph(items["manifest"], items["book"])
+            self.assertIn("knowledge-media-caption-fragment", {item["code"] for item in report["errors"]})
+
     def materialize_graph(
         self,
         root: Path,
@@ -755,6 +769,42 @@ class BookToWikiGraphTests(unittest.TestCase):
             report = validate_book_graph.validate_graph(items["manifest"], items["book"])
             self.assertEqual(report["status"], "failed")
             self.assertIn("atom-has-outgoing-link", {item["code"] for item in report["errors"]})
+
+    def test_quality_issues_rejects_swallowed_definitions_empty_exercise_and_merged_exercises(self) -> None:
+        lines = [
+            "#### 观察",
+            "观察下面的例子，你能发现集合之间有什么关系吗？",
+            "一般地，对于两个集合 A，B，如果集合 A 中任意一个元素都是集合 B 中的元素，就称集合 A 为集合 B 的子集。",
+            "#### 练习",
+            "",
+            "4. 在平面直角坐标系中，集合 C 表示直线上点的集合。",
+            "5.（1）设 a, b ∈ R，试比较集合 A 与 B 的关系。",
+        ]
+        swallowed_atom = {
+            "atom_id": "a1",
+            "category": "scenario",
+            "scenario_role": "reflection-question",
+            "source_range": [1, 3],
+            "confidence": 0.95,
+        }
+        empty_ex_atom = {
+            "atom_id": "a2",
+            "category": "exercise",
+            "source_range": [4, 5],
+            "confidence": 0.95,
+        }
+        merged_ex_atom = {
+            "atom_id": "a3",
+            "category": "exercise",
+            "source_range": [6, 7],
+            "confidence": 0.95,
+        }
+        issues1 = quality_issues(swallowed_atom, lines, DEFAULT_ATOMIZATION, "audit-1", True)
+        self.assertIn("scenario-swallows-formal-definition", {item["code"] for item in issues1})
+        issues2 = quality_issues(empty_ex_atom, lines, DEFAULT_ATOMIZATION, "audit-1", True)
+        self.assertIn("exercise-heading-only-empty-body", {item["code"] for item in issues2})
+        issues3 = quality_issues(merged_ex_atom, lines, DEFAULT_ATOMIZATION, "audit-1", True)
+        self.assertIn("exercise-multiple-top-level-questions", {item["code"] for item in issues3})
 
 if __name__ == "__main__":
     unittest.main()

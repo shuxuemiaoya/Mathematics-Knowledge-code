@@ -1,0 +1,22 @@
+{
+  "errors": [],
+  "passed": true,
+  "source_id": "rja-required-1",
+  "summary": {
+    "archived_files": 1416,
+    "assets": 365,
+    "atoms": {
+      "answer": 107,
+      "guide": 42,
+      "knowledge": 88,
+      "problem": 121,
+      "question": 577
+    },
+    "checked_links": 5111,
+    "errors": 0,
+    "owned_files": 1555,
+    "source_markdown": 947,
+    "source_unchanged": true,
+    "verified_primary_parts": 910
+  }
+}

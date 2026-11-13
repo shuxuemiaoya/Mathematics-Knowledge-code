@@ -1,0 +1,48 @@
+{
+  "all_navigation_links_resolve": true,
+  "applied": true,
+  "backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/20261113T070417946780Z/navigation",
+  "changes": [
+    {
+      "action": "update-generated-block",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/人教A-必修第一册.md",
+      "old_sha256": "0778ba01368a65645ea1fa39fa067b4e29ef97a879b229196d796ef79ce693dd",
+      "sha256": "48062ed001d07400e0e3f04f8b09446c84ffce8ca9d5fd6bfbb6823b06663334"
+    },
+    {
+      "action": "update-generated-block",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第一章 集合与常用逻辑用语.md",
+      "old_sha256": "a47a26a504e086565bef4d07ab759da8e4155bd5339b59d749bc71715f6bb763",
+      "sha256": "c6b2905faed080346ffeaedbf4dc0db7e0be4747d87d6620d0306a813e0a89b8"
+    },
+    {
+      "action": "update-generated-block",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第二章 一元二次函数、方程和不等式.md",
+      "old_sha256": "17846513dce4caaafd501749092c887075994990bd655a35b5a15eeaf965a028",
+      "sha256": "0fb742e265fbd37865acc5eb6bccb2f0bfc55b55bbd69c59f0dd81c75855639f"
+    },
+    {
+      "action": "update-generated-block",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第三章 函数的概念与性质.md",
+      "old_sha256": "d9287a66acff1520b7355347fc3d6eff423745297a01a53a181534fd33ac9758",
+      "sha256": "10e7c4a6d34cc23d71afd669d31047a585fd2b8ce1ccc9cabf77da290d6d85c9"
+    },
+    {
+      "action": "update-generated-block",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第四章 指数函数与对数函数.md",
+      "old_sha256": "04ee78835dcbfe4256e58a9fa23678f0c588d9dbb02e02e21543dd3e3de32d84",
+      "sha256": "cdf7f553bf93a850a3b93c21dc112690bb41c7221babe673af9a37842e67011f"
+    },
+    {
+      "action": "update-generated-block",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第五章 三角函数.md",
+      "old_sha256": "5967a354346cd4e6ec4affd11f94747a8e162d87aaefbea38d38991a3fbd5ee0",
+      "sha256": "e0fcb11608f1a2a4fdf6eb61e033e58d912039819e9c710d14fa6e0687391837"
+    }
+  ],
+  "files": 8,
+  "mode": "apply",
+  "preserve_manual_content": true,
+  "registry_sha256": "b9ff6fc98ae849044640e60bde20e88f0f6918dd710d647aeaf199c43d673533",
+  "source_id": "rja-required-1"
+}

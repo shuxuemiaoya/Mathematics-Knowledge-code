@@ -14,6 +14,45 @@ import urllib.parse
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 from typing import Any
+from knowledge_numbering import LEGACY_POLICY, NAMED_POLICY, POLICIES, knowledge_filename, validate_ledger
+
+
+KNOWLEDGE_CODE_TITLE_RE = re.compile(r"^\d{4,}-[A-Z]$")
+KNOWLEDGE_NOISE_TITLE_RE = re.compile(r"^[•·●▪▫\-—_=\s\d.．、()（）]+$")
+KNOWLEDGE_PLACEHOLDER_SUFFIX_RE = re.compile(
+    r"(?:^|[·・\-\s])(?:核心概念|基本概念|知识点|正文|内容|续(?:\s*\d+)?)$"
+)
+KNOWLEDGE_BARE_LIST_PREFIX_RE = re.compile(
+    r"^(?:[（(]\d+[）)]|\d+[.．、](?!\d)|[①②③④⑤⑥⑦⑧⑨⑩])\s*\S"
+)
+KNOWLEDGE_CONVERSATIONAL_PREFIX_RE = re.compile(
+    r"^(?:由计算工具得|由信息技术得|思考|探究|观察)(?:$|[：:\s])"
+)
+KNOWLEDGE_EXAMPLE_IN_TITLE_RE = re.compile(
+    r"(?:[与和及（(]\s*例题?\s*\d+|例题?\s*\d+\s*[）)]?$)"
+)
+
+
+def knowledge_title_issues(title: str) -> list[str]:
+    """Ensure knowledge atoms have specific, canonical subject titles."""
+    cleaned = str(title or "").strip()
+    if not cleaned:
+        return ["knowledge-title-empty"]
+    issues: list[str] = []
+    if KNOWLEDGE_CODE_TITLE_RE.fullmatch(cleaned):
+        issues.append("knowledge-title-code-only")
+    if KNOWLEDGE_NOISE_TITLE_RE.fullmatch(cleaned):
+        issues.append("knowledge-title-punctuation-or-noise")
+    if KNOWLEDGE_PLACEHOLDER_SUFFIX_RE.search(cleaned):
+        issues.append("knowledge-title-generic-placeholder")
+    if KNOWLEDGE_BARE_LIST_PREFIX_RE.match(cleaned):
+        issues.append("knowledge-title-bare-list-prefix")
+    if cleaned.endswith(("？", "?")) or KNOWLEDGE_CONVERSATIONAL_PREFIX_RE.match(cleaned):
+        issues.append("knowledge-title-question-or-fragment")
+    if KNOWLEDGE_EXAMPLE_IN_TITLE_RE.search(cleaned):
+        issues.append("knowledge-title-contains-example-number")
+    return issues
+
 
 
 ATOM_CATEGORIES = {
@@ -54,8 +93,45 @@ SCENARIO_ROLES = {
 SCOPED_INTRO_ROLES = {
     "book-introduction", "chapter-introduction", "section-introduction",
 }
+
+
+def knowledge_fragment_issues(body_lines: list[str]) -> list[str]:
+    """Recall unambiguous fragments even in old corpora without LLM metadata.
+
+    This deliberately does not impose a minimum prose length: a short formal
+    definition may be complete. Resource paths, captions and solution labels
+    cannot themselves constitute knowledge, however, even if a reviewer calls
+    them a law. No boundaries or replacement text are chosen here.
+    """
+    body = "\n".join(body_lines)
+    media_re = r"!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)|<img\b[^>]*>"
+    has_media = re.search(media_re, body, flags=re.IGNORECASE) is not None
+    visible = re.sub(media_re, "", body, flags=re.IGNORECASE)
+    visible = re.sub(r"^\s*(?:>\s*)*(?:#{1,6}\s*)?", "", visible, flags=re.MULTILINE)
+    visible = re.sub(r"\*\*|__|<[^>]+>", "", visible)
+    parts = [line.strip() for line in visible.splitlines() if line.strip()]
+    caption = re.compile(
+        r"^(?:(?:图|表|Figure|Fig\.?|Table)\s*\d+(?:[.\-–—]\d+)*(?:\s*[:：].*)?"
+        r"|从.{1,8}看|(?:正|左|右|上|下|前|后|侧)面(?:图)?"
+        r"|[（(]?[0-9A-Da-d]+[）)]|[①②③④⑤⑥⑦⑧⑨⑩])$", re.IGNORECASE,
+    )
+    if (has_media and not parts) or (parts and all(caption.fullmatch(line) for line in parts)):
+        return ["knowledge-media-caption-fragment"]
+    label = re.compile(r"^(?:计算|化简|解|解答|答案|分析|证明|解法\s*[一二三\d]*|Solution|Answer)\s*[:：]?$", re.IGNORECASE)
+    if parts and all(label.fullmatch(line) for line in parts):
+        return ["knowledge-label-only-fragment"]
+    solution_prefix = re.match(r"^(?:解|解答|答案|分析|证明|Solution|Answer)\s*[:：]\s*", parts[0], re.IGNORECASE) if parts else None
+    if parts and (label.fullmatch(parts[0]) or solution_prefix):
+        rest = "\n".join(([parts[0][solution_prefix.end():]] if solution_prefix else []) + parts[1:])
+        # A solution label followed only by expressions lacks its problem and
+        # cannot explain what is being computed. Keep prose-rich units for the
+        # semantic reviewer rather than guessing their role here.
+        without_tex_commands = re.sub(r"\\[A-Za-z]+", "", rest)
+        if not re.search(r"[\u3400-\u9fff]{3}|[A-Za-z]{3}", without_tex_commands):
+            return ["knowledge-solution-without-stem"]
+    return []
 EXERCISE_ORGANIZER_RE = re.compile(
-    r"^(?:.*?\s)?(?:(?:练习|习题|复习题|复习参考题|基础巩固|复习巩固|综合运用|拓广探索|章末检测|测试|检测|作业)(?:\s|$|[\d一二三四五六七八九十（(])|(?:exercise|practice|review\s+questions?)\b)",
+    r"^(?:.*?\s)?(?:(?:随堂练习|课堂练习|练习|习题|复习题|复习参考题|基础巩固|复习巩固|综合运用|拓广探索|章末检测|测试|检测|作业)(?:\s|$|[\d一二三四五六七八九十（(])|(?:exercise|practice|review\s+questions?)\b)",
     re.IGNORECASE,
 )
 
@@ -1761,11 +1837,21 @@ def validate_constellation_bundle_v3(
             except Exception as exc:
                 errors.append({"code": "canvas-v3-section-path-invalid", "identity": identity, "detail": str(exc)})
     featured = {str(key) for key in relation_review.get("featured_example_keys", []) if str(key) in nodes} if isinstance(relation_review, dict) else set()
+    root_atoms = {str(key) for key in nodes[root_key].get("_children", []) if nodes.get(str(key), {}).get("layer") == "atom"}
+    atom_chapter = {
+        str(atom["key"]): validator_chapter_for(nodes, root_key, str(atom["key"]))
+        for atom in atoms if str(atom["key"]) not in root_atoms
+    }
+    canvas_relations = [
+        relation for relation in relations
+        if str(relation.get("from_key")) in atom_chapter
+        and str(relation.get("to_key")) in atom_chapter
+    ]
     atlas = index.get("atlas") if isinstance(index.get("atlas"), dict) else {}
     try:
         atlas_path = resolve_canvas_index_path(atlas.get("path"), index_root)
         expected_targets = chapter_paths if semantic_ready else {key: (book_root / str(nodes[key]["_filename"])).resolve() for key in chapters}
-        errors.extend(validate_atlas_canvas(atlas_path, atlas, nodes, root_key, chapters, expected_targets, book_root, relations, {str(atom["key"]): validator_chapter_for(nodes, root_key, str(atom["key"])) for atom in atoms}, semantic_ready, featured))
+        errors.extend(validate_atlas_canvas(atlas_path, atlas, nodes, root_key, chapters, expected_targets, book_root, canvas_relations, atom_chapter, semantic_ready, featured))
     except Exception as exc:
         errors.append({"code": "canvas-atlas-path-invalid", "detail": str(exc)})
     if not semantic_ready:
@@ -2042,6 +2128,30 @@ def validate_atomization_review(
         errors.append({"code": "atomization-final-not-passed"})
     if final.get("source_markdown_sha256") != source_markdown_sha256:
         errors.append({"code": "atomization-source-digest-mismatch"})
+    if "knowledge_unit_policy" in config:
+        for field, required in (("knowledge_unit_policy", "objective-and-context-closed"), ("independent_reading_review", "required-round2")):
+            if config.get(field) != required or final.get("atomization", {}).get(field) != required:
+                errors.append({"code": "atomization-knowledge-policy-mismatch", "field": field})
+    # Import at call time: semantic_atomization uses the low-level manifest
+    # helpers in this module, while final-unit checks also need source prose.
+    from semantic_atomization import AtomizationError, final_unit_issues, reviewed_owner_reassignments
+    source_path = Path(str(manifest.get("source_markdown", ""))).expanduser().resolve()
+    if source_path.is_file():
+        source_lines = source_path.read_text(encoding="utf-8-sig").splitlines()
+        base_path = Path(str(final.get("base_manifest", ""))).expanduser().resolve()
+        base = None
+        if base_path.is_file():
+            if sha256_file(base_path) != final.get("base_manifest_sha256"):
+                errors.append({"code": "atomization-base-manifest-digest-mismatch"})
+            else:
+                base = load_json(base_path)
+        if isinstance(final.get("atoms"), list):
+            try:
+                reassignments = reviewed_owner_reassignments(final)
+            except (AtomizationError, ValueError) as exc:
+                reassignments = set()
+                errors.append({"code": "atomization-owner-reassignment-review-invalid", "detail": str(exc)})
+            errors.extend(final_unit_issues(final["atoms"], source_lines, final.get("atomization", {}), "validate-final", base=base, scope_root_keys=final.get("scope_root_keys", []), owner_reassignments=reassignments))
     if mode == "llm-category-aware-graph":
         for field in ("knowledge_signatures", "local_relations", "derived_card_candidates"):
             if not isinstance(final.get(field), list):
@@ -2123,6 +2233,10 @@ def validate_atomization_review(
                         "field": field,
                     }
                 )
+        if config.get("knowledge_unit_policy") == "objective-and-context-closed" and final_atom.get("category") == "knowledge":
+            for field in ("learning_objective", "independence_review"):
+                if manifest_atom.get(field) != final_atom.get(field):
+                    errors.append({"code": "atomization-materialization-mismatch", "atom_id": atom_id, "field": field})
     return errors
 
 
@@ -2477,6 +2591,7 @@ def validate_graph(
     organizer_self_heading_policy = "omit"
     organizer_metadata_contract_enabled = False
     atom_metadata_contract_enabled = False
+    knowledge_policy = LEGACY_POLICY
 
     if manifest.get("schema_version") != 1:
         errors.append({"code": "manifest-schema-version"})
@@ -2499,6 +2614,14 @@ def validate_graph(
         atom_metadata_contract_enabled = profile.get("atomization", {}).get("mode") == "llm-category-aware-graph"
         rendering = profile.get("markdown_rendering")
         if isinstance(rendering, dict):
+            knowledge_policy = rendering.get("knowledge_filename_policy", LEGACY_POLICY)
+            if knowledge_policy not in POLICIES:
+                errors.append({"code": "markdown-rendering-config-invalid", "field": "knowledge_filename_policy"})
+            if knowledge_policy == NAMED_POLICY:
+                try:
+                    validate_ledger(manifest.get("knowledge_numbering"))
+                except ValueError as exc:
+                    errors.append({"code": "knowledge-numbering-invalid", "detail": str(exc)})
             organizer_self_heading_policy = str(rendering.get("organizer_self_heading_policy", "omit"))
             organizer_frontmatter_policy = str(rendering.get("organizer_frontmatter_policy", "omit"))
             organizer_metadata_contract_enabled = organizer_frontmatter_policy == "required"
@@ -2621,7 +2744,9 @@ def validate_graph(
             filename = ""
         if layer == "organizer":
             organizers.append(node)
-            if not filename.startswith("组织层/"):
+            organizer_root = str(profile.get("organizer_root", "组织层")).strip("/") if isinstance(profile, dict) else "组织层"
+            allowed_organizer_prefixes = tuple(dict.fromkeys((f"{organizer_root}/", "组织层/", "知识串联/")))
+            if not filename.startswith(allowed_organizer_prefixes):
                 errors.append({"code": "organizer-path-invalid", "node": key})
             if not isinstance(node.get("organizer_level"), int) or node["organizer_level"] < 1:
                 errors.append({"code": "organizer-level-invalid", "node": key})
@@ -2669,6 +2794,13 @@ def validate_graph(
                     expected_stem = concept_filename_stem(str(node.get("title", "")))
                     if note_name != f"{expected_stem}.md" and re.fullmatch(rf"{re.escape(expected_stem)}--[0-9a-f]{{6}}\.md", note_name) is None:
                         errors.append({"code": "concept-filename-invalid", "node": key, "filename": filename})
+                elif category == "knowledge" and knowledge_policy == NAMED_POLICY:
+                    number = node.get("knowledge_number")
+                    if isinstance(number, bool) or not isinstance(number, int) or number < 1:
+                        errors.append({"code": "knowledge-number-invalid", "node": key})
+                    elif (note_name != knowledge_filename(str(node.get("title", "")), number)
+                          or manifest.get("knowledge_numbering", {}).get("by_key", {}).get(key) != number):
+                        errors.append({"code": "knowledge-filename-number-mismatch", "node": key})
                 elif re.fullmatch(rf"\d{{4,}}-{expected_code}\.md", note_name) is None:
                     errors.append({"code": "atom-filename-invalid", "node": key, "filename": filename})
             if category in PRIMARY_ATOM_CATEGORIES and coverage_role != "primary":
@@ -2683,6 +2815,10 @@ def validate_graph(
                 node["_source_range"] = (start, end)
                 if coverage_role == "primary":
                     ranges.append((start, end, f"atom:{key}"))
+                    if category == "knowledge":
+                        errors.extend({"code": code, "node": key, "source_range": [start, end]} for code in knowledge_fragment_issues(source_lines[start - 1:end]))
+                        if knowledge_policy == NAMED_POLICY:
+                            errors.extend({"code": code, "node": key, "title": node.get("title")} for code in knowledge_title_issues(str(node.get("title", ""))))
             except Exception as exc:
                 errors.append({"code": "atom-source-range-invalid", "node": key, "detail": str(exc)})
 
@@ -2694,6 +2830,8 @@ def validate_graph(
         for node in atoms:
             category = str(node.get("category"))
             if category not in PRIMARY_ATOM_CATEGORIES | {"formula"}:
+                continue
+            if category == "knowledge" and knowledge_policy == NAMED_POLICY:
                 continue
             filename = str(node.get("_filename", ""))
             folder = str(PurePosixPath(filename).parent)
@@ -2909,6 +3047,25 @@ def validate_graph(
     if uncovered_lines:
         errors.append({"code": "source-coverage-gap", "lines": uncovered_lines[:50]})
 
+    derived_concepts_by_source: dict[str, dict[str, str]] = defaultdict(dict)
+    for item in raw_nodes:
+        if (
+            isinstance(item, dict)
+            and item.get("layer") == "atom"
+            and item.get("category") == "concept"
+            and item.get("coverage_role") == "derived"
+        ):
+            src_key = str(item.get("derived_from_key", ""))
+            c_key = str(item.get("key", ""))
+            c_title = str(item.get("title", "")).strip()
+            c_stem = PurePosixPath(str(item.get("_filename", item.get("filename", "")))).stem
+            if src_key and c_key:
+                if c_title:
+                    derived_concepts_by_source[src_key][c_title] = c_key
+                if c_stem:
+                    derived_concepts_by_source[src_key][c_stem] = c_key
+    seen_concept_wikilinks: dict[str, int] = defaultdict(int)
+
     for node in raw_nodes:
         if not isinstance(node, dict) or "_filename" not in node:
             continue
@@ -2925,7 +3082,14 @@ def validate_graph(
         text = path.read_text(encoding="utf-8-sig")
         body_lines = strip_frontmatter(text)
         if node.get("layer") == "atom":
-            if atom_metadata_contract_enabled:
+            if node.get("category") == "knowledge" and knowledge_policy == NAMED_POLICY:
+                if frontmatter_scalar(text, "knowledge_number") != node.get("knowledge_number"):
+                    errors.append({"code": "knowledge-number-frontmatter-mismatch", "node": key})
+            if node.get("category") == "knowledge" and node.get("coverage_role", "primary") == "primary":
+                for code in knowledge_fragment_issues(body_lines):
+                    if not any(item.get("code") == code and item.get("node") == key for item in errors):
+                        errors.append({"code": code, "node": key})
+            if atom_metadata_contract_enabled or node.get("category") == "concept":
                 properties = frontmatter_keys(text)
                 required = {
                     "title", "atom_type", "atom_key", "owner_key", "source",
@@ -2943,20 +3107,87 @@ def validate_graph(
                     "scenario": {"scenario_role"},
                     "worked-example": {"complete_solution"},
                     "exercise": {"exercise_scope"},
-                    "concept": {"concept_name", "derived_from", "is_definition_card"},
-                    "formula": {"derived_from"},
+                    "concept": {
+                        "concept_name", "concept_key", "concept_kind", "aliases",
+                        "definition_summary", "derived_from", "defined_in_file",
+                        "defined_in_title", "is_definition_card",
+                    },
+                    "formula": {"derived_from", "defined_in_file", "defined_in_title"},
                 }.get(category, set())
                 missing_category = sorted(category_required - properties)
                 if missing_category:
                     errors.append({"code": "atom-metadata-category-missing", "node": key, "fields": missing_category})
             if rendering_contract_enabled and any(ANY_MARKDOWN_HEADING_RE.match(line.strip()) for line in body_lines):
                 errors.append({"code": "atom-heading-forbidden", "node": key})
-            if WIKILINK_RE.search(text) or MARKDOWN_LINK_RE.search(text) or HTML_ANCHOR_RE.search(text):
+            body_text = "\n".join(body_lines)
+            body_no_math = re.sub(
+                r"\$\$.*?\$\$|(?<!\$)\$(?!\$).*?(?<!\$)\$(?!\$)",
+                " ",
+                body_text,
+                flags=re.DOTALL,
+            )
+            if MARKDOWN_LINK_RE.search(body_no_math) or HTML_ANCHOR_RE.search(body_no_math):
                 errors.append({"code": "atom-has-outgoing-link", "node": key})
+            for wk_match in WIKILINK_RE.finditer(body_no_math):
+                raw_wk = wk_match.group(0)
+                if raw_wk.startswith("!"):
+                    errors.append({"code": "atom-has-outgoing-link", "node": key})
+                    break
+                inner = raw_wk[2:-2].strip()
+                target_part = inner.split("|", 1)[0].split("#", 1)[0].strip()
+                target_stem = (
+                    PurePosixPath(target_part).stem
+                    if ("/" in target_part or target_part.endswith(".md"))
+                    else target_part
+                )
+                allowed_for_atom = (
+                    derived_concepts_by_source.get(key, {})
+                    if (
+                        node.get("category") == "knowledge"
+                        and node.get("coverage_role", "primary") == "primary"
+                    )
+                    else {}
+                )
+                matched_concept_key = allowed_for_atom.get(target_stem) or allowed_for_atom.get(target_part)
+                if not matched_concept_key:
+                    errors.append({"code": "atom-has-outgoing-link", "node": key, "target": target_part})
+                    break
+                seen_concept_wikilinks[matched_concept_key] += 1
+                if seen_concept_wikilinks[matched_concept_key] > 1:
+                    errors.append({
+                        "code": "concept-wikilink-duplicate",
+                        "node": key,
+                        "concept": matched_concept_key,
+                        "target": target_part,
+                    })
             for match in MARKDOWN_EMBED_RE.finditer(text):
                 if is_markdown_note_embed(match.group(1)):
                     errors.append({"code": "atom-has-outgoing-note-embed", "node": key})
                     break
+            inside_callout = False
+            for idx_line, b_line in enumerate(body_lines):
+                if re.match(r"^> \[![^\]]+\][+-]?(?:\s+.*)?$", b_line):
+                    inside_callout = True
+                    if idx_line + 1 >= len(body_lines) or not body_lines[idx_line + 1].startswith(">"):
+                        errors.append({"code": "atom-callout-missing-body", "node": key, "line": idx_line + 1})
+                    continue
+                if b_line.startswith(">"):
+                    if not inside_callout:
+                        errors.append({"code": "atom-callout-orphan-quote", "node": key, "line": idx_line + 1})
+                    elif (
+                        b_line.startswith("> > [!")
+                        and not re.match(
+                            r"^> > \[!success\][+-]?\s+(?:\*\*)?【(?:正确答案|答案)】(?:\*\*)?\s+\S",
+                            b_line,
+                        )
+                        and (
+                            idx_line + 1 >= len(body_lines)
+                            or not body_lines[idx_line + 1].startswith("> >")
+                        )
+                    ):
+                        errors.append({"code": "atom-nested-callout-missing-body", "node": key, "line": idx_line + 1})
+                    continue
+                inside_callout = False
         else:
             if organizer_metadata_contract_enabled:
                 properties = frontmatter_keys(text)

@@ -37,9 +37,16 @@ pedagogical action.
 
 Do not merge adjacent formal concepts merely because the printed source places
 them below one presentation heading. If each concept has its own definition,
-dependency role, and reuse value, synthesize separate topic organizers. For
-example, a universal set is a prerequisite context for complement and therefore
-remains separate from complement.
+dependency role, and reuse value, synthesize separate topic organizers or keep
+them as separate knowledge atoms under a shared knowledge-topic organizer
+(`组织层子节点 / 知识点的组织层`). For example, in `1.1 集合的概念`, keep
+`集合的概念` as a complete knowledge atom (covering elements & sets, properties
+of set elements, set equality, $\in/\notin$, and standard number sets), and
+synthesize a knowledge-topic organizer `集合的表示方法` (`create_organizer:
+true` under `1.1 集合的概念`) that owns and links the separate knowledge atoms
+`列举法` and `描述法` together with their motivating prompt, worked examples,
+and comparison reflection. Similarly, a universal set is a prerequisite context
+for complement and therefore remains separate from complement.
 
 Never let a synthesized topic subtree continue beyond the next retained
 printed sibling heading. Compare both the earliest and latest source position

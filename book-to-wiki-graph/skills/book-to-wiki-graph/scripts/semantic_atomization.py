@@ -18,6 +18,8 @@ from validate_book_graph import (
     load_json,
     sha256_file,
     validate_organizer_review,
+    knowledge_fragment_issues,
+    knowledge_title_issues,
 )
 
 
@@ -37,6 +39,8 @@ LOCAL_RELATION_TYPES = {
 DEFAULT_ATOMIZATION = {
     "mode": "llm-category-aware-graph",
     "knowledge_granularity": "complete-teaching-unit",
+    "knowledge_unit_policy": "objective-and-context-closed",
+    "independent_reading_review": "required-round2",
     "scenario_policy": "preserve-and-role-classify-activities",
     "activity_prompt_policy": "preserve-marker-and-explicit-disposition",
     "confidence_threshold": 0.90,
@@ -50,24 +54,54 @@ DEFAULT_ATOMIZATION = {
     "knowledge_motivation_policy": "complete-problem-or-context",
 }
 FORMAL_STANDALONE_KINDS = {"formal-definition", "theorem", "law"}
+READING_CHECKS = ("subject", "conditions_notation", "figures_references", "reasoning_conclusion")
+
+
+def effective_config(supplied: dict[str, Any]) -> dict[str, Any]:
+    config = {**DEFAULT_ATOMIZATION, **supplied}
+    # Frozen pre-v2 reviews retain their original contract. New profiles opt
+    # into explicit learning-objective and independent-reading evidence.
+    if "knowledge_unit_policy" not in supplied:
+        config.pop("knowledge_unit_policy", None)
+        config.pop("independent_reading_review", None)
+    return config
+
+
+def objective_units(config: dict[str, Any]) -> bool:
+    return config.get("knowledge_unit_policy") == "objective-and-context-closed"
 FORBIDDEN_DECISION_FIELDS = {"body", "content", "markdown", "source_text", "rewritten_text"}
-EXAMPLE_RE = re.compile(r"^\s*(?:#{1,6}\s*)?【?例题?\s*(?:\d+|[一二三四五六七八九十]+)】?(?:\s|[.．、：:]|$)", re.MULTILINE)
-EXERCISE_RE = re.compile(r"^\s*(?:#{1,6}\s*)?(?:\\\*|\*)?\s*\d+[.．、]\s*\S+", re.MULTILINE)
-EXERCISE_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s*)?【?(?:练习|习题|复习题)[^】]*】?(?:\s|[.．、：:]|$)", re.MULTILINE)
+EXAMPLE_RE = re.compile(
+    r"^\s*(?:#{1,6}\s*)?【?例题?\s*(?:(?:\d+|[一二三四五六七八九十]+)】?(?:\s|[.．、：:]|(?=[\u4e00-\u9fff])|$)|】?(?:\s+|[.．、：:]))",
+    re.MULTILINE,
+)
+EXERCISE_RE = re.compile(r"^\s*(?:#{1,6}\s*)?(?:\\\*|\*|※)?\s*\d+[.．、]\s*\S+", re.MULTILINE)
+EXERCISE_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s*)?【?(?:随堂练习|课堂练习|练习|习题|复习题)[^】]*】?(?:\s|[.．、：:]|$)", re.MULTILINE)
 ACTIVITY_MARKER_RE = re.compile(
     r"^\s*(?:#{1,6}\s*)?(?:\*\*|__)?"
-    r"(?:观察|思考|尝试|操作|交流|探究|探索|讨论|做一做|议一议)"
-    r"(?:[·・、]\s*(?:观察|思考|尝试|操作|交流|探究|探索|讨论))?"
+    r"(?:观察|思考|尝试|操作|交流|探究|探索|讨论|做一做|议一议|回顾|反思|阅读|欣赏)"
+    r"(?:[·・、]\s*(?:观察|思考|尝试|操作|交流|探究|探索|讨论|回顾|反思|阅读|欣赏))?"
     r"(?:\*\*|__)?\s*(?:[：:].*)?$"
 )
-ACTIVITY_HEADING_RE = re.compile(r"^\s*#{1,6}\s*(?:观察|思考|尝试|操作|交流|探究|探索|讨论|做一做|议一议)[·・、]?(?:\s|$)", re.MULTILINE)
+ACTIVITY_HEADING_RE = re.compile(
+    r"^\s*#{1,6}\s*(?:观察|思考|尝试|操作|交流|探究|探索|讨论|做一做|议一议|回顾|反思|阅读|欣赏)"
+    r"(?:[·・、]\s*(?:观察|思考|尝试|操作|交流|探究|探索|讨论|回顾|反思|阅读|欣赏))?(?:\s|[：:]|$)",
+    re.MULTILINE,
+)
 TASK_LANGUAGE_RE = re.compile(r"(?:请你|请同伴|你能|你认为|怎样|如何|与同伴.*交流|[？?])")
-REFLECTION_LANGUAGE_RE = re.compile(r"(?:举例说明|比较|概括|归纳|评价|探究|思考|说明.+特点|[？?])")
+REFLECTION_LANGUAGE_RE = re.compile(r"(?:举例说明|比较|概括|归纳|评价|探究|思考|查阅资料|了解更多|说明.+特点|[？?])")
 KNOWLEDGE_MOTIVATION_RE = re.compile(r"(?:从上面|由此想到|在此基础上|除此之外|还能|接下来|下面(?:先|来)|进一步|为了.+需要|如何|什么方式|为什么|[？?])")
-INTRODUCTION_LANGUAGE_RE = re.compile(r"(?:本章(?:我们)?将|本节(?:我们)?将|我们将学习|学习目标|研究.+基础|为了.+需要|下面(?:先|来))")
+INTRODUCTION_LANGUAGE_RE = re.compile(
+    r"(?:本章(?:我们)?将|本节(?:我们)?将|我们将学习|学习目标|研究.+基础|为了.+需要|"
+    r"下面(?:先|来|继续|借助|进一步|就|通过)|进一步研究|作进一步的研究|现在的任务是|"
+    r"该如何(?:解决|选择)|可以怎样研究|学习了.+以后)"
+)
 SECTION_SCOPE_QUESTION_RE = re.compile(
-    r"^\s*(?:#+\s*)?(?:我们知道|我们已经知道|已经知道|此前|前面(?:已经)?.{0,24}(?:学习|研究|接触)|"
+    r"^\s*(?:#+\s*)?(?:我们知道|我们已经知道|已经知道|此前|前面(?:我们|已经)?.{0,24}(?:学习|研究|接触|估计|计算|讨论|用)|"
     r"在.{0,36}(?:已经)?(?:学习|研究|接触)).{0,180}?(?:是否|能否|可否|有没有|也有|又有).{0,100}?[？?]",
+    re.DOTALL,
+)
+OPENING_SCENARIO_BEFORE_DEFINITION_RE = re.compile(
+    r"^\s*(?:#+\s*)?(?:在(?:小学|初中|高中|以往)|看下面的例子|观察下面|为了更有效地|下面先从|前面学习了|先看几个实例).{0,800}?(?:#+\s*(?:思考|观察|探究|●)|例[（(]\d+[）)]|\(1\)\s*|\d+[、.]\s*).{0,300}?(?=(?:一般地[，,]|定义(?:为)?|我们就称|我们就说|就称|设函数))",
     re.DOTALL,
 )
 SOLUTION_LANGUAGE_RE = re.compile(
@@ -75,6 +109,21 @@ SOLUTION_LANGUAGE_RE = re.compile(
     r"\\text\s*\{\s*(?:解|证明|分析|作法)?\s*[：:]\s*\}|"
     r"作法|因此|所以|可得|由.+[可知得出]|叫作|称为|法则|即为|则有|故有)",
     re.MULTILINE,
+)
+FORMAL_DEFINITION_OR_THEOREM_RE = re.compile(
+    r"(?:一般地[，,]\s*(?:对于|如果|我们把|设|把|由|当|若|“|\\forall)(?![^\n。！？!?]*(?:怎样|如何|什么|吗|呢)[^\n。！？!?]*[？?])|"
+    r"就称.+为.+的(?:子集|真子集|并集|交集|补集|全集|定义|函数|映射|概念|充分条件|必要条件|充要条件)|"
+    r"(?:那么|就)(?:统)?称[^，。！？；\n]{1,24}(?:为|是).{1,30}|"
+    r"(?<![对之名简自俗全])(?:统)?称为[\u4e00-\u9fffA-Za-z0-9]{2,24}|"
+    r"(?:我们把|在逻辑中通常|通常把).+?叫[做作]|"
+    r"[^，。；\n]{1,40}叫[做作][^，。；\n]{1,40}|"
+    r"(?:全体|所有).+组成的集合称为.+集[，,]?\s*记作|"
+    r"(?:有如下性质|有以下性质|性质如下|可以得到下列结论|可以得到以下性质)[：:]|"
+    r"不等式有如下性质[：:]|"
+    r"由上述.+可以得到下列结论[：:])"
+)
+TOP_LEVEL_EXERCISE_NUM_RE = re.compile(
+    r"^\s*(?:#{1,6}\s*)?(?:\\\*|\*|※)?\s*(\d+)[.．、](?:\s*|[（(]\d+[）)])\S+"
 )
 CONTINUATION_TITLE_RE = re.compile(
     r"(?:^|[\s·・、_-])(?:续(?:\s*\d+)?|continued|continuation|part\s*\d+)(?:$|[\s·・、_-])",
@@ -176,7 +225,7 @@ def config_from_profile(profile: dict[str, Any]) -> dict[str, Any]:
     supplied = profile.get("atomization", {})
     if not isinstance(supplied, dict):
         raise AtomizationError("profile.atomization must be an object")
-    config = {**DEFAULT_ATOMIZATION, **supplied}
+    config = effective_config(supplied)
     if config.get("mode") not in {"llm-two-pass", "llm-category-aware-graph"}:
         raise AtomizationError("atomization.mode must be llm-two-pass or llm-category-aware-graph")
     if config.get("mode") == "llm-two-pass" and "teaching_role_audit" not in supplied:
@@ -189,6 +238,10 @@ def config_from_profile(profile: dict[str, Any]) -> dict[str, Any]:
     cycles = config.get("relation_feedback_cycles", 2)
     if isinstance(cycles, bool) or not isinstance(cycles, int) or not 0 <= cycles <= 2:
         raise AtomizationError("atomization.relation_feedback_cycles must be an integer from 0 to 2")
+    if "knowledge_unit_policy" in config and not objective_units(config):
+        raise AtomizationError("Unsupported knowledge_unit_policy")
+    if objective_units(config) and config.get("independent_reading_review") != "required-round2":
+        raise AtomizationError("Objective-based knowledge requires independent_reading_review=required-round2")
     if category_aware(config):
         for field, expected in {
             "knowledge_boundary_authority": "llm-exclusive",
@@ -353,7 +406,7 @@ def prepare_jobs(manifest_path: Path, selected_roots: list[str] | None = None, m
                         "instructions": {
                             "boundary_authority": "LLM has exclusive authority over knowledge boundaries and atom count. Baseline atoms are non-binding coverage/context hints only; ignore their titles and internal boundaries unless an explicit hard boundary is independently proven.",
                             "parallel_definitions": "No transition word is required. If adjacent prose independently defines parallel reusable terms (for example 全称量词 and 存在量词), create separate knowledge atoms and topic assignments. Keep each prompt with the concept it scaffolds.",
-                            "knowledge": "Keep definition, conditions, notation, explanation, derivation, and nearby conclusion in one complete teaching unit.",
+                            "knowledge": "One atom teaches one named reusable learning objective. Keep its subject, necessary conditions and notation, figures and references, core explanation, derivation and conclusion resolved inside its own body. Links may extend learning but never repair missing core context. Return learning_objective. Under objective-and-context-closed, round two returns independence_review with subject/conditions_notation/figures_references/reasoning_conclusion (closed|not-needed|missing), can_study_independently, rationale and source-contained evidence_ranges. Length is a recall signal, not a merge rule for complete methods or properties.",
                             "scenario": "Preserve every meaningful printed activity marker (观察、思考、尝试、交流、探究等) and its question/context. Classify a complete prompt as scenario, book-introduction, chapter-introduction, section-introduction, knowledge-motivation, or reflection-question; classify a complete top-level task as exercise. A book/chapter/section introduction is one discourse-level atom containing all contiguous introductory paragraphs, questions, figures, and captions up to the next structural heading; never split it into continuation or image-only atoms. A knowledge motivation preserves the complete problem or context, including its figure/caption and final question, and points to one target topic. Only merge an activity marker into knowledge when the prompt and the immediately following definition/explanation are one inseparable teaching unit, and return an explicit activity_disposition with that reason. A post-knowledge unanswered 思考 is normally a reflection-question, not a knowledge fragment.",
                             "reflection_question": "A complete post-knowledge comparison, synthesis, extension, or open inquiry may stand alone as category scenario with scenario_role reflection-question; it is not an exercise merely because it is phrased as a question.",
                             "worked_example": "Keep complete stem, analysis, solution, and nearby conclusion.",
@@ -661,6 +714,38 @@ def hard_boundary_issues(atoms: list[dict[str, Any]], markers: list[dict[str, An
     return [{"code": "hard-boundary-violation", "location": location, "line": marker.get("line"), "required_category": marker.get("category"), "evidence": marker.get("evidence")} for marker in markers if starts.get(marker.get("line"), {}).get("category") != marker.get("category")]
 
 
+def independent_reading_issues(atom: dict[str, Any], lines: list[str], location: str, final: bool) -> list[dict[str, Any]]:
+    issues: list[dict[str, Any]] = []
+    common = {"location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range")}
+    if not isinstance(atom.get("learning_objective"), str) or not atom["learning_objective"].strip():
+        issues.append({"code": "knowledge-learning-objective-missing", **common})
+    if not final:
+        return issues
+    review = atom.get("independence_review")
+    if not isinstance(review, dict):
+        return [*issues, {"code": "knowledge-independent-reading-review-missing", **common}]
+    if review.get("can_study_independently") is not True:
+        issues.append({"code": "knowledge-core-context-not-closed", **common})
+    for check in READING_CHECKS:
+        accepted = {"closed"} if check == "subject" else {"closed", "not-needed"}
+        if review.get(check) not in accepted:
+            issues.append({"code": "knowledge-independent-reading-check-failed", "check": check, **common})
+    if not isinstance(review.get("rationale"), str) or len(review["rationale"].strip()) < 12:
+        issues.append({"code": "knowledge-independent-reading-reason-missing", **common})
+    evidence = review.get("evidence_ranges")
+    if not isinstance(evidence, list) or not evidence:
+        issues.append({"code": "knowledge-independent-reading-evidence-missing", **common})
+    else:
+        for span in evidence:
+            try:
+                start, end = parse_range(span, "independence_review.evidence_ranges", len(lines))
+                if start < atom["source_range"][0] or end > atom["source_range"][1] or not any(line.strip() for line in lines[start - 1:end]):
+                    raise AtomizationError("Reading evidence must be nonempty and inside the atom")
+            except (AtomizationError, TypeError, KeyError):
+                issues.append({"code": "knowledge-independent-reading-evidence-outside-atom", **common})
+    return issues
+
+
 def quality_issues(atom: dict[str, Any], lines: list[str], config: dict[str, Any], location: str, final: bool) -> list[dict[str, Any]]:
     issues: list[dict[str, Any]] = []
     confidence = atom.get("confidence")
@@ -678,29 +763,56 @@ def quality_issues(atom: dict[str, Any], lines: list[str], config: dict[str, Any
                 issues.append({"code": "knowledge-activity-marker-requires-scenario-or-explicit-merge", "location": location, "atom_id": atom.get("atom_id"), "lines": [item["line"] for item in markers]})
         if atom.get("category") == "worked-example" and (not EXAMPLE_RE.search(body_text) or not SOLUTION_LANGUAGE_RE.search(body_text)):
             issues.append({"code": "worked-example-incomplete", "location": location, "atom_id": atom.get("atom_id")})
-        if atom.get("category") == "exercise" and not (EXERCISE_RE.search(body_text) or EXERCISE_HEADING_RE.search(body_text)):
-            issues.append({"code": "exercise-top-level-boundary-unproven", "location": location, "atom_id": atom.get("atom_id")})
+        if atom.get("category") == "exercise":
+            if not (EXERCISE_RE.search(body_text) or EXERCISE_HEADING_RE.search(body_text)):
+                issues.append({"code": "exercise-top-level-boundary-unproven", "location": location, "atom_id": atom.get("atom_id")})
+            if EXAMPLE_RE.search(body_text) or FORMAL_DEFINITION_OR_THEOREM_RE.search(body_text):
+                issues.append({"code": "exercise-swallows-teaching-content", "location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range")})
+            non_heading_lines = [
+                line for line in source_slice(lines, atom["source_range"])
+                if not EXERCISE_HEADING_RE.match(line.strip())
+            ]
+            if normalized_char_count(non_heading_lines) == 0:
+                issues.append({"code": "exercise-heading-only-empty-body", "location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range")})
+            top_nums: list[int] = []
+            for line in non_heading_lines:
+                m = TOP_LEVEL_EXERCISE_NUM_RE.match(line)
+                if m:
+                    top_nums.append(int(m.group(1)))
+            if len(top_nums) >= 2 and all(b == a + 1 for a, b in zip(top_nums, top_nums[1:])):
+                issues.append({"code": "exercise-multiple-top-level-questions", "location": location, "atom_id": atom.get("atom_id"), "question_numbers": top_nums})
         if atom.get("category") == "scenario":
             role = atom.get("scenario_role")
             length = normalized_char_count(source_slice(lines, atom["source_range"]))
             if role not in SCENARIO_ROLES:
                 issues.append({"code": "scenario-role-missing-or-invalid", "location": location, "atom_id": atom.get("atom_id")})
-            elif role == "reflection-question":
-                if not REFLECTION_LANGUAGE_RE.search(body_text):
-                    issues.append({"code": "reflection-question-not-actionable", "location": location, "atom_id": atom.get("atom_id")})
-            elif role == "knowledge-motivation":
-                if length < 150 and not KNOWLEDGE_MOTIVATION_RE.search(body_text):
-                    issues.append({"code": "knowledge-motivation-not-a-bridge", "location": location, "atom_id": atom.get("atom_id")})
-            elif length < 150 and not (
-                INTRODUCTION_LANGUAGE_RE.search(body_text)
-                or (role == "section-introduction" and SECTION_SCOPE_QUESTION_RE.search(body_text))
-            ):
-                issues.append({"code": "scenario-not-substantial", "location": location, "atom_id": atom.get("atom_id")})
+            else:
+                if role in {"reflection-question", "knowledge-motivation"} and FORMAL_DEFINITION_OR_THEOREM_RE.search(body_text):
+                    issues.append({"code": "scenario-swallows-formal-definition", "location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range")})
+                if role == "reflection-question":
+                    if not REFLECTION_LANGUAGE_RE.search(body_text):
+                        issues.append({"code": "reflection-question-not-actionable", "location": location, "atom_id": atom.get("atom_id")})
+                elif role == "knowledge-motivation":
+                    if length < 150 and not KNOWLEDGE_MOTIVATION_RE.search(body_text):
+                        issues.append({"code": "knowledge-motivation-not-a-bridge", "location": location, "atom_id": atom.get("atom_id")})
+                elif length < 150 and not (
+                    INTRODUCTION_LANGUAGE_RE.search(body_text)
+                    or (role == "section-introduction" and SECTION_SCOPE_QUESTION_RE.search(body_text))
+                ):
+                    issues.append({"code": "scenario-not-substantial", "location": location, "atom_id": atom.get("atom_id")})
     if atom.get("category") != "knowledge":
         return issues
+    if objective_units(config):
+        issues.extend(independent_reading_issues(atom, lines, location, final))
+        for code in knowledge_title_issues(str(atom.get("title", ""))):
+            issues.append({"code": code, "location": location, "atom_id": atom.get("atom_id"), "title": atom.get("title")})
+    for code in knowledge_fragment_issues(source_slice(lines, atom["source_range"])):
+        issues.append({"code": code, "location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range")})
     if category_aware(config) and final:
         body_text = "\n".join(source_slice(lines, atom["source_range"]))
         section_scope_match = SECTION_SCOPE_QUESTION_RE.search(body_text)
+        if not section_scope_match:
+            section_scope_match = OPENING_SCENARIO_BEFORE_DEFINITION_RE.search(body_text)
         if section_scope_match and len(body_text[section_scope_match.end():].strip()) >= 20:
             issues.append({
                 "code": "section-introduction-absorbed-into-knowledge",
@@ -714,8 +826,115 @@ def quality_issues(atom: dict[str, Any], lines: list[str], config: dict[str, Any
         return issues
     if not final:
         issues.append({"code": "short-knowledge-requires-round2-audit", "location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range")})
-    elif not (atom.get("standalone_kind") in FORMAL_STANDALONE_KINDS and isinstance(atom.get("standalone_reason"), str) and len(atom["standalone_reason"].strip()) >= 12 and isinstance(confidence, (int, float)) and float(confidence) >= float(config["short_atom_confidence_threshold"])):
+    elif objective_units(config):
+        # Length recalls an audit; it cannot select a merge or disqualify an
+        # otherwise complete method/property. Every v2 atom has a reading audit.
+        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or confidence < float(config["short_atom_confidence_threshold"]):
+            issues.append({"code": "short-knowledge-confidence-insufficient", "location": location, "atom_id": atom.get("atom_id")})
+    elif not (atom.get("standalone_kind") in FORMAL_STANDALONE_KINDS and isinstance(atom.get("standalone_reason"), str) and len(atom["standalone_reason"].strip()) >= 12 and isinstance(confidence, (int, float)) and not isinstance(confidence, bool) and float(confidence) >= float(config["short_atom_confidence_threshold"])):
         issues.append({"code": "short-knowledge-not-independent", "location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range"), "required_confidence": config["short_atom_confidence_threshold"]})
+    return issues
+
+
+def reviewed_owner_reassignments(final: dict[str, Any]) -> set[tuple[str, str, int, int]]:
+    """Return only exact replacement ranges approved by a bound role audit."""
+    if not isinstance(final.get("role_review"), dict):
+        return set()
+    artifacts: dict[str, dict[str, Any]] = {}
+    for name, kind in (("atom_role_jobs", "atom-role-jobs"), ("atom_role_decisions", "atom-role-decisions")):
+        binding = final.get("bindings", {}).get(name, {})
+        path = Path(str(binding.get("path", ""))).expanduser().resolve()
+        if not path.is_file():
+            raise AtomizationError(f"Owner reassignment requires bound {name}")
+        payload = load_json(path)
+        verify_artifact(payload, kind)
+        if payload["artifact_sha256"] != binding.get("sha256"):
+            raise AtomizationError(f"Owner reassignment has a stale {name} binding")
+        artifacts[name] = payload
+    report = validate_role_review(artifacts["atom_role_jobs"], artifacts["atom_role_decisions"])
+    if report["status"] != "passed":
+        raise AtomizationError("Owner reassignment role audit no longer passes")
+    return {
+        (str(atom["atom_id"]), str(atom["owner_key"]), int(atom["source_range"][0]), int(atom["source_range"][1]))
+        for replacements in report["normalized_replacements"].values() for atom in replacements
+    }
+
+
+def final_unit_issues(
+    atoms: list[dict[str, Any]], lines: list[str], config: dict[str, Any],
+    location: str = "final", base: dict[str, Any] | None = None,
+    scope_root_keys: list[str] | None = None,
+    owner_reassignments: set[tuple[str, str, int, int]] | None = None,
+) -> list[dict[str, Any]]:
+    """Recompute teaching-unit gates whenever a final partition is consumed.
+
+    A sealed digest proves artifact identity, not that its boundaries passed
+    the current contract. Feedback, role review and materialization all use
+    this check; callers must not trust a stored ``status: passed`` alone.
+    """
+    config = effective_config(config)
+    issues: list[dict[str, Any]] = []
+    valid: list[dict[str, Any]] = []
+    ids: set[str] = set()
+    covered: set[int] = set()
+    for atom in atoms:
+        if not isinstance(atom, dict):
+            issues.append({"code": "final-atom-invalid", "location": location})
+            continue
+        validate_atom(atom, location, str(atom.get("owner_key")), lines, issues)
+        atom_id = str(atom.get("atom_id", ""))
+        if not atom_id or atom_id in ids:
+            issues.append({"code": "final-atom-id-duplicate-or-missing", "location": location, "atom_id": atom_id})
+        ids.add(atom_id)
+        try:
+            start, end = parse_range(atom.get("source_range"), location, len(lines))
+        except AtomizationError as exc:
+            issues.append({"code": "final-atom-range-invalid", "location": location, "atom_id": atom_id, "detail": str(exc)})
+            continue
+        occupied = set(range(start, end + 1))
+        if covered.intersection(occupied):
+            issues.append({"code": "final-atom-range-overlap", "location": location, "atom_id": atom_id})
+        covered.update(occupied)
+        digest = atom.get("source_text_sha256")
+        if digest is not None and digest != canonical_digest(source_slice(lines, [start, end])):
+            issues.append({"code": "final-atom-source-digest-mismatch", "location": location, "atom_id": atom_id})
+        issues.extend(quality_issues(atom, lines, config, location, final=True))
+        valid.append(atom)
+    if category_aware(config):
+        issues.extend(scoped_scenario_issues(valid, lines, location))
+    if base is not None:
+        nodes = {str(node["key"]): node for node in base.get("nodes", []) if isinstance(node, dict) and node.get("key")}
+        roots = [key for key, node in nodes.items() if node.get("layer") == "organizer" and node.get("parent_key") is None]
+        selected: set[str] = set()
+        for key in scope_root_keys or []:
+            selected.update(descendants(nodes, str(key)))
+        if len(roots) == 1:
+            available = {str(key) for key in nodes[roots[0]].get("children", []) if nodes.get(str(key), {}).get("layer") == "organizer"}
+            if available == set(map(str, scope_root_keys or [])):
+                selected.add(roots[0])
+        baseline = [node for node in nodes.values() if node.get("layer") == "atom" and node.get("coverage_role", "primary") == "primary" and str(node.get("parent_key")) in selected]
+        expected: set[int] = set()
+        expected_by_owner: dict[str, set[int]] = {}
+        for atom in baseline:
+            start, end = parse_range(atom.get("source_range"), "base atom", len(lines))
+            positions = {n for n in range(start, end + 1) if lines[n - 1].strip()}
+            expected.update(positions)
+            expected_by_owner.setdefault(str(atom.get("parent_key")), set()).update(positions)
+        actual = {n for n in covered if lines[n - 1].strip()}
+        if actual != expected:
+            issues.append({"code": "final-scope-source-coverage-mismatch", "location": location, "missing_lines": sorted(expected - actual)[:50], "extra_lines": sorted(actual - expected)[:50]})
+        for atom in valid:
+            owner = str(atom.get("owner_key"))
+            if owner not in selected or nodes.get(owner, {}).get("layer") != "organizer":
+                issues.append({"code": "final-owner-outside-scope", "location": location, "atom_id": atom.get("atom_id")})
+            else:
+                start, end = atom["source_range"]
+                positions = {n for n in range(start, end + 1) if lines[n - 1].strip()}
+                approved = (str(atom.get("atom_id")), owner, int(start), int(end)) in (owner_reassignments or set())
+                if not positions.issubset(expected_by_owner.get(owner, set())) and not approved:
+                    issues.append({"code": "final-source-owner-mismatch", "location": location, "atom_id": atom.get("atom_id"), "owner_key": owner})
+        markers = [marker for marker in (explicit_boundary(atom, lines) for atom in baseline) if marker]
+        issues.extend(hard_boundary_issues(valid, markers, location))
     return issues
 
 
@@ -853,7 +1072,7 @@ def prepare_audit_jobs(jobs: dict[str, Any], round1: dict[str, Any]) -> dict[str
             key: [item for job in run_jobs for item in report["normalized_semantics"].get(job["job_id"], {}).get(key, [])]
             for key in ("knowledge_signatures", "local_relations", "derived_card_candidates", "activity_dispositions")
         }
-        audit = {"audit_id": audit_id, "run_id": run_id, "owner_key": run_jobs[0]["owner_key"], "top_level_key": run_jobs[0]["top_level_key"], "source_range": [start, end], "source_lines": [{"line": number, "text": lines[number-1]} for number in range(start, end+1)], "round1_atoms": atoms, "round1_semantics": round1_semantics, "boundaries": boundaries, "hard_boundaries": markers, "instructions": {"required": "Review every boundary and return the complete final partition plus signatures, local relations, and derived candidates for that final partition.", "actions": ["keep", "merge", "resegment"], "fragment_gate": "Short knowledge must merge unless it is a formal independent definition, theorem, or law with confidence >= 0.95.", "category_rules": "Knowledge follows complete teaching semantics; worked examples preserve stem-analysis-solution-conclusion; each top-level exercise preserves every subpart and resource; every printed activity marker must be preserved and dispositioned as scenario, exercise, or an explicitly justified merged scaffold.", "scoped_introductions": "Merge every contiguous book, chapter, or section introduction into one complete scenario atom per owner and role, including all introductory paragraphs, questions, figures, and captions. Reject continuation and media-only fragments.", "knowledge_motivations": "Keep a complete problem/context, figure or caption, and final motivating question together and bind it to the one knowledge topic it introduces.", "relation_boundary_consistency": "Merge knowledge atoms that are one teaching process; resegment an atom that teaches independently reusable concepts with different dependency structures.", "source_fidelity": "Never rewrite source text."}}
+        audit = {"audit_id": audit_id, "run_id": run_id, "owner_key": run_jobs[0]["owner_key"], "top_level_key": run_jobs[0]["top_level_key"], "source_range": [start, end], "source_lines": [{"line": number, "text": lines[number-1]} for number in range(start, end+1)], "round1_atoms": atoms, "round1_semantics": round1_semantics, "boundaries": boundaries, "hard_boundaries": markers, "instructions": {"required": "Review every boundary and return the complete final partition plus signatures, local relations, and derived candidates for that final partition.", "actions": ["keep", "merge", "resegment"], "fragment_gate": "For objective-and-context-closed, explicitly test every knowledge unit by itself, including a single unsplit unit. Return learning_objective and independence_review with source-contained evidence. A complete short method or property can remain; 150 characters only recalls review. Legacy packets retain their frozen formal-definition/theorem/law short-atom exception.", "category_rules": "Knowledge follows complete teaching semantics; worked examples preserve stem-analysis-solution-conclusion; each top-level exercise preserves every subpart and resource; every printed activity marker must be preserved and dispositioned as scenario, exercise, or an explicitly justified merged scaffold.", "scoped_introductions": "Merge every contiguous book, chapter, or section introduction into one complete scenario atom per owner and role, including all introductory paragraphs, questions, figures, and captions. Reject continuation and media-only fragments.", "knowledge_motivations": "Keep a complete problem/context, figure or caption, and final motivating question together and bind it to the one knowledge topic it introduces.", "relation_boundary_consistency": "Merge knowledge atoms that are one teaching process; resegment an atom that teaches independently reusable concepts with different dependency structures.", "source_fidelity": "Never rewrite source text."}}
         audit["packet_sha256"] = canonical_digest(audit)
         audits.append(audit)
     return seal_artifact({"schema_version": 2 if category_aware(jobs["atomization"]) else 1, "kind": "round-2-jobs", "jobs_sha256": jobs["artifact_sha256"], "round_1_decisions_sha256": round1["artifact_sha256"], "source_markdown": jobs["source_markdown"], "source_markdown_sha256": jobs["source_markdown_sha256"], "scope_root_keys": jobs["scope_root_keys"], "atomization": jobs["atomization"], "audits": audits})
@@ -935,7 +1154,6 @@ def finalize_payload(jobs: dict[str, Any], round1: dict[str, Any], audit_jobs: d
                 review.append({"code": "low-confidence-boundary", "audit_id": audit["audit_id"], "boundary_id": boundary["boundary_id"], "confidence": confidence})
         review.extend(hard_boundary_issues(atoms, audit.get("hard_boundaries", []), audit["audit_id"]))
         for atom in atoms:
-            review.extend(quality_issues(atom, lines, jobs["atomization"], audit["audit_id"], True))
             copied = {key: value for key, value in atom.items() if key not in FORBIDDEN_DECISION_FIELDS}
             copied["source_text_sha256"] = canonical_digest(source_slice(lines, atom["source_range"]))
             final_atoms.append(copied)
@@ -943,8 +1161,7 @@ def finalize_payload(jobs: dict[str, Any], round1: dict[str, Any], audit_jobs: d
     ids = [atom.get("atom_id") for atom in final_atoms]
     if len(ids) != len(set(ids)):
         errors.append({"code": "final-atom-id-duplicate"})
-    if category_aware(jobs["atomization"]):
-        review.extend(scoped_scenario_issues(final_atoms, lines))
+    review.extend(final_unit_issues(final_atoms, lines, jobs["atomization"]))
     unresolved = [*errors, *review]
     bindings = {name: {"path": payload.get("_path"), "sha256": payload["artifact_sha256"]} for name, payload in (("jobs", jobs), ("round_1_decisions", round1), ("round_2_jobs", audit_jobs), ("round_2_decisions", round2))}
     final = seal_artifact({"schema_version": 2 if category_aware(jobs["atomization"]) else 1, "kind": "atomization-final", "status": "passed" if not unresolved else "review_required", "source_markdown": jobs["source_markdown"], "source_markdown_sha256": jobs["source_markdown_sha256"], "base_manifest": jobs["base_manifest"], "base_manifest_sha256": jobs["base_manifest_sha256"], "scope_root_keys": jobs["scope_root_keys"], "atomization": jobs["atomization"], "reviewer": {"round_1": round1.get("reviewer"), "round_2": round2.get("reviewer")}, "bindings": bindings, "unresolved_count": len(unresolved), "atoms": final_atoms, "knowledge_signatures": final_signatures, "local_relations": final_local_relations, "derived_card_candidates": final_derived_candidates, "activity_dispositions": final_activity_dispositions, "feedback_cycle": {"cycle": 0, "max_cycles": int(jobs["atomization"].get("relation_feedback_cycles", 2)), "history": []}})
@@ -975,6 +1192,11 @@ def teaching_role_flags(atom: dict[str, Any], lines: list[str]) -> list[str]:
         flags.append("knowledge-may-contain-multiple-teaching-roles")
     if category == "knowledge" and re.search(r"解法[一二三四五六七八九十\d]+", body):
         flags.append("knowledge-looks-like-worked-example")
+    if category == "knowledge":
+        flags.extend(knowledge_fragment_issues(source_slice(lines, atom["source_range"])))
+        if (normalized_char_count(source_slice(lines, atom["source_range"])) < 150
+                and atom.get("standalone_kind") not in FORMAL_STANDALONE_KINDS):
+            flags.append("short-knowledge-requires-independence-review")
     return sorted(set(flags))
 
 
@@ -1043,6 +1265,8 @@ def finalize_feedback(final: dict[str, Any], jobs: dict[str, Any], decisions: di
     if jobs.get("atomization_final_sha256") != final.get("artifact_sha256") or decisions.get("feedback_jobs_sha256") != jobs.get("artifact_sha256"):
         raise AtomizationError("Boundary feedback artifact chain is stale")
     source = Path(str(jobs["source_markdown"])).expanduser().resolve()
+    if not source.is_file() or sha256_file(source) != jobs.get("source_markdown_sha256"):
+        raise AtomizationError("Boundary feedback source is missing or stale")
     lines = source.read_text(encoding="utf-8-sig").splitlines()
     raw = decisions.get("decisions")
     if not isinstance(raw, list):
@@ -1058,6 +1282,7 @@ def finalize_feedback(final: dict[str, Any], jobs: dict[str, Any], decisions: di
     signatures: list[dict[str, Any]] = []
     relations: list[dict[str, Any]] = []
     candidates: list[dict[str, Any]] = []
+    activity_dispositions: list[dict[str, Any]] = []
     for job in jobs["jobs"]:
         decision = by_id.get(str(job["feedback_id"]))
         if not isinstance(decision, dict):
@@ -1066,6 +1291,8 @@ def finalize_feedback(final: dict[str, Any], jobs: dict[str, Any], decisions: di
             errors.append({"code": "feedback-packet-digest-mismatch", "feedback_id": job["feedback_id"]})
         atoms = validate_partition(decision.get("atoms"), job["source_range"], job["owner_key"], lines, f"feedback:{job['feedback_id']}", errors)
         metadata = validate_joint_metadata(decision, atoms, lines, f"feedback:{job['feedback_id']}", jobs["atomization"], errors, review, True)
+        markers = [marker for marker in (explicit_boundary(atom, lines) for atom in job.get("current_atoms", [])) if marker]
+        review.extend(hard_boundary_issues(atoms, markers, f"feedback:{job['feedback_id']}"))
         replacement_ids.update(map(str, job["atom_ids"]))
         for atom in atoms:
             copied = {key: value for key, value in atom.items() if key not in FORBIDDEN_DECISION_FIELDS}
@@ -1074,12 +1301,21 @@ def finalize_feedback(final: dict[str, Any], jobs: dict[str, Any], decisions: di
         signatures.extend(metadata["knowledge_signatures"])
         relations.extend(metadata["local_relations"])
         candidates.extend(metadata["derived_card_candidates"])
+        activity_dispositions.extend(metadata.get("activity_dispositions", []))
     retained = [dict(atom) for atom in final.get("atoms", []) if str(atom.get("atom_id")) not in replacement_ids]
     retained_ids = {str(atom.get("atom_id")) for atom in retained}
     merged_atoms = sorted([*retained, *replacement_atoms], key=lambda atom: (int(atom["source_range"][0]), int(atom["source_range"][1]), str(atom["atom_id"])))
     signatures = [item for item in final.get("knowledge_signatures", []) if str(item.get("atom_id")) in retained_ids] + signatures
     relations = [item for item in final.get("local_relations", []) if str(item.get("from_atom_id")) in retained_ids and str(item.get("to_atom_id")) in retained_ids] + relations
     candidates = [item for item in final.get("derived_card_candidates", []) if str(item.get("from_atom_id")) in retained_ids] + candidates
+    activity_dispositions = [item for item in final.get("activity_dispositions", []) if str(item.get("atom_id")) in retained_ids] + activity_dispositions
+    base_path = Path(str(final.get("base_manifest", ""))).expanduser().resolve()
+    if not base_path.is_file() or sha256_file(base_path) != final.get("base_manifest_sha256"):
+        errors.append({"code": "feedback-base-manifest-missing-or-stale"})
+        base = None
+    else:
+        base = load_json(base_path)
+    review.extend(final_unit_issues(merged_atoms, lines, jobs["atomization"], "feedback", base=base, scope_root_keys=final.get("scope_root_keys", []), owner_reassignments=reviewed_owner_reassignments(final)))
     unresolved = [*errors, *review]
     history = list(final.get("feedback_cycle", {}).get("history", []))
     history.append({"cycle": jobs["feedback_cycle"], "relation_final_sha256": jobs["relation_final_sha256"], "feedback_jobs_sha256": jobs["artifact_sha256"], "decisions_sha256": decisions["artifact_sha256"], "replaced_atom_ids": sorted(replacement_ids)})
@@ -1087,7 +1323,7 @@ def finalize_feedback(final: dict[str, Any], jobs: dict[str, Any], decisions: di
         **{key: value for key, value in final.items() if key not in {"artifact_sha256", "status", "unresolved_count", "atoms", "knowledge_signatures", "local_relations", "derived_card_candidates", "feedback_cycle"}},
         "status": "passed" if not unresolved else "review_required", "unresolved_count": len(unresolved),
         "atoms": merged_atoms, "knowledge_signatures": signatures, "local_relations": relations,
-        "derived_card_candidates": candidates,
+        "derived_card_candidates": candidates, "activity_dispositions": activity_dispositions,
         "feedback_cycle": {"cycle": jobs["feedback_cycle"], "max_cycles": jobs["max_cycles"], "history": history},
     })
     queue = seal_artifact({"schema_version": 2, "kind": "atomization-review-queue", "status": "passed" if not unresolved else "blocked", "atomization_final_sha256": result["artifact_sha256"], "unresolved_count": len(unresolved), "items": unresolved})
@@ -1098,7 +1334,7 @@ def prepare_role_review(final_path: Path) -> dict[str, Any]:
     final_path = final_path.expanduser().resolve()
     final = load_json(final_path)
     verify_artifact(final, "atomization-final")
-    if category_aware({**DEFAULT_ATOMIZATION, **dict(final.get("atomization", {}))}):
+    if category_aware(effective_config(dict(final.get("atomization", {})))):
         raise AtomizationError("Category-aware mode integrates teaching-role review into both atomization rounds")
     if final.get("status") != "passed" or final.get("unresolved_count") != 0:
         raise AtomizationError("Role review requires a passed atomization-final artifact")
@@ -1135,7 +1371,7 @@ def prepare_role_review(final_path: Path) -> dict[str, Any]:
         scope = scope_for(owner)
         if str(atom.get("category")) == "exercise" and owner in scope_roots:
             flags = sorted({*flags, "chapter-opening-exercise-may-be-scenario"})
-        item = {
+        item = {**atom,
             "atom_id": str(atom.get("atom_id")), "owner_key": owner,
             "source_range": list(atom.get("source_range", [])),
             "category": str(atom.get("category")), "title": str(atom.get("title", "")),
@@ -1149,7 +1385,7 @@ def prepare_role_review(final_path: Path) -> dict[str, Any]:
         "atomization_final": str(final_path), "atomization_final_sha256": final["artifact_sha256"],
         "source_markdown": str(source), "source_markdown_sha256": final["source_markdown_sha256"],
         "base_manifest": str(base_path), "base_manifest_sha256": final["base_manifest_sha256"],
-        "atomization": {**DEFAULT_ATOMIZATION, **dict(final.get("atomization", {}))},
+        "atomization": effective_config(dict(final.get("atomization", {}))),
         "confidence_threshold": float(final.get("atomization", {}).get("role_correction_confidence_threshold", 0.95)),
         "instructions": {
             "goal": "Ensure each atom has one accurate teaching role and a concise reusable title.",
@@ -1209,6 +1445,8 @@ def validate_role_review(jobs: dict[str, Any], decisions: dict[str, Any]) -> dic
                     "code": "atom-role-title-not-corrected", "atom_id": atom_id,
                     "detail": "A keep decision cannot leave a title that is too long for reusable Markdown and Canvas labels.",
                 })
+            if lines:
+                review.extend(quality_issues(original, lines, effective_config(dict(jobs.get("atomization", {}))), f"role-keep:{atom_id}", final=True))
             normalized[atom_id] = []
             continue
         replacements = decision.get("replacement_atoms")
@@ -1251,7 +1489,7 @@ def validate_role_review(jobs: dict[str, Any], decisions: dict[str, Any]) -> dic
             for field in ("boundary_reason", "cohesion_reason"):
                 if not isinstance(copied.get(field), str) or len(str(copied[field]).strip()) < 12:
                     errors.append({"code": "atom-role-replacement-reason-invalid", "context": context, "field": field})
-            role_config = {**DEFAULT_ATOMIZATION, **dict(jobs.get("atomization", {}))}
+            role_config = effective_config(dict(jobs.get("atomization", {})))
             review.extend(quality_issues(copied, lines, role_config, context, final=True))
             parsed.append((start, end, copied))
         parsed.sort(key=lambda item: (item[0], item[1]))
@@ -1290,6 +1528,10 @@ def finalize_role_review(final: dict[str, Any], jobs: dict[str, Any], decisions:
         atoms.extend(required[atom_id])
         changed += 1
     atoms.sort(key=lambda item: (int(item["source_range"][0]), int(item["source_range"][1]), str(item["atom_id"])))
+    source = Path(str(final["source_markdown"])).expanduser().resolve()
+    issues = final_unit_issues(atoms, source.read_text(encoding="utf-8-sig").splitlines(), final.get("atomization", {}), "role-final")
+    if issues:
+        raise AtomizationError(f"Atom role review has incomplete teaching units: {issues}")
     bindings = dict(final.get("bindings", {}))
     bindings["atom_role_jobs"] = {"path": jobs.get("_path"), "sha256": jobs["artifact_sha256"]}
     bindings["atom_role_decisions"] = {"path": decisions.get("_path"), "sha256": decisions["artifact_sha256"]}

@@ -95,10 +95,31 @@ For `llm-category-aware-graph`, the LLM alone decides the number, titles, and
 boundaries of knowledge atoms. Draft atoms are provisional coverage/context
 hints, never binding partitions. Deterministic validators check only continuous
 source ranges, hard ownership boundaries, evidence, and complete coverage.
-Formal definition starts are semantic anchors even without a transition word:
-adjacent independently reusable definitions (such as 全称量词 and 存在量词)
-must be separate atoms. A compound section heading is not evidence that its
-concepts should be merged.
+- **Concrete, specific titles (`title-stable-number`)**: Every `knowledge` atom
+  must have a concrete, specific subject title (e.g., `集合的概念`, `列举法`,
+  `描述法`, `正弦函数、余弦函数的周期性`) that materializes as
+  `原子层/知识点/<知识点具体标题>--000001.md`. Reject code-only titles
+  (`0001-K`), generic suffix placeholders (`·核心概念`, `·知识点`), bare
+  numbered list prefixes without subject (`1. 周期性`, `(4) 最大值、最小值`),
+  question sentences, and OCR running-header noise (`• • •`, `人民教育出版社`).
+- **Strict separation of opening scenarios and formal definitions**: Separate
+  preliminary examples, real-world context, and motivating prompts (`思考`/`观察`)
+  into an independent `scenario` atom (`section-introduction` or `knowledge-motivation`).
+  The subsequent `knowledge` atom begins cleanly at the formal definition statement
+  (e.g., `一般地，把...叫做...`) and contextually resolves its objects, necessary
+  conditions, notation, and core properties. For example, under `1.1 集合的概念`,
+  the opening discourse (examples (1)–(6) and prompt `上面的例(3)到例(6)也能组成集合吗？`)
+  is an independent scenario note, whereas `集合的概念` begins at `一般地，我们把研究对象统称为元素...`
+  and covers set definition, determinism, distinctness, equality, $\in/\notin$, and
+  number sets $\mathbf{N}, \mathbf{N}^*, \mathbf{Z}, \mathbf{Q}, \mathbf{R}$.
+- **Parallel definitions and knowledge-topic organizers**: Formal
+  definition starts are semantic anchors even without a transition word:
+  adjacent independently reusable definitions (such as `列举法` and `描述法`, or
+  `全称量词` and `存在量词`) must be separate knowledge atoms. When several
+  distinct methods or sub-concepts form a coherent sub-theme within a section
+  (such as `集合的表示方法` linking `列举法` and `描述法` under `1.1 集合的概念`),
+  group them under a synthesized knowledge-topic organizer in `组织层` while
+  keeping each method as its own complete knowledge atom.
 
 Each materialized concept card names exactly one term. Use the term itself as
 the label and filename (`列举法.md`, not `列举法的定义.md`). If a canonical graph
@@ -106,6 +127,18 @@ node is useful for reasoning but lacks formal definition-form source evidence,
 keep it in JSON only and do not create a Markdown concept card.
 
 ## Second pass
+
+Before accepting a boundary, read each resulting note without its neighbors.
+Its subject, conditions, notation, referenced figure and task must be present
+inside the note. A caption such as “从左面看”, a bare “计算：”, a detached
+solution, or a conclusion whose observation/setup was left in another atom
+fails this test. Keep the whole local teaching arc or complete problem,
+including all figures and captions, together. Resource URL length is never
+evidence of substantive content. A high confidence score or a claimed `law`
+does not make a figure/caption fragment an independent formal statement.
+The length threshold is a review trigger, not a target: merging until a note
+reaches 150 characters does not establish completeness. Independently reusable
+formal definitions still remain separate.
 
 `prepare-audit` joins packet seams belonging to the same owner run and creates
 an audit for every round-one adjacency. A round-two decision must:
@@ -133,10 +166,22 @@ an audit for every round-one adjacency. A round-two decision must:
   than treating it as an example or routine exercise;
 - keep examples and exercises source-complete.
 
-For a short knowledge atom that legitimately remains independent, add
-`standalone_kind` as `formal-definition`, `theorem`, or `law`, plus a concrete
-`standalone_reason`; confidence must be at least the configured short-atom
-threshold.
+One knowledge atom teaches one named, independently reusable learning objective.
+Its own source body closes the subject, necessary conditions and notation,
+figure references, core explanation, reasoning and conclusion. Prerequisite
+links extend learning; they never make a fragment complete. New profiles set
+`knowledge_unit_policy: objective-and-context-closed` and
+`independent_reading_review: required-round2`. In round two every knowledge atom,
+even an unsplit one, returns `learning_objective` and `independence_review`:
+`subject`, `conditions_notation`, `figures_references`, `reasoning_conclusion`
+are `closed`, genuinely `not-needed`, or `missing`; `subject` must be `closed`.
+Also return `can_study_independently: true`, a concrete `rationale`, and nonempty
+`evidence_ranges` wholly inside that atom. Missing core context blocks finalization.
+Fewer than 150 normalized characters or one line recalls review, never chooses a
+merge: a complete method, property, definition or theorem may remain independent
+with source-grounded reading evidence and confidence at least 0.95. Frozen old
+profiles without this policy retain their existing short-form review contract.
+
 
 ## Blocking behavior
 
@@ -146,6 +191,12 @@ artifact is `passed` and the queue has zero unresolved items. Structural
 errors, stale digests, incomplete adjacency review, low confidence, hard
 boundary violations, and unjustified short knowledge atoms all block.
 
+Apply the same integrity checks after relation feedback, after role review,
+and immediately before materialization. Revalidate source slices rather than
+trusting a sealed `passed` field alone. Legacy profiles without an atomization
+configuration still require fragment detection; their old whole-book `passed`
+flag is not evidence of semantic independence.
+
 The current Agent is the default reviewer. If the user explicitly chooses an
 external model, run `run_atomization_model.py` with an exact `--model` and
 `--execute`. The script uses Responses API Structured Outputs, stores only the
@@ -154,6 +205,40 @@ digest and model match. It never has an implicit model and never records the
 API key.
 
 ## Focused teaching-role audit
+
+### Unsealed legacy corpus repair
+
+When a materialized legacy corpus has no sealed atomization/relation review,
+use `repair_legacy_boundaries.py` only after the Agent has read the complete
+source context and explicitly decided each merge or keep. The review binds
+the original manifest and source Markdown SHA-256 digests. A merge lists its
+consecutive `atom_keys`, `survivor_key`, exact union `source_range`, resulting
+`category`, concise `title`, concrete `reason`, and `confidence >= 0.95`;
+scenarios also declare `scenario_role`. A single-key merge can reclassify an
+otherwise complete unit. `keep` and `blocked` decisions record the existing
+`atom_key` and a concrete reason. No source prose is supplied in decisions.
+For an old atom containing the end of one task and start of another, an
+explicit `resegment` decision lists `atom_keys` and `outputs`. Each output
+supplies an existing `survivor_key`, exact `source_range`, category, title,
+reason and confidence. Its nonblank source coverage must exactly partition
+the input group; no top-level task start may lie inside an output. A split
+with semantic endpoints that cannot be mapped unambiguously is rejected.
+
+```bash
+python scripts/repair_legacy_boundaries.py <staged-book>/book-graph.json \
+  <review.json> --book-root <staged-book> --plan <repair-plan.json>
+python scripts/repair_legacy_boundaries.py <staged-book>/book-graph.json \
+  <review.json> --book-root <staged-book> --plan <repair-plan.json> \
+  --apply --backup <new-backup-directory>
+```
+
+The first command is read-only for the corpus. Apply recomputes and compares
+the plan and observed file hashes. The tool accepts only one owner, blank-only
+gaps and unchanged source-backed note bodies, preserves manual metadata and
+definition-site links, updates affected organizer/derived/Canvas references,
+and backs up every changed or removed file. Ownership changes and source/OCR
+reordering require their own reviewed workflow. Sealed corpora cannot use this
+shortcut, and outstanding blocked decisions must never be reported as passed.
 
 After two-pass boundaries pass, run `prepare-role-review`. This final recall
 stage finds atoms whose category, boundary, or display title is still

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "title": "ImportChangeSet v1",
+  "required": [
+    "schema_version",
+    "run_id",
+    "source_ids",
+    "before_digest",
+    "after_digest",
+    "changes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "import-change-set/v1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "before_digest": {
+      "type": "string"
+    },
+    "after_digest": {
+      "type": "string"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "action",
+          "category",
+          "sha256",
+          "before_sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "create",
+              "update",
+              "remove"
+            ]
+          },
+          "category": {
+            "enum": [
+              "atom",
+              "organization",
+              "relation",
+              "resource"
+            ]
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "before_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

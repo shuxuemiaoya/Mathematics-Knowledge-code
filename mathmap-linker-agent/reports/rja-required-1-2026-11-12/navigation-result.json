@@ -1,0 +1,60 @@
+{
+  "all_navigation_links_resolve": true,
+  "applied": true,
+  "backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/20261113T050455256511Z/navigation",
+  "changes": [
+    {
+      "action": "update-generated-block",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/索引.md",
+      "old_sha256": "b228610cb720c4c96dfbf90a5dc9a61023a5f7355c80b6a228daed545294fd3d",
+      "sha256": "245be2a231e87702fd0a7a0ff2e5175df950d4553f478ed79dc87eb11bea94ef"
+    },
+    {
+      "action": "create",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/人教A-必修第一册.md",
+      "old_sha256": null,
+      "sha256": "0778ba01368a65645ea1fa39fa067b4e29ef97a879b229196d796ef79ce693dd"
+    },
+    {
+      "action": "create",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第一章 集合与常用逻辑用语.md",
+      "old_sha256": null,
+      "sha256": "a47a26a504e086565bef4d07ab759da8e4155bd5339b59d749bc71715f6bb763"
+    },
+    {
+      "action": "create",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第二章 一元二次函数、方程和不等式.md",
+      "old_sha256": null,
+      "sha256": "17846513dce4caaafd501749092c887075994990bd655a35b5a15eeaf965a028"
+    },
+    {
+      "action": "create",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第三章 函数的概念与性质.md",
+      "old_sha256": null,
+      "sha256": "d9287a66acff1520b7355347fc3d6eff423745297a01a53a181534fd33ac9758"
+    },
+    {
+      "action": "create",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第四章 指数函数与对数函数.md",
+      "old_sha256": null,
+      "sha256": "04ee78835dcbfe4256e58a9fa23678f0c588d9dbb02e02e21543dd3e3de32d84"
+    },
+    {
+      "action": "create",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/数学建模 建立函数模型解决实际问题.md",
+      "old_sha256": null,
+      "sha256": "9aa4459443f7d9cb377d3a8d44e1622ae809ff9d3e9a992506b67424b06b8d3e"
+    },
+    {
+      "action": "create",
+      "destination": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-必修第一册/第五章 三角函数.md",
+      "old_sha256": null,
+      "sha256": "5967a354346cd4e6ec4affd11f94747a8e162d87aaefbea38d38991a3fbd5ee0"
+    }
+  ],
+  "files": 8,
+  "mode": "apply",
+  "preserve_manual_content": true,
+  "registry_sha256": "ca1def0a897b7ecfb78a91ef01b3d6185c1e85e087140472757ee12258e6238a",
+  "source_id": "rja-required-1"
+}

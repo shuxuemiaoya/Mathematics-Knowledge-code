@@ -1,0 +1,9 @@
+{
+  "source_id": "rja-required-1",
+  "mode": "dry-run",
+  "files": 8,
+  "changes": [],
+  "registry_sha256": "e0ac401ea8c87d3ed6dc230dafde86eeb09fa2b8a1d9b17373db13e648a37c4b",
+  "preserve_manual_content": true,
+  "all_navigation_links_resolve": true
+}

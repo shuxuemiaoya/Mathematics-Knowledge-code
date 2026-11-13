@@ -1,0 +1,57 @@
+{
+  "git": {
+    "code": {
+      "new_deletions": []
+    },
+    "vault": {
+      "new_deletions": []
+    }
+  },
+  "idempotence": {
+    "assets": 339,
+    "atoms": {
+      "answer": 109,
+      "concept_formula": 32,
+      "guide": 28,
+      "knowledge": 91,
+      "problem": 35,
+      "question": 609
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 68,
+    "embedded_motivation_sections": 33,
+    "motivation_note_embeds": 46,
+    "organization_views": {
+      "公式总结": 45,
+      "教材问题顺序": 42,
+      "知识串联": 95,
+      "题型": 102
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 861,
+    "source_files": 1450,
+    "source_heading_markers": 0,
+    "source_markdown": 996,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 1542,
+    "update": 0,
+    "verified_source_corrections": 9,
+    "withdrawn_editorial_pages": 0
+  },
+  "knowledge_next_number_after": 182,
+  "knowledge_next_number_before": 91,
+  "navigation_idempotence_changes": 0,
+  "passed": true,
+  "prior_knowledge_assignments_preserved": 92,
+  "source_added_files": [
+    "book-graph.json"
+  ],
+  "source_original_files_unchanged": 1449,
+  "source_removed_files": []
+}

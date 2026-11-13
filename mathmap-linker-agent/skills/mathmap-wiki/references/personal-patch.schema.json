@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "title": "PersonalPatch v1",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "graph_id",
+    "base_version",
+    "operations",
+    "view"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "personal-patch/v1"
+    },
+    "graph_id": {
+      "const": "mathmap"
+    },
+    "base_version": {
+      "type": "string"
+    },
+    "operations": {
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "type": "object",
+        "required": [
+          "target",
+          "id",
+          "action",
+          "data",
+          "baseline"
+        ],
+        "properties": {
+          "target": {
+            "enum": [
+              "node",
+              "edge"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "add",
+              "update",
+              "hide"
+            ]
+          },
+          "data": {
+            "type": "object"
+          },
+          "baseline": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "required": [
+        "positions"
+      ],
+      "properties": {
+        "positions": {
+          "type": "object"
+        },
+        "viewport": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

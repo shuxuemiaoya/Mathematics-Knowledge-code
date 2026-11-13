@@ -1,7 +1,7 @@
 {
   "name": "book-to-wiki-graph",
-  "version": "0.10.1",
-  "description": "Convert books into scope-aware introductions, fully attributed TOC indexes, LLM-led teaching atoms, audited relation graphs, and three-level knowledge constellations.",
+  "version": "0.11.0",
+  "description": "Convert books into scope-aware introductions, fully attributed TOC indexes, LLM-led teaching atoms, audited relation graphs, standardized Callout/Markdown notes, and three-level knowledge constellations.",
   "author": {
     "name": "Local developer"
   },
@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "Book to Wiki Graph",
     "shortDescription": "Turn books into atomic Wiki graphs.",
-    "longDescription": "Convert a book PDF to Markdown, derive fully attributed and independently readable open-depth organizer indexes, jointly review category-specific atom boundaries and local teaching logic, distinguish instructional prompts from knowledge bridges and reflection questions, run a three-pass global relation audit before materialization, then write fully attributed primary atoms, definition-only named concept cards, formula cards, and deterministic Canvas maps together.",
+    "longDescription": "Convert a book PDF to Markdown, derive fully attributed and independently readable open-depth organizer indexes, jointly review category-specific atom boundaries and local teaching logic, distinguish instructional prompts from knowledge bridges and reflection questions, run a three-pass global relation audit before materialization, write fully attributed primary atoms, definition-only named concept cards, and formula cards, run the independent book-markdown-beautifier stage for 1-to-2-level Callouts, formulas, images, tables, and footnotes, and build deterministic Canvas maps.",
     "developerName": "Local developer",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],

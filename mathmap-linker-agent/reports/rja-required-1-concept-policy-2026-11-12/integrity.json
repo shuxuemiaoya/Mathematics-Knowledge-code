@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "concepts": 32,
+  "concept_source_fields": 0,
+  "concept_navigation_sections": 0,
+  "formula_summary_pages": 0,
+  "formula_source_directory_exists": false,
+  "withdrawn_formula_pages": 45,
+  "other_atom_bytes_preserved": true,
+  "all_atom_identities_preserved": true,
+  "source_unchanged": true,
+  "checked_links": 4595,
+  "wiki_concept_provenance_restored": 32,
+  "idempotence_changes": 0,
+  "navigation_idempotence_changes": 0,
+  "tests": 99,
+  "backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/20261113T070417946780Z"
+}

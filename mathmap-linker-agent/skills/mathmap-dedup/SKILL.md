@@ -1,9 +1,19 @@
 ---
 name: mathmap-dedup
-description: Analyze and safely deduplicate MathMap questions and problem-type notes. Use when previewing duplicate question stems, reusing canonical QIDs, merging Tier-2 question links within the same knowledge-point context, isolating Tier-3 sets, or investigating deduplication anomalies in an existing MathMap vault.
+description: Review equivalent knowledge points and problem types across sources, preserve source-specific content and independent organization structures, and analyze exact question duplicates in MathMap.
 ---
 
 # MathMap Deduplication
+
+When duplicate review is part of the persistent Mathmap Wiki, pass semantic
+identity decisions to `mathmap-wiki` and preserve all original contributions.
+Graph-level identity reuse does not itself authorize deleting warehouse notes.
+
+For the current architecture, read [the eight-folder layout](../mathmap-linker/references/six-folder-layout.md): deduplicate atoms in `习题`, `知识点`, `问题袋`, and `概念或公式`; retain independent organization systems in `题型`, `知识串联`, `问题归类`, and `公式总结`. A publisher's or teacher's grouping is not a duplicate atom merely because its title or child set matches another grouping. Keep complete knowledge explanations distinct from individual concept/formula atoms. The remainder describes the older prototype and must not override this distinction.
+
+For multi-source integration, compare full meaning, conditions, aliases and teaching/problem-solving roles, then assign reviewed canonical IDs through the `mathmap-linker` workflow. Same-name concepts may differ, and different-name concepts may coincide. Keep complete source-specific content under the shared entrance. Preserve all organization systems independently even when their children coincide. Read [the multi-source contract](../mathmap-linker/references/multi-source.md) for the manifest and evidence requirements.
+
+The standalone script below is a legacy candidate analyzer. Its title similarity is not authority to merge knowledge or problem types in the multi-source workflow.
 
 Apply different identity rules by tier:
 

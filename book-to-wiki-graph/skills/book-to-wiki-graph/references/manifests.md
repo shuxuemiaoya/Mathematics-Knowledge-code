@@ -35,6 +35,8 @@
   "atomization": {
     "mode": "llm-category-aware-graph",
     "knowledge_granularity": "complete-teaching-unit",
+    "knowledge_unit_policy": "objective-and-context-closed",
+    "independent_reading_review": "required-round2",
     "scenario_policy": "preserve-and-role-classify-activities",
     "activity_prompt_policy": "preserve-marker-and-explicit-disposition",
     "confidence_threshold": 0.90,
@@ -68,6 +70,7 @@
   "markdown_rendering": {
     "atom_heading_policy": "omit",
     "atom_filename_policy": "per-folder-sequence-category-code",
+    "knowledge_filename_policy": "title-stable-number",
     "leaf_organizer_policy": "flat-note",
     "organizer_frontmatter_policy": "required",
     "organizer_self_heading_policy": "omit",
@@ -118,10 +121,18 @@ properties. The common properties are `title`, `atom_type`, `atom_key`,
 additionally include `prerequisites` and
 `keywords`; scenarios include `scenario_role`, worked examples
 `complete_solution`, exercises `exercise_scope`, and concept/formula cards
-`derived_from`. Concept cards set `is_definition_card: true` and contain only
+`derived_from`, `derived_kind`, `defined_in_file`, and `defined_in_title`.
+Concept cards additionally require `concept_name`, `concept_key`,
+`concept_kind`, `preferred_label`, `aliases`, `definition_summary`,
+`chapter_title`, `section_title`, `prerequisite_concepts`, `related_concepts`,
+`applied_in_atoms`, and `is_definition_card: true`, and contain only
 definition-form source text (not examples or prompts); inline illustrative
 clauses on the same physical line are clipped only in the derived card, never
-in the parent knowledge atom.
+in the parent knowledge atom. In the parent `knowledge` atom, the original
+prose is preserved 100% intact and only the single defining occurrence of each
+owned concept is wrapped as `[[概念名字]]` (each concept linked at most once
+across the book; `defined_concepts` in the knowledge atom's frontmatter lists
+its defined concept names).
 
 Concept Markdown uses its canonical concept label as the filename. If two
 distinct concepts normalize to the same filename, append a deterministic short
@@ -266,7 +277,8 @@ Create this reviewed manifest after TOC extraction and complete atomization:
       "layer": "atom",
       "parent_key": "chapter-1",
       "category": "knowledge",
-      "filename": "原子层/知识点/0001-K.md",
+      "filename": "原子层/知识点/知识点名称--000001.md",
+      "knowledge_number": 1,
       "source_range": [30, 45]
     }
   ],
@@ -300,9 +312,17 @@ it as an allow-list; it does not alter Markdown or relation endpoints.
 - Paths are absolute for profile/source fields and book-relative POSIX paths
   for node `filename`.
 - Keys are unique stable strings. Filenames are unique case-insensitively.
-- Atom filenames contain no prose title. Primary files use a sequence that
-  restarts in each destination folder plus a category code: `K` knowledge,
-  `W` worked example, `E` exercise, `S` scenario, and `T` reflection question.
+New profiles use `markdown_rendering.knowledge_filename_policy: title-stable-number`:
+knowledge files are `原子层/知识点/知识点名称--000001.md`, carry
+`knowledge_number`, and retain their existing `atom_key`. Each book manifest's
+`knowledge_numbering` ledger is `{version: 1, next_number: 2, by_key: {atom_key: 1}}`.
+Allocate initially in source order; later additions append, retired numbers stay
+reserved, and renaming never changes a number or source key. Resume from the
+base/previous output manifest ledger; conflicting ledgers block the run. The
+number is book-local display metadata, not the global Mathmap KID. Old profiles
+without this field retain `0001-K.md`. Other primary categories keep their
+per-folder sequence/category codes; concept and formula rules stay unchanged.
+
 - A leaf organizer with only atom children is a clearly named `.md` file in its
   parent's directory. Only organizers that own organizer children retain their
   own directory. An organizer note omits its own duplicated title. Every
@@ -383,3 +403,21 @@ it as an allow-list; it does not alter Markdown or relation endpoints.
   expose their deterministic `derived_atom_key` after materialization.
 - `derived_indexes[]` records per-chapter concept/formula index notes. These
   notes are discoverability artifacts, not organizer-tree or Canvas nodes.
+
+## Objective-based knowledge review metadata
+
+One knowledge atom teaches one named, independently reusable learning objective.
+Its own source body closes the subject, necessary conditions and notation,
+figure references, core explanation, reasoning and conclusion. Prerequisite
+links extend learning; they never make a fragment complete. New profiles set
+`knowledge_unit_policy: objective-and-context-closed` and
+`independent_reading_review: required-round2`. In round two every knowledge atom,
+even an unsplit one, returns `learning_objective` and `independence_review`:
+`subject`, `conditions_notation`, `figures_references`, `reasoning_conclusion`
+are `closed`, genuinely `not-needed`, or `missing`; `subject` must be `closed`.
+Also return `can_study_independently: true`, a concrete `rationale`, and nonempty
+`evidence_ranges` wholly inside that atom. Missing core context blocks finalization.
+Fewer than 150 normalized characters or one line recalls review, never chooses a
+merge: a complete method, property, definition or theorem may remain independent
+with source-grounded reading evidence and confidence at least 0.95. Frozen old
+profiles without this policy retain their existing short-form review contract.

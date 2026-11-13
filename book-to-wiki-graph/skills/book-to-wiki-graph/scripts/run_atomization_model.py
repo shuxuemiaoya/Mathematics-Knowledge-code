@@ -22,6 +22,18 @@ class ModelRunnerError(RuntimeError):
     pass
 
 
+INDEPENDENCE_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {
+        **{name: {"type": "string", "enum": ["closed", "not-needed", "missing"]} for name in ("subject", "conditions_notation", "figures_references", "reasoning_conclusion")},
+        "can_study_independently": {"type": "boolean"},
+        "rationale": {"type": "string"},
+        "evidence_ranges": {"type": "array", "minItems": 1, "items": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2}},
+    },
+    "required": ["subject", "conditions_notation", "figures_references", "reasoning_conclusion", "can_study_independently", "rationale", "evidence_ranges"],
+}
+
+
 ATOM_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -30,11 +42,13 @@ ATOM_SCHEMA = {
         "category": {"type": "string", "enum": ["knowledge", "worked-example", "exercise", "scenario"]},
         "title": {"type": "string"}, "boundary_reason": {"type": "string"},
         "cohesion_reason": {"type": "string"}, "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-        "standalone_kind": {"type": ["string", "null"], "enum": ["formal-definition", "theorem", "law", None]},
+        "standalone_kind": {"type": ["string", "null"], "enum": ["formal-definition", "theorem", "law", "method", "property", None]},
         "standalone_reason": {"type": ["string", "null"]},
+        "learning_objective": {"type": ["string", "null"]},
+        "independence_review": {"anyOf": [INDEPENDENCE_SCHEMA, {"type": "null"}]},
         "scenario_role": {"type": ["string", "null"], "enum": ["book-introduction", "chapter-introduction", "section-introduction", "knowledge-motivation", "reflection-question", None]},
     },
-    "required": ["atom_id", "owner_key", "source_range", "category", "title", "boundary_reason", "cohesion_reason", "confidence", "standalone_kind", "standalone_reason", "scenario_role"],
+    "required": ["atom_id", "owner_key", "source_range", "category", "title", "boundary_reason", "cohesion_reason", "confidence", "standalone_kind", "standalone_reason", "scenario_role", "learning_objective", "independence_review"],
 }
 
 
@@ -93,7 +107,9 @@ def output_schema(round_number: int, category_aware_mode: bool = False) -> dict[
 def prompt(round_number: int, category_aware_mode: bool = False) -> str:
     shared = "Audit book atomization using only numbered source lines. The LLM alone determines knowledge partition and atom count; baseline spans are nonbinding coverage/context hints and must not dictate boundaries. Return ranges and metadata only; never rewrite, summarize, translate, or omit source. Preserve organizer ownership and hard boundaries. Knowledge is a complete teaching unit; examples include solutions; exercises include all subparts. Assign every scenario one scenario_role. A whole-book preface/reader guide is book-introduction. A book, chapter, or section introduction is one complete discourse atom per owner and role: keep all contiguous introductory paragraphs, questions, figures, and captions together until the next structural heading, and never create continuation or image-only fragments. A complete problem or real-world context that points to one target knowledge topic is knowledge-motivation; keep its statement, figure/caption, and final question together. A short prior-knowledge question whose answer spans several sibling topics is a direct section-introduction and must precede those topics; do not absorb it into only the first topic. A complete post-knowledge comparison, synthesis, extension, or open inquiry is scenario_role reflection-question, not an exercise. Preserve every printed 观察、思考、尝试、交流、探究 marker and return one activity_disposition for each marker as scenario, exercise, or explicitly justified merged-with-knowledge; never delete the marker. No transition word is required for parallel formal definitions: independently reusable terms such as 全称量词 and 存在量词 must remain separate knowledge atoms even in a compound section."
     category = " Jointly return each knowledge atom's teaches/assumes/outputs signature, evidence-bound local relations, source-contained concept/formula candidates, and activity dispositions. Use category-specific boundaries: independently reusable knowledge such as enumeration and description methods remains separate even when a shared organizer groups them; keep whole worked solutions and whole top-level exercises with subparts; retain reflection questions as scenario-semantic atoms." if category_aware_mode else ""
-    return shared + category + (" Produce a complete contiguous first-pass partition." if round_number == 1 else " Review every adjacency as keep, merge, or resegment and return the complete final partition. Short knowledge must merge unless it is a formal independent definition, theorem, or law.")
+    readability = " Before keeping a boundary, read each side by itself: its subject, task or claim, necessary conditions, referenced figures, explanation and conclusion must be identifiable without the neighbouring note. Keep visual labels, captions, subparts, computations and the conclusion with the teaching process they belong to. Images and long asset paths do not prove independence; never call a caption or an unsupported conclusion a law to bypass the short-atom audit. Preserve genuinely independent formal definitions as separate atoms."
+    objective = " Each knowledge atom has one named, reusable learning objective and a concrete, specific mathematical title (never code-only 0001-K, generic placeholders such as ·核心概念, bare list prefixes such as 1. 周期性, or question/computation fragments). Keep its core explanation context-closed in the source body: the subject, necessary conditions and notation, figure references, reasoning and conclusion must be resolved there. Never allow a 思考/探究/观察 prompt (reflection-question or knowledge-motivation) to swallow a subsequent formal definition or property block (一般地...称为/叫做...), and never allow an inline 练习 exercise atom to swallow subsequent teaching prose or worked examples (例N). Strict Textbook Opening Segmentation: Textbook sections typically open with motivating context: preliminary examples (e.g. '看下面的例子 (1)~(6)'), observations ('观察'), or exploratory questions ('思考'). This introductory discourse MUST be segmented as a separate scenario atom (scenario_role: section-introduction or knowledge-motivation). Under NO circumstances may it be merged into the subsequent formal mathematical definition! A knowledge atom for a concept (e.g. 《集合的概念》) MUST begin cleanly at the formal definition statement (e.g., '一般地，把...叫做/称为...' / '如果...那么...叫做...') and end where that concept's core properties and notation conclude. Similarly, when a topic introduces a cluster of methods (e.g., 《集合的表示方法》 grouping 列举法 and 描述法), each distinct, named method (《列举法》, 《描述法》) must remain an independent knowledge atom rather than being merged into a single oversized note. Prior-knowledge links may extend learning but cannot supply missing core context. Return learning_objective for knowledge and null for other categories. Under knowledge_unit_policy=objective-and-context-closed, round two must return independence_review for every knowledge atom (subject, conditions_notation, figures_references, reasoning_conclusion: closed|not-needed|missing; can_study_independently; rationale; evidence_ranges inside that atom). Subject must be closed; not-needed means the element is genuinely unnecessary, not located in a neighbour. A method or property may be shorter than 150 characters: length triggers review and does not choose boundaries. Keep distinct independently reusable objectives separate. Do not invent explanations to repair a fragment; expand or resegment source ranges instead."
+    return shared + category + readability + objective + (" Produce a complete contiguous first-pass partition." if round_number == 1 else " Review every adjacency as keep, merge, or resegment and return the complete final partition, explicitly testing each retained knowledge unit by itself. Preserve the legacy short-atom rule only when its frozen packet does not opt into the objective policy.")
 
 
 def default_transport(request: urllib.request.Request, timeout: float) -> bytes:

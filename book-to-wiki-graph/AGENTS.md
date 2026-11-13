@@ -13,12 +13,23 @@ Convert any complete book into exactly two Markdown node layers:
   child's global-depth heading (`#`, then `##`, then `###`, capped at `H6`). A
   terminal organizer linking atoms has no heading. Such leaves are flat,
   clearly named notes in the parent directory rather than one-file folders;
-- atoms: source-complete, childless, outgoing-note-link-free primary knowledge,
+- atoms: source-complete, childless primary knowledge,
   worked-example, exercise, or substantial-scenario notes, plus derived concept
-  and formula excerpts. Primary files use `K/W/E/S/T`; formula files use `F`,
-  while definition-only concept cards use their canonical concept names,
-  never participate in source coverage, and point back through
-  `derived_from_key`.
+  and formula excerpts. New knowledge filenames use a meaningful name plus a stable book-local number;
+  other primary files use `W/E/S/T` and formula files use `F`,
+  while definition-only concept cards use their canonical concept names
+  (`原子层/概念/<概念名字>.md`), never participate in source coverage, point
+  back through `derived_from_key`, and write complete concept attributes in
+  YAML frontmatter (`concept_name`, `concept_key`, `concept_kind`,
+  `preferred_label`, `aliases`, `definition_summary`, `derived_from`,
+  `defined_in_file`, `defined_in_title`, `chapter_title`, `section_title`,
+  `prerequisite_concepts`, `related_concepts`, `applied_in_atoms`,
+  `is_definition_card: true`). Extracting a concept must never delete or alter
+  the original prose of its defining `knowledge` atom: only at the exact
+  definition site inside the defining `knowledge` atom is a single
+  `[[概念名字]]` wikilink injected (so each concept is linked via `[[概念名字]]`
+  at most once across the entire book). All other atoms remain completely
+  outgoing-note-link-free.
 
 An organizer may own organizer children, atom children, or both. Preserve the
 mixed `children` source order. Usually only the deepest organizers own atoms,
@@ -44,7 +55,8 @@ freeze source -> PDF to Markdown when needed -> review TOC and ownership
 -> canonical concept extraction -> hybrid relation decisions -> full graph audit
 -> feed merge/split/resegment back to atomization at most twice
 -> require both reviews to pass -> materialize ranges and relations together
--> write derived cards/indexes -> build three-level knowledge constellation bundle
+-> write derived cards/indexes -> (optional) invoke book-markdown-beautifier on materialized atoms
+-> build three-level knowledge constellation bundle
 -> validate complete Canvas bundle
 ```
 
@@ -80,9 +92,41 @@ model packets split at the retained heading.
 
 ## Atomization rules
 
-- A knowledge atom is a complete teaching unit. Keep its definition,
-  conditions, notation, explanation, derivation, and nearby conclusion
-  together. Blank lines, images, formulas, and boxes are soft boundaries only.
+- **Specific Knowledge Titles & Filenames (`title-stable-number`)**: Every
+  `knowledge` atom must have a concrete, specific, self-contained mathematical
+  or disciplinary title (e.g., `集合的概念`, `列举法`, `描述法`,
+  `正弦函数、余弦函数的周期性`) and materialize under
+  `原子层/知识点/<知识点具体标题>--000001.md` (`knowledge_filename_policy:
+  "title-stable-number"`). Never use bare code names (`0001-K`), generic
+  placeholder suffixes (`·核心概念`, `·知识点`, `·基本概念`), bare numbered list
+  prefixes without subject (`1. 周期性`, `(4) 最大值、最小值`), raw question
+  sentences, or OCR running-header noise (`• • •`, `人民教育出版社`).
+- **Relative Completeness & Knowledge Topic Organizers (`知识串联 / 知识点的组织层`)**:
+  - A knowledge atom is a complete, context-closed teaching unit. Keep its
+    motivating cases, scaffolding prompt (`思考`/`观察`), formal definition,
+    conditions, element/object properties, notation, derivation, and standard
+    conventions (such as $\in/\notin$ and common number sets $\mathbf{N},
+    \mathbf{N}^*, \mathbf{Z}, \mathbf{Q}, \mathbf{R}$ in `集合的概念`) together.
+    Never allow a `#### 思考` / `#### 观察` / `#### 探究` heading to swallow the
+    following formal definition (`一般地，我们把...`) into `思考题`
+    (`reflection-question`). Blank lines, images, formulas, and boxes are soft
+    boundaries only.
+  - When a section teaches a core concept followed by a multi-method or
+    multi-part sub-theme (for example, `1.1 集合的概念` teaches `集合的概念` and
+    then teaches `集合的表示方法` comprising `列举法` and `描述法`), keep
+    `集合的概念`, `列举法`, and `描述法` as distinct, complete knowledge atoms,
+    and synthesize a **knowledge-topic organizer (`知识串联 / 知识点的组织层`)**
+    such as `集合的表示方法` under `1.1 集合的概念` in `organizer-review.json`
+    (`create_organizer: true`) so `集合的表示方法.md` links `列举法` and
+    `描述法` (along with their motivating prompt, worked examples, and
+    reflection questions).
+- Test every retained boundary by reading both sides independently. Each note
+  must include its subject, conditions, referenced figures and complete task.
+  Captions, image groups, calculation labels and detached solutions cannot be
+  knowledge atoms; a setup-dependent conclusion stays with its teaching arc.
+  Metadata, confidence and sealed `passed` flags never replace this check.
+  Recheck final units after feedback/role review and before materialization;
+  legacy profiles do not bypass fragment detection.
 - Preserve every printed `观察`/`思考`/`尝试`/`交流`/`探究` marker. The LLM must
   explicitly classify each as a scenario, exercise, or `merged-with-knowledge`
   and give a reason; the marker remains a plain source line in the atom.
@@ -115,14 +159,69 @@ model packets split at the retained heading.
   figure, table, and supplied material.
 - Organizer ownership, exclusions, explicit example starts, and top-level
   exercise starts are hard boundaries.
-- A knowledge atom shorter than 150 normalized characters or containing only
-  one nonblank line requires second-pass review. It may remain alone only as a
-  formal definition, theorem, or law with a concrete independence reason and
-  confidence of at least 0.95.
+One knowledge atom teaches one named, independently reusable learning objective.
+Its own source body closes the subject, necessary conditions and notation,
+figure references, core explanation, reasoning and conclusion. Prerequisite
+links extend learning; they never make a fragment complete. New profiles set
+`knowledge_unit_policy: objective-and-context-closed` and
+`independent_reading_review: required-round2`. In round two every knowledge atom,
+even an unsplit one, returns `learning_objective` and `independence_review`:
+`subject`, `conditions_notation`, `figures_references`, `reasoning_conclusion`
+are `closed`, genuinely `not-needed`, or `missing`; `subject` must be `closed`.
+Also return `can_study_independently: true`, a concrete `rationale`, and nonempty
+`evidence_ranges` wholly inside that atom. Missing core context blocks finalization.
+Fewer than 150 normalized characters or one line recalls review, never chooses a
+merge: a complete method, property, definition or theorem may remain independent
+with source-grounded reading evidence and confidence at least 0.95. Frozen old
+profiles without this policy retain their existing short-form review contract.
+
+New profiles use `markdown_rendering.knowledge_filename_policy: title-stable-number`:
+knowledge files are `原子层/知识点/知识点名称--000001.md`, carry
+`knowledge_number`, and retain their existing `atom_key`. Each book manifest's
+`knowledge_numbering` ledger is `{version: 1, next_number: 2, by_key: {atom_key: 1}}`.
+Allocate initially in source order; later additions append, retired numbers stay
+reserved, and renaming never changes a number or source key. Resume from the
+base/previous output manifest ledger; conflicting ledgers block the run. The
+number is book-local display metadata, not the global Mathmap KID. Old profiles
+without this field retain `0001-K.md`. Other primary categories keep their
+per-folder sequence/category codes; concept and formula rules stay unchanged.
+
 
 Model decisions contain continuous source ranges and review metadata only.
 They never rewrite source prose. Low confidence, stale digests, pass conflicts,
 or hard-boundary violations block materialization.
+
+## Optional Markdown Beautification & Theme Contract (`$book-markdown-beautifier`)
+
+After `materialize_book.py` writes the corpus, you may optionally invoke the
+plugin's independent `$book-markdown-beautifier` Skill
+(`skills/book-markdown-beautifier/scripts/beautify_book_markdown.py`) when
+requested by the user or when `markdown_beautification.enabled` is `true` in
+`book-profile.json`:
+
+- **Obsidian-native image path preservation**: Always keep images in standard
+  Markdown `![alt](图片路径)` syntax (and normalize standalone `<img src="..."/>`
+  lines to `![](图片路径)`), keeping captions directly beneath the image with
+  clean blank lines around the image block. **Never** wrap images in HTML
+  `<div align="center">` or HTML `<table>` containers so Obsidian can
+  automatically track and update image paths when notes or attachments move.
+- **Three selectable presentation themes (`--theme`)**:
+  1. `minimal-clean`（极简纯净主题 — 无 Callout）: Uses bold lead-in labels
+     (`**思考·交流**`, `**例 1** 题干`, `**分析：**`, `**解：**`, `**结论：**`) with
+     zero Callout blocks (`> [!...]`), while applying full OCR noise cleanup,
+     TeX spaced-digit repair, jammed subpart splitting, choice normalization,
+     footnote conversion, and Obsidian-native image spacing.
+  2. `minimal-callout`（轻量单层主题 — 默认推荐）: Uses single-level Callouts only
+     (depth 1 `> [!example]-`, `> [!question]`, `> [!info]`, `> [!summary]`,
+     `> [!warning]`), closing `question`/`info` before formal definitions and
+     rendering internal `> **分析：** ...` and `> **解：** ...` as bolded lines at
+     depth 1 without depth-2 `> >` nesting.
+  3. `rich-callout`（经典双层主题）: Uses 2-level nested Callouts (`> [!example]-`
+     with depth-2 `> > [!tip]-` and `> > [!success]-`, and `> [!question]` with
+     paired depth-2 `> > [!abstract]` / `> > [!summary]`).
+- Preserve all prose meaning, YAML frontmatter, formula numbering (`①②③`), link
+  destinations, and image paths byte-for-byte. Never add Markdown `#` headings
+  or outgoing note links inside `原子层/` atoms, and never modify `组织层/` notes.
 
 ## Relation and Canvas contract
 

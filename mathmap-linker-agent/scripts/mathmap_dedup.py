@@ -19,6 +19,7 @@ import json
 import os
 import re
 import difflib
+from itertools import chain
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional, Set
 
@@ -95,6 +96,11 @@ def compare_qt_titles(title1: str, title2: str) -> Tuple[bool, float]:
     """
     c1 = clean_qt_title(title1)
     c2 = clean_qt_title(title2)
+    return _compare_clean_qt_titles(c1, c2, normalize_latex(c1), normalize_latex(c2))
+
+
+def _compare_clean_qt_titles(c1: str, c2: str, norm1: str, norm2: str) -> Tuple[bool, float]:
+    """Compare prepared titles so vault titles need only be normalized once."""
     if c1 == c2 and len(c1) > 0:
         return True, 1.0
     
@@ -103,8 +109,6 @@ def compare_qt_titles(title1: str, title2: str) -> Tuple[bool, float]:
         
     matcher = difflib.SequenceMatcher(None, c1, c2)
     ratio = matcher.ratio()
-    norm1 = normalize_latex(c1)
-    norm2 = normalize_latex(c2)
     if (len(norm1) >= 4 and norm1 in norm2) or (len(norm2) >= 4 and norm2 in norm1):
         return True, max(ratio, 0.9)
         
@@ -116,7 +120,7 @@ def compare_qt_titles(title1: str, title2: str) -> Tuple[bool, float]:
 class MathMapDedupEngine:
     """MathMap 知识库去重与合并分析引擎。"""
 
-    def __init__(self, vault_root: Path):
+    def __init__(self, vault_root: Path, registry: Optional[RegistryStore] = None):
         self.vault_root = vault_root
         self.mathmap = vault_root / "mathmap"
         self.q_dest = self.mathmap / "习题/questions"
@@ -127,10 +131,14 @@ class MathMapDedupEngine:
         
         self.existing_q_index: Dict[str, Tuple[str, str]] = {}  # norm_stem -> (file_name, original_content)
         self.existing_q_hash_index: Dict[str, str] = {}  # sha256(norm_stem) -> file_name
-        self.existing_qt_index: Dict[str, str] = {}  # file_name -> original_content
+        self.existing_qt_index: Dict[str, Tuple[str, str]] = {}  # file_name -> (clean title, normalized title)
         self.existing_qt_kps: Dict[str, Set[str]] = {}
+        self._qt_all: list[str] = []
+        self._qt_unscoped: list[str] = []
+        self._qt_by_kp: Dict[str, list[str]] = {}
+        self._qt_readable: Dict[str, bool] = {}
         self.index_warnings: List[str] = []
-        self.registry = RegistryStore(vault_root)
+        self.registry = registry if registry is not None else RegistryStore(vault_root)
         self._build_indexes()
 
     def _build_indexes(self):
@@ -161,14 +169,35 @@ class MathMapDedupEngine:
                 
         if self.qt_dest.is_dir():
             for p in sorted(self.qt_dest.glob("*.md"), key=lambda value: value.name):
-                try:
-                    content = p.read_text(encoding="utf-8-sig")
-                    self.existing_qt_index[p.name] = content
-                    rel = p.relative_to(self.vault_root).as_posix()
-                    record = self.registry.file_record(rel) or {}
-                    self.existing_qt_kps[p.name] = set(record.get("knowledge_points", []))
-                except (OSError, UnicodeDecodeError) as exc:
-                    self.index_warnings.append(f"无法索引题型 {p}: {exc}")
+                clean = clean_qt_title(p.name)
+                self.existing_qt_index[p.name] = (clean, normalize_latex(clean))
+                rel = p.relative_to(self.vault_root).as_posix()
+                record = self.registry.file_record(rel) or {}
+                kps = set(record.get("knowledge_points", []))
+                self.existing_qt_kps[p.name] = kps
+                self._qt_all.append(p.name)
+                if kps:
+                    for kp in kps:
+                        self._qt_by_kp.setdefault(kp, []).append(p.name)
+                else:
+                    self._qt_unscoped.append(p.name)
+
+    def match_question_hash(self, normalized_stem_hash: str) -> Optional[str]:
+        """Match a stem already normalized and hashed by the caller."""
+        return self.existing_q_hash_index.get(normalized_stem_hash)
+
+    def _readable_qt(self, name: str) -> bool:
+        """Check a candidate only when it could win; keep corrupt notes out of matches."""
+        if name not in self._qt_readable:
+            path = self.qt_dest / name
+            try:
+                path.read_text(encoding="utf-8-sig")
+            except (OSError, UnicodeDecodeError) as exc:
+                self.index_warnings.append(f"无法索引题型 {path}: {exc}")
+                self._qt_readable[name] = False
+            else:
+                self._qt_readable[name] = True
+        return self._qt_readable[name]
 
     def match_question(self, candidate_stem: str) -> Optional[str]:
         """匹配单题。若归一化一致返回既有 Q*.md 文件名，否则返回 None。"""
@@ -182,17 +211,20 @@ class MathMapDedupEngine:
 
     def match_problem_type(self, candidate_name: str, knowledge_point: Optional[str] = None) -> Optional[Tuple[str, float]]:
         """Return the highest-scoring contextual Tier-2 match, never the first match."""
-        matches: List[Tuple[float, str]] = []
-        for exist_name in sorted(self.existing_qt_index.keys()):
-            existing_kps = self.existing_qt_kps.get(exist_name, set())
-            if knowledge_point and existing_kps and knowledge_point not in existing_kps:
-                continue
-            is_match, ratio = compare_qt_titles(candidate_name, exist_name)
+        clean = clean_qt_title(candidate_name)
+        normalized = normalize_latex(clean)
+        candidates = self._qt_all if not knowledge_point else chain(self._qt_unscoped, self._qt_by_kp.get(knowledge_point, []))
+        best: Optional[Tuple[float, str]] = None
+        for exist_name in candidates:
+            existing_clean, existing_normalized = self.existing_qt_index[exist_name]
+            is_match, ratio = _compare_clean_qt_titles(clean, existing_clean, normalized, existing_normalized)
             if is_match:
-                matches.append((ratio, exist_name))
-        if not matches:
+                candidate = (ratio, exist_name)
+                if (best is None or candidate > best) and self._readable_qt(exist_name):
+                    best = candidate
+        if best is None:
             return None
-        ratio, name = max(matches, key=lambda item: (item[0], item[1]))
+        ratio, name = best
         return name, ratio
 
     def generate_dedup_plan(self, source_book_dir: Path, book_short: str) -> dict:

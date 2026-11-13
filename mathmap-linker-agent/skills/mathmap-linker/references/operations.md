@@ -60,7 +60,7 @@ Each destination is replaced atomically, but the linker does not claim whole-vau
 
 ## Incremental performance
 
-When registries exist, question matching uses normalized-stem hashes instead of rereading every question. Bootstrap fingerprints use `size + mtime_ns` as a fast path and SHA-256 as the identity.
+When registries exist, question matching uses normalized-stem hashes instead of rereading every question. The planner shares its loaded registry with the deduplication engine and reuses the source stem hash. Tier-2 matching indexes prepared titles and knowledge-point groups; it reads a candidate note only when that candidate could be selected. Repeated assets from one section share the same knowledge-point lookup. Bootstrap fingerprints use `size + mtime_ns` as a fast path and SHA-256 as the identity.
 
 Normal imports audit only the changed subgraph. Run `audit_mathmap.py --full` as an explicit maintenance operation. The full audit streams files one at a time and does not build a full Markdown AST in memory.
 

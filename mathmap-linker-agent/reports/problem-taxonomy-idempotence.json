@@ -1,0 +1,42 @@
+{
+  "applied": false,
+  "changes": [],
+  "conflicts": [],
+  "errors": [],
+  "mode": "dry-run",
+  "relocations": [],
+  "source": "人教A版高中数学·必修第一册",
+  "source_id": "rja-required-1",
+  "summary": {
+    "assets": 365,
+    "atoms": {
+      "answer": 107,
+      "guide": 42,
+      "knowledge": 88,
+      "problem": 121,
+      "question": 577
+    },
+    "audit_errors": 0,
+    "classified_problems": 121,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 18,
+    "organization_views": {
+      "教材问题顺序": 69,
+      "知识串联": 82,
+      "题型": 94
+    },
+    "relocated_chapter_pages": 0,
+    "source_atoms": 829,
+    "source_files": 1416,
+    "source_heading_markers": 63,
+    "source_markdown": 947,
+    "thought_classification_pages": 23,
+    "thought_memberships": 335,
+    "unaccounted_markdown": 0,
+    "unchanged": 1578,
+    "update": 0,
+    "verified_source_corrections": 8
+  },
+  "warnings": []
+}

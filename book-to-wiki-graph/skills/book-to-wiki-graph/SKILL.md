@@ -36,24 +36,37 @@ plugin is separate and must not be modified by this workflow.
    digest-bound organizer review with `scripts/refine_organizers.py`. Keep
    chapters/sections and source-supported knowledge topics as organizers;
    demote pedagogical labels such as observe/think/try/discuss into the atom
-   content they introduce. Place a section-wide introduction first, reusable
-   knowledge topics next, and the terminal formal exercise set last. A short
-   prior-knowledge question is a direct `section-introduction` when several
-   sibling topics collectively answer it. Attach inline practice to its target
-   topic, and keep adjacent defined concepts separate when their dependency and
-   reuse roles differ. A printed instructional subsection must not be left with
-   exercises only, and no synthesized topic subtree may extend past the next
-   retained printed heading. Existing printed organizers may own reviewed
-   source runs on both sides of their own heading. Lock the reviewed ownership
-   before model atomization; category-aware preparation and materialization
-   reject a missing or stale organizer review.
+   content they introduce. Synthesize knowledge-topic organizers (`组织层子节点 /
+   知识点的组织层`, `create_organizer: true`) whenever a section groups related
+   sub-methods or sub-concepts into a coherent teaching theme (for example,
+   under `1.1 集合的概念`, keep `集合的概念` as a complete knowledge atom and
+   create the topic organizer `集合的表示方法` to link `列举法` and `描述法`
+   along with their motivating prompts and worked examples). Place a
+   section-wide introduction first, reusable knowledge topics next, and the
+   terminal formal exercise set last. A short prior-knowledge question is a
+   direct `section-introduction` when several sibling topics collectively
+   answer it. Attach inline practice to its target topic, and keep adjacent
+   defined concepts separate when their dependency and reuse roles differ. A
+   printed instructional subsection must not be left with exercises only, and
+   no synthesized topic subtree may extend past the next retained printed
+   heading. Existing printed organizers may own reviewed source runs on both
+   sides of their own heading. Lock the reviewed ownership before model
+   atomization; category-aware preparation and materialization reject a missing
+   or stale organizer review.
 4. Run `scripts/atomize_book.py prepare` against the reviewed draft graph.
    The current Agent is the default reviewer. Each category-aware decision
    returns one complete source partition plus every knowledge atom's
    `teaches/assumes/outputs` signature, local evidence-bound relations, and
    source-contained concept/formula candidates.
    In category-aware mode the LLM exclusively decides knowledge-atom count and
-   boundaries; baseline spans are non-binding coverage context. Formal
+   boundaries; baseline spans are non-binding coverage context. Every
+   `knowledge` atom must have a concrete, specific subject title (materialized
+   as `原子层/知识点/<知识点具体标题>--000001.md`, never code names like
+   `0001-K`, generic suffixes like `·核心概念`, bare list prefixes like `1.
+   周期性`, or OCR header noise) and relative completeness (keeping its
+   motivating examples/scaffold, formal definition, properties, notation, and
+   standard conventions together; never let a `思考`/`观察`/`探究` label swallow
+   a following formal definition into `思考题`). Formal
    definitions are semantic anchors even without transition words, so parallel
    definitions such as 全称量词 and 存在量词 remain separate reusable topics.
    Deterministic code validates ranges, ownership, evidence, and coverage only.
@@ -62,6 +75,16 @@ plugin is separate and must not be modified by this workflow.
    independently reusable knowledge with a different dependency structure.
 6. Run `finalize`. Stop if the final status is not `passed` or
    `atomization-review-queue.json` has unresolved items.
+   For an already-materialized legacy corpus with no sealed atomization or
+   relation reviews, audit suspect knowledge against the complete neighboring
+   source, then use `scripts/repair_legacy_boundaries.py` with an explicit
+   digest-bound `legacy-boundary-review`. It never chooses a boundary. Preview
+   its exact file plan first, apply in task staging with a backup, validate,
+   and install only the reviewed changes. It preserves survivor identities,
+   existing concept links and manual metadata, updates affected references,
+   and refuses ownership crossings, nonblank gaps and explicit problem starts.
+   Blocked cases remain visible; a scoped repair never certifies the whole
+   book's semantics. Sealed corpora use the bound migration workflow below.
    When repairing a legacy, already-materialized corpus whose sealed final
    split one book/chapter/section introduction into paragraph or image
    continuations, do not hand-edit Markdown. After the current Agent confirms
@@ -100,7 +123,23 @@ plugin is separate and must not be modified by this workflow.
     cards, organizer notes, indexes, and relations as one frozen result. The
     legacy role-review and post-materialization `apply` path remains available
     only for old `llm-two-pass` artifacts.
-11. Validate the graph, build the three-level Canvas bundle, then validate again
+11. Optionally invoke the independent `$book-markdown-beautifier` Skill
+    (`../book-markdown-beautifier/scripts/beautify_book_markdown.py`) when
+    requested by the user or enabled in `book-profile.json`. It preserves
+    Obsidian-native `![alt](path)` Markdown image links (never wrapping images
+    in HTML `<div>` or `<table>` tags so Obsidian automatically updates image
+    paths) and offers three selectable themes via `--theme`:
+    - `minimal-clean` (ultra-clean bold labels `**思考·交流**`, `**例 1**`,
+      `**分析：**`, `**解：**` with zero Callouts),
+    - `minimal-callout` (default lightweight single-level Callouts `> [!example]-`
+      / `> [!question]` with depth-1 bold `> **分析：**` and `> **解：**`, no
+      depth-2 `> >` nesting),
+    - `rich-callout` (2-level nested Callouts with `> > [!tip]-` and
+      `> > [!success]-`),
+    alongside TeX spaced-digit cleanup, subpart/choice normalization, and
+    footnote conversion while verifying all protected invariants and writing
+    `markdown-beautification-report.json`.
+12. Validate the graph, build the three-level Canvas bundle, then validate again
     with `--canvas-index`. The builder emits a sibling PNG for every Canvas.
     Run `canvas_review.py prepare`, open every listed `png_path` with the image
     viewer (for this host, `view_image`) and inspect it with the current Agent,
@@ -114,6 +153,13 @@ plugin is separate and must not be modified by this workflow.
 - Knowledge is a complete teaching unit: keep the definition, conditions,
   notation, explanation, derivation, and nearby conclusion together. Split
   only when both sides can be named, understood, and reused independently.
+- Read each proposed note on its own before keeping a boundary. Its object,
+  conditions, task, figure and explanation must be recoverable within the
+  note. Captions, image groups, calculation labels, detached solutions and
+  setup-dependent conclusions are fragments even when the metadata says
+  `complete-teaching-unit` or `passed`. A formal-statement exception cannot
+  excuse a caption. Repeat integrity checks after feedback and role review,
+  before materialization, and when auditing a legacy corpus.
 - The LLM, not paragraph shape, owns the partition. A compound section title is
   a recall hint rather than a reason to merge; independently reusable parallel
   definitions remain separate even when no transition phrase appears.
@@ -149,10 +195,35 @@ plugin is separate and must not be modified by this workflow.
   exercise starts are hard constraints. Blank lines, images, formulas and
   boxes are soft evidence; activity labels remain source content and require
   an explicit LLM disposition.
-- Knowledge shorter than 150 normalized characters or with one nonblank line
-  requires second-pass audit. It may remain independent only as a formal
-  definition, theorem, or law with a concrete reason and confidence at or above
-  the configured short-atom threshold (default `0.95`).
+One knowledge atom teaches one named, independently reusable learning objective.
+Its own source body closes the subject, necessary conditions and notation,
+figure references, core explanation, reasoning and conclusion. Prerequisite
+links extend learning; they never make a fragment complete. New profiles set
+`knowledge_unit_policy: objective-and-context-closed` and
+`independent_reading_review: required-round2`. In round two every knowledge atom,
+even an unsplit one, returns `learning_objective` and `independence_review`:
+`subject`, `conditions_notation`, `figures_references`, `reasoning_conclusion`
+are `closed`, genuinely `not-needed`, or `missing`; `subject` must be `closed`.
+Also return `can_study_independently: true`, a concrete `rationale`, and nonempty
+`evidence_ranges` wholly inside that atom. Missing core context blocks finalization.
+Fewer than 150 normalized characters or one line recalls review, never chooses a
+merge: a complete method, property, definition or theorem may remain independent
+with source-grounded reading evidence and confidence at least 0.95. Frozen old
+profiles without this policy retain their existing short-form review contract.
+
+
+## Knowledge names and stable numbers
+
+New profiles use `markdown_rendering.knowledge_filename_policy: title-stable-number`:
+knowledge files are `原子层/知识点/知识点名称--000001.md`, carry
+`knowledge_number`, and retain their existing `atom_key`. Each book manifest's
+`knowledge_numbering` ledger is `{version: 1, next_number: 2, by_key: {atom_key: 1}}`.
+Allocate initially in source order; later additions append, retired numbers stay
+reserved, and renaming never changes a number or source key. Resume from the
+base/previous output manifest ledger; conflicting ledgers block the run. The
+number is book-local display metadata, not the global Mathmap KID. Old profiles
+without this field retain `0001-K.md`. Other primary categories keep their
+per-folder sequence/category codes; concept and formula rules stay unchanged.
 
 ## Graph and Canvas invariants
 
@@ -161,12 +232,21 @@ plugin is separate and must not be modified by this workflow.
   derived categories are `concept` and `formula`.
 - An organizer may own organizers, atoms, or both. Preserve its mixed direct
   `children` order. Do not impose a maximum depth or mandatory wrapper level.
-- Atoms have one owner, no children, and no Markdown/Wiki/HTML note links.
+- Atoms have one owner, no children, and no Markdown/HTML note links or note
+  embeds. Only a primary `knowledge` atom may contain a single definition-site
+  `[[概念名字]]` wikilink for each derived `concept` card defined in that atom
+  (preserving 100% of original prose without alteration and linking each concept
+  at most once across the entire book).
   Source image/media embeds are allowed. Atom bodies contain no Markdown
-  headings. Primary atom and formula filenames use opaque sequence-plus-category
-  codes such as `0001-K.md`, with the number restarting independently in each
-  destination folder; definition-only concept cards are the exception
-  and use their canonical concept name with a stable suffix only for collisions.
+  headings. Knowledge filenames follow the stable named-number policy below.
+  Other primary atom and formula filenames use sequence-plus-category codes,
+  with numbering local to each destination folder; definition-only concept cards (`原子层/概念/<概念名字>.md`)
+  are the exception, use their canonical concept name with a stable suffix only
+  for collisions, and carry full YAML attributes (`concept_name`, `concept_key`,
+  `concept_kind`, `preferred_label`, `aliases`, `definition_summary`,
+  `derived_from`, `defined_in_file`, `defined_in_title`, `chapter_title`,
+  `section_title`, `prerequisite_concepts`, `related_concepts`,
+  `applied_in_atoms`, `is_definition_card: true`).
 - An organizer with only atom children is a single clearly named Markdown file in
   its parent's directory, not a one-file subdirectory. Organizers that own
   other organizers retain a directory. An organizer note does not repeat its
@@ -337,6 +417,13 @@ python scripts/materialize_book.py \
   <staging_root>/atomization-final.json \
   --relation-final <relation_staging>/relation-final.json \
   --book-root <book_root> --output-manifest <book_root>/book-graph.json
+
+# Optional Markdown beautification stage (--theme: minimal-clean | minimal-callout | rich-callout)
+python ../book-markdown-beautifier/scripts/beautify_book_markdown.py \
+  <book_root>/book-graph.json \
+  --book-root <book_root> \
+  --theme minimal-callout \
+  --report <staging_root>/markdown-beautification-report.json
 
 python scripts/validate_book_graph.py <book_root>/book-graph.json \
   --book-root <book_root>
