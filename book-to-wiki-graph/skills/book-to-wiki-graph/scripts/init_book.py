@@ -18,9 +18,9 @@ ATOM_CATEGORIES = {
     "exercise": "原子层/习题",
     "scenario": "原子层/情景引入",
     "concept": "原子层/概念",
-    "formula": "原子层/公式",
+    "formula": "原子层/概念",
 }
-ATOM_SUBCATEGORY_PATHS = {"reflection-question": "原子层/思考题"}
+ATOM_SUBCATEGORY_PATHS = {"reflection-question": "原子层/问题"}
 DEFAULT_ATOMIZATION = {
     "mode": "llm-category-aware-graph",
     "knowledge_granularity": "complete-teaching-unit",
@@ -47,6 +47,7 @@ DEFAULT_ORGANIZATION = {
 DEFAULT_MARKDOWN_RENDERING = {
     "atom_heading_policy": "omit",
     "atom_filename_policy": "per-folder-sequence-category-code",
+    "scenario_filename_policy": "title-sequence-category-code",
     "knowledge_filename_policy": "title-stable-number",
     "leaf_organizer_policy": "flat-note",
     "organizer_frontmatter_policy": "required",
@@ -54,6 +55,7 @@ DEFAULT_MARKDOWN_RENDERING = {
     "organizer_child_heading": "relative-depth",
     "organizer_filename_policy": "clear-title",
     "concept_filename_policy": "preferred-label-collision-safe",
+    "inject_concept_wikilinks": False,
 }
 DEFAULT_MARKDOWN_BEAUTIFICATION = {
     "enabled": False,

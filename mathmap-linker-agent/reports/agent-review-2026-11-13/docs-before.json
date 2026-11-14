@@ -1,0 +1,37 @@
+{
+  "AGENT.md": {
+    "characters": 8961,
+    "bytes": 9179,
+    "lines": 85
+  },
+  "agents/mathmap-linker-agent.md": {
+    "characters": 6433,
+    "bytes": 6563,
+    "lines": 68
+  },
+  "skills/mathmap-linker/SKILL.md": {
+    "characters": 9299,
+    "bytes": 9469,
+    "lines": 74
+  },
+  "skills/mathmap-linker/references/atom-contract-v2.md": {
+    "characters": 2869,
+    "bytes": 6028,
+    "lines": 112
+  },
+  "skills/mathmap-linker/references/reviewed-book-import.md": {
+    "characters": 5035,
+    "bytes": 10619,
+    "lines": 76
+  },
+  "skills/mathmap-linker/references/six-folder-layout.md": {
+    "characters": 5125,
+    "bytes": 12279,
+    "lines": 141
+  },
+  "skills/mathmap-linker/references/problem-organization.md": {
+    "characters": 1103,
+    "bytes": 2731,
+    "lines": 31
+  }
+}

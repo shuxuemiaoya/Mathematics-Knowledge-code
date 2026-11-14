@@ -1,0 +1,405 @@
+{
+  "assets": {},
+  "atom_contract": "source-independent/v2",
+  "concept_presentation": "source-variants-in-body/v1",
+  "coverage": {
+    "原子层/例题/求并集.md": {
+      "body_sha256": "7600215aabbbbaa10996e1350dfd24c7a844b5ec5794f59b91b59f7a68d215c3",
+      "disposition": "partitioned",
+      "parts": [
+        {
+          "end": 40,
+          "group": "q",
+          "kind": "question",
+          "start": 0,
+          "title": "求两个集合的并集"
+        },
+        {
+          "end": 82,
+          "group": "answer-one",
+          "kind": "answer",
+          "question": "q",
+          "start": 40,
+          "title": "列举法"
+        },
+        {
+          "end": 123,
+          "group": "answer-two",
+          "kind": "answer",
+          "question": "q",
+          "start": 82,
+          "title": "合并去重法"
+        }
+      ]
+    },
+    "原子层/情景引入/集合的含义.md": {
+      "body_sha256": "ab21c5c766344850e9d0ac4766cec65a0c0f4d95d7f36edc3c18eb29506cb280",
+      "disposition": "partitioned",
+      "parts": [
+        {
+          "end": 23,
+          "group": "p",
+          "kind": "problem",
+          "start": 0,
+          "title": "思考-集合的含义"
+        }
+      ]
+    },
+    "原子层/概念/集合.md": {
+      "body_sha256": "efb2e6721629ac0badbad366586894d6eddd8f74c976cb6b621ab59a88c0ae95",
+      "disposition": "partitioned",
+      "parts": [
+        {
+          "end": 28,
+          "group": "c",
+          "kind": "concept_formula",
+          "start": 0,
+          "title": "集合"
+        }
+      ]
+    },
+    "原子层/知识点/并集.md": {
+      "body_sha256": "88e83c9fbb4850ea6da85a433902b01c223fc72162527ed71cffab744cfb840d",
+      "disposition": "partitioned",
+      "parts": [
+        {
+          "end": 45,
+          "group": "k",
+          "kind": "knowledge",
+          "learning_objective": "理解并集的定义并求简单有限集合的并集。",
+          "start": 0,
+          "title": "并集的定义"
+        }
+      ]
+    },
+    "组织层/排版样例/排版样例.md": {
+      "destinations": [
+        "Mathmap/知识串联/排版样例/排版样例.md",
+        "Mathmap/题型/按章节分类/排版样例/排版样例.md",
+        "Mathmap/知识串联/排版样例/教材问题顺序/排版样例.md"
+      ],
+      "disposition": "organization-projection"
+    }
+  },
+  "exercise_organization": {
+    "chapter": {
+      "evidence": {
+        "file": "组织层/排版样例/排版样例.md"
+      },
+      "memberships": {
+        "q": [
+          "book"
+        ]
+      },
+      "organizers": [
+        "book"
+      ],
+      "reason": "样例明确按节次组织。",
+      "status": "passed"
+    },
+    "question_type": {
+      "reason": "样例没有按题型的组织。",
+      "status": "not-in-source"
+    }
+  },
+  "formula_organization": {
+    "status": "not-in-source"
+  },
+  "input_inventory": {
+    "book-graph.json": "46d523dfcef18a54e5d44e94a61af06c1d2f31279208a1c2f01fcccce44ebd02",
+    "原子层/例题/求并集.md": "7600215aabbbbaa10996e1350dfd24c7a844b5ec5794f59b91b59f7a68d215c3",
+    "原子层/情景引入/集合的含义.md": "ab21c5c766344850e9d0ac4766cec65a0c0f4d95d7f36edc3c18eb29506cb280",
+    "原子层/概念/集合.md": "efb2e6721629ac0badbad366586894d6eddd8f74c976cb6b621ab59a88c0ae95",
+    "原子层/知识点/并集.md": "88e83c9fbb4850ea6da85a433902b01c223fc72162527ed71cffab744cfb840d",
+    "组织层/排版样例/排版样例.md": "9bb7327368115f79caee0db92024055488a60bb5c21b1ad22a05ab100aa779aa"
+  },
+  "problem_classification": {
+    "by_problem": {},
+    "nodes": {},
+    "reason": "没有思想问题归类。",
+    "root": null,
+    "status": "not-in-source"
+  },
+  "relationship_policy": "Reviewed evidence-backed dependencies; source-scope associations are explicitly labeled, not treated as prerequisites.",
+  "review": {
+    "exercise_organization": {
+      "chapter": {
+        "evidence": {
+          "file": "组织层/排版样例/排版样例.md"
+        },
+        "memberships": {
+          "q": [
+            "book"
+          ]
+        },
+        "organizers": [
+          "book"
+        ],
+        "reason": "样例明确按节次组织。",
+        "status": "passed"
+      },
+      "question_type": {
+        "reason": "样例没有按题型的组织。",
+        "status": "not-in-source"
+      }
+    },
+    "inventory_sha256": "ec3c296321e0ec7b1574c70902dfc298db45089a9bbebdc568d3f0b30e604dd0",
+    "nodes": {
+      "原子层/例题/求并集.md": {
+        "pieces": [
+          {
+            "end": 40,
+            "group": "q",
+            "kind": "question",
+            "start": 0,
+            "title": "求两个集合的并集"
+          },
+          {
+            "end": 82,
+            "group": "answer-one",
+            "kind": "answer",
+            "question": "q",
+            "start": 40,
+            "title": "列举法"
+          },
+          {
+            "end": 123,
+            "group": "answer-two",
+            "kind": "answer",
+            "question": "q",
+            "start": 82,
+            "title": "合并去重法"
+          }
+        ],
+        "reason": "完整样例原文、功能与区间已核对。",
+        "sha256": "7600215aabbbbaa10996e1350dfd24c7a844b5ec5794f59b91b59f7a68d215c3"
+      },
+      "原子层/情景引入/集合的含义.md": {
+        "pieces": [
+          {
+            "end": 23,
+            "group": "p",
+            "kind": "problem",
+            "start": 0,
+            "title": "思考-集合的含义"
+          }
+        ],
+        "reason": "完整样例原文、功能与区间已核对。",
+        "sha256": "ab21c5c766344850e9d0ac4766cec65a0c0f4d95d7f36edc3c18eb29506cb280"
+      },
+      "原子层/概念/集合.md": {
+        "pieces": [
+          {
+            "end": 28,
+            "group": "c",
+            "kind": "concept_formula",
+            "start": 0,
+            "title": "集合"
+          }
+        ],
+        "reason": "完整样例原文、功能与区间已核对。",
+        "sha256": "efb2e6721629ac0badbad366586894d6eddd8f74c976cb6b621ab59a88c0ae95"
+      },
+      "原子层/知识点/并集.md": {
+        "pieces": [
+          {
+            "end": 45,
+            "group": "k",
+            "kind": "knowledge",
+            "learning_objective": "理解并集的定义并求简单有限集合的并集。",
+            "start": 0,
+            "title": "并集的定义"
+          }
+        ],
+        "reason": "完整样例原文、功能与区间已核对。",
+        "sha256": "88e83c9fbb4850ea6da85a433902b01c223fc72162527ed71cffab744cfb840d"
+      }
+    },
+    "problem_organization": {
+      "reason": "没有思想问题归类。",
+      "status": "not-in-source"
+    },
+    "source_id": "format-demo",
+    "source_label": "排版验证样例（非教材数据）",
+    "status": "passed",
+    "system_name": "排版样例"
+  },
+  "source": "排版验证样例（非教材数据）",
+  "source_id": "format-demo",
+  "source_node_targets": {
+    "c": [
+      "Mathmap/概念或公式/集合.md"
+    ],
+    "k": [
+      "Mathmap/知识点/并集的定义.md"
+    ],
+    "p": [
+      "Mathmap/问题袋/思考-集合的含义.md"
+    ],
+    "q": [
+      "Mathmap/习题/Q070000000001.md",
+      "Mathmap/习题/解析/A070000000001.md",
+      "Mathmap/习题/解析/A070000000002.md"
+    ]
+  },
+  "units": {
+    "answer-one": {
+      "destination": "Mathmap/习题/解析/A070000000001.md",
+      "group": "answer-one",
+      "id": "A070000000001",
+      "kind": "answer",
+      "owners": [
+        "book"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 82,
+          "file": "原子层/例题/求并集.md",
+          "node_key": "q",
+          "sha256": "b8b4239536461d0fd53c966593eeebe732c46ae35ec530448e83b900d6847413",
+          "start": 40
+        }
+      ],
+      "question": "q",
+      "sources": [
+        "原子层/例题/求并集.md"
+      ],
+      "subject_code": "070",
+      "title": "列举法"
+    },
+    "answer-two": {
+      "destination": "Mathmap/习题/解析/A070000000002.md",
+      "group": "answer-two",
+      "id": "A070000000002",
+      "kind": "answer",
+      "owners": [
+        "book"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 123,
+          "file": "原子层/例题/求并集.md",
+          "node_key": "q",
+          "sha256": "38a1136a1ff77610c8ea3336c1646e7c4b548740840795f9a2e91bdba68a77c3",
+          "start": 82
+        }
+      ],
+      "question": "q",
+      "sources": [
+        "原子层/例题/求并集.md"
+      ],
+      "subject_code": "070",
+      "title": "合并去重法"
+    },
+    "c": {
+      "destination": "Mathmap/概念或公式/集合.md",
+      "group": "c",
+      "id": "C2e7d2c03a9507a",
+      "kind": "concept_formula",
+      "owners": [
+        "book"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 28,
+          "file": "原子层/概念/集合.md",
+          "node_key": "c",
+          "sha256": "efb2e6721629ac0badbad366586894d6eddd8f74c976cb6b621ab59a88c0ae95",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/概念/集合.md"
+      ],
+      "title": "集合"
+    },
+    "k": {
+      "destination": "Mathmap/知识点/并集的定义.md",
+      "group": "k",
+      "id": "K8254c329a92850",
+      "kind": "knowledge",
+      "knowledge_number": 1,
+      "learning_objective": "理解并集的定义并求简单有限集合的并集。",
+      "owners": [
+        "book"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 45,
+          "file": "原子层/知识点/并集.md",
+          "node_key": "k",
+          "sha256": "88e83c9fbb4850ea6da85a433902b01c223fc72162527ed71cffab744cfb840d",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/知识点/并集.md"
+      ],
+      "title": "并集的定义"
+    },
+    "p": {
+      "destination": "Mathmap/问题袋/思考-集合的含义.md",
+      "group": "p",
+      "id": "P148de9c5a7a44d",
+      "kind": "problem",
+      "owners": [
+        "book"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 23,
+          "file": "原子层/情景引入/集合的含义.md",
+          "node_key": "p",
+          "sha256": "ab21c5c766344850e9d0ac4766cec65a0c0f4d95d7f36edc3c18eb29506cb280",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/集合的含义.md"
+      ],
+      "title": "思考-集合的含义"
+    },
+    "q": {
+      "chapter_classifications": [
+        "format-demo:book:question"
+      ],
+      "destination": "Mathmap/习题/Q070000000001.md",
+      "group": "q",
+      "id": "Q070000000001",
+      "kind": "question",
+      "owners": [
+        "book"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 40,
+          "file": "原子层/例题/求并集.md",
+          "node_key": "q",
+          "sha256": "b9da4cafddfeb80f9f7f6ef792df59afc0f85f1a79cbdd89940c3b8b91e2f5fc",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "question_type_classifications": [],
+      "sources": [
+        "原子层/例题/求并集.md"
+      ],
+      "subject_code": "070",
+      "title": "求两个集合的并集"
+    }
+  },
+  "upstream_relations": {
+    "atom_concept_links": [],
+    "concept_relations": [],
+    "relations": []
+  }
+}

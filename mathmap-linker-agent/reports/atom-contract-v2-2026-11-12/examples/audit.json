@@ -1,0 +1,27 @@
+{
+  "errors": [],
+  "passed": true,
+  "source_id": "format-demo",
+  "summary": {
+    "archived_files": 6,
+    "assets": 0,
+    "atoms": {
+      "answer": 2,
+      "concept_formula": 1,
+      "knowledge": 1,
+      "problem": 1,
+      "question": 1
+    },
+    "checked_links": 26,
+    "classified_problems": 0,
+    "errors": 0,
+    "knowledge_components": 0,
+    "owned_files": 15,
+    "problem_organization_status": "not-in-source",
+    "source_markdown": 5,
+    "source_unchanged": true,
+    "thought_categories": 0,
+    "thought_memberships": 0,
+    "verified_primary_parts": 6
+  }
+}

@@ -54,6 +54,18 @@ def knowledge_title_issues(title: str) -> list[str]:
     return issues
 
 
+def scenario_title_issues(title: str) -> list[str]:
+    """Catch structural placeholders; semantic grounding remains a reviewer task."""
+    cleaned = str(title or "").strip()
+    if not cleaned:
+        return ["scenario-title-empty"]
+    if cleaned in {"本册导引", "章引言", "章节导语", "节引言", "本节导语", "引入", "情景引入"}:
+        return ["scenario-title-generic-placeholder"]
+    if re.search(r"(?:章引言|章节导语|节引言|本节导语)$", cleaned):
+        return ["scenario-title-generic-placeholder"]
+    return []
+
+
 
 ATOM_CATEGORIES = {
     "knowledge": "原子层/知识点",
@@ -61,7 +73,7 @@ ATOM_CATEGORIES = {
     "exercise": "原子层/习题",
     "scenario": "原子层/情景引入",
     "concept": "原子层/概念",
-    "formula": "原子层/公式",
+    "formula": "原子层/概念",
 }
 ATOM_COLORS = {
     "knowledge": "2",
@@ -85,7 +97,7 @@ ATOM_CATEGORY_CODES = {
     "concept": "C",
     "formula": "F",
 }
-SCENARIO_ROLE_PATHS = {"reflection-question": ("原子层/思考题", "T")}
+SCENARIO_ROLE_PATHS = {"reflection-question": ("原子层/问题", "Q")}
 SCENARIO_ROLES = {
     "book-introduction", "chapter-introduction", "section-introduction",
     "knowledge-motivation", "reflection-question",
@@ -139,15 +151,15 @@ EXERCISE_ORGANIZER_RE = re.compile(
 def atom_path_and_code(node: dict[str, Any]) -> tuple[str | None, str | None]:
     category = str(node.get("category", ""))
     if category == "scenario" and node.get("scenario_role") in SCENARIO_ROLE_PATHS:
-        return SCENARIO_ROLE_PATHS[str(node["scenario_role"])]
-    if category == "concept":
-        return ATOM_CATEGORIES["concept"], None
+        return SCENARIO_ROLE_PATHS[str(node["scenario_role"])][0], None
+    if category in {"concept", "formula"}:
+        return ATOM_CATEGORIES[category], None
     return ATOM_CATEGORIES.get(category), ATOM_CATEGORY_CODES.get(category)
 
 
 def atom_label(node: dict[str, Any]) -> str:
     if node.get("category") == "scenario" and node.get("scenario_role") == "reflection-question":
-        return "思考题"
+        return "问题"
     return ATOM_LABELS.get(str(node.get("category")), "原子")
 
 
@@ -158,11 +170,11 @@ def canvas_atom_label_fragment(node: dict[str, Any]) -> str:
     return f"{atom_label(node)} · "
 
 
-def concept_filename_stem(value: str) -> str:
+def concept_filename_stem(value: str, fallback: str = "概念") -> str:
     value = unicodedata.normalize("NFKC", value).strip()
     value = re.sub(r"[\x00-\x1f<>:\"/\\|?*#]+", "-", value)
     value = re.sub(r"\s+", " ", value).strip(". -")
-    return (value or "概念")[:100].rstrip(". -") or "概念"
+    return (value or fallback)[:100].rstrip(". -") or fallback
 
 
 PRIMARY_ATOM_CATEGORIES = {"knowledge", "worked-example", "exercise", "scenario"}
@@ -2151,7 +2163,20 @@ def validate_atomization_review(
             except (AtomizationError, ValueError) as exc:
                 reassignments = set()
                 errors.append({"code": "atomization-owner-reassignment-review-invalid", "detail": str(exc)})
-            errors.extend(final_unit_issues(final["atoms"], source_lines, final.get("atomization", {}), "validate-final", base=base, scope_root_keys=final.get("scope_root_keys", []), owner_reassignments=reassignments))
+            final_issues = final_unit_issues(final["atoms"], source_lines, final.get("atomization", {}), "validate-final", base=base, scope_root_keys=final.get("scope_root_keys", []), owner_reassignments=reassignments)
+            overrides = review.get("title_overrides", {})
+            if isinstance(overrides, dict):
+                materialized = {str(node.get("atomization_id")): node for node in atoms if isinstance(node, dict)}
+                final_issues = [issue for issue in final_issues if not (
+                    issue.get("code") == "scenario-title-generic-placeholder"
+                    and isinstance(overrides.get(issue.get("atom_id")), dict)
+                    and issue.get("atom_id") in materialized
+                    and overrides[issue["atom_id"]] == {
+                        "from": issue.get("title"),
+                        "to": materialized[issue["atom_id"]].get("title"),
+                    }
+                )]
+            errors.extend(final_issues)
     if mode == "llm-category-aware-graph":
         for field in ("knowledge_signatures", "local_relations", "derived_card_candidates"):
             if not isinstance(final.get(field), list):
@@ -2225,7 +2250,12 @@ def validate_atomization_review(
                 if field == "owner_key"
                 else manifest_atom.get(field)
             )
-            if actual != final_atom.get(field):
+            editorial_title_override = (
+                field == "title"
+                and manifest.get("atomization_review", {}).get("title_overrides", {}).get(atom_id)
+                == {"from": final_atom.get("title"), "to": actual}
+            )
+            if actual != final_atom.get(field) and not editorial_title_override:
                 errors.append(
                     {
                         "code": "atomization-materialization-mismatch",
@@ -2404,6 +2434,25 @@ def validate_relation_review(
     if not isinstance(review, dict):
         return [{"code": "relation-review-invalid"}]
     errors: list[dict[str, Any]] = []
+    title_overrides = manifest.get("atomization_review", {}).get("title_overrides", {})
+    replacements = sorted(
+        ((item["from"], item["to"]) for item in title_overrides.values()
+         if isinstance(item, dict) and isinstance(item.get("from"), str)
+         and isinstance(item.get("to"), str)),
+        key=lambda pair: len(pair[0]), reverse=True,
+    ) if isinstance(title_overrides, dict) else []
+
+    def project_titles(value: Any) -> Any:
+        """Apply declared editorial names without mutating sealed evidence."""
+        if isinstance(value, str):
+            for old, new in replacements:
+                value = value.replace(old, new)
+            return value
+        if isinstance(value, list):
+            return [project_titles(item) for item in value]
+        if isinstance(value, dict):
+            return {key: project_titles(item) for key, item in value.items()}
+        return value
     mode = review.get("mode")
     if review.get("status") != "passed" or mode not in {"llm-two-pass", "llm-three-pass"} or review.get("unresolved_count") != 0:
         errors.append({"code": "relation-review-incomplete"})
@@ -2427,14 +2476,14 @@ def validate_relation_review(
         errors.append({"code": "relation-final-not-passed"})
     if final.get("source_markdown_sha256") != source_markdown_sha256:
         errors.append({"code": "relation-source-digest-mismatch"})
-    if final.get("relations") != relations:
+    if project_titles(final.get("relations")) != relations:
         errors.append({"code": "relation-materialization-mismatch"})
     if mode == "llm-three-pass":
         for field in ("concepts", "atom_concept_links", "concept_relations", "formulas"):
             manifest_value = manifest.get(field, [])
             if field in {"concepts", "formulas"} and isinstance(manifest_value, list):
                 manifest_value = [{key: value for key, value in item.items() if key != "derived_atom_key"} if isinstance(item, dict) else item for item in manifest_value]
-            if final.get(field, []) != manifest_value:
+            if project_titles(final.get(field, [])) != manifest_value:
                 errors.append({"code": "relation-materialization-mismatch", "field": field})
         atomization_binding = manifest.get("atomization_review", {}).get("final_artifact", {})
         if final.get("atomization_final_sha256") and final.get("atomization_final_sha256") != atomization_binding.get("sha256"):
@@ -2790,10 +2839,12 @@ def validate_graph(
                 errors.append({"code": "atom-path-invalid", "node": key})
             elif category in ATOM_CATEGORIES and rendering_contract_enabled:
                 note_name = PurePosixPath(filename).name
-                if category == "concept":
-                    expected_stem = concept_filename_stem(str(node.get("title", "")))
+                if category in {"concept", "formula"} or (category == "scenario" and scenario_role == "reflection-question"):
+                    fallback = {"concept": "概念", "formula": "公式"}.get(category, "问题")
+                    expected_stem = concept_filename_stem(str(node.get("title", "")), fallback)
                     if note_name != f"{expected_stem}.md" and re.fullmatch(rf"{re.escape(expected_stem)}--[0-9a-f]{{6}}\.md", note_name) is None:
-                        errors.append({"code": "concept-filename-invalid", "node": key, "filename": filename})
+                        error_code = "concept-filename-invalid" if category == "concept" else "atom-filename-invalid"
+                        errors.append({"code": error_code, "node": key, "filename": filename})
                 elif category == "knowledge" and knowledge_policy == NAMED_POLICY:
                     number = node.get("knowledge_number")
                     if isinstance(number, bool) or not isinstance(number, int) or number < 1:
@@ -2801,6 +2852,11 @@ def validate_graph(
                     elif (note_name != knowledge_filename(str(node.get("title", "")), number)
                           or manifest.get("knowledge_numbering", {}).get("by_key", {}).get(key) != number):
                         errors.append({"code": "knowledge-filename-number-mismatch", "node": key})
+                elif category == "scenario":
+                    stem = concept_filename_stem(str(node.get("title", "")), "情景引入")
+                    if (re.fullmatch(r"\d{4,}-S\.md", note_name) is None
+                            and re.fullmatch(rf"{re.escape(stem)}--\d{{4,}}-S\.md", note_name) is None):
+                        errors.append({"code": "atom-filename-invalid", "node": key, "filename": filename})
                 elif re.fullmatch(rf"\d{{4,}}-{expected_code}\.md", note_name) is None:
                     errors.append({"code": "atom-filename-invalid", "node": key, "filename": filename})
             if category in PRIMARY_ATOM_CATEGORIES and coverage_role != "primary":
@@ -2819,6 +2875,8 @@ def validate_graph(
                         errors.extend({"code": code, "node": key, "source_range": [start, end]} for code in knowledge_fragment_issues(source_lines[start - 1:end]))
                         if knowledge_policy == NAMED_POLICY:
                             errors.extend({"code": code, "node": key, "title": node.get("title")} for code in knowledge_title_issues(str(node.get("title", ""))))
+                    elif category == "scenario" and scenario_role != "reflection-question":
+                        errors.extend({"code": code, "node": key, "title": node.get("title")} for code in scenario_title_issues(str(node.get("title", ""))))
             except Exception as exc:
                 errors.append({"code": "atom-source-range-invalid", "node": key, "detail": str(exc)})
 
@@ -2836,7 +2894,7 @@ def validate_graph(
             filename = str(node.get("_filename", ""))
             folder = str(PurePosixPath(filename).parent)
             code = atom_path_and_code(node)[1]
-            match = re.fullmatch(r"(\d+)-([A-Z])\.md", PurePosixPath(filename).name)
+            match = re.fullmatch(r"(?:.+--)?(\d+)-([A-Z])\.md", PurePosixPath(filename).name)
             if code is None or match is None or match.group(2) != code:
                 continue
             numbered_by_folder[folder].append(int(match.group(1)))

@@ -6,7 +6,7 @@ import json
 import os
 import re
 import zipfile
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from import_book_graph import body, component, json_bytes, POOLS, CONTENT_FOLDERS
@@ -14,6 +14,8 @@ from knowledge_number_ledger import LEDGER, validate_ledger
 from integrate_sources import MD_RE, HTML_RE, REFERENCE_RE, WIKI_RE, _markdown_destination, _prose_parts
 from mathmap_registry import sha256_bytes, sha256_text
 from source_inventory import local_path, inventory_digest
+from atom_contract import (VERSION as ATOM_CONTRACT, LEGACY, ATOM_KINDS, NAMED_KINDS, EXERCISE_LEDGER,
+    EXERCISE_ID, CLASSIFICATION_FIELDS, source_property, validate_content_title, validate_exercise_ledger)
 
 
 def audit(vault, source_id, output='Mathmap', source=None):
@@ -21,6 +23,7 @@ def audit(vault, source_id, output='Mathmap', source=None):
     target = local_path(vault, output)
     state = json.loads((target / '.mathmap-linker/import-registry.json').read_text())
     record = json.loads((target / f'.mathmap-linker/sources/{source_id}.json').read_text())
+    neutral = record.get('atom_contract') == ATOM_CONTRACT
     errors, links = [], 0
     def check(ok, kind, **details):
         if not ok: errors.append(dict(kind=kind, **details))
@@ -64,12 +67,67 @@ def audit(vault, source_id, output='Mathmap', source=None):
         check(position==len(md[f]),'incomplete_body',path=f)
         check(sha256_text(md[f])==item['body_sha256'],'body_hash',path=f)
     ids, destinations = [], []
+    answers_by_question = defaultdict(set)
+    for unit in record['units'].values():
+        if unit['kind'] == 'answer':
+            answers_by_question[unit['question']].add(unit['id'])
+    introduced = defaultdict(set)
+    refinement = record.get('knowledge_refinement', {})
+    for edge in record['review'].get('relations', []):
+        if edge['type'] != 'motivates':
+            continue
+        target_unit = record['units'].get(edge['to'])
+        if edge['to'] in refinement.get('group_mapping', {}):
+            for kid in refinement.get('group_mapping', {}).get(edge['to'], []):
+                introduced[edge['from']].add(refinement['pages'][kid]['destination'])
+        elif target_unit and target_unit['kind'] == 'knowledge':
+            introduced[edge['from']].add(target_unit['destination'])
     for group,unit in record['units'].items():
         ids.append(unit['id']);destinations.append(unit['destination'])
         if unit['kind'] in POOLS:
             check(Path(unit['destination']).parent==Path(output)/POOLS[unit['kind']],'atom_not_flat',group=group)
         for part in unit['pieces']:
             check(sha256_text(md[part['file']][part['start']:part['end']])==part['sha256'],'unit_source_range',group=group)
+        if neutral and unit['kind'] in ATOM_KINDS:
+            page=local_path(vault,unit['destination'])
+            if page.is_file():
+                from generate_organization_layer import note_properties
+                props=note_properties(page)
+                check(not any(source_property(k) for k in props),'atom_source_bound_property',group=group)
+                rendered=body(page.read_text())
+                check(record['source'] in rendered,'atom_missing_body_source',group=group)
+                if unit['kind']=='problem':
+                    values=props.get('引出知识点')
+                    expected={f'[[{p}]]' for p in introduced[group]}
+                    check(isinstance(values,list) and len(values)==len(expected)
+                          and all(isinstance(v,str) for v in values) and set(values)==expected,
+                          'problem_introduced_knowledge_property',group=group)
+                    check(all(local_path(vault,p).is_file() for p in introduced[group]),
+                          'problem_introduced_knowledge_target',group=group)
+                    check(not re.search(r'^## (?:本节相关知识（范围关联）|所属组织|引出的知识|引出知识点|思想、方法与模型归类)\s*$',
+                                        rendered,re.M), 'problem_generated_navigation',group=group)
+                    check('thought_categories' not in props,'problem_generated_classification_property',group=group)
+                if unit['kind'] in NAMED_KINDS:
+                    try:
+                        validate_content_title(unit['kind'],unit['title'])
+                    except ValueError:
+                        check(False,'atom_source_coordinate_name',group=group)
+                    check(Path(unit['destination']).name==component(unit['title'])+'.md','atom_content_filename',group=group)
+                else:
+                    match=EXERCISE_ID.fullmatch(unit['id'])
+                    check(bool(match) and match[1]==('Q' if unit['kind']=='question' else 'A')
+                          and match[2]==unit.get('subject_code'),'exercise_identifier_format',group=group)
+                    check(Path(unit['destination']).name==unit['id']+'.md','exercise_identifier_filename',group=group)
+                    check('title' not in props and not re.search(r'^# ',rendered,re.M)
+                          and '## 所属组织' not in rendered,'exercise_generated_title_or_organization',group=group)
+                    if unit['kind']=='question':
+                        for field in CLASSIFICATION_FIELDS:
+                            check(isinstance(props.get(field),list) and props[field]==unit.get(field),
+                                  'question_missing_classification_dimension',group=group,field=field)
+                        check('## 相关知识点' in rendered,'question_missing_knowledge_section',group=group)
+                        expected_answers=answers_by_question[group]
+                        check(isinstance(props.get('answer_ids'),list) and set(props['answer_ids'])==expected_answers,
+                              'question_answer_ids',group=group)
         if unit['kind']=='concept_formula' and record.get('concept_presentation')=='source-variants-in-body/v1':
             page=local_path(vault,unit['destination'])
             if page.is_file():
@@ -85,6 +143,11 @@ def audit(vault, source_id, output='Mathmap', source=None):
                 q=local_path(vault,question['destination']);a=local_path(vault,unit['destination'])
                 check(quote(os.path.relpath(a,q.parent),safe='/.-_#') in q.read_text(),'missing_question_answer_link',group=group)
                 check(quote(os.path.relpath(q,a.parent),safe='/.-_#') in a.read_text(),'missing_answer_question_link',group=group)
+                if neutral:
+                    embed='![]('+quote(os.path.relpath(a,q.parent),safe='/.-_#')+')'
+                    content=q.read_text()
+                    check(embed in content and content.index(embed)<content.find('## 相关知识点'),
+                          'answer_not_embedded_before_knowledge',group=group)
     check(len(ids)==len(set(ids)),'duplicate_atom_id')
     check(len(destinations)==len(set(destinations)),'duplicate_atom_path')
     knowledge = {u['id']:u for u in record['units'].values() if u['kind']=='knowledge'}
@@ -105,12 +168,26 @@ def audit(vault, source_id, output='Mathmap', source=None):
             continue
         entry=(ledger or {}).get('assignments',{}).get(kid,{})
         check(entry.get('status')=='active' and entry.get('number')==number, 'knowledge_number_registry_mismatch', id=kid)
-        check(Path(unit['destination']).name==component(unit['title'])+f'--{number:06d}.md', 'knowledge_numeric_filename', id=kid)
+        expected_name=component(unit['title'])+('.md' if neutral else f'--{number:06d}.md')
+        check(Path(unit['destination']).name==expected_name, 'knowledge_numeric_filename', id=kid)
         page=local_path(vault,unit['destination'])
         if page.is_file():
             text=page.read_text(encoding='utf-8-sig')
             match=re.search(r'^knowledge_number:\s*(\d+)\s*$',text,re.M)
             check(bool(match) and int(match[1])==number,'knowledge_number_property',id=kid)
+    if neutral:
+        exercises=[u for u in record['units'].values() if u['kind'] in {'question','answer'}]
+        if exercises:
+            try:
+                exercise_ledger=json.loads((target/EXERCISE_LEDGER).read_bytes())
+                validate_exercise_ledger(exercise_ledger)
+                for unit in exercises:
+                    entry=exercise_ledger['assignments'].get(unit['kind']+':'+unit['group'],{})
+                    check(entry.get('id')==unit['id'] and entry.get('status')=='active','exercise_number_registry_mismatch',id=unit['id'])
+            except (OSError,ValueError,KeyError):
+                check(False,'exercise_number_ledger_invalid')
+        for folder in ('按章节分类','按题型分类'):
+            check((target/'题型'/folder).is_dir(),'missing_exercise_dimension_folder',path=folder)
     verified_components=0
     refinement=record.get('knowledge_refinement')
     if refinement:
@@ -192,7 +269,8 @@ def audit(vault, source_id, output='Mathmap', source=None):
             if category:
                 c=local_path(vault,category)
                 check(c.is_relative_to(target/'问题归类'),'classification_outside_thought_folder',path=category)
-                check(c.is_file() and quote(os.path.relpath(c,p.parent),safe='/.-_#') in p.read_text(),'missing_problem_classification_backlink',group=group)
+                if not neutral:
+                    check(c.is_file() and quote(os.path.relpath(c,p.parent),safe='/.-_#') in p.read_text(),'missing_problem_classification_backlink',group=group)
                 check(c.is_file() and quote(os.path.relpath(p,c.parent),safe='/.-_#') in c.read_text(),'missing_classification_problem_link',group=group)
             for e in m.get('evidence',[]):
                 raw=md[e['file']][e['start']:e['end']]
@@ -209,7 +287,7 @@ def audit(vault, source_id, output='Mathmap', source=None):
                  if p.is_file() and not any(x.startswith('.') for x in p.relative_to(root).parts)}
         unchanged=current==inventory
         check(unchanged,'current_source_changed')
-    return {'source_id':source_id,'passed':not errors,'summary':{'owned_files':len(owned),'checked_links':links,
+    return {'source_id':source_id,'atom_contract':record.get('atom_contract',LEGACY),'passed':not errors,'summary':{'owned_files':len(owned),'checked_links':links,
         'archived_files':len(original),'source_markdown':len(md),'verified_primary_parts':partitions,
         'atoms':dict(Counter(u['kind'] for u in record['units'].values())),
         'classified_problems':len(classified),'thought_categories':len(categories),'thought_memberships':memberships,

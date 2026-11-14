@@ -21,6 +21,7 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from integrate_sources import MD_RE, WIKI_RE, HTML_RE, REFERENCE_RE, _markdown_destination, _prose_parts
+from atom_contract import ATOM_KINDS
 
 FOLDERS = {"知识点": "knowledge", "习题": "question", "问题袋": "problem",
            "知识串联": "organizer", "题型": "organizer", "问题归类": "organizer",
@@ -121,25 +122,25 @@ def warehouse(root):
         data = path.read_bytes()
         files[path.relative_to(root).as_posix()] = digest(data)
         records.append(json.loads(data))
-    # Neutral concept notes do not carry a single source in YAML. Their
+    # Neutral atom notes do not carry a single source in YAML. Their
     # many-to-many provenance and original node keys live in import records.
-    concept_sources = defaultdict(set)
+    neutral_sources = defaultdict(set)
     for record in records:
         source = record.get("source_id")
         if not source:
             continue
         for unit in record.get("units", {}).values():
             atom = atoms.get(unit.get("id"))
-            if not atom or atom["kind"] != "concept_formula" or atom["properties"].get("source_id"):
+            if not atom or atom["kind"] not in ATOM_KINDS or atom["properties"].get("source_id"):
                 continue
             destination = unit.get("destination", "")
             if destination != atom["path"] and not destination.endswith("/" + atom["path"]):
-                raise ValueError("概念来源记录与原子路径不一致")
-            concept_sources[atom["id"]].add(source)
+                raise ValueError("来源记录与原子路径不一致")
+            neutral_sources[atom["id"]].add(source)
             atom.setdefault("source_node_keys", {})[source] = list(dict.fromkeys(
                 p["node_key"] for p in unit.get("pieces", []) if p.get("node_key")))
             sources.setdefault(source, {"label": record.get("source") or source})
-    for identifier, source_ids in concept_sources.items():
+    for identifier, source_ids in neutral_sources.items():
         atoms[identifier]["source_ids"] = sorted(source_ids)
     if not any("user-notes" in atom["source_ids"] for atom in atoms.values()):
         sources.pop("user-notes", None)
@@ -367,15 +368,19 @@ def compile_graph(data, review=None, previous=None):
     # Preserve original order/ownership using reviewed organizer metadata, never arbitrary backlinks.
     for atom in atoms.values():
         props = atom["properties"]
-        if atom["kind"] != "organizer" or not props.get("source_children"): continue
+        if atom["kind"] != "organizer" or not (props.get("source_children") or props.get("member_atom_ids")): continue
         source = atom["source_ids"][0]
-        for index, key in enumerate(props["source_children"]):
+        for index, identifier in enumerate(props.get("member_atom_ids", [])):
+            if identifier in atoms:
+                put(atom["id"], identifier, "contains", {"atom_id": atom["id"], "sha256": atom["sha256"], "source_order": index})
+        for index, key in enumerate(props.get("source_children", [])):
             matches = [a for a in atoms.values() if source in a["source_ids"] and (
                 (a["properties"].get("source_organizer_key") == key and a["properties"].get("view") == props.get("view"))
                 or key in a["properties"].get("source_node_keys", [])
                 or key in a.get("source_node_keys", {}).get(source, []))]
             for child in matches:
-                if child["kind"] == "organizer" or child["kind"] == props.get("view"):
+                if (child["kind"] == "organizer" or child["kind"] == props.get("view")
+                        or child["kind"] == "question" and props.get("view") == "question_type"):
                     put(atom["id"], child["id"], "contains", {"atom_id": atom["id"], "sha256": atom["sha256"], "source_order": index})
     for record in data["records"]:
         units = record.get("units", {})

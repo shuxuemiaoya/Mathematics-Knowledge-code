@@ -1,0 +1,51 @@
+{
+  "applied": false,
+  "atom_contract": "source-independent/v2",
+  "changes": [],
+  "conflicts": [],
+  "errors": [],
+  "mode": "dry-run",
+  "relocations": [],
+  "replayed_knowledge_refinement": false,
+  "source": "排版验证样例（非教材数据）",
+  "source_id": "format-demo",
+  "summary": {
+    "assets": 0,
+    "atoms": {
+      "answer": 2,
+      "concept_formula": 1,
+      "knowledge": 1,
+      "problem": 1,
+      "question": 1
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 0,
+    "embedded_motivation_sections": 1,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 1,
+    "organization_views": {
+      "按章节分类": 1,
+      "教材问题顺序": 1,
+      "知识串联": 1
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 4,
+    "source_files": 6,
+    "source_heading_markers": 0,
+    "source_markdown": 5,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 15,
+    "update": 0,
+    "verified_source_corrections": 0,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "warnings": [],
+  "withdrawals": []
+}

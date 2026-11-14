@@ -2,6 +2,8 @@
 
 正式入口是 `scripts/import_book_graph.py`。它接收原生 `book-graph.json` 来源和已审核 JSON；不自动扫描整个 `高中/`，也不把旧版 `integrate_sources.py` 的输出冒充八目录结果。
 
+新来源默认遵循[独立原子契约 v2](atom-contract-v2.md)，其中规定命名、来源正文、Q/A排版及双维分类；已发布来源按记录的契约重放，普通重导不得直接升级。
+
 ## 执行
 
 ```bash
@@ -13,9 +15,10 @@ python3 scripts/import_book_graph.py <vault> <selected-book> <review.json> --out
 
 ## 审核文件
 
-以当前文件字节生成 `inventory_sha256`，每个原子另绑定原始文件 `sha256`。`status: passed` 只在完成语义与边界复核后设置。完整已执行实例见仓库 `reports/rja-required-1-review.json`。
+以当前文件字节生成 `inventory_sha256`，每个原子另绑定原始文件 `sha256`。`status: passed` 只在完成语义与边界复核后设置。历史来源审核只供对应来源追溯，不能作为新来源的默认判定或必读输入。
 
 - 顶层：`source_id`、`source_label`、`system_name`、`inventory_sha256`、`nodes`、`derived_knowledge`、`relations`、可选 `corrections`。
+- v2增加 `atom_contract: source-independent/v2`（新来源缺省即此版本）、`subject_code: "070"`，以及分别审核的 `exercise_organization.chapter` 与 `.question_type`。提供的维度必须有来源依据、组织列表及逐题归属或空列表；缺失维度用 `status: not-in-source` 和原因，不省略、不推断补齐。详情见v2契约。
 - `nodes` 的键恰好覆盖图中的原子文件。每项必须有 `sha256` 与 `reason`，并且选择 `pieces`、`marker` 或 `alias_to`。
 - `pieces`：按剥离 YAML、去除两端空白后的正文字符位置列出连续、不交叠、无遗漏的 `[start,end)`，注明稳定 `group`、`kind`、`title`。`kind` 是 question、answer、knowledge、problem 或 guide；answer 必须以 `question` 指向真实题目 group。`owner` 可覆盖经核实错误的上游组织归属。
 - `pieces[].learning_objective` 可保存已复核的知识学习目标，编译器写入笔记属性；同一身份的目标须一致。需要在题目中保留解析部分的题图时，可在 `derived_knowledge` 使用同一题目 group 与 `kind: question` 投影精确图片区间，不改变主覆盖或解析原文。
@@ -38,7 +41,7 @@ python3 scripts/import_book_graph.py <vault> <selected-book> <review.json> --out
 
 审核关系允许 `references` 连接完整讲解与概念公式，关系与证据保存在隐藏记录，概念或公式页不显示生成的返回导航；`prerequisite` 的两端允许 `knowledge` 或 `concept_formula`，仍禁止成环。已有身份更改或目录迁移需要单独审核。
 
-## 本册暴露的问题及通用处理
+## 常见来源缺陷与处理
 
 1. 上游 `passed` 可能过期，空标题、混合内容仍须检查当前文件。
 2. 一个练习文件可能含多个完整例题及知识定义；一个例题文件也可能只有对前例的评论。逐段复核，不仅按文件夹或“例”字正则分类。“例8的证明……”不是新例题。
@@ -68,6 +71,6 @@ python3 scripts/audit_book_import.py <vault> <source_id> --source <selected-book
 
 来源没有问题归类时应导入0份并记录 not-in-source，这不是遗漏。不得因存在问题原子而强制创建思想分类、归属或编辑解读；用户另行明确要求编辑时才执行。
 
-笔记排版：概念或公式的来源及各自表述写在正文分节，属性不绑定来源，也不追加关系或组织导航；其他类型维持现有来源属性格式。已有“情境引入与思考”置于标题后、讲解前，按来源顺序使用 `![](相对路径.md)` 嵌入。返回链接保持普通链接，禁止笔记互相嵌入形成循环。保留手工批注或嵌入的排版合并必须绑定当前文件、注册表和生成基线哈希，不能放行后续未审核修改。
+笔记排版：v2四类原子均在正文标记来源，原文范围和追溯放隐藏记录；来源属性只用于组织页和冻结的旧契约。概念或公式不追加关系和组织导航。题干后紧跟各份独立A解析嵌入，再列相关知识点和来源，不生成标题或所属组织。已有“情境引入与思考”置于知识讲解前，返回链接保持普通链接，禁止互相嵌入成环。保留手工内容的合并须绑定当前文件、注册表和生成基线哈希。
 
 嵌入引入问题之后，用“知识讲解”分节，避免讲解正文在 Markdown 层级上落入情境部分。

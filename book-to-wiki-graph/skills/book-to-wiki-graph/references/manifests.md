@@ -27,10 +27,10 @@
     "exercise": "原子层/习题",
     "scenario": "原子层/情景引入",
     "concept": "原子层/概念",
-    "formula": "原子层/公式"
+    "formula": "原子层/概念"
   },
   "atom_subcategory_paths": {
-    "reflection-question": "原子层/思考题"
+    "reflection-question": "原子层/问题"
   },
   "atomization": {
     "mode": "llm-category-aware-graph",
@@ -70,13 +70,15 @@
   "markdown_rendering": {
     "atom_heading_policy": "omit",
     "atom_filename_policy": "per-folder-sequence-category-code",
+    "scenario_filename_policy": "title-sequence-category-code",
     "knowledge_filename_policy": "title-stable-number",
     "leaf_organizer_policy": "flat-note",
     "organizer_frontmatter_policy": "required",
     "organizer_self_heading_policy": "omit",
     "organizer_child_heading": "relative-depth",
     "organizer_filename_policy": "clear-title",
-    "concept_filename_policy": "preferred-label-collision-safe"
+    "concept_filename_policy": "preferred-label-collision-safe",
+    "inject_concept_wikilinks": false
   },
   "organizer_root": "组织层",
   "canvas": {
@@ -128,24 +130,32 @@ Concept cards additionally require `concept_name`, `concept_key`,
 `applied_in_atoms`, and `is_definition_card: true`, and contain only
 definition-form source text (not examples or prompts); inline illustrative
 clauses on the same physical line are clipped only in the derived card, never
-in the parent knowledge atom. In the parent `knowledge` atom, the original
-prose is preserved 100% intact and only the single defining occurrence of each
-owned concept is wrapped as `[[概念名字]]` (each concept linked at most once
-across the book; `defined_concepts` in the knowledge atom's frontmatter lists
-its defined concept names).
+in the parent knowledge atom. In the parent `knowledge` atom, original prose is preserved verbatim by
+default (`inject_concept_wikilinks: false`) without `[[概念名字]]` link
+rewrites while `defined_concepts` in frontmatter lists its defined concept
+names; when `inject_concept_wikilinks: true` is enabled, only the single
+defining occurrence of each owned concept is wrapped as `[[概念名字]]`
+(at most once across the book).
 
-Concept Markdown uses its canonical concept label as the filename. If two
-distinct concepts normalize to the same filename, append a deterministic short
-hash to both; do not fall back to a meaningless sequence number.
+Concept and formula Markdown notes both live under `原子层/概念/` and use
+content-matching titles (`<概念或公式名>.md`). If two distinct cards normalize
+to the same filename, append a deterministic short hash to both; do not fall
+back to a meaningless sequence number.
 The canonical label is the term being defined, not an editorial phrase such as
 `X 的定义` or `X 的概念、格式与约定`. A virtual graph concept without formal
 definition-form evidence has no Markdown card and therefore no
 `derived_atom_key`.
 
-`scenario_role: reflection-question` uses `原子层/思考题/NNNN-T.md`. Its
+`scenario_role: reflection-question` uses `原子层/问题/<问题标题>.md`. Its
 primary category remains `scenario`, so relation analysis and Canvas treat it
 as an inquiry that can be motivated by learned knowledge while storage and
 search distinguish it from chapter/section introductions.
+Other scenarios use `原子层/情景引入/<具体情境及引出知识点>--0001-S.md`.
+The title must be grounded in the source context and the knowledge introduced.
+For an editorial rename of an already sealed corpus, preserve the immutable
+atomization and relation artifacts and record exact `{from, to}` pairs keyed by
+`atom_id` in `atomization_review.title_overrides`. The validator projects these
+names only during materialization consistency checks.
 
 The full role set is `book-introduction`, `chapter-introduction`,
 `section-introduction`, `knowledge-motivation`, and `reflection-question`.

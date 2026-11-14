@@ -1,0 +1,73 @@
+{
+  "files": {
+    "Mathmap/.mathmap-linker/exercise-number-ledger.json": "6269376b79fc6a5dd08e5518f73cd683e26b2fb77f3368c2e3864888102acdf7",
+    "Mathmap/.mathmap-linker/knowledge-number-ledger.json": "7cb2c58a6e5dc1d6a86ea5b889be6c5ef4d4ff8d70c1306ab04ac1dd248c799a",
+    "Mathmap/.mathmap-linker/source-archives/format-demo.zip": "939323eb3f0f0c5d9c9f1e50041e4d6fb509f0b6528b2d2a63a21fce1480494b",
+    "Mathmap/.mathmap-linker/sources/format-demo.json": "ef6a23e4fb07f186e0296acc9664aea57741a3c78e45665c91124f8e0743f164",
+    "Mathmap/习题/Q070000000001.md": "321df25e88ceadc95b6eb155dd525a7150ad4bf673c23e74ce41198e2a396e68",
+    "Mathmap/习题/解析/A070000000001.md": "262f57cf7c53ab1119e7bfa3ab458b0c0d387f6b13138ddaeaf166204ec7743a",
+    "Mathmap/习题/解析/A070000000002.md": "26bffefea0860a9a71a9f28ed47918171fb2616fae96ea05d176e4d5bc8db6a3",
+    "Mathmap/概念或公式/集合.md": "1a0cb7c0748bdb7e60cd0c4f7f67014848cbe8ef0be1b6388134d19607a36730",
+    "Mathmap/知识串联/排版样例/排版样例.md": "42bd8276c1ea6d5432dcc287dddf70c4a8813a335208a4a0a69076f727260572",
+    "Mathmap/知识串联/排版样例/教材问题顺序/排版样例.md": "90fe44656f57f3c48fc8c1c057712515fed3db3b2aa1ffed07d1c9e82e575de8",
+    "Mathmap/知识串联/排版样例/来源与整理说明.md": "0b66689e146c934db8d1889d61695780168d6db122decb62cf2fad145f2bf5b8",
+    "Mathmap/知识点/并集的定义.md": "b089ddae9b7fb43448f3f43c9f943bb3893ee9d0ffa8a833d6255473fe5036e6",
+    "Mathmap/索引.md": "b5626aa074c8c9accc5b862eb521bd129f7749deb255c1fcc29287eae2adf265",
+    "Mathmap/问题袋/思考-集合的含义.md": "380b2fa0b3186299e566f1424e1429de76f5d76836811be16caf1b613e692d3a",
+    "Mathmap/题型/按章节分类/排版样例/排版样例.md": "3d00232b9d860428be03579bc6552e4c527f583cc35bcb56852f81c352d5235d"
+  },
+  "owners": {
+    "Mathmap/.mathmap-linker/exercise-number-ledger.json": [
+      "format-demo"
+    ],
+    "Mathmap/.mathmap-linker/knowledge-number-ledger.json": [
+      "format-demo"
+    ],
+    "Mathmap/.mathmap-linker/source-archives/format-demo.zip": [
+      "format-demo"
+    ],
+    "Mathmap/.mathmap-linker/sources/format-demo.json": [
+      "format-demo"
+    ],
+    "Mathmap/习题/Q070000000001.md": [
+      "format-demo"
+    ],
+    "Mathmap/习题/解析/A070000000001.md": [
+      "format-demo"
+    ],
+    "Mathmap/习题/解析/A070000000002.md": [
+      "format-demo"
+    ],
+    "Mathmap/概念或公式/集合.md": [
+      "format-demo"
+    ],
+    "Mathmap/知识串联/排版样例/排版样例.md": [
+      "format-demo"
+    ],
+    "Mathmap/知识串联/排版样例/教材问题顺序/排版样例.md": [
+      "format-demo"
+    ],
+    "Mathmap/知识串联/排版样例/来源与整理说明.md": [
+      "format-demo"
+    ],
+    "Mathmap/知识点/并集的定义.md": [
+      "format-demo"
+    ],
+    "Mathmap/索引.md": [
+      "format-demo"
+    ],
+    "Mathmap/问题袋/思考-集合的含义.md": [
+      "format-demo"
+    ],
+    "Mathmap/题型/按章节分类/排版样例/排版样例.md": [
+      "format-demo"
+    ]
+  },
+  "sources": {
+    "format-demo": {
+      "inventory_sha256": "ec3c296321e0ec7b1574c70902dfc298db45089a9bbebdc568d3f0b30e604dd0",
+      "label": "排版验证样例（非教材数据）"
+    }
+  },
+  "version": 1
+}

@@ -25,7 +25,7 @@ ATOM_LABELS = {"knowledge": "知识点", "worked-example": "例题", "exercise":
 
 def atom_label(node: dict[str, Any]) -> str:
     if node.get("category") == "scenario" and node.get("scenario_role") == "reflection-question":
-        return "思考题"
+        return "问题"
     return ATOM_LABELS[str(node["category"])]
 RELATION_LABELS = {
     "prerequisite": "先修", "develops": "发展", "derives": "推导",

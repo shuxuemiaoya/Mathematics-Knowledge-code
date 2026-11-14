@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -270,14 +271,17 @@ class SemanticAtomizationTests(unittest.TestCase):
             ):
                 self.assertIn(f"{required_prop}:", concept_card_text)
             self.assertNotIn("[[棱柱]]", "\n".join(validate_book_graph.strip_frontmatter(concept_card_text)))
+            formula_node = next(node for node in graph["nodes"] if node.get("category") == "formula")
+            self.assertEqual(formula_node["filename"], "原子层/概念/棱柱判断条件.md")
             k_node = next(node for node in graph["nodes"] if node["key"] == keys["k"])
             k_path = root / "book-v7" / k_node["filename"]
             k_text = k_path.read_text(encoding="utf-8")
             k_body = "\n".join(validate_book_graph.strip_frontmatter(k_text))
-            self.assertEqual(k_body.count("[[棱柱]]"), 1)
-            self.assertIn("[[棱柱]]的上下底面互相平行且形状相同", k_body)
-            # Duplicate wikilink for the same concept must be rejected
-            k_path.write_text(k_text + "\n再次出现 [[棱柱]]。\n", encoding="utf-8")
+            # By default (inject_concept_wikilinks=False), knowledge prose stays verbatim without [[...]] rewrites.
+            self.assertEqual(k_body.count("[[棱柱]]"), 0)
+            self.assertIn("棱柱的上下底面互相平行且形状相同", k_body)
+            # Duplicate wikilink for the same concept must still be rejected by validator
+            k_path.write_text(k_text + "\n[[棱柱]] 再次出现 [[棱柱]]。\n", encoding="utf-8")
             dup_report = validate_book_graph.validate_graph(output_manifest, root / "book-v7")
             self.assertIn("concept-wikilink-duplicate", {item["code"] for item in dup_report["errors"]})
             k_path.write_text(k_text, encoding="utf-8")
@@ -447,7 +451,7 @@ class SemanticAtomizationTests(unittest.TestCase):
             node = next(value for value in graph["nodes"] if value.get("atomization_id") == "final-exercise")
             self.assertEqual(node["category"], "scenario")
             self.assertEqual(node["scenario_role"], "reflection-question")
-            self.assertRegex(node["filename"], r"^原子层/思考题/\d{4,}-T\.md$")
+            self.assertEqual(node["filename"], "原子层/问题/思考-三种集合表示方法的特点.md")
             profile = json.loads(items["profile"].read_text(encoding="utf-8"))
             frontmatter = materialize_book.atom_frontmatter(node, {value["key"]: value for value in graph["nodes"]}, "book", profile)
             self.assertIn('scenario_role: "reflection-question"', frontmatter)
@@ -645,8 +649,11 @@ class SemanticAtomizationTests(unittest.TestCase):
             self.assertEqual(body, "\n".join(source_lines[3:8]) + "\n")
             category_codes = {"knowledge": "K", "worked-example": "W", "exercise": "E", "scenario": "S"}
             for atom in (node for node in graph["nodes"] if node.get("layer") == "atom"):
-                self.assertRegex(Path(atom["filename"]).name, rf"^\d{{4,}}-{category_codes[atom['category']]}\.md$")
-                self.assertNotIn(atom["title"], Path(atom["filename"]).name)
+                if atom["category"] == "scenario":
+                    self.assertRegex(Path(atom["filename"]).name, rf"^{re.escape(atom['title'])}--\d{{4,}}-S\.md$")
+                else:
+                    self.assertRegex(Path(atom["filename"]).name, rf"^\d{{4,}}-{category_codes[atom['category']]}\.md$")
+                    self.assertNotIn(atom["title"], Path(atom["filename"]).name)
             by_key = {node["key"]: node for node in graph["nodes"]}
             lesson = by_key["lesson"]
             chapter = by_key["chapter"]

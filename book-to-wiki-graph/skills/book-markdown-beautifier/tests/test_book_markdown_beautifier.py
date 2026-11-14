@@ -558,6 +558,60 @@ class BookMarkdownBeautifierTests(unittest.TestCase):
         def_line = [line for line in after.splitlines() if "叫作对顶角" in line][0]
         self.assertFalse(def_line.startswith(">"))
 
+    def test_question_callout_stops_before_derivation_and_formula_rule(self) -> None:
+        raw = (
+            "#### 尝试·交流\n"
+            "如果 m, n 都是正整数，那么 $a^{m} \\cdot a^{n}$ 等于什么？为什么？与同伴进行交流。\n\n"
+            "$$\n"
+            "a^{m} \\cdot a^{n} = a^{m+n},\n"
+            "$$\n\n"
+            "即\n\n"
+            "$a^{m} \\cdot a^{n} = a^{m+n} (m, n \\text{都是正整数})$ 。\n\n"
+            "同底数幂相乘，底数____，指数____。\n"
+        )
+        after, _ = beautify_book_markdown.beautify_markdown_text(
+            raw, category="knowledge", theme="minimal-callout"
+        )
+        lines = after.splitlines()
+        question_lines = [line for line in lines if line.startswith(">")]
+        self.assertEqual(
+            question_lines,
+            [
+                "> [!question] 尝试·交流",
+                "> 如果 m, n 都是正整数，那么 $a^{m} \\cdot a^{n}$ 等于什么？为什么？与同伴进行交流。",
+            ],
+        )
+        self.assertNotIn("> $$", after)
+        self.assertNotIn("> 即", after)
+        cat_prob, _ = beautify_book_markdown._infer_category_from_path_or_frontmatter(
+            Path("/tmp/book/原子层/问题/尝试·交流.md"),
+            "原子层/问题/尝试·交流.md",
+        )
+        cat_strategy, _ = beautify_book_markdown._infer_category_from_path_or_frontmatter(
+            Path("/tmp/book/组织层/第四章 三角形/问题解决策略-特殊化.md"),
+            "组织层/第四章 三角形/问题解决策略-特殊化.md",
+        )
+        self.assertEqual(cat_prob, "reflection-question")
+        self.assertEqual(cat_strategy, "knowledge")
+
+    def test_domain_agnostic_deduction_cues_and_publisher_header_removal(self) -> None:
+        raw = (
+            "#### 江苏凤凰教育出版社\n\n"
+            "#### 思考·交流\n"
+            "直角三角形两直角边与斜边之间有什么数量关系？\n\n"
+            "由勾股定理的性质可知，直角边平方和等于斜边平方。\n\n"
+            "#### 观察·思考\n"
+            "为什么函数图象每隔一个周期重复出现？\n"
+            "由上述周期定义可得什么？请说明理由。\n"
+        )
+        after, changes = beautify_book_markdown.beautify_markdown_text(
+            raw, category="knowledge", theme="minimal-callout"
+        )
+        self.assertEqual(changes["removed_artifact_headings"], 1)
+        self.assertNotIn("江苏凤凰教育出版社", after)
+        self.assertNotIn("> 由勾股定理的性质可知", after)
+        self.assertIn("> 由上述周期定义可得什么？请说明理由。", after)
+
 
 if __name__ == "__main__":
     unittest.main()

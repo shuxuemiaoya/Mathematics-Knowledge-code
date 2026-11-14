@@ -1,72 +1,42 @@
 ---
 name: mathmap-linker
-description: Integrate selected textbooks into MathMap's eight-folder atom/organization structure, shared exercise, knowledge and concept/formula identities, motivating problem bank, independent publisher/teacher organization systems, provenance and learning links. Also supports protected legacy MathMap import review.
+description: Import selected mathematics sources into shared atoms and independent organization systems, with semantic review, provenance and protected migration or repair.
 ---
 
 # MathMap Linker
 
-For the persistent cross-source Wiki and interactive graph, collaborate with
-`mathmap-wiki`. This skill owns warehouse ingestion; `mathmap-wiki` owns reviewed
-graph identities, synthesis and publication above it. The native importer accepts
-`--change-set-out <json>` with `--apply` to hand off a successful import. A graph
-integration request does not authorize unrelated source imports or UI redesign.
+Maintain **习题 / 题型**, **知识点 / 知识串联**, **问题袋 / 问题归类**, **概念或公式 / 公式总结**. Atoms are shared; publisher, edition and teacher organizations retain independent structures and order. The [v2 atom contract](references/atom-contract-v2.md) is authoritative for new imports and atom changes. Published legacy sources keep their recorded contract until reviewed migration.
 
-Use four equally important atom/organization pairs: **习题 / 题型**, **知识点 / 知识串联**, **问题袋 / 问题归类**, **概念或公式 / 公式总结**. Keep atom notes flat, and preserve each publisher/teacher organization independently. `题型` is exercise organization. The fourth atom category is `概念或公式` (`concept_formula`, stable CID): shared definitions/formulas with each source's wording in labeled body sections. Keep only identity/content properties on these atoms, no source fields or generated backlinks/organization navigation. Hidden import records preserve exact many-to-many provenance. `公式总结` imports actual source-provided summaries only, never automatic chapter projections. Without a reviewed summary, create zero pages and no source subdirectory. Keep complete explanations in knowledge points and preserve existing published identities; do not automatically split or migrate them.
+## Load by task
 
-Use `组织层/` for book, chapter and topic reading pages that link existing
-organization views. Follow the [upper organization workflow](references/six-folder-layout.md#上层组织与阅读顺序)
-to preview and review these pages after a source is imported.
+Read the relevant row, then follow its commands. References are reusable rules; historical book reports are evidence for that source only.
 
-## Six-folder workflow
+| Task | Reference / entry point |
+| --- | --- |
+| Formal source import | [reviewed-book-import.md](references/reviewed-book-import.md); `scripts/import_book_graph.py` |
+| Atom naming, Q/A IDs, presentation, classification or migration | [atom-contract-v2.md](references/atom-contract-v2.md); read-only `scripts/plan_atom_contract_migration.py` |
+| Knowledge boundary/completeness repair | [knowledge-refinement.md](references/knowledge-refinement.md); `scripts/refine_knowledge.py prepare → plan → apply` |
+| Directory design or book/chapter reading pages | [six-folder-layout.md](references/six-folder-layout.md); `scripts/generate_organization_layer.py` preview |
+| Thought/method/model classification | [problem-organization.md](references/problem-organization.md) |
+| Figures, attachment storage or media loading | [atom-media.md](references/atom-media.md) |
+| Cross-source Wiki, graph or publication | `mathmap-wiki` skill; import `--change-set-out` hands off a successful apply |
+| Older integration prototype | [multi-source.md](references/multi-source.md); `scripts/integrate_sources.py` (different output layout) |
+| Legacy QID/Tier or Canvas task | [operations.md](references/operations.md); `scripts/link_to_mathmap.py` / additive Canvas updater |
 
-Read [six-folder-layout.md](references/six-folder-layout.md) as the target architecture. Solutions are independent atoms in `习题/解析/`; each of the five atom containers has its own `attachments/` pool. For content hashes, image ownership, Markdown paths and web publishing, read [atom-media.md](references/atom-media.md). For explicitly authorized textbook imports, read [reviewed-book-import.md](references/reviewed-book-import.md) and use `scripts/import_book_graph.py`. Audit current files and review exact semantic boundaries, duplicate identities, source ownership and learning relations before apply. A design discussion does not authorize corpus import. The following legacy prototype uses a different layout.
+## Review and apply
 
-Identity deduplication applies to shared exercise, knowledge, motivating-problem and concept/formula atoms. Source-specific organization trees remain independent even when titles or children coincide. Keep source variants and record organization, dependency and motivation as different relations.
+1. Freeze only the selected sources. Account for every visible file as content, resource or justified exclusion. Review current bytes even if the upstream graph says `passed`.
+2. Review exact semantic boundaries, identity, complete wording, conditions, symbols, derivations and figures. Similar titles/hashes are candidates, not merge authority. Preserve source variants; keep homonyms and different scopes distinct. An independently learnable short unit need not be merged; length does not choose boundaries.
+3. Preserve source structures and order separately from evidence-backed prerequisite, motivation, derivation and practice relations. Record directed relations at both endpoints in the catalog; do not infer prerequisites or exact tested knowledge from chapter order. Mark scope-only associations explicitly. Missing or inapplicable relations need review, not invention.
+4. Require source evidence for organizations. Without thought classification or formula/concept summaries, record `not-in-source` and import zero pages. Do not fill absent layers or memberships. Editorial synthesis requires a separate explicit user request.
+5. Produce a read-only plan; resolve stale/pending reviews, coverage gaps, conflicts, invalid endpoints, broken links and prerequisite/containment/embed cycles before apply. Preserve unknown/manual files in place with review proposals. Recheck source, registry, ledger and target hashes; back up changed files. After apply, audit source/archive bytes, coverage, links/media and contract, then verify zero-change reimport across processes.
 
-## Note presentation
+Reuse reviewed decisions only while their hash bindings remain valid. For changed inputs, review the affected decisions and dependencies; retain full integrity checks. Do not regenerate unrelated reviews or load whole historical reports by default.
 
-For knowledge-point boundary, completeness or numeric-name repair, read
-[knowledge-refinement.md](references/knowledge-refinement.md). Use the dedicated
-`prepare → plan → apply` workflow rather than overwriting a published source
-with a full import. The current Agent reviews learning objectives and source
-compositions, then independently audits each complete explanation. Knowledge
-filenames are `名称--000001.md`; YAML retains the KID and adds
-`knowledge_number`, `learning_objective` and source-span evidence. The global
-ledger appends without reuse, and approved refinements are replayed on reimport.
-Questions, problems and concept cards keep their bodies and identities; only
-necessary knowledge references change.
+## Boundaries
 
-For concept/formula atoms, put source labels and source-specific wording in the body, never single-source YAML properties; omit generated “引用本原子”“所属组织” and other navigation. For other note types, keep the existing source-property convention. Place any existing “情境引入与思考” immediately after the note title, before the source text or explanation. Render its problem references as `![](relative-note.md)` on separate blocks, in source order. Return links remain ordinary links; reject note-embed cycles. Do not invent motivating problems or missing classifications to fill this section.
-
-## Problem organization
-
-Read [problem-organization.md](references/problem-organization.md). Import only the thought, strategy or model organization actually supplied by the source. A source with concrete problems but no such organization imports zero classification pages (`not-in-source`); this is valid and does not require filling the folder. A chapter list is source navigation, not thought classification. Source problem text alone does not prove that a classification exists. Create editorial categories only when the user separately and explicitly requests that work; never require every problem to have a category.
-
-## Legacy multi-source prototype
-
-Read [multi-source.md](references/multi-source.md) only when examining the older prototype's manifest, review rules and commands. Its physical output layout is superseded by the eight-folder design.
-
-1. Freeze each selected source with `scripts/integrate_sources.py prepare`. It accepts native `book-graph.json` and inventories other Markdown sources. Every visible source file must be a node, a resource, or an exclusion with a reason. Unclassified nodes require a decision.
-2. Compare source meanings, definitions, conditions, aliases and problem-solving intent against the existing unified catalog. Assign a shared `canonical_id` only when meanings match. Titles, filename similarity and content hashes are candidate signals, never sufficient semantic authority. Preserve differing treatments under labeled source sections; keep homonyms distinct. A compound teaching unit can explain several virtual knowledge nodes without splitting its original content.
-3. Preserve every organizer and its child order. Do not merge two organization trees because they contain the same concepts. Connect knowledge points/types back to all applicable organizers.
-4. Review links in both directions: prior knowledge; motivating situations/questions; derivation/proof; subsequent knowledge, types, examples and exercises. Carry existing evidence forward and add reviewed cross-source relationships with evidence. Do not infer prerequisites from chapter order. Report absent relationships; record `relation_notes` when a relation is genuinely inapplicable in the selected scope.
-5. Mark the source review `passed` only after identity, coverage, structure and relation review. Keep its frozen digest binding. Generate a dry-run report, resolve conflicts/errors and review identity candidates and relationship gaps, then apply within the user's authorized scope.
-
-```bash
-python3 scripts/integrate_sources.py prepare <source_root> <stable_source_id> <source_label> --out source-review.json
-python3 scripts/integrate_sources.py plan <vault_root> reviewed-import.json --plan-out integration-plan.json
-python3 scripts/integrate_sources.py plan <vault_root> reviewed-import.json --apply
-```
-
-All content goes under the chosen `output_dir` (default `mathmap`): shared `知识点/` and `题型/`, independent `组织/<source_id>/`, and source content, exercises and resources. The persisted catalog retains many-to-many source membership and directed relation evidence. Adding a source retains previously imported sources and updates affected relationship endpoints.
-
-## Protected legacy imports
-
-Use `scripts/link_to_mathmap.py` for the older question/answer/Tier-2/Tier-3 layout, not as a substitute for four-part integration. Read [operations.md](references/operations.md) for bootstrap, legacy tier rules, unmatched question types and Canvas schemas. Preview with `--dry-run --plan-out`, then use explicit `--apply` after checking the report. Legacy unmatched knowledge points need reviewed mapping; `--allow-create-knowledge-points` requires authorization.
-
-## Data integrity
-
-- Preserve manual edits. Update only files matching their stored baseline; recheck destinations before apply. Conflicts stay in place and receive review proposals. Back up changed files.
-- Keep source IDs and node keys stable; display labels are not identities. Source removals and changes to published canonical identities require a separate reviewed migration.
-- Do not silently ignore notes, overwrite source-specific interpretations, or treat a pending/stale review as complete.
-- Update Canvas only when requested, through the additive updater. Preserve layout; exercise/homework organizers do not become Canvas files.
+- v2 source attribution is in the body; hidden records carry precise provenance. Keep meaningful content filenames and stable K/P/C properties, independent Q/A IDs and both classification lists. Follow v2's exact Q/A, problem and concept layouts. Problem notes put reviewed `引出知识点` links in properties and omit generated scope/organization navigation.
+- Knowledge repairs preserve learning objectives, necessary context, source coverage and the question/problem/concept corpus. Put existing motivating problems before the explanation; use ordinary return links and reject mutual embeds. Use the dedicated refinement workflow, whose approved result replays on reimport.
+- Keep source IDs/node keys stable. Source removals, published identity/path changes and existing shared-page merges need separately reviewed migration with reference updates. Do not expand selected-source work into corpus import, UI redesign or website publication.
+- Preview `组织层/` updates and preserve teaching notes outside generated blocks. Preserve Wiki private overlays. Canvas is opt-in/additive, preserves positions and excludes exercise/homework materials.
+- Legacy bootstrap is read-only first; legacy unmatched knowledge points require reviewed mapping (`--allow-create-knowledge-points` requires authorization). Keep unresolved new Tier-2 assets in the documented quarantine without moving legacy/conflicted notes; retain tier/link checks.

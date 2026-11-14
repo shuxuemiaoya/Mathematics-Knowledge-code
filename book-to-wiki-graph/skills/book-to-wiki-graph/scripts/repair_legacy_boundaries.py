@@ -278,7 +278,7 @@ def build_plan(book_root: Path, manifest_path: Path, review_path: Path) -> tuple
             category = output["category"]
             destination = old["filename"]
             if category != old["category"] or output.get("scenario_role") == "reflection-question":
-                directory = "思考题" if output.get("scenario_role") == "reflection-question" else PATHS[category]
+                directory = "问题" if output.get("scenario_role") == "reflection-question" else PATHS[category]
                 destination = "原子层/" + directory + "/" + Path(destination).name
             if any(len(Path(n["filename"]).parts) != len(Path(destination).parts) for n in originals.values()):
                 raise RepairError("Resegment at different path depths requires explicit media rebasing")
@@ -377,7 +377,7 @@ def build_plan(book_root: Path, manifest_path: Path, review_path: Path) -> tuple
         target = nodes[survivor]
         destination = target["filename"]
         if category != target["category"] or decision.get("scenario_role") == "reflection-question":
-            directory = "思考题" if decision.get("scenario_role") == "reflection-question" else PATHS[category]
+            directory = "问题" if decision.get("scenario_role") == "reflection-question" else PATHS[category]
             destination = "原子层/" + directory + "/" + Path(destination).name
         if destination not in {nodes[k]["filename"] for k in keys} and within(root, destination).exists():
             raise RepairError(f"Destination already exists: {destination}")

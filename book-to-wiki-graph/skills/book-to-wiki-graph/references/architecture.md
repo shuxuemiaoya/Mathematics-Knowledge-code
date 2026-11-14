@@ -90,9 +90,10 @@ role, including its contiguous prose, questions, figures and captions. Reject
 continuation and media-only fragments. A knowledge motivation likewise keeps
 its whole setup and final question together.
 
-A complete question asked after teaching—especially one requiring comparison,
-synthesis, extension, or open inquiry—remains independent with
-`scenario_role: reflection-question`. It is stored under `原子层/思考题` but
+A complete question asked after teaching—or a standalone printed question
+activity (`尝试·思考`, `尝试·交流`, `思考·交流`, `观察·思考`, `回顾·反思`)
+containing only the question stem without answers—uses
+`scenario_role: reflection-question`. It is stored under `原子层/问题` but
 participates in the graph as a scenario that learned knowledge can motivate.
 
 Assign exactly one category:
@@ -104,22 +105,20 @@ Assign exactly one category:
 | `exercise` | `原子层/习题/` | unsolved problem with all subparts/material | `6` |
 | `scenario` | `原子层/情景引入/` | substantial context, narrative, experiment, or motivation | `5` |
 
-The scenario subrole `reflection-question` uses `原子层/思考题/NNNN-T.md`.
+The scenario subrole `reflection-question` uses `原子层/问题/<问题标题>.md`.
 
 Atoms have no children and no outgoing Markdown/HTML note links or note embeds.
-Only a primary `knowledge` atom may contain a single definition-site
-`[[概念名字]]` wikilink for each derived `concept` card defined in that atom
-(`derived_from_key == atom_key`); concept extraction never deletes or alters
-original prose in the knowledge atom, and each concept is wikilinked at most
-once across the entire book.
+By default (`inject_concept_wikilinks: false`), derived `concept` and `formula`
+cards are extracted into `原子层/概念/<名字>.md` without altering the parent
+`knowledge` atom's prose or injecting `[[...]]` links. When opt-in
+`inject_concept_wikilinks: true` is configured, only a primary `knowledge` atom
+may contain a single definition-site `[[概念名字]]` wikilink for each derived
+`concept` card defined in that atom (`derived_from_key == atom_key`); concept
+extraction never deletes original prose in the knowledge atom, and each concept
+is wikilinked at most once across the entire book.
 Local source image/media embeds are allowed. Render atom bodies without
 Markdown heading lines. New knowledge filenames use meaningful names and
-stable book-local numbers as specified below. Other primary atoms keep `W`
-worked example, `E` exercise, `S` scenario and `T` thought question codes;
-formula cards keep `F`. Definition-only concept
-cards (`原子层/概念/<概念名字>.md`) are the filename exception: use the canonical
-concept name, adding a stable short suffix only for collisions, and write full
-concept YAML attributes (`concept_name`, `concept_key`, `concept_kind`,
+stable book-local numbers (`<知识点名称>--000001.md`). Worked examples and exercises keep `W`/`E` sequence codes. General scenarios use a grounded content title plus their stable `S` sequence (`<具体情境及引出知识点>--0001-S.md`); older numeric-only `S` filenames remain readable for legacy books. `reflection-question` (`原子层/问题/<问题标题>.md`), `concept`, and `formula` cards (`原子层/概念/<名称>.md`) use collision-safe content titles with a stable short hash suffix only on collisions. Concept cards also write full YAML attributes (`concept_name`, `concept_key`, `concept_kind`,
 `preferred_label`, `aliases`, `definition_summary`, `derived_from`,
 `defined_in_file`, `defined_in_title`, `chapter_title`, `section_title`,
 `prerequisite_concepts`, `related_concepts`, `applied_in_atoms`,

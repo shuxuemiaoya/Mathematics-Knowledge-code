@@ -51,8 +51,8 @@ Canvas. JSON is always authoritative. Neo4j is an optional analysis copy.
   rules, procedures, representations, or methods. Never use a whole problem,
   activity label, truncated sentence, or exercise number as a concept name.
 - A materialized concept card represents exactly one formally defined term.
-  Use the term itself as `preferred_label` (`列举法`, not `列举法的定义` or
-  `列举法的概念、格式与约定`). Split a compound editorial label when the
+  Use the bare term itself as `preferred_label` (`X`, not `X的定义` or
+  `X的概念、格式与约定`). Split a compound editorial label when the
   source defines more than one reusable term. Concepts without a formal
   definition may remain virtual JSON nodes but do not become Markdown cards.
 - A concept's evidence is definition-form only: keep the formal

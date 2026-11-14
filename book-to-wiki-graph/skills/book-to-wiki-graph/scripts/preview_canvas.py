@@ -82,8 +82,30 @@ def render_payload(payload: dict, output: Path, font: Path | None = None, width:
         color=colors.get(node.get('color'),'#686a6d')
         draw.rounded_rectangle([a,b],radius=max(2,round(6*scale)),fill='#292725' if node.get('color')=='2' else '#242628',outline=color,width=max(1,round(2*scale)))
         text=label(node); f=face(17)
-        while draw.textlength(text,font=f)>(node['width']-20)*scale and len(text)>3:text=text[:-2]+'…'
-        draw.text(pt(node['x']+10,node['y']+(node['height']-22)/2),text,font=f,fill='#c5b4ec')
+        max_width=(node['width']-20)*scale
+        line_height=22*scale
+        max_lines=max(1,int((node['height']-12)/22))
+        lines=[]
+        while text and len(lines)<max_lines:
+            width=0
+            count=0
+            for char in text:
+                candidate=draw.textlength(text[:count+1],font=f)
+                if candidate>max_width and count:
+                    break
+                width=candidate
+                count+=1
+            if count==0: count=1
+            lines.append(text[:count])
+            text=text[count:]
+        if text:
+            last=lines[-1]
+            while last and draw.textlength(last+'…',font=f)>max_width:
+                last=last[:-1]
+            lines[-1]=last+'…'
+        start_y=node['y']+(node['height']-22*len(lines))/2
+        for i,line in enumerate(lines):
+            draw.text(pt(node['x']+10,start_y+22*i),line,font=f,fill='#c5b4ec')
     output.parent.mkdir(parents=True,exist_ok=True)
     image.save(output)
     return {"width": image_width, "height": image_height}

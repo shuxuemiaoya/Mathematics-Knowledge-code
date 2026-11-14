@@ -1,0 +1,113 @@
+{
+  "applied": true,
+  "atom_contract": "source-independent/v2",
+  "backup": "/Users/oven/Documents/Mathematics-Knowledge-code/mathmap-linker-agent/reports/atom-contract-v2-2026-11-12/examples/vault/Mathmap/.mathmap-linker/backups/20261113T074610978437Z",
+  "changes": [
+    {
+      "destination": "Mathmap/.mathmap-linker/knowledge-number-ledger.json",
+      "sha256": "7cb2c58a6e5dc1d6a86ea5b889be6c5ef4d4ff8d70c1306ab04ac1dd248c799a"
+    },
+    {
+      "destination": "Mathmap/.mathmap-linker/exercise-number-ledger.json",
+      "sha256": "6269376b79fc6a5dd08e5518f73cd683e26b2fb77f3368c2e3864888102acdf7"
+    },
+    {
+      "destination": "Mathmap/知识点/并集的定义.md",
+      "sha256": "b089ddae9b7fb43448f3f43c9f943bb3893ee9d0ffa8a833d6255473fe5036e6"
+    },
+    {
+      "destination": "Mathmap/概念或公式/集合.md",
+      "sha256": "1a0cb7c0748bdb7e60cd0c4f7f67014848cbe8ef0be1b6388134d19607a36730"
+    },
+    {
+      "destination": "Mathmap/问题袋/思考-集合的含义.md",
+      "sha256": "380b2fa0b3186299e566f1424e1429de76f5d76836811be16caf1b613e692d3a"
+    },
+    {
+      "destination": "Mathmap/习题/Q070000000001.md",
+      "sha256": "321df25e88ceadc95b6eb155dd525a7150ad4bf673c23e74ce41198e2a396e68"
+    },
+    {
+      "destination": "Mathmap/习题/解析/A070000000001.md",
+      "sha256": "262f57cf7c53ab1119e7bfa3ab458b0c0d387f6b13138ddaeaf166204ec7743a"
+    },
+    {
+      "destination": "Mathmap/习题/解析/A070000000002.md",
+      "sha256": "26bffefea0860a9a71a9f28ed47918171fb2616fae96ea05d176e4d5bc8db6a3"
+    },
+    {
+      "destination": "Mathmap/知识串联/排版样例/排版样例.md",
+      "sha256": "42bd8276c1ea6d5432dcc287dddf70c4a8813a335208a4a0a69076f727260572"
+    },
+    {
+      "destination": "Mathmap/题型/按章节分类/排版样例/排版样例.md",
+      "sha256": "3d00232b9d860428be03579bc6552e4c527f583cc35bcb56852f81c352d5235d"
+    },
+    {
+      "destination": "Mathmap/知识串联/排版样例/教材问题顺序/排版样例.md",
+      "sha256": "90fe44656f57f3c48fc8c1c057712515fed3db3b2aa1ffed07d1c9e82e575de8"
+    },
+    {
+      "destination": "Mathmap/.mathmap-linker/source-archives/format-demo.zip",
+      "sha256": "939323eb3f0f0c5d9c9f1e50041e4d6fb509f0b6528b2d2a63a21fce1480494b"
+    },
+    {
+      "destination": "Mathmap/.mathmap-linker/sources/format-demo.json",
+      "sha256": "ef6a23e4fb07f186e0296acc9664aea57741a3c78e45665c91124f8e0743f164"
+    },
+    {
+      "destination": "Mathmap/知识串联/排版样例/来源与整理说明.md",
+      "sha256": "0b66689e146c934db8d1889d61695780168d6db122decb62cf2fad145f2bf5b8"
+    },
+    {
+      "destination": "Mathmap/索引.md",
+      "sha256": "b5626aa074c8c9accc5b862eb521bd129f7749deb255c1fcc29287eae2adf265"
+    }
+  ],
+  "conflicts": [],
+  "errors": [],
+  "mode": "apply",
+  "relocations": [],
+  "replayed_knowledge_refinement": false,
+  "source": "排版验证样例（非教材数据）",
+  "source_id": "format-demo",
+  "summary": {
+    "assets": 0,
+    "atoms": {
+      "answer": 2,
+      "concept_formula": 1,
+      "knowledge": 1,
+      "problem": 1,
+      "question": 1
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 15,
+    "definition_aliases": 0,
+    "embedded_motivation_sections": 1,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 1,
+    "organization_views": {
+      "按章节分类": 1,
+      "教材问题顺序": 1,
+      "知识串联": 1
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 4,
+    "source_files": 6,
+    "source_heading_markers": 0,
+    "source_markdown": 5,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 0,
+    "update": 0,
+    "verified_source_corrections": 0,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "warnings": [],
+  "withdrawals": []
+}

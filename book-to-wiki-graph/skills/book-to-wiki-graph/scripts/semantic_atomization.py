@@ -20,6 +20,7 @@ from validate_book_graph import (
     validate_organizer_review,
     knowledge_fragment_issues,
     knowledge_title_issues,
+    scenario_title_issues,
 )
 
 
@@ -88,12 +89,15 @@ ACTIVITY_HEADING_RE = re.compile(
     re.MULTILINE,
 )
 TASK_LANGUAGE_RE = re.compile(r"(?:请你|请同伴|你能|你认为|怎样|如何|与同伴.*交流|[？?])")
-REFLECTION_LANGUAGE_RE = re.compile(r"(?:举例说明|比较|概括|归纳|评价|探究|思考|查阅资料|了解更多|说明.+特点|[？?])")
-KNOWLEDGE_MOTIVATION_RE = re.compile(r"(?:从上面|由此想到|在此基础上|除此之外|还能|接下来|下面(?:先|来)|进一步|为了.+需要|如何|什么方式|为什么|[？?])")
+REFLECTION_LANGUAGE_RE = re.compile(
+    r"(?:举例说明|举出|说说|与同伴(?:进行)?(?:交流|讨论|合作|分享)|分组(?:交流|讨论)|"
+    r"比较|概括|归纳|评价|探究|思考|反思|猜想|验证|查阅资料|了解更多|说明.+特点|[？?])"
+)
+KNOWLEDGE_MOTIVATION_RE = re.compile(r"(?:从上面|由此想到|在此基础上|除此之外|还能|接下来|下面(?:先|来)|进一步|为了.+需要|有哪些|如何|什么方式|为什么|[？?])")
 INTRODUCTION_LANGUAGE_RE = re.compile(
-    r"(?:本章(?:我们)?将|本节(?:我们)?将|我们将学习|学习目标|研究.+基础|为了.+需要|"
-    r"下面(?:先|来|继续|借助|进一步|就|通过)|进一步研究|作进一步的研究|现在的任务是|"
-    r"该如何(?:解决|选择)|可以怎样研究|学习了.+以后)"
+    r"(?:本章(?:我们)?将|本节(?:我们)?将|我们将(?:进一步)?(?:学习|研究|探讨|探索|讨论|证明)|学习目标|研究.+基础|为了.+需要|"
+    r"下面(?:先|来|继续|借助|进一步|就|通过)|进一步(?:研究|探索|学习|讨论|证明)|作进一步的研究|现在的任务是|"
+    r"还可以(?:进一步)?(?:研究|探索|学习|讨论|证明|推导)|该如何(?:解决|选择)|可以怎样研究|学习了.+以后)"
 )
 SECTION_SCOPE_QUESTION_RE = re.compile(
     r"^\s*(?:#+\s*)?(?:我们知道|我们已经知道|已经知道|此前|前面(?:我们|已经)?.{0,24}(?:学习|研究|接触|估计|计算|讨论|用)|"
@@ -114,7 +118,7 @@ FORMAL_DEFINITION_OR_THEOREM_RE = re.compile(
     r"(?:一般地[，,]\s*(?:对于|如果|我们把|设|把|由|当|若|“|\\forall)(?![^\n。！？!?]*(?:怎样|如何|什么|吗|呢)[^\n。！？!?]*[？?])|"
     r"就称.+为.+的(?:子集|真子集|并集|交集|补集|全集|定义|函数|映射|概念|充分条件|必要条件|充要条件)|"
     r"(?:那么|就)(?:统)?称[^，。！？；\n]{1,24}(?:为|是).{1,30}|"
-    r"(?<![对之名简自俗全])(?:统)?称为[\u4e00-\u9fffA-Za-z0-9]{2,24}|"
+    r"(?:统称为|(?:通常|一般|也|又|都|这样的\S+|这个\S+|比值\s*[^\n。]{1,12}|公式)称为[\u4e00-\u9fffA-Za-z0-9]{2,24}|称为[\u4e00-\u9fffA-Za-z0-9]{2,24}\s*[（(][A-Za-z][A-Za-z\s-]{2,}[)）])|"
     r"(?:我们把|在逻辑中通常|通常把).+?叫[做作]|"
     r"[^，。；\n]{1,40}叫[做作][^，。；\n]{1,40}|"
     r"(?:全体|所有).+组成的集合称为.+集[，,]?\s*记作|"
@@ -407,7 +411,7 @@ def prepare_jobs(manifest_path: Path, selected_roots: list[str] | None = None, m
                             "boundary_authority": "LLM has exclusive authority over knowledge boundaries and atom count. Baseline atoms are non-binding coverage/context hints only; ignore their titles and internal boundaries unless an explicit hard boundary is independently proven.",
                             "parallel_definitions": "No transition word is required. If adjacent prose independently defines parallel reusable terms (for example 全称量词 and 存在量词), create separate knowledge atoms and topic assignments. Keep each prompt with the concept it scaffolds.",
                             "knowledge": "One atom teaches one named reusable learning objective. Keep its subject, necessary conditions and notation, figures and references, core explanation, derivation and conclusion resolved inside its own body. Links may extend learning but never repair missing core context. Return learning_objective. Under objective-and-context-closed, round two returns independence_review with subject/conditions_notation/figures_references/reasoning_conclusion (closed|not-needed|missing), can_study_independently, rationale and source-contained evidence_ranges. Length is a recall signal, not a merge rule for complete methods or properties.",
-                            "scenario": "Preserve every meaningful printed activity marker (观察、思考、尝试、交流、探究等) and its question/context. Classify a complete prompt as scenario, book-introduction, chapter-introduction, section-introduction, knowledge-motivation, or reflection-question; classify a complete top-level task as exercise. A book/chapter/section introduction is one discourse-level atom containing all contiguous introductory paragraphs, questions, figures, and captions up to the next structural heading; never split it into continuation or image-only atoms. A knowledge motivation preserves the complete problem or context, including its figure/caption and final question, and points to one target topic. Only merge an activity marker into knowledge when the prompt and the immediately following definition/explanation are one inseparable teaching unit, and return an explicit activity_disposition with that reason. A post-knowledge unanswered 思考 is normally a reflection-question, not a knowledge fragment.",
+                            "scenario": "Preserve every meaningful printed activity marker (观察、思考、尝试、交流、探究等) and its question/context. Classify a complete prompt as scenario, book-introduction, chapter-introduction, section-introduction, knowledge-motivation, or reflection-question; classify a complete top-level task as exercise. Give every scenario a concrete title naming its source-grounded situation, example, or motivating question and the knowledge it introduces; broad introductions name their unifying theme and knowledge path. Never use 本册导引, chapter/section numbers plus 章引言/章节导语/节引言/本节导语, or a subject plus 引入 as a substitute for reading the source; never invent a scene. A book/chapter/section introduction is one discourse-level atom containing all contiguous introductory paragraphs, questions, figures, and captions up to the next structural heading; never split it into continuation or image-only atoms. A knowledge motivation preserves the complete problem or context, including its figure/caption and final question, and points to one target topic. Only merge an activity marker into knowledge when the prompt and the immediately following definition/explanation are one inseparable teaching unit, and return an explicit activity_disposition with that reason. A post-knowledge unanswered 思考 is normally a reflection-question, not a knowledge fragment.",
                             "reflection_question": "A complete post-knowledge comparison, synthesis, extension, or open inquiry may stand alone as category scenario with scenario_role reflection-question; it is not an exercise merely because it is phrased as a question.",
                             "worked_example": "Keep complete stem, analysis, solution, and nearby conclusion.",
                             "exercise": "Keep a top-level question with all subparts, figures, tables, and materials.",
@@ -783,6 +787,9 @@ def quality_issues(atom: dict[str, Any], lines: list[str], config: dict[str, Any
                 issues.append({"code": "exercise-multiple-top-level-questions", "location": location, "atom_id": atom.get("atom_id"), "question_numbers": top_nums})
         if atom.get("category") == "scenario":
             role = atom.get("scenario_role")
+            if role != "reflection-question":
+                for code in scenario_title_issues(str(atom.get("title", ""))):
+                    issues.append({"code": code, "location": location, "atom_id": atom.get("atom_id"), "title": atom.get("title")})
             length = normalized_char_count(source_slice(lines, atom["source_range"]))
             if role not in SCENARIO_ROLES:
                 issues.append({"code": "scenario-role-missing-or-invalid", "location": location, "atom_id": atom.get("atom_id")})

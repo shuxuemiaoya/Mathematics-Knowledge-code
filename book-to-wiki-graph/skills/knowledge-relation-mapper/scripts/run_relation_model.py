@@ -173,7 +173,7 @@ def instructions(phase: str) -> str:
             "bridge is reserved for worked examples with a substantial reusable mathematical method. A concept card "
             "must be a definition-form statement: select only the formal definition/property/rule sentence and its "
             "immediate conditions or formula, never examples, prompts, questions, or surrounding activity prose. "
-            "The preferred_label should be only the mathematical term being defined: use '列举法', not '列举法的定义', "
+            "The preferred_label should be only the bare mathematical term being defined (not 'X的定义' or 'X的概念与性质'), "
             "and split labels such as 'X 的概念、符号与约定' when the source actually defines reusable units separately. "
             "Do not use a sentence, exercise title, chapter summary, or editorial description as the label. "
             "A section-introduction framing question maps to the concepts collectively answering it and creates no concept "

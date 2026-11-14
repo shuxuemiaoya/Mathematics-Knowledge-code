@@ -56,6 +56,16 @@ class TextbookGeneralizationsTest(unittest.TestCase):
                 "你还可以通过查阅资料了解更多相关知识。"
             )
         )
+        self.assertIsNotNone(
+            semantic_atomization.REFLECTION_LANGUAGE_RE.search(
+                "在方格纸上画出图形，并与同伴讨论各自画图的正确性。"
+            )
+        )
+        self.assertIsNotNone(
+            semantic_atomization.INTRODUCTION_LANGUAGE_RE.search(
+                "运用这些基本事实和已知定理，我们还可以证明有关几何图形的一些结论。"
+            )
+        )
 
     def test_build_draft_from_toc_normalizes_split_headings_and_exclusions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -226,6 +236,47 @@ class TextbookGeneralizationsTest(unittest.TestCase):
                     "(第3题)",
                 ],
             )
+
+    def test_topic_leaf_organizer_formula_folder_and_verbatim_knowledge(self) -> None:
+        nodes = {
+            "root": {"key": "root", "layer": "organizer", "parent_key": None, "filename": "组织层/书.md", "children": ["sec"]},
+            "sec": {"key": "sec", "layer": "organizer", "parent_key": "root", "filename": "组织层/第一章/1 幂的乘除/1 幂的乘除.md", "children": ["topic", "ex", "k1"]},
+            "topic": {"key": "topic", "layer": "organizer", "parent_key": "sec", "filename": "组织层/第一章/1 幂的乘除/topic-e10768c1/1.1.1 同底数幂的乘法.md", "children": ["k1"]},
+            "ex": {"key": "ex", "layer": "organizer", "parent_key": "sec", "filename": "组织层/第一章/1 幂的乘除/01 习题 1.1/习题 1.1.md", "children": ["k1"]},
+            "k1": {"key": "k1", "layer": "atom", "parent_key": "topic", "category": "knowledge", "coverage_role": "primary", "filename": "原子层/知识点/同底数幂的乘法法则--000001.md", "source_range": [1, 3]},
+        }
+        materialize_book.flatten_leaf_organizer_filenames(nodes, "root")
+        self.assertEqual(nodes["topic"]["filename"], "组织层/第一章/1 幂的乘除/1.1.1 同底数幂的乘法.md")
+        self.assertEqual(nodes["ex"]["filename"], "组织层/第一章/1 幂的乘除/01 习题 1.1.md")
+
+        source_lines = ["一般地，同底数幂相乘叫作同底数幂的乘法法则。", "$a^m \\cdot a^n = a^{m+n}$。", "同底数幂相乘，底数不变，指数相加。"]
+        relation_final = {
+            "concepts": [{
+                "key": "c1",
+                "preferred_label": "同底数幂的乘法法则",
+                "kind": "law",
+                "aliases": [],
+                "definition": "同底数幂相乘法则",
+                "evidence": [{"atom_key": "k1", "source_range": [1, 1]}],
+            }],
+            "formulas": [{
+                "key": "f1",
+                "title": "同底数幂的乘法法则",
+                "expression": "$a^m \\cdot a^n = a^{m+n}$",
+                "derived_from_key": "k1",
+                "source_range": [2, 3],
+            }],
+            "atom_roles": [],
+        }
+        all_nodes, _, _, _ = materialize_book.add_derived_nodes([nodes["root"], nodes["sec"], nodes["topic"], nodes["k1"]], relation_final, source_lines)
+        derived_files = sorted(n["filename"] for n in all_nodes if n.get("coverage_role") == "derived")
+        self.assertEqual(len(derived_files), 2)
+        self.assertTrue(all(path.startswith("原子层/概念/同底数幂的乘法法则--") and path.endswith(".md") for path in derived_files))
+
+        concept_nodes = [n for n in all_nodes if n.get("category") == "concept"]
+        verbatim = materialize_book.render_knowledge_source(source_lines, [1, 3], concept_nodes)
+        self.assertNotIn("[[", verbatim)
+        self.assertIn("一般地，同底数幂相乘叫作同底数幂的乘法法则。", verbatim)
 
 
 if __name__ == "__main__":

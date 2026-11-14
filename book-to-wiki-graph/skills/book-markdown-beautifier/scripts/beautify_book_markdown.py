@@ -54,6 +54,13 @@ ORNAMENT_HEADING_RE = re.compile(r"^[●•·\s]+$")
 PLAIN_ORNAMENT_RE = re.compile(r"^(?:[●•·]\s*){2,}$")
 QUOTED_ORNAMENT_RE = re.compile(r"^(?:>\s*)+(?:#{4,6}\s+)?[●•·\s]+$")
 RUNNING_PUBLISHER_HEADINGS = {"人民教育出版社", "北京师范大学出版社"}
+RUNNING_PUBLISHER_RE = re.compile(r"^[\u4e00-\u9fff]{2,18}出版社$")
+
+
+def _is_running_publisher_heading(title: str) -> bool:
+    """Return True for OCR running headers that consist solely of a publisher name."""
+    cleaned = title.strip()
+    return cleaned in RUNNING_PUBLISHER_HEADINGS or bool(RUNNING_PUBLISHER_RE.fullmatch(cleaned))
 PLAIN_RUNNING_CHAPTER_HEADER_RE = re.compile(
     r"^\s*(?:\d{1,3}\s*)?第[〇零一二三四五六七八九十百\d]+章\s+"
     r"[^。！？!?；;：:\[\]()（）]{1,40}\s*$"
@@ -109,6 +116,20 @@ EXPOSITION_CUE_RE = re.compile(
     r"^(?:可以发现|由此可见|综上(?:所述)?|也就是说|一般地[，,：:\s]|"
     r"由上述.{0,40}?(?:可以得到|可得|得到)|我们规定)"
 )
+ANSWER_AFTER_QUESTION_CUE_RE = re.compile(
+    r"^(?:即(?:\s*$|\s*[，,：:$\\（(])|"
+    r"因此(?:\s*$|[，,：:\s])|"
+    r"所以(?:\s*$|[，,：:\s])|"
+    r"于是(?:\s*$|[，,：:\s])|"
+    r"从而(?:\s*$|[，,：:\s])|"
+    r"由此(?:可得|得到|可知|可见)|"
+    r"由上(?:可得|可知|述)|"
+    r"事实上(?:\s*$|[，,：:\s])|"
+    r"容易(?:发现|知道|得出|验证)|"
+    r"(?:由|根据)(?:上述|前述|以上|上面|前面|前文|该|此|这|其|已知|题意|条件)[^？?\n]{0,30}(?:可得|可知|得到|不难看出|有)|"
+    r"(?:由|根据)[^，。！？?\n]{1,20}(?:的定义|的意义|性质|定理|法则|公式|规律|公理|推论)[^？?\n]{0,20}(?:可得|可知|得到|不难看出|有))"
+)
+QUESTION_COMPLETED_END_RE = re.compile(r"(?:[？?]|交流|讨论|反思)[。！？!）)\s]*$")
 FORMAL_DEFINITION_CUE_RE = re.compile(
     r"(?:叫做|叫作|称为|定义为|称之为|记作|规定[：:]?|"
     r"(?:我们称|并称)[^，。；]{0,120}为|^为随机变量[^，。；]{0,100}方差)"
@@ -168,7 +189,7 @@ def is_image_href(href: str) -> bool:
 
 def marker_for(title: str) -> str | None:
     compact = re.sub(r"\s+", "", title)
-    if compact.startswith(("操作·交流", "操作・交流", "情景引入", "情境引入", "引入", "引导")):
+    if compact.startswith(("情景引入", "情境引入", "引入", "引导")):
         return "info"
     if compact.startswith(
         (
@@ -186,6 +207,10 @@ def marker_for(title: str) -> str | None:
             "尝试・交流",
             "思考·交流",
             "思考・交流",
+            "操作·思考",
+            "操作・思考",
+            "操作·交流",
+            "操作・交流",
             "回顾·反思",
             "回顾・反思",
             "探究",
@@ -260,11 +285,74 @@ def is_functional_callout_boundary(line: str, marker: str) -> bool:
     stripped = line.strip()
     return bool(
         stripped
+        and not ("?" in stripped or "？" in stripped)
         and (
             EXPOSITION_CUE_RE.search(stripped)
             or FORMAL_DEFINITION_CUE_RE.search(stripped)
         )
     )
+
+
+def _block_starts_answer_after_question(
+    lines: list[str], pos: int, collected: list[str]
+) -> bool:
+    """Stop a question callout before derivations, answers, or fill-in rule conclusions."""
+    nonblank = [item.strip() for item in collected if item.strip()]
+    if not nonblank:
+        return False
+    last_prompt = nonblank[-1]
+    has_prompt = any(
+        "？" in item or "?" in item or "交流" in item or "讨论" in item
+        for item in nonblank
+    )
+    if not has_prompt or last_prompt.endswith((":", "：")):
+        return False
+    if not QUESTION_COMPLETED_END_RE.search(last_prompt):
+        return False
+    stripped = lines[pos].strip()
+    if not stripped:
+        return False
+    if ANSWER_AFTER_QUESTION_CUE_RE.match(stripped) and not ("?" in stripped or "？" in stripped):
+        return True
+    if re.search(r"_{3,}|\\_{3,}", stripped) and not ("?" in stripped or "？" in stripped):
+        return True
+    if stripped.startswith("$$"):
+        scan = pos
+        in_fence = stripped == "$$" or (stripped.count("$$") % 2 == 1)
+        block_lines = [stripped]
+        if in_fence:
+            scan += 1
+            while scan < len(lines):
+                nxt = lines[scan].strip()
+                block_lines.append(nxt)
+                if "$$" in nxt:
+                    break
+                scan += 1
+        block_text = "\n".join(block_lines)
+        if "?" in block_text or "？" in block_text:
+            return False
+        next_line_idx = scan + 1
+        while next_line_idx < len(lines) and not lines[next_line_idx].strip():
+            next_line_idx += 1
+        if next_line_idx < len(lines):
+            nxt_stripped = lines[next_line_idx].strip()
+            if "?" in nxt_stripped or "？" in nxt_stripped:
+                return False
+        return True
+    return False
+
+
+def find_functional_callout_end(
+    lines: list[str], start: int, marker: str, seed_lines: list[str] | None = None
+) -> int:
+    end = start
+    collected = list(seed_lines or [])
+    while end < len(lines) and not is_functional_callout_boundary(lines[end], marker):
+        if marker == "question" and _block_starts_answer_after_question(lines, end, collected):
+            break
+        collected.append(lines[end])
+        end += 1
+    return end
 
 
 def trim_blank_edges(lines: list[str]) -> list[str]:
@@ -1625,7 +1713,7 @@ def beautify_markdown_text(
             title = heading.group(2)
             if ORNAMENT_HEADING_RE.fullmatch(title) or (
                 remove_running_headers
-                and title.strip() in RUNNING_PUBLISHER_HEADINGS
+                and _is_running_publisher_heading(title)
             ):
                 removed_artifact_headings += 1
                 continue
@@ -1709,11 +1797,7 @@ def beautify_markdown_text(
             title = heading.group(2)
             marker = marker_for(title)
             if marker:
-                end = index + 1
-                while end < len(cleaned) and not is_functional_callout_boundary(
-                    cleaned[end], marker
-                ):
-                    end += 1
+                end = find_functional_callout_end(cleaned, index + 1, marker)
                 body_slice = trim_blank_edges(cleaned[index + 1 : end])
                 if body_slice:
                     ensure_blank_before(output)
@@ -1770,11 +1854,7 @@ def beautify_markdown_text(
 
         plain_marker = plain_marker_for(line)
         if plain_marker:
-            end = index + 1
-            while end < len(cleaned) and not is_functional_callout_boundary(
-                cleaned[end], plain_marker
-            ):
-                end += 1
+            end = find_functional_callout_end(cleaned, index + 1, plain_marker)
             body_slice = trim_blank_edges(cleaned[index + 1 : end])
             if body_slice:
                 ensure_blank_before(output)
@@ -1843,11 +1923,9 @@ def beautify_markdown_text(
             and not FORMAL_DEFINITION_CUE_RE.search(context.group(2))
         ):
             label, stem = context.groups()
-            end = index + 1
-            while end < len(cleaned) and not is_functional_callout_boundary(
-                cleaned[end], "info"
-            ):
-                end += 1
+            end = find_functional_callout_end(
+                cleaned, index + 1, "info", seed_lines=[stem] if stem else None
+            )
             body_slice = ([stem] if stem else []) + cleaned[index + 1 : end]
             body_slice = trim_blank_edges(body_slice)
             if body_slice:
@@ -1972,7 +2050,11 @@ def valid_quoted_callouts(text: str) -> tuple[bool, list[str]]:
                     issues.append(f"line {index + 1}: missing body for nested callout")
                 continue
             unquoted = re.sub(r"^(?:>\s*)+", "", line).strip()
-            if active_type in {"info", "question"} and FORMAL_DEFINITION_CUE_RE.search(unquoted):
+            if (
+                active_type in {"info", "question"}
+                and not ("?" in unquoted or "？" in unquoted)
+                and FORMAL_DEFINITION_CUE_RE.search(unquoted)
+            ):
                 issues.append(
                     f"line {index + 1}: formal definition swallowed inside {active_type} callout"
                 )
@@ -2040,7 +2122,7 @@ def normalized_content_tokens(text: str) -> list[str]:
         if (
             PLAIN_ORNAMENT_RE.fullmatch(line)
             or re.fullmatch(r"#{4,6}\s+[●•·\s]+", line)
-            or (re.match(r"#{4,6}\s+(.+)", line) and re.sub(r"^#{4,6}\s+", "", line).strip() in RUNNING_PUBLISHER_HEADINGS)
+            or (re.match(r"#{4,6}\s+(.+)", line) and _is_running_publisher_heading(re.sub(r"^#{4,6}\s+", "", line)))
         ):
             continue
         if PLAIN_RUNNING_CHAPTER_HEADER_RE.fullmatch(line):
@@ -2314,7 +2396,7 @@ def _infer_category_from_path_or_frontmatter(md_path: Path, rel: str) -> tuple[s
         cat = "worked-example"
     elif "习题" in rel:
         cat = "exercise"
-    elif "思考题" in rel:
+    elif "思考题" in rel or "原子层/问题/" in rel or rel.startswith("问题/"):
         cat = "reflection-question"
     elif "情景" in rel:
         cat = "scenario"

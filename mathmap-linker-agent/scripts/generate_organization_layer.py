@@ -14,6 +14,7 @@ from urllib.parse import quote
 from import_book_graph import component, frontmatter
 from mathmap_registry import sha256_bytes
 from source_inventory import local_path
+from atom_contract import VERSION as ATOM_CONTRACT
 
 
 LAYER = Path("组织层")
@@ -26,6 +27,7 @@ VIEWS = {
     "problem_classification": ("问题归类", "问题归类"),
     "concept_formula": ("公式总结", "公式总结"),
     "question": ("题型", "题型"),
+    "question_type": ("题型", "按题型分类"),
 }
 
 
@@ -164,9 +166,9 @@ class BookNavigation:
     def chapter_path(self, node: dict) -> Path:
         return self.directory / f"{component(node['title'])}.md"
 
-    @staticmethod
-    def links(owner: Path, views: dict[str, Path]) -> list[str]:
-        return [link(owner, views[view], label) for view, (_, label) in VIEWS.items() if view in views]
+    def links(self, owner: Path, views: dict[str, Path]) -> list[str]:
+        return [link(owner, views[view], "按章节分类" if view == "question" and self.record.get("atom_contract") == ATOM_CONTRACT else label)
+                for view, (_, label) in VIEWS.items() if view in views]
 
     def pages(self) -> list[tuple[Path, bytes]]:
         chapters = self.children(self.book)

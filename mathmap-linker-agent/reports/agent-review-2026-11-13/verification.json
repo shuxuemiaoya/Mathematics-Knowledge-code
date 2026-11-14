@@ -1,0 +1,106 @@
+{
+  "entrypoint_characters": {
+    "before": 24693,
+    "after": 9842,
+    "reduction_percent": 60.1
+  },
+  "docs": {
+    "AGENT.md": {
+      "before": {
+        "characters": 8961,
+        "bytes": 9179,
+        "lines": 85
+      },
+      "after": {
+        "characters": 3692,
+        "bytes": 3768,
+        "lines": 26
+      }
+    },
+    "agents/mathmap-linker-agent.md": {
+      "before": {
+        "characters": 6433,
+        "bytes": 6563,
+        "lines": 68
+      },
+      "after": {
+        "characters": 937,
+        "bytes": 937,
+        "lines": 12
+      }
+    },
+    "skills/mathmap-linker/SKILL.md": {
+      "before": {
+        "characters": 9299,
+        "bytes": 9469,
+        "lines": 74
+      },
+      "after": {
+        "characters": 5213,
+        "bytes": 5277,
+        "lines": 42
+      }
+    },
+    "skills/mathmap-linker/references/atom-contract-v2.md": {
+      "before": {
+        "characters": 2869,
+        "bytes": 6028,
+        "lines": 112
+      },
+      "after": {
+        "characters": 2915,
+        "bytes": 6134,
+        "lines": 112
+      }
+    },
+    "skills/mathmap-linker/references/reviewed-book-import.md": {
+      "before": {
+        "characters": 5035,
+        "bytes": 10619,
+        "lines": 76
+      },
+      "after": {
+        "characters": 4911,
+        "bytes": 10331,
+        "lines": 76
+      }
+    },
+    "skills/mathmap-linker/references/six-folder-layout.md": {
+      "before": {
+        "characters": 5125,
+        "bytes": 12279,
+        "lines": 141
+      },
+      "after": {
+        "characters": 5108,
+        "bytes": 12242,
+        "lines": 141
+      }
+    },
+    "skills/mathmap-linker/references/problem-organization.md": {
+      "before": {
+        "characters": 1103,
+        "bytes": 2731,
+        "lines": 31
+      },
+      "after": {
+        "characters": 1063,
+        "bytes": 2615,
+        "lines": 31
+      }
+    }
+  },
+  "checked_local_reference_links": 21,
+  "output_equivalence": {
+    "legacy": true,
+    "default": true,
+    "both": true,
+    "type-only": true,
+    "published-legacy-read-only": true
+  },
+  "tests_before": 117,
+  "tests_after": 120,
+  "live_corpus_applied": false,
+  "new_git_deletions": [],
+  "python_parse": "passed"
+}

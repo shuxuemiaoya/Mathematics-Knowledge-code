@@ -41,7 +41,7 @@ class SixFolderImportTests(unittest.TestCase):
                 "filename": "原子层/" + filename, "parent_key": "root", "source_range": [len(nodes), len(nodes)]})
         self.write("book-graph.json", json.dumps({"nodes": nodes, "derived_indexes": []}))
         self.review = {"status": "passed", "source_id": "book-a", "source_label": "教材 A",
-                       "system_name": "教材A", "nodes": {}}
+                       "system_name": "教材A", "atom_contract": "legacy/v1", "nodes": {}}
         for n in nodes[1:]:
             filename = n["filename"]
             text = body((self.source / filename).read_text())

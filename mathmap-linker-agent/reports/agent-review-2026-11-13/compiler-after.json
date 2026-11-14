@@ -1,0 +1,32 @@
+{
+  "legacy": {
+    "output_sha256": "e62526d6dd3352c209178c3810b04d24695dbd393ec9366c82d07f48e8d46153",
+    "files": 19,
+    "median_plan_seconds": 0.012828499999999993,
+    "median_projection_seconds": 3.49580000000016e-05
+  },
+  "default": {
+    "output_sha256": "0f6e1c81badf71371af167bbba4849873248d20c2ca514b413e7ce5a71955500",
+    "files": 20,
+    "median_plan_seconds": 0.012829124999999997,
+    "median_projection_seconds": 3.5791000000007234e-05
+  },
+  "both": {
+    "output_sha256": "4216f8013a66e4f3d7f8e899e5ea69970ae1f3b79af613464c42232d189c11b5",
+    "files": 21,
+    "median_plan_seconds": 0.013545958999999996,
+    "median_projection_seconds": 4.10420000000189e-05
+  },
+  "type-only": {
+    "output_sha256": "4464b597a8a54f3e5ff8f838561d54c0b50bc94e2d26324475354799ca9347fe",
+    "files": 20,
+    "median_plan_seconds": 0.012026500000000023,
+    "median_projection_seconds": 3.541600000001033e-05
+  },
+  "published-legacy-read-only": {
+    "output_sha256": "50ad991788e1e45f9a1b020f6a27aa1de94f2fd9fc2ea329c88833395947028a",
+    "files": 1497,
+    "median_plan_seconds": 1.28441225,
+    "median_projection_seconds": 0.01593716700000014
+  }
+}

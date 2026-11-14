@@ -1,0 +1,29 @@
+{
+  "assignments": {
+    "answer:answer-one": {
+      "id": "A070000000001",
+      "kind": "answer",
+      "status": "active",
+      "subject_code": "070"
+    },
+    "answer:answer-two": {
+      "id": "A070000000002",
+      "kind": "answer",
+      "status": "active",
+      "subject_code": "070"
+    },
+    "question:q": {
+      "id": "Q070000000001",
+      "kind": "question",
+      "status": "active",
+      "subject_code": "070"
+    }
+  },
+  "subjects": {
+    "070": {
+      "next_answer": 3,
+      "next_question": 2
+    }
+  },
+  "version": 1
+}

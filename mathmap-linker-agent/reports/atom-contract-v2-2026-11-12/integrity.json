@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "contract": "source-independent/v2",
+  "math_subject_code": "070",
+  "tests": 117,
+  "example_links_verified": 26,
+  "legacy_reimport_changes": 0,
+  "existing_registered_files_verified": 1505,
+  "source_unchanged": true,
+  "migration_preview_atoms": 876,
+  "migration_applied": false,
+  "exercise_ids_reserved": false,
+  "migration_name_changes": 9,
+  "new_deletions": []
+}

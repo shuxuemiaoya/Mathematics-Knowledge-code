@@ -1,0 +1,33 @@
+{
+  "source_id": "rja-required-1",
+  "atom_contract": "legacy/v1",
+  "passed": false,
+  "summary": {
+    "owned_files": 1505,
+    "checked_links": 4595,
+    "archived_files": 1450,
+    "source_markdown": 996,
+    "verified_primary_parts": 904,
+    "atoms": {
+      "question": 609,
+      "answer": 109,
+      "knowledge": 91,
+      "guide": 28,
+      "problem": 35,
+      "concept_formula": 32
+    },
+    "classified_problems": 0,
+    "thought_categories": 0,
+    "thought_memberships": 0,
+    "problem_organization_status": "not-in-source",
+    "assets": 339,
+    "source_unchanged": false,
+    "knowledge_components": 0,
+    "errors": 1
+  },
+  "errors": [
+    {
+      "kind": "current_source_changed"
+    }
+  ]
+}

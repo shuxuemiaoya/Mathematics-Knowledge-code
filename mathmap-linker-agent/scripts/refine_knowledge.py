@@ -23,6 +23,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from integrate_sources import MD_RE, WIKI_RE, HTML_RE, REFERENCE_RE, _markdown_destination, _prose_parts
 from link_to_mathmap import _safe_component
+from atom_contract import VERSION as ATOM_CONTRACT, source_property, validate_content_title
 
 
 LEDGER = ".mathmap-linker/knowledge-number-ledger.json"
@@ -189,6 +190,7 @@ class RefinementPlan:
         self.record_path = baseline["source_record"]
         self.registry = json.loads(local(self.vault, self.registry_path).read_bytes())
         self.record = json.loads(local(self.vault, self.record_path).read_bytes())
+        self.neutral_atoms = self.record.get("atom_contract") == ATOM_CONTRACT
         self.archive, _ = source_archive(self.target, self.sid, self.record)
         self.graph = json.loads(self.archive["book-graph.json"].decode("utf-8-sig"))
         self.nodes = {n["key"]: n for n in self.graph["nodes"]}
@@ -266,6 +268,8 @@ class RefinementPlan:
             for subindex, (kid, definition) in enumerate(zip(ids, page_defs)):
                 if not definition.get("title") or not definition.get("components"):
                     raise ValueError("Each knowledge output needs a title and ordered source components")
+                if self.neutral_atoms:
+                    validate_content_title("knowledge", definition["title"])
                 components = definition["components"]
                 for c in components:
                     if c.get("type") not in {"current", "native", "raw"} or not re.fullmatch(r"[0-9a-f]{64}", c.get("sha256", "")):
@@ -324,7 +328,8 @@ class RefinementPlan:
                 raise ValueError("A retired knowledge identity cannot be silently resurrected")
             number = assignments[kid]["number"]
             page["number"] = number
-            page["destination"] = f"{self.output}/知识点/{component(page['title'])}--{number:06d}.md"
+            name = component(page['title']) + (".md" if self.neutral_atoms else f"--{number:06d}.md")
+            page["destination"] = f"{self.output}/知识点/{name}"
         for old, ids in self.old_to_pages.items():
             if old not in self.pages:
                 if old not in assignments:
@@ -590,8 +595,12 @@ class RefinementPlan:
             text = property_set(text, "title", page["title"])
             text = property_set(text, "knowledge_number", page["number"])
             text = property_set(text, "learning_objective", page["learning_objective"])
-            text = property_set(text, "source_spans", page["components"])
-            text = property_set(text, "knowledge_refinement", {"version": 1, "baseline_sha256": self.base["artifact_sha256"], "source_groups": page["source_groups"]})
+            if not self.neutral_atoms:
+                text = property_set(text, "source_spans", page["components"])
+            refinement_properties = {"version": 1, "baseline_sha256": self.base["artifact_sha256"]}
+            if not self.neutral_atoms:
+                refinement_properties["source_groups"] = page["source_groups"]
+            text = property_set(text, "knowledge_refinement", refinement_properties)
             source_files = list(dict.fromkeys(f for g in page["source_groups"] for f in self.record["units"][g]["sources"]))
             for c in page["components"]:
                 if c["type"] == "native" and c["file"] not in source_files:
@@ -600,7 +609,7 @@ class RefinementPlan:
                     source_files.extend(f for f in self.base["pages"][c["id"]]["unit"]["sources"] if f not in source_files)
             source_files.extend(self.nodes[key]["filename"] for key in self._component_nodes(page)
                                 if self.nodes[key]["filename"] not in source_files)
-            if source_files:
+            if source_files and not self.neutral_atoms:
                 text = property_set(text, "source_files", source_files)
                 text = property_set(text, "source_node_keys", list(dict.fromkeys(self.file_nodes[f]["key"] for f in source_files if f in self.file_nodes)))
             text = re.sub(r"^# [^\n]*$", lambda m: "# " + page["title"], text, count=1, flags=re.M)
@@ -623,6 +632,17 @@ class RefinementPlan:
             corrections = page["definition"].get("corrections", [])
             if corrections:
                 text += "\n## 知识整理校核记录\n\n" + "\n".join("- " + c["reason"] for c in corrections) + "\n"
+            if self.neutral_atoms:
+                front = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.S)
+                block = front[1]
+                for key in properties(text):
+                    if source_property(key):
+                        block = re.sub(r"^" + re.escape(key) + r":[^\n]*(?:\n[ \t]+[^\n]*)*\n?", "", block, flags=re.M)
+                text = "---\n" + block.strip() + "\n---\n" + text[front.end():]
+                if not re.search(r"^#{2,3} " + re.escape(self.record["source"]) + r"\s*$", text, re.M):
+                    start, end = teaching_span(text)
+                    level = "###" if "## 知识讲解" in text[:start] else "##"
+                    text = text[:start] + f"{level} {self.record['source']}\n\n" + text[start:]
             text = self.rewrite(text, template["destination"], page["destination"])
             page["markdown"], page["sha256"] = text, sha(text)
             page["corrections"] = page["definition"].get("corrections", [])
@@ -656,6 +676,28 @@ class RefinementPlan:
                         lines.append(line)
                     text = "\n".join(lines) + ("\n" if original.endswith("\n") else "")
                 text = self.rewrite(text, name)
+                # Only this managed relationship field contains active links in
+                # YAML; other frontmatter/formula/code literals stay protected.
+                if self.neutral_atoms and name.startswith(f"{self.output}/问题袋/"):
+                    front = re.match(r"\A---\r?\n(.*?)\r?\n---", text, re.S)
+                    field = re.search(r"^引出知识点: (.+)$", front[1], re.M) if front else None
+                    if field:
+                        previous = json.loads(field[1])
+                        updated = []
+                        for value in previous:
+                            match = WIKI_RE.fullmatch(value)
+                            target = self._find_target(match[2], name) if match else None
+                            if target and target[0] in split_paths:
+                                updated.extend(f"[[{self.pages[kid]['destination']}]]" for kid in split_paths[target[0]])
+                            elif target and target[0] in self.pathmap:
+                                updated.append(f"[[{self.pathmap[target[0]]}]]")
+                            else:
+                                updated.append(value)
+                        updated = list(dict.fromkeys(updated))
+                        if updated != previous:
+                            start = front.start(1) + field.start(1)
+                            end = front.start(1) + field.end(1)
+                            text = text[:start] + json.dumps(updated, ensure_ascii=False) + text[end:]
                 if 'view: "knowledge"' in text and f'source_id: "{self.sid}"' in text:
                     props = properties(text)
                     raw_owner = props.get("source_organizer_key", "").split(":", 1)[-1].strip()

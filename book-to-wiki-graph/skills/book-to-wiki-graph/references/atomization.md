@@ -96,35 +96,32 @@ boundaries of knowledge atoms. Draft atoms are provisional coverage/context
 hints, never binding partitions. Deterministic validators check only continuous
 source ranges, hard ownership boundaries, evidence, and complete coverage.
 - **Concrete, specific titles (`title-stable-number`)**: Every `knowledge` atom
-  must have a concrete, specific subject title (e.g., `集合的概念`, `列举法`,
-  `描述法`, `正弦函数、余弦函数的周期性`) that materializes as
+  must have a concrete, specific subject title that materializes as
   `原子层/知识点/<知识点具体标题>--000001.md`. Reject code-only titles
   (`0001-K`), generic suffix placeholders (`·核心概念`, `·知识点`), bare
-  numbered list prefixes without subject (`1. 周期性`, `(4) 最大值、最小值`),
-  question sentences, and OCR running-header noise (`• • •`, `人民教育出版社`).
+  numbered list prefixes without subject (`1. ...`, `(4) ...`),
+  question sentences, and OCR running-header noise (`• • •`, publisher headers).
+- **Scenario names from source and destination**: Name every scenario for its actual situation, example, experiment, or motivating question and the knowledge it leads to. A book/chapter/section introduction with several targets gets a concise unifying theme and knowledge path. Reject `本册导引`, chapter/section numbers plus `章引言`/`章节导语`/`节引言`/`本节导语`, and subject names plus `引入` without a source-grounded clue. Do not invent a concrete scene where the source only gives a conceptual question. Materialized general scenarios use `<具体标题>--0001-S.md`.
 - **Strict separation of opening scenarios and formal definitions**: Separate
-  preliminary examples, real-world context, and motivating prompts (`思考`/`观察`)
-  into an independent `scenario` atom (`section-introduction` or `knowledge-motivation`).
-  The subsequent `knowledge` atom begins cleanly at the formal definition statement
-  (e.g., `一般地，把...叫做...`) and contextually resolves its objects, necessary
-  conditions, notation, and core properties. For example, under `1.1 集合的概念`,
-  the opening discourse (examples (1)–(6) and prompt `上面的例(3)到例(6)也能组成集合吗？`)
-  is an independent scenario note, whereas `集合的概念` begins at `一般地，我们把研究对象统称为元素...`
-  and covers set definition, determinism, distinctness, equality, $\in/\notin$, and
-  number sets $\mathbf{N}, \mathbf{N}^*, \mathbf{Z}, \mathbf{Q}, \mathbf{R}$.
+  preliminary examples, real-world context, and motivating prompts (`思考`/`观察`/`尝试`)
+  into an independent `scenario` atom (`section-introduction` or `knowledge-motivation`),
+  and isolate pure inquiry prompts (`尝试·交流`/`思考·交流`/`回顾·反思` without answers)
+  as `reflection-question` (`原子层/问题/<问题标题>.md`). The subsequent `knowledge`
+  atom begins cleanly at the formal exposition/definition statement (e.g., `一般地...`)
+  or derivation answering that inquiry, resolving its objects, conditions, notation,
+  and core properties completely.
 - **Parallel definitions and knowledge-topic organizers**: Formal
   definition starts are semantic anchors even without a transition word:
-  adjacent independently reusable definitions (such as `列举法` and `描述法`, or
-  `全称量词` and `存在量词`) must be separate knowledge atoms. When several
-  distinct methods or sub-concepts form a coherent sub-theme within a section
-  (such as `集合的表示方法` linking `列举法` and `描述法` under `1.1 集合的概念`),
-  group them under a synthesized knowledge-topic organizer in `组织层` while
-  keeping each method as its own complete knowledge atom.
+  adjacent independently reusable definitions or methods must be separate
+  knowledge atoms. When several distinct methods or sub-concepts form a
+  coherent sub-theme within a section, group them under a synthesized
+  knowledge-topic organizer in `组织层` (`<主题名称>.md`) while keeping each
+  method or definition as its own complete knowledge atom.
 
-Each materialized concept card names exactly one term. Use the term itself as
-the label and filename (`列举法.md`, not `列举法的定义.md`). If a canonical graph
-node is useful for reasoning but lacks formal definition-form source evidence,
-keep it in JSON only and do not create a Markdown concept card.
+Each materialized concept or formula card (`原子层/概念/<名字>.md`) names
+exactly one term or rule without editorial wrappers (`X`, not `X的定义`). If a
+canonical graph node is useful for reasoning but lacks formal definition-form
+source evidence, keep it in JSON only and do not create a Markdown concept card.
 
 ## Second pass
 
@@ -272,10 +269,10 @@ connect learned knowledge to later or extra-text inquiry. Topic grouping does
 not erase atomic boundaries: independently reusable methods such as enumeration
 and description remain separate knowledge atoms under their shared organizer.
 Likewise, adjacent defined concepts with distinct dependency roles remain
-separate; a prerequisite context such as a universal set is not merged into the
-dependent operation such as complement. Inline practice questions attach to
-the knowledge topic they exercise, while only the terminal formal exercise set
-remains a direct section-level organizer.
+separate; a prerequisite concept is not merged into a dependent concept or
+operation. Inline practice questions attach to the knowledge topic they
+exercise, while only the terminal formal exercise set remains a direct
+section-level organizer.
 
 The relation audit may return evidence-bound boundary feedback. Run
 `prepare-feedback` and `finalize-feedback`; do not edit ranges in place. At most

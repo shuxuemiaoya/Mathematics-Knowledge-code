@@ -1,0 +1,66 @@
+{
+  "derived_indexes": [],
+  "nodes": [
+    {
+      "children": [
+        "k",
+        "c",
+        "p",
+        "q"
+      ],
+      "filename": "组织层/排版样例/排版样例.md",
+      "key": "book",
+      "layer": "organizer",
+      "parent_key": null,
+      "title": "排版样例"
+    },
+    {
+      "category": "knowledge",
+      "filename": "原子层/知识点/并集.md",
+      "key": "k",
+      "layer": "atom",
+      "parent_key": "book",
+      "source_range": [
+        1,
+        1
+      ],
+      "title": "并集的定义"
+    },
+    {
+      "category": "concept_formula",
+      "filename": "原子层/概念/集合.md",
+      "key": "c",
+      "layer": "atom",
+      "parent_key": "book",
+      "source_range": [
+        2,
+        2
+      ],
+      "title": "集合"
+    },
+    {
+      "category": "problem",
+      "filename": "原子层/情景引入/集合的含义.md",
+      "key": "p",
+      "layer": "atom",
+      "parent_key": "book",
+      "source_range": [
+        3,
+        3
+      ],
+      "title": "思考-集合的含义"
+    },
+    {
+      "category": "question",
+      "filename": "原子层/例题/求并集.md",
+      "key": "q",
+      "layer": "atom",
+      "parent_key": "book",
+      "source_range": [
+        4,
+        4
+      ],
+      "title": "求两个集合的并集"
+    }
+  ]
+}

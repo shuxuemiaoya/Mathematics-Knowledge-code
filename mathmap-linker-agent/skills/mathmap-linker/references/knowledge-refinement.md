@@ -1,4 +1,4 @@
-# 知识点完整性与数字命名
+# 知识点完整性与内容命名
 
 知识点以独立学习目标组织。正文应说明必要的对象、条件、局部符号、解释或推导、结论和配图；普通前置知识可以声明或链接，当前推理的“该图”“上面结果”、局部变量和公式编号必须在本页有依据。字数只召回复审，完整短性质和方法可以独立保留。
 
@@ -7,6 +7,8 @@
 从原文补齐上下文时保留准确范围与哈希，按教学逻辑排列片段。当前已校核内容优先复用；原文没有的解释不能伪装为源文。PDF 校核修订须绑定唯一旧文本、其摘要、原因、PDF 摘要和页码。保留原校核记录、手工批注和多来源信息，冲突阻断覆盖。题目、解析、问题和概念卡不重新切分、分类或改写；需要的内容以讲解投影进入知识页，原始主覆盖和归档字节不变。
 
 ## 命名与身份
+
+新来源采用[独立原子契约v2](atom-contract-v2.md)：知识文件只用内容名，KID与knowledge_number保留为属性，来源与原文表述写正文，source_spans等精确证据只存隐藏记录。已有旧数字文件名保留至独立审核迁移，下述数字命名记录属于旧契约兼容要求。
 
 - 文件使用 `规范名称--000001.md`，十进制编号至少六位，YAML 写 `knowledge_number` 正整数和明确 `learning_objective`。
 - `id` 中的 KID 保持语义身份。初次迁移在边界审核后按来源顺序分配；以后仅追加，改名和章节重排不重编号，停用号不复用。初迁尚未拿过号码的退休身份可记 `number: null`。
@@ -23,7 +25,7 @@ python3 scripts/refine_knowledge.py apply <vault> plan.json --backup <new-backup
 
 prepare 冻结当前知识页、注册表、来源归档和编号台账。审核 JSON 使用 `kind: knowledge-refinement-review`，绑定 `baseline_sha256`；`operations` 恰好覆盖全部旧知识身份。每项记录 action、old_ids、reason、learning_objective 和输出 pages；merge 另指定 survivor_id。新身份采用稳定 `new:<semantic-key>`，新页有 template_id 与主目标的 source_order。
 
-page 的有序 components 支持：current（现有讲解字符范围）、native（冻结源笔记正文字字符范围）、raw（冻结源 Markdown 的包含端点行范围及可选字符范围）。每段绑定 sha256。motivations 可明确选择相关问题 ID 或设为空，避免把整小节活动重复置于所有知识页首。source_spans 在知识属性中保留证据。
+page 的有序 components 支持：current（现有讲解字符范围）、native（冻结源笔记正文字字符范围）、raw（冻结源 Markdown 的包含端点行范围及可选字符范围）。每段绑定 sha256。motivations 可明确选择相关问题 ID 或设为空，避免把整小节活动重复置于所有知识页首。v2的范围证据在隐藏记录中保留，不写来源属性；旧契约按原样重放。
 
 plan 不修改目录或消耗编号。apply 重编核对计划、复验所有观察到的文件和来源哈希，先备份再原子写入；失败回滚。删除仅限基线中明确列出的旧知识文件。更新 Markdown、Wiki、引用式、HTML 及 Canvas 文件目标，保留其他正文、别名和布局。知识串联同步合并、拆分和新增入口，source_node_targets 保存展示投影成员。
 

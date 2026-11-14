@@ -26,24 +26,26 @@ from validate_book_graph import artifact_digest, load_json, sha256_file, validat
 CATEGORY_PATHS = {
     "knowledge": "原子层/知识点", "worked-example": "原子层/例题",
     "exercise": "原子层/习题", "scenario": "原子层/情景引入",
-    "concept": "原子层/概念", "formula": "原子层/公式",
+    "concept": "原子层/概念", "formula": "原子层/概念",
 }
 ATOM_CATEGORY_CODES = {
     "knowledge": "K", "worked-example": "W", "exercise": "E", "scenario": "S",
     "concept": "C", "formula": "F",
 }
-SCENARIO_ROLE_PATHS = {"reflection-question": ("原子层/思考题", "T")}
+SCENARIO_ROLE_PATHS = {"reflection-question": ("原子层/问题", "Q")}
 PRIMARY_CATEGORIES = set(ATOM_CATEGORY_NAMES)
 DERIVED_CATEGORIES = {"concept", "formula"}
 MARKDOWN_RENDERING = {
     "atom_heading_policy": "omit",
     "atom_filename_policy": "per-folder-sequence-category-code",
+    "scenario_filename_policy": "title-sequence-category-code",
     "leaf_organizer_policy": "flat-note",
     "organizer_frontmatter_policy": "required",
     "organizer_self_heading_policy": "omit",
     "organizer_child_heading": "relative-depth",
     "organizer_filename_policy": "clear-title",
     "concept_filename_policy": "preferred-label-collision-safe",
+    "inject_concept_wikilinks": False,
 }
 MD_IMAGE_RE = re.compile(r"(!\[[^\]]*\]\()((?:[^()]|\([^()]*\))*)(\))")
 HTML_IMAGE_RE = re.compile(r"(<img\b[^>]*?\bsrc=[\"'])([^\"']+)([\"'])", re.I)
@@ -53,7 +55,7 @@ ACTIVITY_TITLE_RE = re.compile(
     r"(?:[·・、]\s*(?:观察|思考|尝试|操作|交流|探究|探索|讨论|回顾|反思|阅读|欣赏))?(?:\s*[：:].*)?$"
 )
 DEFINITION_FORM_RE = re.compile(
-    r"(?:一般地|定义(?:为)?|称为|统称为|统称|简称为|简称|叫做|叫作|称作|是指|规定|法则|定理|性质|公理|:=|\bis called\b|\bis defined as\b|\bwe call\b|\bmeans\b)",
+    r"(?:一般地|定义(?:为)?|称为|统称为|统称|简称为|简称|简写(?:为)?|简述(?:为)?|也称|叫做|叫作|称作|是指|规定|法则|定理|性质|公理|:=|\bis called\b|\bis defined as\b|\bwe call\b|\bmeans\b)",
     re.I,
 )
 PROTECTED_INLINE_SPAN_RE = re.compile(
@@ -213,8 +215,10 @@ def render_knowledge_source(
     lines: list[str],
     source_range: list[int],
     derived_concepts: list[dict[str, Any]] | None = None,
+    *,
+    inject_wikilinks: bool = False,
 ) -> str:
-    """Render knowledge atom source and inject single definition-site [[概念名字]] wikilinks."""
+    """Render knowledge atom source, optionally injecting single definition-site wikilinks."""
     start, end = source_range
     entries: list[tuple[int, str]] = []
     for offset, line in enumerate(lines[start - 1 : end]):
@@ -229,7 +233,7 @@ def render_knowledge_source(
         entries.pop(0)
     while entries and not entries[-1][1].strip():
         entries.pop()
-    if derived_concepts:
+    if inject_wikilinks and derived_concepts:
         seen_targets: set[str] = set()
         for concept_node in sorted(
             derived_concepts,
@@ -650,8 +654,24 @@ def definition_evidence_range(
     return [start, end]
 
 
+def _unique_named_filenames(
+    items: list[tuple[str, str, str]],
+) -> dict[str, str]:
+    """Assign collision-safe ``<folder>/<stem>.md`` paths, appending ``--<hash6>`` only on collisions."""
+    collisions: dict[tuple[str, str], list[str]] = {}
+    for key, folder, stem in items:
+        collisions.setdefault((folder, unicodedata.normalize("NFKC", stem).casefold()), []).append(key)
+    resolved: dict[str, str] = {}
+    for key, folder, stem in items:
+        bucket = collisions[(folder, unicodedata.normalize("NFKC", stem).casefold())]
+        suffix = f"--{hashlib.sha256(key.encode()).hexdigest()[:6]}" if len(bucket) > 1 else ""
+        resolved[key] = f"{folder}/{stem}{suffix}.md"
+    return resolved
+
+
 def flatten_leaf_organizer_filenames(nodes: dict[str, dict[str, Any]], root: str) -> None:
     """Represent an organizer that owns only atoms as one note in its parent folder."""
+    pending: list[tuple[str, PurePosixPath, str]] = []
     for key, node in nodes.items():
         if key == root or node.get("layer") != "organizer":
             continue
@@ -666,7 +686,17 @@ def flatten_leaf_organizer_filenames(nodes: dict[str, dict[str, Any]], root: str
             continue
         if current.parent.parent != parent_directory:
             raise MaterializationError(f"Leaf organizer note is not in its direct folder: {key}")
-        node["filename"] = str(parent_directory / f"{current.parent.name}.md")
+        # Synthesized knowledge-topic folders use opaque IDs (e.g. topic-e10768c1); preserve the note's real title stem.
+        if re.fullmatch(r"(?:topic|node|leaf)-[0-9a-fA-F]{4,}", current.parent.name):
+            stem = current.stem
+        else:
+            stem = current.parent.name
+        pending.append((key, parent_directory, stem))
+    if not pending:
+        return
+    resolved = _unique_named_filenames([(key, str(parent_dir), stem) for key, parent_dir, stem in pending])
+    for key, _, _ in pending:
+        nodes[key]["filename"] = resolved[key]
 
 
 def organizer_heading_depth(node: dict[str, Any], nodes: dict[str, dict[str, Any]], root: str) -> int:
@@ -732,6 +762,17 @@ def prepare_nodes(base: dict[str, Any], final: dict[str, Any], knowledge_policy:
     if not isinstance(atoms, list) or not atoms:
         raise MaterializationError("Final atomization has no atoms")
     atoms = sorted(atoms, key=lambda item: (int(item["source_range"][0]), int(item["source_range"][1])))
+    question_filenames = _unique_named_filenames(
+        [
+            (
+                final_key(atom),
+                SCENARIO_ROLE_PATHS["reflection-question"][0],
+                safe_filename(str(atom.get("title", "")).strip() or f"Atom {seq}", "问题"),
+            )
+            for seq, atom in enumerate(atoms, start=1)
+            if atom.get("category") == "scenario" and atom.get("scenario_role") == "reflection-question"
+        ]
+    )
     folder_sequences: dict[str, int] = defaultdict(int)
     for sequence, atom in enumerate(atoms, start=1):
         if atom.get("category") not in ATOM_CATEGORY_NAMES or str(atom.get("owner_key")) not in nodes:
@@ -743,11 +784,18 @@ def prepare_nodes(base: dict[str, Any], final: dict[str, Any], knowledge_policy:
         scenario_role = atom.get("scenario_role")
         if atom["category"] == "scenario" and scenario_role in SCENARIO_ROLE_PATHS:
             category_path, category_code = SCENARIO_ROLE_PATHS[str(scenario_role)]
-        folder_sequences[category_path] += 1
-        filename = f"{category_path}/{folder_sequences[category_path]:04d}-{category_code}.md"
         if atom["category"] == "knowledge" and knowledge_policy == NAMED_POLICY:
             number = reserve_number(knowledge_numbering, key)
             filename = f"{category_path}/{knowledge_filename(title, number)}"
+        elif atom["category"] == "scenario" and scenario_role == "reflection-question":
+            filename = question_filenames[key]
+        elif atom["category"] == "scenario":
+            folder_sequences[category_path] += 1
+            stem = safe_filename(title, "情景引入")
+            filename = f"{category_path}/{stem}--{folder_sequences[category_path]:04d}-S.md"
+        else:
+            folder_sequences[category_path] += 1
+            filename = f"{category_path}/{folder_sequences[category_path]:04d}-{category_code}.md"
         nodes[key] = {"key": key, "title": title, "layer": "atom", "parent_key": str(atom["owner_key"]), "category": atom["category"], "coverage_role": "primary", "filename": filename, "source_range": list(atom["source_range"]), "atomization_id": atom["atom_id"]}
         if atom["category"] == "knowledge":
             for field in ("learning_objective", "independence_review"):
@@ -796,18 +844,7 @@ def add_derived_nodes(
     concepts = [copy.deepcopy(item) for item in relation_final.get("concepts", []) if isinstance(item, dict)]
     formulas = [copy.deepcopy(item) for item in relation_final.get("formulas", []) if isinstance(item, dict)]
     bridge_examples = {str(item.get("atom_key")) for item in relation_final.get("atom_roles", []) if isinstance(item, dict) and item.get("role") == "bridge"}
-    concept_bases = {
-        str(concept.get("key")): safe_filename(concept_card_title(str(concept.get("preferred_label", ""))), "概念")
-        for concept in concepts
-    }
-    concept_collisions: dict[str, list[str]] = {}
-    for concept_key, base in concept_bases.items():
-        concept_collisions.setdefault(unicodedata.normalize("NFKC", base).casefold(), []).append(concept_key)
-    concept_filenames: dict[str, str] = {}
-    for concept_key, base in concept_bases.items():
-        collision = len(concept_collisions[unicodedata.normalize("NFKC", base).casefold()]) > 1
-        suffix = f"--{hashlib.sha256(concept_key.encode()).hexdigest()[:6]}" if collision else ""
-        concept_filenames[concept_key] = f"{CATEGORY_PATHS['concept']}/{base}{suffix}.md"
+    pending_filenames: list[tuple[str, str, str]] = []
     concept_sequence = 0
     for concept in concepts:
         evidence = sorted(
@@ -835,10 +872,11 @@ def add_derived_nodes(
         for item in [preferred_label, *raw_aliases]:
             if item and item != card_title and item not in aliases:
                 aliases.append(item)
+        pending_filenames.append((key, CATEGORY_PATHS["concept"], safe_filename(card_title, "概念")))
         node = {
             "key": key, "title": card_title,
             "layer": "atom", "parent_key": parent_key, "category": "concept", "coverage_role": "derived",
-            "filename": concept_filenames[str(concept["key"])], "source_range": source_range,
+            "filename": "", "source_range": source_range,
             "derived_from_key": source_key, "concept_key": str(concept["key"]),
             "concept_kind": str(concept.get("kind", "concept")),
             "preferred_label": preferred_label,
@@ -849,7 +887,8 @@ def add_derived_nodes(
         derived.append(node)
     formula_sequence = 0
     normalized_formulas: list[dict[str, Any]] = []
-    for formula in sorted(formulas, key=lambda item: (int(item.get("source_range", [10**12])[0]), str(item.get("key")))):
+    # Preserve relation-final formula ordering so manifest["formulas"] stays identical to relation_final["formulas"].
+    for formula in formulas:
         source_key = str(formula.get("derived_from_key", ""))
         source_node = by_key.get(source_key)
         if source_node is None or source_node.get("category") not in {"knowledge", "worked-example"}:
@@ -860,15 +899,20 @@ def add_derived_nodes(
         if len(source_range) != 2 or int(source_range[0]) < int(source_node["source_range"][0]) or int(source_range[1]) > int(source_node["source_range"][1]):
             raise MaterializationError(f"Formula range is outside its source atom: {formula.get('key')}")
         formula_sequence += 1
+        formula_title = str(formula.get("title", f"Formula {formula_sequence}")).strip() or f"公式 {formula_sequence}"
         key = f"atom-derived-{hashlib.sha256(('formula:' + str(formula['key']) + ':' + str(source_range)).encode()).hexdigest()[:16]}"
+        pending_filenames.append((key, CATEGORY_PATHS["formula"], safe_filename(formula_title, "公式")))
         derived.append({
-            "key": key, "title": str(formula.get("title", f"Formula {formula_sequence}")),
+            "key": key, "title": formula_title,
             "layer": "atom", "parent_key": str(source_node["parent_key"]), "category": "formula", "coverage_role": "derived",
-            "filename": f"{CATEGORY_PATHS['formula']}/{formula_sequence:04d}-F.md", "source_range": source_range,
+            "filename": "", "source_range": source_range,
             "derived_from_key": source_key, "formula_key": str(formula["key"]),
         })
         formula["derived_atom_key"] = key
         normalized_formulas.append(formula)
+    resolved_filenames = _unique_named_filenames(pending_filenames)
+    for item in derived:
+        item["filename"] = resolved_filenames[str(item["key"])]
     derived.sort(key=lambda item: (int(item["source_range"][0]), item["category"], str(item["key"])))
     return [*nodes, *derived], [str(item["key"]) for item in derived], concepts, normalized_formulas
 
@@ -1005,6 +1049,7 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
         raise MaterializationError("Final atomization dropped the required objective-and-context-closed policy")
     rendering_profile = base_profile.get("markdown_rendering")
     knowledge_policy = str(rendering_profile.get("knowledge_filename_policy", LEGACY_POLICY)) if isinstance(rendering_profile, dict) else LEGACY_POLICY
+    inject_wikilinks = bool(rendering_profile.get("inject_concept_wikilinks", False)) if isinstance(rendering_profile, dict) else False
     previous = load_json(output_manifest) if output_manifest.is_file() and output_manifest != base_path else {}
     if previous.get("knowledge_numbering") and previous.get("source_sha256") != base.get("source_sha256"):
         raise MaterializationError("Previous knowledge numbering belongs to a different book")
@@ -1054,6 +1099,7 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
                         lines,
                         node["source_range"],
                         derived_concepts_by_source.get(str(node["key"])),
+                        inject_wikilinks=inject_wikilinks,
                     )
                 else:
                     source_text = render_atom_source(lines, node["source_range"])
@@ -1139,6 +1185,7 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
         **MARKDOWN_RENDERING,
         "knowledge_filename_policy": knowledge_policy,
         "organizer_self_heading_policy": self_heading_policy,
+        "inject_concept_wikilinks": inject_wikilinks,
     }
     output_profile.parent.mkdir(parents=True, exist_ok=True)
     output_profile.write_text(json.dumps(base_profile, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

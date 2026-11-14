@@ -30,7 +30,7 @@ learned atom -> motivates -> scenario atom -> motivates -> new atom
 ```
 
 A post-knowledge thought question uses exactly this scenario semantics. Mark it
-`scenario_role: reflection-question`, keep its Markdown under `原子层/思考题`,
+`scenario_role: reflection-question`, keep its Markdown under `原子层/问题`,
 and connect learned knowledge into it with `motivates`. If a later book or an
 external knowledge source answers or develops the question, the question may
 then motivate that target. Do not manufacture a canonical concept from the

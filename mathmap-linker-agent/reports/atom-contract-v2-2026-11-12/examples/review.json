@@ -1,0 +1,103 @@
+{
+  "exercise_organization": {
+    "chapter": {
+      "evidence": {
+        "file": "组织层/排版样例/排版样例.md"
+      },
+      "memberships": {
+        "q": [
+          "book"
+        ]
+      },
+      "organizers": [
+        "book"
+      ],
+      "reason": "样例明确按节次组织。",
+      "status": "passed"
+    },
+    "question_type": {
+      "reason": "样例没有按题型的组织。",
+      "status": "not-in-source"
+    }
+  },
+  "inventory_sha256": "ec3c296321e0ec7b1574c70902dfc298db45089a9bbebdc568d3f0b30e604dd0",
+  "nodes": {
+    "原子层/例题/求并集.md": {
+      "pieces": [
+        {
+          "end": 40,
+          "group": "q",
+          "kind": "question",
+          "start": 0,
+          "title": "求两个集合的并集"
+        },
+        {
+          "end": 82,
+          "group": "answer-one",
+          "kind": "answer",
+          "question": "q",
+          "start": 40,
+          "title": "列举法"
+        },
+        {
+          "end": 123,
+          "group": "answer-two",
+          "kind": "answer",
+          "question": "q",
+          "start": 82,
+          "title": "合并去重法"
+        }
+      ],
+      "reason": "完整样例原文、功能与区间已核对。",
+      "sha256": "7600215aabbbbaa10996e1350dfd24c7a844b5ec5794f59b91b59f7a68d215c3"
+    },
+    "原子层/情景引入/集合的含义.md": {
+      "pieces": [
+        {
+          "end": 23,
+          "group": "p",
+          "kind": "problem",
+          "start": 0,
+          "title": "思考-集合的含义"
+        }
+      ],
+      "reason": "完整样例原文、功能与区间已核对。",
+      "sha256": "ab21c5c766344850e9d0ac4766cec65a0c0f4d95d7f36edc3c18eb29506cb280"
+    },
+    "原子层/概念/集合.md": {
+      "pieces": [
+        {
+          "end": 28,
+          "group": "c",
+          "kind": "concept_formula",
+          "start": 0,
+          "title": "集合"
+        }
+      ],
+      "reason": "完整样例原文、功能与区间已核对。",
+      "sha256": "efb2e6721629ac0badbad366586894d6eddd8f74c976cb6b621ab59a88c0ae95"
+    },
+    "原子层/知识点/并集.md": {
+      "pieces": [
+        {
+          "end": 45,
+          "group": "k",
+          "kind": "knowledge",
+          "learning_objective": "理解并集的定义并求简单有限集合的并集。",
+          "start": 0,
+          "title": "并集的定义"
+        }
+      ],
+      "reason": "完整样例原文、功能与区间已核对。",
+      "sha256": "88e83c9fbb4850ea6da85a433902b01c223fc72162527ed71cffab744cfb840d"
+    }
+  },
+  "problem_organization": {
+    "reason": "没有思想问题归类。",
+    "status": "not-in-source"
+  },
+  "source_id": "format-demo",
+  "source_label": "排版验证样例（非教材数据）",
+  "status": "passed",
+  "system_name": "排版样例"
+}

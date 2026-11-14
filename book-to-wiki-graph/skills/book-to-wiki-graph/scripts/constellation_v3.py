@@ -157,7 +157,7 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
     @staticmethod
     def atom_label(node: dict[str, Any]) -> str:
         if node.get("category") == "scenario" and node.get("scenario_role") == "reflection-question":
-            return "思考题"
+            return "问题"
         category = str(node["category"])
         return {
             "knowledge": "知识点", "worked-example": "方法例题",
