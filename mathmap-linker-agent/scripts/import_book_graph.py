@@ -744,6 +744,8 @@ class BookImport:
                 self._put_relation(left, right, "后续知识", "先修知识")
             elif edge["type"] == "motivates":
                 self._put_relation(left, right, "引出的知识", "情境引入与思考")
+            elif edge["type"] == "follow_up":
+                self._put_relation(left, right, "后置问题", "前文依据")
             elif edge["type"] == "continuation":
                 self._put_relation(left, right, "后续说明", "前文依据")
             elif edge["type"] == "references":
@@ -1030,6 +1032,13 @@ class BookImport:
             if self.neutral_atoms and unit["kind"] in ATOM_KINDS:
                 text += f"{'###' if motivations else '##'} {self.label}\n\n"
             text += self._render_pieces(unit)
+            follow_ups = self.sections[group].get("后置问题", set())
+            if follow_ups:
+                ordered_fu = sorted(follow_ups, key=lambda g: (
+                    min((self.file_nodes[p["file"]].get("source_range", [0])[0], p["start"])
+                        for p in self.units[g]["pieces"]), g))
+                text += "## 后置问题\n\n" + "\n\n".join(
+                    link(owner, self.units[g]["destination"], "", embed=True) for g in ordered_fu) + "\n\n"
             if revised:
                 text += "\n## 原文校核记录\n\n" + "\n".join("- " + c["reason"] for c in revised) + "\n\n"
             if self.neutral_atoms and unit["kind"] == "problem":
@@ -1040,7 +1049,7 @@ class BookImport:
             if unit["kind"] == "question" and not self.sections[group].get("解析"):
                 text += "## 解析\n\n本来源未提供本题解析。\n\n"
             for heading, targets in sorted(self.sections[group].items()):
-                if heading in {"对应题目", "情境引入与思考"}:
+                if heading in {"对应题目", "情境引入与思考", "后置问题"}:
                     continue
                 text += f"## {heading}\n\n" + "\n".join("- " + link(owner, self.units[t]["destination"], self.units[t]["title"])
                     for t in sorted(targets, key=lambda x: (self.units[x]["title"], x))) + "\n\n"

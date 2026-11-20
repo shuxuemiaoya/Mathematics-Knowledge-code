@@ -27,7 +27,7 @@ from atom_contract import VERSION as ATOM_CONTRACT, source_property, validate_co
 
 
 LEDGER = ".mathmap-linker/knowledge-number-ledger.json"
-ENDINGS = {"原文校核记录", "先修知识", "后续知识", "本节例题与练习", "本节相关知识（范围关联）", "所属组织", "相关练习组织（范围关联）", "引出的知识", "后续说明", "前文依据", "相关原子", "引用本原子", "解析", "对应题目"}
+ENDINGS = {"后置问题", "原文校核记录", "先修知识", "后续知识", "本节例题与练习", "本节相关知识（范围关联）", "所属组织", "相关练习组织（范围关联）", "引出的知识", "后续说明", "前文依据", "相关原子", "引用本原子", "解析", "对应题目"}
 
 
 def teaching_issues(text: str) -> list[str]:
@@ -251,7 +251,7 @@ class RefinementPlan:
                 raise ValueError("A manually edited knowledge page needs an explicit separate reconciliation before refinement")
             if action == "keep":
                 page_defs = [{"id": old_ids[0], "title": operation.get("title", operation.get("recommended_title", self.base["pages"][old_ids[0]]["title"])), "components": [{"type": "current", "id": old_ids[0], "sha256": self.base["pages"][old_ids[0]]["teaching_sha256"]}]}]
-                for field in ("motivations", "corrections", "source_order"):
+                for field in ("motivations", "follow_ups", "corrections", "source_order"):
                     if field in operation:
                         page_defs[0][field] = operation[field]
             else:
@@ -633,6 +633,22 @@ class RefinementPlan:
                 elif block:
                     title = re.search(r"^# [^\n]*\n", text, re.M)
                     text = text[:title.end()] + "\n" + block + text[title.end():].lstrip("\n")
+            if "follow_ups" in page["definition"]:
+                fu_ids = page["definition"]["follow_ups"]
+                if not isinstance(fu_ids, list) or len(fu_ids) != len(set(fu_ids)):
+                    raise ValueError("Page follow_ups must be an ordered list of problem IDs")
+                problems = {u["id"]: u for u in self.record["units"].values() if u["kind"] == "problem"}
+                if any(pid not in problems for pid in fu_ids):
+                    raise ValueError("Page follow_up references an unknown problem identity")
+                fu_block = ""
+                if fu_ids:
+                    fu_block = "\n\n## 后置问题\n\n" + "\n\n".join("![](" + quote(os.path.relpath(problems[pid]["destination"], str(Path(page["destination"]).parent)).replace(os.sep, "/"), safe="/.-_") + ")" for pid in fu_ids) + "\n\n"
+                existing_fu = re.search(r"(?ms)\n*^## 后置问题[ \t]*\n.*?(?=^## |\Z)", text)
+                if existing_fu:
+                    text = text[:existing_fu.start()] + (fu_block.rstrip() + "\n\n" if fu_block else "\n\n") + text[existing_fu.end():].lstrip("\n")
+                elif fu_block:
+                    _, t_end = teaching_span(text)
+                    text = text[:t_end] + fu_block + text[t_end:].lstrip("\n")
             corrections = page["definition"].get("corrections", [])
             if corrections:
                 text += "\n## 知识整理校核记录\n\n" + "\n".join("- " + c["reason"] for c in corrections) + "\n"
@@ -652,6 +668,8 @@ class RefinementPlan:
             page["corrections"] = page["definition"].get("corrections", [])
             if "motivations" in page["definition"]:
                 page["motivations"] = page["definition"]["motivations"]
+            if "follow_ups" in page["definition"]:
+                page["follow_ups"] = page["definition"]["follow_ups"]
             self.contents[page["destination"]] = text.encode()
 
     def _rewrite_references(self):
@@ -819,7 +837,7 @@ class RefinementPlan:
                 targets = self.record["source_node_targets"].setdefault(source_node, [])
                 if page["destination"] not in targets:
                     targets.append(page["destination"])
-        overlay_pages = {kid: {k: copy.deepcopy(v) for k, v in page.items() if k in {"id", "group", "title", "number", "destination", "markdown", "sha256", "components", "source_groups", "source_order", "learning_objective", "corrections", "motivations"}} for kid, page in self.pages.items()}
+        overlay_pages = {kid: {k: copy.deepcopy(v) for k, v in page.items() if k in {"id", "group", "title", "number", "destination", "markdown", "sha256", "components", "source_groups", "source_order", "learning_objective", "corrections", "motivations", "follow_ups"}} for kid, page in self.pages.items()}
         self.record["units"] = units
         self.record["knowledge_refinement"] = {"version": 1, "baseline_sha256": self.base["artifact_sha256"], "review_sha256": sha(packed(self.review)), "base_review_sha256": sha(packed(self.record["review"])), "owners_source_id": self.sid, "origin_inventory_sha256": self.base["origin_inventory_sha256"], "original_knowledge_groups": sorted(original_groups), "pages": overlay_pages, "group_mapping": group_mapping, "redirects": self.pathmap, "lineage": self.lineage}
         self.record["knowledge_refinement"]["origin_pages"] = {kid: {"teaching_content": p["teaching_content"], "teaching_sha256": p["teaching_sha256"], "source_unit": p["unit"]} for kid, p in self.base["pages"].items()}
