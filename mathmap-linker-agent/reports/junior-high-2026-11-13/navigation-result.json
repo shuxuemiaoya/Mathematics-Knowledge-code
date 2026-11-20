@@ -1,0 +1,19 @@
+{
+  "applied": true,
+  "backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/navigation-20261114T071137524019Z",
+  "paths": [
+    "组织层/索引.md",
+    "组织层/北师大-七年级上册.md",
+    "组织层/北师大-七年级下册.md",
+    "组织层/北师大-八年级上册.md",
+    "组织层/北师大-八年级下册.md"
+  ],
+  "registered_paths": [
+    "Mathmap/组织层/索引.md",
+    "Mathmap/组织层/北师大-七年级上册.md",
+    "Mathmap/组织层/北师大-七年级下册.md",
+    "Mathmap/组织层/北师大-八年级上册.md",
+    "Mathmap/组织层/北师大-八年级下册.md"
+  ],
+  "registry_sha256": "e39abfd1e67ce29c1a919d1f994661d578ce94f3a2da562cf13a155a7f5e062a"
+}

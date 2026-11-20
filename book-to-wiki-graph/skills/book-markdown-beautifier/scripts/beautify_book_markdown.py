@@ -1636,6 +1636,8 @@ def format_question_stem_lines(
         heading = HEADING_RE.match(line)
         if heading:
             line = heading.group(2).strip()
+        if line.startswith(">") and not line.startswith("> [!"):
+            line = re.sub(r"^>\s*", "", line)
         if idx == 0 and category == "worked-example" and not enable_callouts:
             ex_m = EXAMPLE_RE.match(line.replace("**", ""))
             if ex_m and not is_example_cross_reference(ex_m.group(2)):

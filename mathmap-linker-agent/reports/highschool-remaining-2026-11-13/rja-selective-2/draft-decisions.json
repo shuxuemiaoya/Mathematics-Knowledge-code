@@ -1,0 +1,5182 @@
+[
+  {
+    "alias_to": null,
+    "first": "本书根据《普通高中数学课程标准(2017年版)》编写，包括“数列”“一元函数的导数及其应用”两章内容.\n\n数列是一类特殊的函数，是数学重要的研究对象，是研究其他函数的基本工具，在日常生活中也",
+    "key": "atom-aa03fd4c37518611",
+    "kind": "guide",
+    "last": "不但学到更多的数学知识，而且在数学能力、数学核心素养等方面都有较大的提高，并培养起更高的数学学习兴趣，形成对数学的更加全面的认识.",
+    "length": 582,
+    "marker": null,
+    "source_range": [
+      66,
+      75
+    ],
+    "title": "从数列规律到导数研究变化的知识路径"
+  },
+  {
+    "alias_to": null,
+    "first": "对数列的研究源于现实生产、生活的需要。例如，一棵树在某一时刻的高度是 $2\\mathrm{m}$ ，如果在每年的同一时刻都记录下这棵树的高度，并按先后顺序排列起来，就得到一列数。人们常用这样",
+    "key": "atom-8ae54feec84fdf94",
+    "kind": "guide",
+    "last": "be5e7ec99ec3945277488cc998fad0726bbb3b36b32ed6d5d99d9b67a96d.jpg)",
+    "length": 610,
+    "marker": null,
+    "source_range": [
+      105,
+      111
+    ],
+    "title": "由树木高度的逐年记录认识数列"
+  },
+  {
+    "alias_to": null,
+    "first": "在现实生活和数学学习中，我们经常需要根据问题的意义，通过对一些数据按特定顺序排列的方法来刻画研究对象。例如：\n\n1. 王芳从 1 岁到 17 岁，每年生日那天测量身高。将这些身高数据（单位：",
+    "key": "atom-eb2ed30ca6c84aaf",
+    "kind": "problem",
+    "last": "dots .\\tag{③}\n$$\n\n思考\n\n你能仿照上面的叙述，说明③也是具有确定顺序的一列数吗？\n\n\n上述例子的共同特征是什么？",
+    "length": 1362,
+    "marker": null,
+    "source_range": [
+      113,
+      152
+    ],
+    "title": "从逐年身高数据认识数列的有序性"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，我们把按照确定的顺序排列的一列数称为数列（sequence of number），数列中的每一个数叫做这个数列的项．数列的第一个位置上的数叫做这个数列的第1项，常用符号 $a_{1}",
+    "key": "atom-a242b4fe9fd53a98",
+    "kind": "knowledge",
+    "last": "\na _ {1}, a _ {2}, \\dots , a _ {n}, \\dots ,\n$$\n\n简记为 $\\{a_{n}\\}$ .",
+    "length": 349,
+    "marker": null,
+    "source_range": [
+      153,
+      164
+    ],
+    "title": "数列的概念与有穷性"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-a242b4fe9fd53a98",
+    "first": "一般地，我们把按照确定的顺序排列的一列数称为数列（sequence of number），数列中的每一个数叫做这个数列的项．数列的第一个位置上的数叫做这个数列的第1项，常用符号 $a_{1}",
+    "key": "atom-derived-6f9edd84bed4b959",
+    "kind": "concept_formula",
+    "last": "．①是按年龄从小到大的顺序排列的，②是按每月的日期从小到大的顺序排列的，③是按幂指数从小到大的顺序排列的，它们都是从第1项开始的.",
+    "length": 240,
+    "marker": null,
+    "source_range": [
+      153,
+      153
+    ],
+    "title": "数列"
+  },
+  {
+    "alias_to": null,
+    "first": "由于数列 $\\{a_{n}\\}$ 中的每一项 $a_{n}$ 与它的序号 $n$ 有下面的对应关系：\n\n$$\n\\begin{array}{c c c c c c c} \\text {序号} ",
+    "key": "atom-3e518f796f6670b2",
+    "kind": "knowledge",
+    "last": " {1} & a _ {2} & a _ {3} & \\dots & a _ {n} & \\dots \\end{array}\n$$",
+    "length": 267,
+    "marker": null,
+    "source_range": [
+      165,
+      169
+    ],
+    "title": "数列的函数观点"
+  },
+  {
+    "alias_to": null,
+    "first": "所以数列 $\\{a_{n}\\}$ 是从正整数集 $N^{*}$ （或它的有限子集 $\\{1,2,\\cdots,n\\}$ ）到实数集 R 的函数，其自变量是序号 n，对应的函数值是数列的第 n",
+    "key": "atom-a7c5944f75fb63e5",
+    "kind": "knowledge",
+    "last": ".\n\n$$\nf (1), f (2), \\dots , f (n), \\dots\n$$\n\n构成了一个数列 $\\{f(n)\\}$ .",
+    "length": 386,
+    "marker": null,
+    "source_range": [
+      170,
+      182
+    ],
+    "title": "数列的函数观点"
+  },
+  {
+    "alias_to": null,
+    "first": "与其他函数一样，数列也可以用表格和图象来表示．例如，数列①可以表示为表4.1-1.",
+    "key": "atom-3a3899b2166706c2",
+    "kind": "knowledge",
+    "last": "与其他函数一样，数列也可以用表格和图象来表示．例如，数列①可以表示为表4.1-1.",
+    "length": 41,
+    "marker": null,
+    "source_range": [
+      183,
+      184
+    ],
+    "title": "数列的表示与单调性"
+  },
+  {
+    "alias_to": null,
+    "first": "表4.1-1\n\n<table><tr><td>n</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7<",
+    "key": "atom-0e940dc6070bd7b5",
+    "kind": "knowledge",
+    "last": "一项都大于它的前一项的数列叫做递增数列；从第2项起，每一项都小于它的前一项的数列叫做递减数列。特别地，各项都相等的数列叫做常数列。",
+    "length": 731,
+    "marker": null,
+    "source_range": [
+      185,
+      197
+    ],
+    "title": "数列的表示与单调性"
+  },
+  {
+    "alias_to": null,
+    "first": "与函数类似，我们可以定义数列的单调性。从第2项起，每一项都大于它的前一项的数列叫做递增数列；从第2项起，每一项都小于它的前一项的数列叫做递减数列。特别地，各项都相等的数列叫做常数列。",
+    "key": "atom-derived-961a94a0e17cb956",
+    "kind": "concept_formula",
+    "last": "一项都大于它的前一项的数列叫做递增数列；从第2项起，每一项都小于它的前一项的数列叫做递减数列。特别地，各项都相等的数列叫做常数列。",
+    "length": 91,
+    "marker": null,
+    "source_range": [
+      196,
+      196
+    ],
+    "title": "数列的单调性"
+  },
+  {
+    "alias_to": null,
+    "first": "如果数列 $\\{a_{n}\\}$ 的第 $n$ 项 $a_{n}$ 与它的序号 $n$ 之间的对应关系可以用一个式子来表示，那么这个式子叫做这个数列的通项公式．例如，数列③的通项公式为 $a",
+    "key": "atom-74715d9b04de445f",
+    "kind": "knowledge",
+    "last": "left(-\\frac{1}{2}\\right)^{n}$ ．显然，通项公式就是数列的函数解析式，根据通项公式可以写出数列的各项.",
+    "length": 168,
+    "marker": null,
+    "source_range": [
+      198,
+      199
+    ],
+    "title": "数列的通项公式"
+  },
+  {
+    "alias_to": null,
+    "first": "如果数列 $\\{a_{n}\\}$ 的第 $n$ 项 $a_{n}$ 与它的序号 $n$ 之间的对应关系可以用一个式子来表示，那么这个式子叫做这个数列的通项公式．",
+    "key": "atom-derived-de172e9c5fd25cf7",
+    "kind": "concept_formula",
+    "last": "$ 的第 $n$ 项 $a_{n}$ 与它的序号 $n$ 之间的对应关系可以用一个式子来表示，那么这个式子叫做这个数列的通项公式．",
+    "length": 80,
+    "marker": null,
+    "source_range": [
+      198,
+      198
+    ],
+    "title": "数列的通项公式"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 根据下列数列 $\\{a_{n}\\}$ 的通项公式，写出数列的前 5 项，并画出它们的图象.\n\n(1) $a_{n} = \\frac{n^{2} + n}{2}$ ; (2) $a_{",
+    "key": "atom-5a650c47ce51846b",
+    "kind": "question",
+    "last": ", 5 时，数列 $\\{a_{n}\\}$ 的前 5 项依次为 1, 0, -1, 0, 1.\n\n图象如图 4.1-2(2) 所示.",
+    "length": 574,
+    "marker": null,
+    "source_range": [
+      200,
+      218
+    ],
+    "title": "由通项公式写项并作图"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 根据下列数列的前 4 项，写出数列的一个通项公式：\n\n(1) $1, -\\frac{1}{2}, \\frac{1}{3}, -\\frac{1}{4}, \\cdots;$\n\n(2) 2",
+    "key": "atom-155d40c48b18a41d",
+    "kind": "question",
+    "last": ")^{n + 1}$ 常常用来表示正负相间的变化规律.\n\n$$\na _ {n} = (- 1) ^ {n + 1} + 1.\n$$",
+    "length": 344,
+    "marker": null,
+    "source_range": [
+      219,
+      238
+    ],
+    "title": "由前几项猜想通项公式"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 写出下列数列的前 10 项，并作出它们的图象：\n\n（1）所有正整数的倒数按从大到小的顺序排列成的数列；\n\n(2) 当自变量 x 依次取 1, 2, 3, …时，函数 $f(x) = 2",
+    "key": "atom-4ac12171318c49f6",
+    "kind": "question",
+    "last": "ll}2, & n\\text{为奇数，}\\\\ n + 1, & n\\text{为偶数.} \\end{array} \\right.$",
+    "length": 220,
+    "marker": null,
+    "source_range": [
+      239,
+      248
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 根据数列 $\\{a_{n}\\}$ 的通项公式填表：\n\n<table><tr><td>n</td><td>1</td><td>2</td><td>...</td><td>5</td><t",
+    "key": "atom-6715860741ac9bf1",
+    "kind": "question",
+    "last": "<td>...</td><td>273</td><td>...</td><td>3(3+4n)</td></tr></table>",
+    "length": 305,
+    "marker": null,
+    "source_range": [
+      249,
+      252
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 除数函数（divisor function） $y=d(n)(n\\in\\mathbf{N}^{*})$ 的函数值等于 n 的正因数的个数，例如， $d(1)=1$ ， $d(4)=3$",
+    "key": "atom-4b40bcfd424cd4c3",
+    "kind": "question",
+    "last": "， $d(1)=1$ ， $d(4)=3$ 。写出数列 $d(1)$ ， $d(2)$ ，…， $d(n)$ ，…的前 10 项。",
+    "length": 139,
+    "marker": null,
+    "source_range": [
+      253,
+      254
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 根据下列数列的前5项，写出数列的一个通项公式：\n\n(1) $1, \\frac{1}{3}, \\frac{1}{5}, \\frac{1}{7}, \\frac{1}{9}, \\cdots;",
+    "key": "atom-741c0e14f6cb500d",
+    "kind": "question",
+    "last": "t{2}}{2}, \\frac{1}{2}, \\frac{\\sqrt{2}}{4}, \\frac{1}{4}, \\cdots$ .",
+    "length": 181,
+    "marker": null,
+    "source_range": [
+      255,
+      260
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 如果数列 $\\{a_{n}\\}$ 的通项公式为 $a_{n} = n^{2} + 2n$ ，那么120是不是这个数列的项？如果是，是第几项？\n\n分析：要判断120是不是数列 $\\{a_",
+    "key": "atom-3064cce3c06fe72b",
+    "kind": "question",
+    "last": " {舍去}), \\text {或} n = 1 0.\n$$\n\n所以，120 是数列 $\\{a_{n}\\}$ 的项，是第 10 项.",
+    "length": 307,
+    "marker": null,
+    "source_range": [
+      261,
+      278
+    ],
+    "title": "判断数是否为数列的项"
+  },
+  {
+    "alias_to": null,
+    "first": "例4 图4.1-3中的一系列三角形图案称为谢尔宾斯基三角形。在图中4个大三角形中，着色的三角形的个数依次构成一个数列的前4项，写出这个数列的一个通项公式。\n\n![](高中/课本/【人教版】高",
+    "key": "atom-aba065dc387828ae",
+    "kind": "question",
+    "last": "式 $a_{n}=\\begin{cases}1,&n=1,\\\\3a_{n-1},&n\\geqslant2.\\end{cases}$",
+    "length": 1028,
+    "marker": null,
+    "source_range": [
+      279,
+      305
+    ],
+    "title": "谢尔宾斯基三角形数列"
+  },
+  {
+    "alias_to": null,
+    "first": "当不能明显看出数列的项的取值规律时，可以尝试通过运算来寻找规律。如依次取出数列的某一项，减去或除以它的前一项，再对差或商加以观察。",
+    "key": "atom-9ce3666245dee78c",
+    "kind": "guide",
+    "last": "当不能明显看出数列的项的取值规律时，可以尝试通过运算来寻找规律。如依次取出数列的某一项，减去或除以它的前一项，再对差或商加以观察。",
+    "length": 65,
+    "marker": null,
+    "source_range": [
+      306,
+      309
+    ],
+    "title": "由相邻项的差与商寻找数列递推规律"
+  },
+  {
+    "alias_to": null,
+    "first": "像 $a_{n} = 3a_{n - 1}(n\\geqslant 2)$ 这样，如果一个数列的相邻两项\n\n或多项之间的关系可以用一个式子来表示，那么这个式子叫做这个数列的递推公式．知道了首项",
+    "key": "atom-3ec1004b39149ed0",
+    "kind": "knowledge",
+    "last": "多项之间的关系可以用一个式子来表示，那么这个式子叫做这个数列的递推公式．知道了首项或前几项，以及递推公式，就能求出数列的每一项了.",
+    "length": 119,
+    "marker": null,
+    "source_range": [
+      310,
+      313
+    ],
+    "title": "数列的递推公式"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-3ec1004b39149ed0",
+    "first": "或多项之间的关系可以用一个式子来表示，那么这个式子叫做这个数列的递推公式．知道了首项或前几项，以及递推公式，就能求出数列的每一项了.",
+    "key": "atom-derived-3d7ac1b09fa1929f",
+    "kind": "concept_formula",
+    "last": "多项之间的关系可以用一个式子来表示，那么这个式子叫做这个数列的递推公式．知道了首项或前几项，以及递推公式，就能求出数列的每一项了.",
+    "length": 66,
+    "marker": null,
+    "source_range": [
+      312,
+      312
+    ],
+    "title": "数列的递推公式"
+  },
+  {
+    "alias_to": null,
+    "first": "例5 已知数列 $\\{a_{n}\\}$ 的首项为 $a_1 = 1$ ，递推公式为 $a_{n} = 1 + \\frac{1}{a_{n - 1}} (n\\geqslant 2)$ ，写出这",
+    "key": "atom-ac6bd6c434ca6a9a",
+    "kind": "question",
+    "last": "5} = 1 + \\frac {1}{a _ {4}} = 1 + \\frac {3}{5} = \\frac {8}{5}.\n$$",
+    "length": 555,
+    "marker": null,
+    "source_range": [
+      314,
+      341
+    ],
+    "title": "由递推公式求数列的项"
+  },
+  {
+    "alias_to": null,
+    "first": "在对数列的研究中，求数列某些项的和是主要问题之一．我们把数列 $\\{a_{n}\\}$ 从第1项起到第 $n$ 项止的各项之和，称为数列 $\\{a_{n}\\}$ 的前 $n$ 项和，记作 $S",
+    "key": "atom-18b998bb69fb926b",
+    "kind": "knowledge",
+    "last": "1 时， $a_{1}=2\\times1=2$ 依然成立.\n\n所以 $\\{a_{n}\\}$ 的通项公式是 $a_{n}=2n$ .",
+    "length": 832,
+    "marker": null,
+    "source_range": [
+      342,
+      373
+    ],
+    "title": "数列的前 n 项和及其与通项的关系"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-18b998bb69fb926b",
+    "first": "在对数列的研究中，求数列某些项的和是主要问题之一．我们把数列 $\\{a_{n}\\}$ 从第1项起到第 $n$ 项止的各项之和，称为数列 $\\{a_{n}\\}$ 的前 $n$ 项和，记作 $S",
+    "key": "atom-derived-a7ac8eae4b934e54",
+    "kind": "concept_formula",
+    "last": "}\\}$ 从第1项起到第 $n$ 项止的各项之和，称为数列 $\\{a_{n}\\}$ 的前 $n$ 项和，记作 $S_{n}$ ，即",
+    "length": 103,
+    "marker": null,
+    "source_range": [
+      342,
+      342
+    ],
+    "title": "数列的前 n 项和及其与通项的关系"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 根据下面的图形及相应的点数，写出点数构成的数列的一个通项公式，并在横线上和括号中分别填上第5项的图形和点数.\n\n(1)\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学电",
+    "key": "atom-97cd894e93d9f1d8",
+    "kind": "question",
+    "last": "3918a752cfea1f5115d92624b9af0d4664547b070bd0fa118cf3d.jpg)\n\n(第1题)",
+    "length": 446,
+    "marker": null,
+    "source_range": [
+      374,
+      389
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 根据下列条件，写出数列 $\\{a_{n}\\}$ 的前5项：\n\n(1) $a_{1} = 1, a_{n} = a_{n - 1} + 2^{n - 1} (n \\geqslant 2)",
+    "key": "atom-d243f4e8bac6239c",
+    "kind": "question",
+    "last": ";\n\n(2) $a_1 = 3, a_n = \\frac{2}{3} a_{n - 1} + 1 (n\\geqslant 2).$",
+    "length": 162,
+    "marker": null,
+    "source_range": [
+      390,
+      395
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 已知数列 $\\{a_{n}\\}$ 满足 $a_{1} = 2, a_{n} = 2 - \\frac{1}{a_{n-1}} (n \\geqslant 2)$ ，写出它的前5项，并猜想它",
+    "key": "atom-a805bc11b7966e72",
+    "kind": "question",
+    "last": "_{n} = 2 - \\frac{1}{a_{n-1}} (n \\geqslant 2)$ ，写出它的前5项，并猜想它的通项公式.",
+    "length": 101,
+    "marker": null,
+    "source_range": [
+      396,
+      397
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知数列 $\\{a_{n}\\}$ 的前 $n$ 项和公式为 $S_{n} = -2n^{2}$ ，求 $\\{a_{n}\\}$ 的通项公式.",
+    "key": "atom-3d18e9dacf9fc19f",
+    "kind": "question",
+    "last": " $\\{a_{n}\\}$ 的前 $n$ 项和公式为 $S_{n} = -2n^{2}$ ，求 $\\{a_{n}\\}$ 的通项公式.",
+    "length": 72,
+    "marker": null,
+    "source_range": [
+      398,
+      399
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_f3a11f501dd0eed24805b6a41061bf59c033f3b2b7",
+    "key": "atom-c9734ba23e54a3b6",
+    "kind": "question",
+    "last": "）欧拉函数 $\\varphi(n)$ （ $n \\in \\mathbf{N}^*$ ）的函数值按自变量从小到大的顺序排列成的数列.",
+    "length": 242,
+    "marker": null,
+    "source_range": [
+      401,
+      411
+    ],
+    "title": "习题4.1 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 根据下列条件，写出数列 $\\{a_{n}\\}$ 的前5项：\n\n\n欧拉函数 $\\varphi(n) (n \\in \\mathbf{N}^*)$ 的函数值等于所有不超过正整数 $n$ ，且",
+    "key": "atom-bb0bdf3b9258d4c3",
+    "kind": "question",
+    "last": "_1 = -\\frac{1}{4}, a_n = 1 - \\frac{1}{a_{n-1}} (n \\geqslant 2)$ .",
+    "length": 357,
+    "marker": null,
+    "source_range": [
+      412,
+      421
+    ],
+    "title": "习题4.1 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 观察下列数列的特点，用适当的数填空，并写出数列的一个通项公式：\n(1)（），-4，9，（），25，（），49，…；\n\n(2) $1, \\frac{1}{3^2}, (\\quad), \\",
+    "key": "atom-1af30fe058fd016e",
+    "kind": "question",
+    "last": "fe7df51151c8dce91637b0126f5be42f175594e145c9e1c4fbcae78ea7e8.jpg)",
+    "length": 436,
+    "marker": null,
+    "source_range": [
+      422,
+      432
+    ],
+    "title": "习题4.1 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知数列 $\\{a_{n}\\}$ 的第1项是1，第2项是2，以后各项由 $a_{n} = a_{n - 1} + a_{n - 2}$ （ $n > 2$ ）给出.\n\n(1) 写出这个",
+    "key": "atom-2a8d06e076c8e6ae",
+    "kind": "question",
+    "last": "{a_{n+1}}{a_{n}}$ 构造一个新的数列 $\\{b_{n}\\}$ ，试写出数列 $\\{b_{n}\\}$ 的前 5 项.",
+    "length": 210,
+    "marker": null,
+    "source_range": [
+      433,
+      440
+    ],
+    "title": "习题4.1 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 传说古希腊毕达哥拉斯学派的数学家用沙粒和小石子来研究数。他们根据沙粒或小石子所排列的形状把数分成许多类，如图中第一行的1，3，6，10称为三角形数，第二行的1，4，9，16称为正方形数",
+    "key": "atom-a1ed930525fcc939",
+    "kind": "question",
+    "last": "89636822dbeec048c3722ad441bd9e43ea0687f309429c8dedfd55e7ba34.jpg)",
+    "length": 275,
+    "marker": null,
+    "source_range": [
+      441,
+      444
+    ],
+    "title": "习题4.1 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 假设某银行的活期存款年利率为 $0.35\\%$ ，某人存入10万元后，既不加进存款也不取款，每年到期利息连同本金自动转存。如果不考虑利息税及利率的变化，用 $a_{n}$ 表示第 $n",
+    "key": "atom-188430c3f4dfc774",
+    "kind": "question",
+    "last": "1321a8616b2903bff78da229bf08f830ae2ee9a28469710cf342ba06d243.jpg)",
+    "length": 276,
+    "marker": null,
+    "source_range": [
+      445,
+      449
+    ],
+    "title": "习题4.1 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 已知函数 $f(x) = \\frac{2^x - 1}{2^x} (x \\in \\mathbf{R})$ ，设数列 $\\{a_n\\}$ 的通项公式为 $a_n = f(n) (n \\i",
+    "key": "atom-3d916e6af7a4bc1b",
+    "kind": "question",
+    "last": "$a_{n} \\geqslant \\frac{1}{2}$ .\n\n(2) $\\{a_{n}\\}$ 是递增数列还是递减数列？为什么？",
+    "length": 187,
+    "marker": null,
+    "source_range": [
+      450,
+      459
+    ],
+    "title": "习题4.1 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "1202 年，意大利数学家斐波那契（Leonardo Fibonacci，约 1170—约 1250）出版了他的《算盘书》（Liber Abaci）。他在书中收录了一些有意思的问题，其中有一",
+    "key": "atom-c0bd372d5bd443cd",
+    "kind": "problem",
+    "last": "它出生后的第 3 个月里，又能生 1 对小兔子，假定在不发生死亡的情况下，由 1 对初生的小兔子开始，50 个月后会有多少对兔子？",
+    "length": 209,
+    "marker": null,
+    "source_range": [
+      461,
+      464
+    ],
+    "title": "从兔子繁殖问题认识斐波那契数列"
+  },
+  {
+    "alias_to": null,
+    "first": "在第 1 个月时，只有 1 对小兔子，过了 1 个月，那对兔子成熟了，在第 3 个月时便生下 1 对小兔子，这时有 2 对兔子。再过 1 个月，成熟的兔子再生 1 对小兔子，而另 1 对小兔",
+    "key": "atom-8604b8c2c333cd61",
+    "kind": "knowledge",
+    "last": "契季刊》，专门发表关于这个数列的研究论文.\n\n有兴趣的同学可以通过浏览互联网或查阅相关书籍搜集资料，进一步了解和研究斐波那契数列.",
+    "length": 2080,
+    "marker": null,
+    "source_range": [
+      465,
+      499
+    ],
+    "title": "斐波那契数列及其应用"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-8604b8c2c333cd61",
+    "first": "这是一个由递推公式给出的数列，称为斐波那契数列.",
+    "key": "atom-derived-5bd943e8f2058b23",
+    "kind": "concept_formula",
+    "last": "这是一个由递推公式给出的数列，称为斐波那契数列.",
+    "length": 24,
+    "marker": null,
+    "source_range": [
+      482,
+      482
+    ],
+    "title": "斐波那契数列"
+  },
+  {
+    "alias_to": null,
+    "first": "我们知道，数列是一种特殊的函数。在函数的研究中，我们在理解了函数的一般概念，了解了函数变化规律的研究内容（如单调性、奇偶性等）后，通过研究基本初等函数，不仅加深了对函数的理解，而且掌握了幂函",
+    "key": "atom-dff2a148d7b7931e",
+    "kind": "guide",
+    "last": "$n$ 项和公式，并运用它们解决实际问题和数学问题，从中感受数学模型的现实意义与应用。下面，我们从一类取值规律比较简单的数列入手。",
+    "length": 235,
+    "marker": null,
+    "source_range": [
+      501,
+      503
+    ],
+    "title": "类比基本初等函数研究等差与等比数列"
+  },
+  {
+    "alias_to": null,
+    "first": "请看下面几个问题中的数列.\n\n1. 北京天坛圜丘坛的地面由石板铺成，最中间是圆形的天心石，围绕天心石的是9圈扇环形的石板，从内到外各圈的石板数依次为\n\n9, 18, 27, 36, 45, ",
+    "key": "atom-88f5d68f277c9ab1",
+    "kind": "problem",
+    "last": "发现规律。例如，在指数函数的学习中，我们通过运算发现了A，B两地旅游人数的变化规律。类似地，你能通过运算发现以上数列的取值规律吗？",
+    "length": 809,
+    "marker": null,
+    "source_range": [
+      505,
+      541
+    ],
+    "title": "由圜丘坛石板数与服装尺码认识等差数列"
+  },
+  {
+    "alias_to": null,
+    "first": "对于①，我们发现\n\n$$\n1 8 = 9 + 9, 2 7 = 1 8 + 9, \\dots , 8 1 = 7 2 + 9,\n$$\n\n\n换一种写法，就是\n\n$$\n1 8 - 9 = 9, ",
+    "key": "atom-e65f13ed8750c754",
+    "kind": "knowledge",
+    "last": "这个常数叫做等差数列的公差（common difference），公差通常用字母 $d$ 表示．例如，数列①的公差 $d = 9$",
+    "length": 467,
+    "marker": null,
+    "source_range": [
+      542,
+      568
+    ],
+    "title": "等差数列与公差"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，如果一个数列从第2项起，每一项与它的前一项的差都等于同一个常数，那么这个数列就叫做等差数列（arithmetic progression），这个常数叫做等差数列的公差（common ",
+    "key": "atom-derived-5fd4389105439fd9",
+    "kind": "concept_formula",
+    "last": "tic progression），这个常数叫做等差数列的公差（common difference），公差通常用字母 $d$ 表示．",
+    "length": 122,
+    "marker": null,
+    "source_range": [
+      567,
+      567
+    ],
+    "title": "等差数列与公差"
+  },
+  {
+    "alias_to": null,
+    "first": "由三个数 $a, A, b$ 组成的等差数列可以看成是最简单的等差数列。这时， $A$ 叫做 $a$ 与 $b$ 的等差中项（arithmetic mean）。根据等差数列的定义可以知道， ",
+    "key": "atom-a3da38958ef52618",
+    "kind": "knowledge",
+    "last": "种产品的尺寸划分级别时，当其中的最大尺寸与最小尺寸相差不大时，常按等差数列进行分级（如前面例子中的上衣尺码）。你能举出一些例子吗？",
+    "length": 200,
+    "marker": null,
+    "source_range": [
+      569,
+      572
+    ],
+    "title": "等差中项"
+  },
+  {
+    "alias_to": null,
+    "first": "由三个数 $a, A, b$ 组成的等差数列可以看成是最简单的等差数列。这时， $A$ 叫做 $a$ 与 $b$ 的等差中项（arithmetic mean）。根据等差数列的定义可以知道， ",
+    "key": "atom-derived-6c032dd903302e30",
+    "kind": "concept_formula",
+    "last": "叫做 $a$ 与 $b$ 的等差中项（arithmetic mean）。根据等差数列的定义可以知道， $2A = a + b$ 。",
+    "length": 109,
+    "marker": null,
+    "source_range": [
+      569,
+      569
+    ],
+    "title": "等差中项"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n你能根据等差数列的定义推导它的通项公式吗？",
+    "key": "atom-4ebbd2d21eada3ce",
+    "kind": "problem",
+    "last": "探究\n\n你能根据等差数列的定义推导它的通项公式吗？",
+    "length": 25,
+    "marker": null,
+    "source_range": [
+      573,
+      575
+    ],
+    "title": "从等差数列定义推导通项公式"
+  },
+  {
+    "alias_to": null,
+    "first": "设一个等差数列 $\\{a_{n}\\}$ 的首项为 $a_1$ ，公差为 $d$ ．根据等差数列的定义，可得\n\n$$\na _ {n + 1} - a _ {n} = d,\n$$\n\n\n$a_{n",
+    "key": "atom-191a023e6c2e4ef0",
+    "kind": "knowledge",
+    "last": " $d$ 的等差数列 $\\{a_n\\}$ 的通项公式为\n\n$$\na _ {n} = a _ {1} + (n - 1) d.\n$$",
+    "length": 599,
+    "marker": null,
+    "source_range": [
+      576,
+      616
+    ],
+    "title": "等差数列的通项公式"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-191a023e6c2e4ef0",
+    "first": "设一个等差数列 $\\{a_{n}\\}$ 的首项为 $a_1$ ，公差为 $d$ ．根据等差数列的定义，可得\n$$\na _ {n + 1} - a _ {n} = d,\n$$",
+    "key": "atom-derived-7dea265712569e3e",
+    "kind": "concept_formula",
+    "last": "首项为 $a_1$ ，公差为 $d$ ．根据等差数列的定义，可得\n$$\na _ {n + 1} - a _ {n} = d,\n$$",
+    "length": 86,
+    "marker": null,
+    "source_range": [
+      577,
+      581
+    ],
+    "title": "等差数列的通项公式"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n观察等差数列的通项公式，你认为它与我们熟悉的哪一类函数有关？",
+    "key": "atom-774ed2eafbb29e54",
+    "kind": "problem",
+    "last": "思考\n\n观察等差数列的通项公式，你认为它与我们熟悉的哪一类函数有关？",
+    "length": 34,
+    "marker": null,
+    "source_range": [
+      617,
+      619
+    ],
+    "title": "由通项公式联系等差数列与一次函数"
+  },
+  {
+    "alias_to": null,
+    "first": "由于 $a_{n}=a_{1}+(n-1)d=dn+(a_{1}-d)$ ，所以当 $d\\neq0$ 时，等差数列 $\\{a_{n}\\}$ 的第 n 项 $a_{n}$ 是一次函数 $f(x",
+    "key": "atom-b0d686185a56e628",
+    "kind": "knowledge",
+    "last": "2k+b$ ，…， $f(n)=nk+b$ ，…构成一个等差数列 $\\{nk+b\\}$ ，其首项为 $(k+b)$ ，公差为 k.",
+    "length": 693,
+    "marker": null,
+    "source_range": [
+      620,
+      629
+    ],
+    "title": "等差数列与一次函数"
+  },
+  {
+    "alias_to": null,
+    "first": "下面，我们利用通项公式解决等差数列的一些问题.\n\n例 1 （1）已知等差数列 $\\{a_{n}\\}$ 的通项公式为 $a_{n}=5-2n$ ，求 $\\{a_{n}\\}$ 的公差和首项；\n\n",
+    "key": "atom-cdf5b1ee20b02c7e",
+    "kind": "question",
+    "last": "\n$$\na _ {2 0} = 1 1 - 3 \\times 2 0 = - 4 9.\n$$\n\n所以，这个数列的第20项是一49.",
+    "length": 742,
+    "marker": null,
+    "source_range": [
+      630,
+      677
+    ],
+    "title": "等差数列通项公式的基本计算"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 —401 是不是等差数列 -5，-9，-13，… 的项？如果是，是第几项？\n\n分析：先求出数列的通项公式，它是一个关于 $n$ 的方程，再看一401是否能使这个方程有正整数解.\n\n解",
+    "key": "atom-4ec2e9861e20a051",
+    "kind": "question",
+    "last": "\n$$\n\n解这个关于 $n$ 的方程，得\n\n$$\nn = 1 0 0.\n$$\n\n所以，-401 是这个数列的项，是第 100 项.",
+    "length": 283,
+    "marker": null,
+    "source_range": [
+      678,
+      701
+    ],
+    "title": "判断数是否为等差数列的项"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 判断下列数列是不是等差数列．如果是，写出它的公差.\n\n(1) 95, 82, 69, 56, 43, 30;\n\n(2) 1, 1.1, 1.11, 1.111, 1.1111, 1.1",
+    "key": "atom-84542e5f300d4341",
+    "kind": "question",
+    "last": "rac{5}{6}, \\frac{3}{4}, \\frac{2}{3}, \\frac{7}{12}, \\frac{1}{2}$ .",
+    "length": 218,
+    "marker": null,
+    "source_range": [
+      702,
+      713
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求下列各组数的等差中项：\n\n(1) 647 和 895; (2) $-12\\frac{1}{3}$ 和 $24\\frac{3}{5}$ .",
+    "key": "atom-2c395290707e50b0",
+    "kind": "question",
+    "last": "组数的等差中项：\n\n(1) 647 和 895; (2) $-12\\frac{1}{3}$ 和 $24\\frac{3}{5}$ .",
+    "length": 72,
+    "marker": null,
+    "source_range": [
+      714,
+      717
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 已知 $\\{a_{n}\\}$ 是一个等差数列，请在下表中的空格处填入适当的数.\n\n<table><tr><td> $a_{1}$ </td><td> $a_{3}$ </td><td>",
+    "key": "atom-6fe8ab559752411a",
+    "kind": "question",
+    "last": "r><td></td><td>2</td><td></td><td></td><td>-6.5</td></tr></table>",
+    "length": 266,
+    "marker": null,
+    "source_range": [
+      718,
+      721
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知在等差数列 $\\{a_{n}\\}$ 中， $a_{4} + a_{8} = 20$ ， $a_{7} = 12$ 。求 $a_{4}$ .",
+    "key": "atom-7e255fb528f7ec4b",
+    "kind": "question",
+    "last": "列 $\\{a_{n}\\}$ 中， $a_{4} + a_{8} = 20$ ， $a_{7} = 12$ 。求 $a_{4}$ .",
+    "length": 74,
+    "marker": null,
+    "source_range": [
+      722,
+      723
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 在 7 和 21 中插入 3 个数，使这 5 个数成等差数列.",
+    "key": "atom-e6c288043a760dc8",
+    "kind": "question",
+    "last": "5. 在 7 和 21 中插入 3 个数，使这 5 个数成等差数列.",
+    "length": 34,
+    "marker": null,
+    "source_range": [
+      724,
+      725
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "例 3 某公司购置了一台价值为 220 万元的设备，随着设备在使用过程中老化，其价值会逐年减少。经验表明，每经过一年其价值就会减少 d 万元(d 为正常数)。已知这台设备的安全使用年限为 1",
+    "key": "atom-81b8d3069174af6e",
+    "kind": "question",
+    "last": "<   d \\leqslant 2 0. 9.\n$$\n\n所以，d 的取值范围为 $19 < d \\leqslant 20.9$ .",
+    "length": 858,
+    "marker": null,
+    "source_range": [
+      726,
+      761
+    ],
+    "title": "设备折旧的等差数列模型"
+  },
+  {
+    "alias_to": null,
+    "first": "例4 已知等差数列 $\\{a_{n}\\}$ 的首项 $a_1 = 2$ ，公差 $d = 8$ ，在 $\\{a_{n}\\}$ 中每相邻两项之间都插入3个数，使它们和原数列的数一起构成一个新的",
+    "key": "atom-8bc67b4440dc170e",
+    "kind": "question",
+    "last": "）小题，你还有其他解决方法吗？\n\n$$\nn = 8.\n$$\n\n所以， $b_{29}$ 是数列 $\\{a_{n}\\}$ 的第8项.",
+    "length": 960,
+    "marker": null,
+    "source_range": [
+      762,
+      806
+    ],
+    "title": "等差数列插项问题"
+  },
+  {
+    "alias_to": null,
+    "first": "例5 已知数列 $\\{a_{n}\\}$ 是等差数列， $p, q, s, t \\in \\mathbf{N}^{*}$ ，且 $p + q = s + t$ 。求证 $a_{p} + a_{q",
+    "key": "atom-f15d9dd1d72258b8",
+    "kind": "question",
+    "last": "$p + q = s + t$ ，所以\n\n$$\na _ {p} + a _ {q} = a _ {s} + a _ {t}.\n$$",
+    "length": 584,
+    "marker": null,
+    "source_range": [
+      807,
+      828
+    ],
+    "title": "等差数列下标和相等的性质"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n例 5 是等差数列的一条性质，图 4.2-2 是它的一种情形．你能从几何角度解释等差数列的这一性质吗？\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/",
+    "key": "atom-ca233a6695cee998",
+    "kind": "problem",
+    "last": "bacf81053230306c1d3a91d059e061ed1e77d55909ebc34b1e2.jpg)  \n图4.2-2",
+    "length": 188,
+    "marker": null,
+    "source_range": [
+      829,
+      835
+    ],
+    "title": "等差数列性质的几何解释"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 某体育场一角看台的座位是这样排列的：第1排有15个座位，从第2排起每一排都比前一排多2个座位．你能用 $a_{n}$ 表示第 $n$ 排的座位数吗？第10排有多少个座位？",
+    "key": "atom-3064ccc75f83348c",
+    "kind": "question",
+    "last": "排有15个座位，从第2排起每一排都比前一排多2个座位．你能用 $a_{n}$ 表示第 $n$ 排的座位数吗？第10排有多少个座位？",
+    "length": 88,
+    "marker": null,
+    "source_range": [
+      836,
+      839
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 画出数列 $a_{n} = \\left\\{ \\begin{array}{ll} 18, & n = 1, \\\\ a_{n-1} - 3, & 1 < n \\leqslant 6 \\en",
+    "key": "atom-f04d5fb5fe979f29",
+    "kind": "question",
+    "last": "3, & 1 < n \\leqslant 6 \\end{array} \\right.$ 的图象，并求通过图象上所有点的直线的斜率.",
+    "length": 134,
+    "marker": null,
+    "source_range": [
+      840,
+      841
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 在等差数列 $\\{a_{n}\\}$ 中， $a_{n} = m$ ， $a_{m} = n$ ，且 $n \\neq m$ ，求 $a_{m + n}$ .",
+    "key": "atom-7f97a5ae9738ac63",
+    "kind": "question",
+    "last": "n}\\}$ 中， $a_{n} = m$ ， $a_{m} = n$ ，且 $n \\neq m$ ，求 $a_{m + n}$ .",
+    "length": 80,
+    "marker": null,
+    "source_range": [
+      842,
+      843
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知数列 $\\{a_{n}\\}$ ， $\\{b_{n}\\}$ 都是等差数列，公差分别为 $d_{1}, d_{2}$ ，数列 $\\{c_{n}\\}$ 满足 $c_{n} = a_{n}",
+    "key": "atom-7e260e7451715146",
+    "kind": "question",
+    "last": "$ ， $\\{b_{n}\\}$ 的公差都等于 2， $a_{1}=b_{1}=1$ ，求数列 $\\{c_{n}\\}$ 的通项公式.",
+    "length": 238,
+    "marker": null,
+    "source_range": [
+      844,
+      849
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 已知一个无穷等差数列 $\\{a_{n}\\}$ 的首项为 $a_{1}$ ，公差为 $d$ .\n\n（1）将数列中的前 $m$ 项去掉，其余各项组成一个新的数列，这个新数列是等差数列吗？如",
+    "key": "atom-d884fae8ecbec2ab",
+    "kind": "question",
+    "last": "差分别是多少？\n\n（3）依次取出数列中所有序号为7的倍数的项，组成一个新的数列，它是等差数列吗？你能根据得到的结论作出一个猜想吗？",
+    "length": 226,
+    "marker": null,
+    "source_range": [
+      850,
+      857
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "前面我们学习了等差数列的概念和通项公式，下面我们将利用这些知识解决等差数列的求和问题.\n\n据说，二百多年前，高斯的算术老师提出了下面的问题：\n\n$$\n1 + 2 + 3 + \\dots + ",
+    "key": "atom-f8404ad0e22ef1d3",
+    "kind": "problem",
+    "last": "00 项的和的问题.\n\n思考\n\n你能说说高斯在求和过程中利用了数列①的什么性质吗？你能从中得到求数列①的前 $n$ 项和的方法吗？",
+    "length": 557,
+    "marker": null,
+    "source_range": [
+      859,
+      888
+    ],
+    "title": "从高斯求和发现等差数列的对称性"
+  },
+  {
+    "alias_to": null,
+    "first": "对于数列①，设 $a_{n} = n$ ，那么高斯的计算方法可以表示为\n\n$$\n(a _ {1} + a _ {1 0 0}) + (a _ {2} + a _ {9 9}) + \\dots",
+    "key": "atom-7db03694bb5c3e9b",
+    "kind": "knowledge",
+    "last": "都有\n\n$$\nS _ {n} = 1 + 2 + 3 + \\dots + n = \\frac {n (1 + n)}{2}.\n$$",
+    "length": 1332,
+    "marker": null,
+    "source_range": [
+      889,
+      935
+    ],
+    "title": "高斯求和与等差数列的对称性"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n我们发现，在求前 $n$ 个正整数的和时，要对 $n$ 分奇数、偶数进行讨论，比较麻烦．能否设法避免分类讨论？",
+    "key": "atom-ff8e4a999e93ad95",
+    "kind": "problem",
+    "last": "思考\n\n我们发现，在求前 $n$ 个正整数的和时，要对 $n$ 分奇数、偶数进行讨论，比较麻烦．能否设法避免分类讨论？",
+    "length": 59,
+    "marker": null,
+    "source_range": [
+      936,
+      939
+    ],
+    "title": "由前n个正整数求和探索倒序相加法"
+  },
+  {
+    "alias_to": null,
+    "first": "如果对公式 $S_{n}=1+2+3+\\cdots+n=\\frac{n(n+1)}{2}$ 作变形，可得\n\n$$\n2 S _ {n} = 2 (1 + 2 + 3 + \\dots + n) ",
+    "key": "atom-5331dbb393ea4142",
+    "kind": "knowledge",
+    "last": "特性来推导它的前 $n$ 项和的．你还能发现这一特性的一些应用吗？\n\n思考\n\n不从公式（1）出发，你能用其他方法得到公式（2）吗？",
+    "length": 1874,
+    "marker": null,
+    "source_range": [
+      940,
+      1017
+    ],
+    "title": "倒序相加法与等差数列前 n 项和公式"
+  },
+  {
+    "alias_to": null,
+    "first": "例 6 已知数列 $\\{a_{n}\\}$ 是等差数列.\n\n(1) 若 $a_{1}=7,\\ a_{50}=101$ ，求 $S_{50}$ ;\n\n(2) 若 $a_1 = 2, a_2 = ",
+    "key": "atom-d5a54d3548b96673",
+    "kind": "question",
+    "last": "- 6 0 = 0.\n$$\n\n解得\n\n$n = 12$ ，或 $n = -5$ （舍去）.\n\n所以\n\n$$\nn = 1 2.\n$$",
+    "length": 1102,
+    "marker": null,
+    "source_range": [
+      1018,
+      1061
+    ],
+    "title": "等差数列前 n 项和公式的基本应用"
+  },
+  {
+    "alias_to": null,
+    "first": "例7 已知一个等差数列 $\\{a_{n}\\}$ 前10项的和是310，前20项的和是1220。由这些条件能确定这个等差数列的首项和公差吗？\n\n分析：把已知条件代入等差数列前 $n$ 项和的公",
+    "key": "atom-d9149baee6ba4879",
+    "kind": "question",
+    "last": "$$\n\n所以，由所给的条件可以确定等差数列的首项和公差.\n\n一般地，对于等差数列，只要给定两个相互独立的条件，这个数列就完全确定.",
+    "length": 548,
+    "marker": null,
+    "source_range": [
+      1062,
+      1093
+    ],
+    "title": "由前 n 项和确定首项与公差"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n已知数列 $\\{a_{n}\\}$ 的前 $n$ 项和为 $S_{n} = pn^{2} + qn + r$ ，其中 $p,q,r$ 为常数，且 $p\\neq 0$ 任取若干组 $p,",
+    "key": "atom-7dc4c0929f7b2b11",
+    "kind": "question",
+    "last": " A1, A2, A3 分别表示 p, q, r 的值, B 列、C 列中分别是相应的 $S_{n}$ 和 $a_{n}$ 的值.",
+    "length": 672,
+    "marker": null,
+    "source_range": [
+      1094,
+      1105
+    ],
+    "title": "探究二次式前 n 项和对应的数列"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 根据下列各题中的条件，求相应等差数列 $\\{a_{n}\\}$ 的前 $n$ 项和 $S_{n}$ .\n\n(1) $a_1 = 5, a_n = 95, n = 10;$ (2) $a_",
+    "key": "atom-71d2607a5522e8c5",
+    "kind": "question",
+    "last": "_1 = -4, a_8 = -18, n = 10;$ (4) $a_1 = 14.5, d = 0.7, a_n = 32.$",
+    "length": 193,
+    "marker": null,
+    "source_range": [
+      1106,
+      1113
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 等差数列-1，-3，-5，…的前多少项的和是-100?\n\n22 第四章 数列\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001",
+    "key": "atom-33462b0e30deb04d",
+    "kind": "question",
+    "last": "8275176fee43dd1d8a0de90539cdd311223e4d1a01a9172a4e7e4c55a578.jpg)",
+    "length": 165,
+    "marker": null,
+    "source_range": [
+      1114,
+      1119
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 在等差数列 $\\{a_{n}\\}$ 中， $S_{n}$ 为其前 $n$ 项的和，若 $S_{4} = 6$ ， $S_{8} = 20$ ，求 $S_{16}$ .",
+    "key": "atom-f94cdba274f28388",
+    "kind": "question",
+    "last": "中， $S_{n}$ 为其前 $n$ 项的和，若 $S_{4} = 6$ ， $S_{8} = 20$ ，求 $S_{16}$ .",
+    "length": 86,
+    "marker": null,
+    "source_range": [
+      1120,
+      1121
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 在等差数列 $\\{a_{n}\\}$ 中，若 $S_{15} = 5(a_{2} + a_{6} + a_{k})$ ，求 $k$ .",
+    "key": "atom-d617ecae9a91560e",
+    "kind": "question",
+    "last": "等差数列 $\\{a_{n}\\}$ 中，若 $S_{15} = 5(a_{2} + a_{6} + a_{k})$ ，求 $k$ .",
+    "length": 69,
+    "marker": null,
+    "source_range": [
+      1122,
+      1123
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 已知一个等差数列的项数为奇数，其中所有奇数项的和为 290，所有偶数项的和为 261．求此数列中间一项的值以及项数.",
+    "key": "atom-84e38138b0e573ce",
+    "kind": "question",
+    "last": "5. 已知一个等差数列的项数为奇数，其中所有奇数项的和为 290，所有偶数项的和为 261．求此数列中间一项的值以及项数.",
+    "length": 61,
+    "marker": null,
+    "source_range": [
+      1124,
+      1125
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "例8 某校新建一个报告厅，要求容纳800个座位，报告厅共有20排座位，从第2排起每排都比前一排多2个座位。问第1排应安排多少个座位。\n\n分析：将第1排到第20排的座位数依次排成一列，构成数列",
+    "key": "atom-ecc5f0d265fa3675",
+    "kind": "question",
+    "last": " 1)}{2}\\times 2 = 800$ ，可得\n\n$$\na _ {1} = 2 1.\n$$\n\n因此，第1排应安排21个座位.",
+    "length": 432,
+    "marker": null,
+    "source_range": [
+      1126,
+      1139
+    ],
+    "title": "报告厅座位的等差数列模型"
+  },
+  {
+    "alias_to": null,
+    "first": "例 9 已知等差数列 $\\{a_{n}\\}$ 的前 n 项和为 $S_{n}$ ，若 $a_{1}=10$ ，公差 d=-2，则 $S_{n}$ 是否存在最大值？若存在，求 $S_{n}$ ",
+    "key": "atom-366f1a37c48c968f",
+    "kind": "question",
+    "last": "是为什么？\n\n所以，当 $n$ 取与 $\\frac{11}{2}$ 最接近的整数即5或6时， $S_{n}$ 最大，最大值为30.",
+    "length": 1319,
+    "marker": null,
+    "source_range": [
+      1140,
+      1175
+    ],
+    "title": "等差数列前 n 项和的最值"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n在例9中，当 $d = -3.5$ 时， $S_{n}$ 有最大值吗？结合例9考虑更一般的等差数列前 $n$ 项和的最大值问题.",
+    "key": "atom-6db0d174767547de",
+    "kind": "problem",
+    "last": "\n在例9中，当 $d = -3.5$ 时， $S_{n}$ 有最大值吗？结合例9考虑更一般的等差数列前 $n$ 项和的最大值问题.",
+    "length": 68,
+    "marker": null,
+    "source_range": [
+      1176,
+      1179
+    ],
+    "title": "等差数列前 n 项和最值的推广"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 某市一家商场的新年最高促销奖设立了两种领奖方式：第一种，获奖者可以选择价值 2000 元的奖品；第二种，从 12 月 20 日到第二年的 1 月 1 日，每天到该商场领取奖品，第 1 ",
+    "key": "atom-de3a42cd3124f9a2",
+    "kind": "question",
+    "last": "1 天领取的奖品价值为 100 元，第 2 天为 110 元，以后逐天增加 10 元。你认为哪种领奖方式获奖者领取的奖品价值更高？",
+    "length": 158,
+    "marker": null,
+    "source_range": [
+      1180,
+      1183
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 已知数列 $\\{a_{n}\\}$ 的前 $n$ 项和 $S_{n} = \\frac{1}{4} n^{2} + \\frac{2}{3} n + 3$ . 求这个数列的通项公式.",
+    "key": "atom-6d8e8dc468dd181c",
+    "kind": "question",
+    "last": " 项和 $S_{n} = \\frac{1}{4} n^{2} + \\frac{2}{3} n + 3$ . 求这个数列的通项公式.",
+    "length": 91,
+    "marker": null,
+    "source_range": [
+      1184,
+      1185
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 已知等差数列 -4.2, -3.7, -3.2, …的前 n 项和为 $S_{n}$ , $S_{n}$ 是否存在最大（小）值？如果存在，求出取得最值时 n 的值.",
+    "key": "atom-c78edae6df62b180",
+    "kind": "question",
+    "last": ", -3.2, …的前 n 项和为 $S_{n}$ , $S_{n}$ 是否存在最大（小）值？如果存在，求出取得最值时 n 的值.",
+    "length": 85,
+    "marker": null,
+    "source_range": [
+      1186,
+      1187
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 求集合 $M = \\{m \\mid m = 2n - 1, n \\in \\mathbf{N}^*$ ，且 $m < 60\\}$ 中元素的个数，并求这些元素的和.",
+    "key": "atom-747632369d15fd62",
+    "kind": "question",
+    "last": "id m = 2n - 1, n \\in \\mathbf{N}^*$ ，且 $m < 60\\}$ 中元素的个数，并求这些元素的和.",
+    "length": 83,
+    "marker": null,
+    "source_range": [
+      1188,
+      1189
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "\\*5. 已知数列 $\\{a_{n}\\}$ 的通项公式为 $a_{n} = \\frac{n - 2}{2n - 15}$ ，前 $n$ 项和为 $S_{n}$ . 求 $S_{n}$ 取得最",
+    "key": "atom-c05bfba9c91b97b5",
+    "kind": "question",
+    "last": "ac{n - 2}{2n - 15}$ ，前 $n$ 项和为 $S_{n}$ . 求 $S_{n}$ 取得最小值时 $n$ 的值.",
+    "length": 106,
+    "marker": null,
+    "source_range": [
+      1190,
+      1191
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_32a9c29222c459ffa028befe55cb87860a0cb9b8c8",
+    "key": "atom-15370b8b0e34c428",
+    "kind": "question",
+    "last": " $a_n$ ; (4) $d = 2$ , $n = 15$ , $a_n = -10$ , 求 $a_1$ 及 $S_n$ .",
+    "length": 408,
+    "marker": null,
+    "source_range": [
+      1193,
+      1203
+    ],
+    "title": "习题4.2 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 已知 $\\{a_{n}\\}$ 为等差数列， $a_{1} + a_{3} + a_{5} = 105$ ， $a_{2} + a_{4} + a_{6} = 99$ 。求 $a_{20",
+    "key": "atom-cc1ba56178692ee6",
+    "kind": "question",
+    "last": "a_{3} + a_{5} = 105$ ， $a_{2} + a_{4} + a_{6} = 99$ 。求 $a_{20}$ .",
+    "length": 99,
+    "marker": null,
+    "source_range": [
+      1204,
+      1205
+    ],
+    "title": "习题4.2 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3.（1）求从小到大排列的前 $n$ 个正偶数的和.\n\n(2) 求从小到大排列的前 n 个正奇数的和.\n\n（3）在三位正整数的集合中有多少个数是5的倍数？求这些数的和.\n\n（4）在小于100",
+    "key": "atom-b25d576e9b2877ae",
+    "kind": "question",
+    "last": "在三位正整数的集合中有多少个数是5的倍数？求这些数的和.\n\n（4）在小于100的正整数中，有多少个数被7除余2？这些数的和是多少？",
+    "length": 121,
+    "marker": null,
+    "source_range": [
+      1206,
+      1213
+    ],
+    "title": "习题4.2 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4.1682年，英国天文学家哈雷发现一颗大彗星的运行曲线和1531年、1607年的彗星惊人地相似。他大胆断定，这是同一天体的三次出现，并预言它将于76年后再度回归。这就是著名的哈雷彗星，它的",
+    "key": "atom-ecff55b9eb656f9d",
+    "kind": "question",
+    "last": "20450fe6a6cc0e594b61c0f84e1a3414fe2cacd0b384b073fecbfbc52987.jpg)",
+    "length": 388,
+    "marker": null,
+    "source_range": [
+      1214,
+      1219
+    ],
+    "title": "习题4.2 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 已知一个多边形的周长等于 $158 \\mathrm{~cm}$ , 所有各边的长成等差数列, 最大的边长为 $44 \\mathrm{~cm}$ , 公差为 $3 \\mathrm{~cm",
+    "key": "atom-24486df2c9191240",
+    "kind": "question",
+    "last": "差数列, 最大的边长为 $44 \\mathrm{~cm}$ , 公差为 $3 \\mathrm{~cm}$ . 求这个多边形的边数.",
+    "length": 110,
+    "marker": null,
+    "source_range": [
+      1220,
+      1223
+    ],
+    "title": "习题4.2 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 数列 $\\{a_{n}\\}$ ， $\\{b_{n}\\}$ 都是等差数列，且 $a_{1} = 5$ ， $b_{1} = 15$ ， $a_{100} + b_{100} = 100$",
+    "key": "atom-529825a9e1630b00",
+    "kind": "question",
+    "last": " ， $a_{100} + b_{100} = 100$ 。求数列 $\\{a_{n} + b_{n}\\}$ 的前 100 项的和。",
+    "length": 132,
+    "marker": null,
+    "source_range": [
+      1224,
+      1225
+    ],
+    "title": "习题4.2 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 已知 $S_{n}$ 是等差数列 $\\{a_{n}\\}$ 的前 $n$ 项和.\n\n（1）证明 $\\left\\{\\frac{S_n}{n}\\right\\}$ 是等差数列；\n\n（2）设 $",
+    "key": "atom-6383c0d2b8f411ea",
+    "kind": "question",
+    "last": "S_n}{n}\\right\\}$ 的前 $n$ 项和，若 $S_4 = 12$ ， $S_{8} = 40$ ，求 $T_{n}$",
+    "length": 185,
+    "marker": null,
+    "source_range": [
+      1226,
+      1231
+    ],
+    "title": "习题4.2 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 已知两个等差数列 2, 6, 10, …, 190 及 2, 8, 14, …, 200，将这两个等差数列的公共项按从小到大的顺序组成一个新数列．求这个新数列的各项之和.",
+    "key": "atom-69642a6d43095651",
+    "kind": "question",
+    "last": ", 190 及 2, 8, 14, …, 200，将这两个等差数列的公共项按从小到大的顺序组成一个新数列．求这个新数列的各项之和.",
+    "length": 88,
+    "marker": null,
+    "source_range": [
+      1232,
+      1233
+    ],
+    "title": "习题4.2 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 一支车队有 15 辆车，某天下午依次出发执行运输任务。第一辆车于 14 时出发，以后每间隔 10 min 发出一辆车。假设所有的司机都连续开车，并都在 18 时停下来休息。\n\n（1）截",
+    "key": "atom-9553b2c4834fde82",
+    "kind": "question",
+    "last": "a21c736c9eae204517970bd8b919a81a7386ddb5150e6b3a6e1bd2035dd6.jpg)",
+    "length": 304,
+    "marker": null,
+    "source_range": [
+      1234,
+      1241
+    ],
+    "title": "习题4.2 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 已知等差数列 $\\{a_{n}\\}$ 的公差为 $d$ ，求证 $\\frac{a_{m} - a_{n}}{m - n} = d$ 。你能从直线的斜率角度来解释这个结果吗？",
+    "key": "atom-f832e619f94d9340",
+    "kind": "question",
+    "last": "差为 $d$ ，求证 $\\frac{a_{m} - a_{n}}{m - n} = d$ 。你能从直线的斜率角度来解释这个结果吗？",
+    "length": 90,
+    "marker": null,
+    "source_range": [
+      1242,
+      1245
+    ],
+    "title": "习题4.2 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 虎甲虫以爬行速度快闻名，下表记录了一只虎甲虫连续爬行 $n \\, s \\quad (n=1, 2, \\cdots, 10)$ 时爬行的距离.\n\n<table><tr><td>时间/s",
+    "key": "atom-9e897ac52c6692b4",
+    "kind": "question",
+    "last": "m{~m}$ )? 它连续爬行 $10 \\mathrm{~m}$ 需要多长时间 (精确到 $0.1 \\mathrm{~s}$ )?",
+    "length": 548,
+    "marker": null,
+    "source_range": [
+      1246,
+      1253
+    ],
+    "title": "习题4.2 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "12. 如图的形状出现在南宋数学家杨辉所著的《详解九章算法·商功》中，后人称为“三角垛”。“三角垛”的最上层有1个球，第二层有3个球，第三层有6个球……设各层球数构成一个数列 $\\{a_{n",
+    "key": "atom-285274fddf138d57",
+    "kind": "question",
+    "last": "ba06c730f91b4e3d41b821ceef3307946d4d4bb2102c5965a.jpg)  \n(第 12 题)",
+    "length": 313,
+    "marker": null,
+    "source_range": [
+      1254,
+      1262
+    ],
+    "title": "习题4.2 第12题"
+  },
+  {
+    "alias_to": null,
+    "first": "我们知道，等差数列的特征是“从第2项起，每一项与它的前一项的差都等于同一个常数”，类比等差数列的研究思路和方法，从运算的角度出发，你觉得还有怎样的数列是值得研究的？",
+    "key": "atom-b77ed9b625ba97fb",
+    "kind": "problem",
+    "last": "项起，每一项与它的前一项的差都等于同一个常数”，类比等差数列的研究思路和方法，从运算的角度出发，你觉得还有怎样的数列是值得研究的？",
+    "length": 82,
+    "marker": null,
+    "source_range": [
+      1264,
+      1266
+    ],
+    "title": "由等差数列的恒差类比等比数列的恒比"
+  },
+  {
+    "alias_to": null,
+    "first": "请看下面几个问题中的数列.\n\n1. 两河流域发掘的古巴比伦时期的泥版上记录了下面的数列①：\n\n$$\n9, 9 ^ {2}, 9 ^ {3}, \\dots , 9 ^ {1 0};\\tag{①",
+    "key": "atom-6a7c237773a7a0a7",
+    "kind": "problem",
+    "last": "个数列也有这样的取值规律，请你写出相应的规律.\n\n思考\n\n类比等差数列的概念，从上述几个数列的规律中，你能抽象出等比数列的概念吗？",
+    "length": 1167,
+    "marker": null,
+    "source_range": [
+      1268,
+      1334
+    ],
+    "title": "从古巴比伦泥版数列认识等比数列"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，如果一个数列从第2项起，每一项与它的前一项的比都等于同一个常数，那么这个数列叫做等比数列（geometric progression），这个常数叫做等比数列的公比（common ra",
+    "key": "atom-139a0662970ff50f",
+    "kind": "knowledge",
+    "last": "然 $q \\neq 0$ ）。例如，数列①～⑥的公比依次是9，100，5， $\\frac{1}{2}$ ，2， $1 + r$ 。",
+    "length": 181,
+    "marker": null,
+    "source_range": [
+      1335,
+      1336
+    ],
+    "title": "等比数列与公比"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，如果一个数列从第2项起，每一项与它的前一项的比都等于同一个常数，那么这个数列叫做等比数列（geometric progression），这个常数叫做等比数列的公比（common ra",
+    "key": "atom-derived-d688976f925ddd61",
+    "kind": "concept_formula",
+    "last": "sion），这个常数叫做等比数列的公比（common ratio），公比通常用字母 $q$ 表示（显然 $q \\neq 0$ ）。",
+    "length": 131,
+    "marker": null,
+    "source_range": [
+      1335,
+      1335
+    ],
+    "title": "等比数列与公比"
+  },
+  {
+    "alias_to": null,
+    "first": "与等差中项类似，如果在 $a$ 与 $b$ 中间插入一个数 $G$ ，使 $a, G, b$ 成等比数列，那么 $G$ 叫做 $a$ 与 $b$ 的等比中项（geometric mean）。",
+    "key": "atom-1da4511c7c027d53",
+    "kind": "knowledge",
+    "last": " 成等比数列，那么 $G$ 叫做 $a$ 与 $b$ 的等比中项（geometric mean）。此时， $G^2 = ab$ 。",
+    "length": 111,
+    "marker": null,
+    "source_range": [
+      1337,
+      1338
+    ],
+    "title": "等比中项"
+  },
+  {
+    "alias_to": null,
+    "first": "与等差中项类似，如果在 $a$ 与 $b$ 中间插入一个数 $G$ ，使 $a, G, b$ 成等比数列，那么 $G$ 叫做 $a$ 与 $b$ 的等比中项（geometric mean）。",
+    "key": "atom-derived-3c341afdff161c9e",
+    "kind": "concept_formula",
+    "last": " 成等比数列，那么 $G$ 叫做 $a$ 与 $b$ 的等比中项（geometric mean）。此时， $G^2 = ab$ 。",
+    "length": 111,
+    "marker": null,
+    "source_range": [
+      1337,
+      1337
+    ],
+    "title": "等比中项"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n你能根据等比数列的定义推导它的通项公式吗？",
+    "key": "atom-6cf965a249a31151",
+    "kind": "problem",
+    "last": "探究\n\n你能根据等比数列的定义推导它的通项公式吗？",
+    "length": 25,
+    "marker": null,
+    "source_range": [
+      1339,
+      1341
+    ],
+    "title": "从等比数列定义推导通项公式"
+  },
+  {
+    "alias_to": null,
+    "first": "设一个等比数列 $\\{a_{n}\\}$ 的首项为 $a_1$ ，公比为 $q$ ．根据等比数列的定义，可得\n\n$$\na _ {n + 1} = a _ {n} \\cdot q.\n$$\n\n所以",
+    "key": "atom-42b3ba85aa2aaed5",
+    "kind": "knowledge",
+    "last": " $q$ 的等比数列 $\\{a_n\\}$ 的通项公式为\n\n$$\na _ {n} = a _ {1} q ^ {n - 1}.\n$$",
+    "length": 465,
+    "marker": null,
+    "source_range": [
+      1342,
+      1376
+    ],
+    "title": "等比数列的通项公式"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-42b3ba85aa2aaed5",
+    "first": "设一个等比数列 $\\{a_{n}\\}$ 的首项为 $a_1$ ，公比为 $q$ ．根据等比数列的定义，可得\n$$\na _ {n + 1} = a _ {n} \\cdot q.\n$$",
+    "key": "atom-derived-14ff41f25423b4cf",
+    "kind": "concept_formula",
+    "last": "$a_1$ ，公比为 $q$ ．根据等比数列的定义，可得\n$$\na _ {n + 1} = a _ {n} \\cdot q.\n$$",
+    "length": 90,
+    "marker": null,
+    "source_range": [
+      1343,
+      1347
+    ],
+    "title": "等比数列的通项公式"
+  },
+  {
+    "alias_to": null,
+    "first": "类似于等差数列与一次函数的关系，由 $a_{n} = \\frac{a_{1}}{q}\\cdot q^{n}$ 可知，当 $q > 0$ 且 $q\\neq 1$ 时，等比数列 $\\{a_n\\}",
+    "key": "atom-220b716da8287124",
+    "kind": "knowledge",
+    "last": "s$ 构成一个等比数列 $\\{ka^{n}\\}$ ，其首项为 ka，公比为 a.\n\n下面，我们利用通项公式解决等比数列的一些问题.",
+    "length": 630,
+    "marker": null,
+    "source_range": [
+      1377,
+      1391
+    ],
+    "title": "等比数列与指数函数"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 若等比数列 $\\{a_{n}\\}$ 的第 4 项和第 6 项分别为 48 和 12，求 $\\{a_{n}\\}$ 的第 5 项.\n\n分析：等比数列 $\\{a_{n}\\}$ 由 $a_1",
+    "key": "atom-e78f8aa7bc5f751d",
+    "kind": "question",
+    "last": "} = \\pm \\sqrt {5 7 6} = \\pm 2 4.\n$$\n\n因此， $\\{a_{n}\\}$ 的第5项是24或-24.",
+    "length": 885,
+    "marker": null,
+    "source_range": [
+      1392,
+      1457
+    ],
+    "title": "等比中项与通项公式求项"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 已知等比数列 $\\{a_{n}\\}$ 的公比为 q，试用 $\\{a_{n}\\}$ 的第 m 项 $a_{m}$ 表示 $a_{n}$ .\n\n解：由题意，得\n\n$$\n\\begin{ar",
+    "key": "atom-c289ef95dc1c2275",
+    "kind": "question",
+    "last": "列的任意一项都可以由该数列的某一项和公比表示.\n\n所以\n\n$$\na _ {n} = a _ {m} q ^ {n - m}.\n$$",
+    "length": 326,
+    "marker": null,
+    "source_range": [
+      1458,
+      1483
+    ],
+    "title": "由等比数列任意一项表示其他项"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 数列 $\\{a_{n}\\}$ 共有5项，前三项成等比数列，后三项成等差数列，第3项等于80，第2项与第4项的和等于136，第1项与第5项的和等于132．求这个数列.\n\n分析：先利用已知",
+    "key": "atom-f2b0059aea418ebe",
+    "kind": "question",
+    "last": " \\right. \\right.\n$$\n\n所以这个数列是 20，40，80，96，112，或 180，120，80，16，-48.",
+    "length": 573,
+    "marker": null,
+    "source_range": [
+      1484,
+      1501
+    ],
+    "title": "等比与等差条件的联立应用"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 判断下列数列是不是等比数列．如果是，写出它的公比.\n\n(1) 3, 9, 15, 21, 27, 33; (2) 1, 1.1, 1.21, 1.331, 1.4641;\n\n(3) $",
+    "key": "atom-06299a70891ed171",
+    "kind": "question",
+    "last": "}, \\frac{1}{15}, \\frac{1}{18}$ ; (4) $4, -8, 16, -32, 64, -128$ .",
+    "length": 210,
+    "marker": null,
+    "source_range": [
+      1502,
+      1509
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 已知 $\\{a_{n}\\}$ 是一个公比为 $q$ 的等比数列，在下表中填上适当的数.\n\n<table><tr><td> $a_{1}$ </td><td> $a_{3}$ </td>",
+    "key": "atom-d35d0ff66cd1a79e",
+    "kind": "question",
+    "last": "tr><td></td><td>2</td><td></td><td></td><td>0.2</td></tr></table>",
+    "length": 268,
+    "marker": null,
+    "source_range": [
+      1510,
+      1513
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 在等比数列 $\\{a_{n}\\}$ 中， $a_{1}a_{3} = 36$ ， $a_{2} + a_{4} = 60$ 。求 $a_{1}$ 和公比 $q$ .",
+    "key": "atom-2832ac658b1e7697",
+    "kind": "question",
+    "last": " 中， $a_{1}a_{3} = 36$ ， $a_{2} + a_{4} = 60$ 。求 $a_{1}$ 和公比 $q$ .",
+    "length": 85,
+    "marker": null,
+    "source_range": [
+      1514,
+      1515
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 对于数列 $\\{a_{n}\\}$ ，若点 $(n, a_{n}) (n \\in \\mathbf{N}^{*})$ 都在函数 $y = cq^{x}$ 的图象上，其中 $c, q$ 为常",
+    "key": "atom-8804caf3451db8aa",
+    "kind": "question",
+    "last": "neq 0$ ， $q \\neq 0, q \\neq 1$ ，试判断数列 $\\{a_{n}\\}$ 是不是等比数列，并证明你的结论.",
+    "length": 168,
+    "marker": null,
+    "source_range": [
+      1516,
+      1517
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 已知数列 $\\{a_{n}\\}$ 是等比数列.\n\n(1) $a_{3}, a_{5}, a_{7}$ 是否构成等比数列？为什么？ $a_{1}, a_{5}, a_{9}$ 呢？\n\n(",
+    "key": "atom-3c181e6108fef282",
+    "kind": "question",
+    "last": "等比数列？为什么？\n\n当 $n > k > 0$ 时， $a_{n - k}, a_n, a_{n + k}$ 是否构成等比数列？",
+    "length": 208,
+    "marker": null,
+    "source_range": [
+      1518,
+      1525
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "例 4 用 10 000 元购买某个理财产品一年.\n\n（1）若以月利率 $0.400\\%$ 的复利计息，12个月能获得多少利息（精确到0.01元）？\n\n（2）若以季度复利计息，存4个季度，则",
+    "key": "atom-b1e3cd8b01edad10",
+    "kind": "question",
+    "last": " \\geqslant 1.205 \\% .\n$$\n\n所以，当季度利率不小于 1.205% 时，按季结算的利息不少于按月结算的利息.",
+    "length": 874,
+    "marker": null,
+    "source_range": [
+      1526,
+      1561
+    ],
+    "title": "复利的等比数列模型"
+  },
+  {
+    "alias_to": null,
+    "first": "例 5 已知数列 $\\{a_{n}\\}$ 的首项 $a_{1}=3$ .\n\n（1）若 $\\{a_{n}\\}$ 为等差数列，公差 $d = 2$ ，证明数列 $\\{3^{a_n}\\}$ 为等比",
+    "key": "atom-41bfa2414000cf5b",
+    "kind": "question",
+    "last": " = \\log_ {3} 3 = 1,\n$$\n\n所以， $\\{\\log_{3}a_{n}\\}$ 是首项为1，公差为-2的等差数列.",
+    "length": 855,
+    "marker": null,
+    "source_range": [
+      1562,
+      1615
+    ],
+    "title": "指数对数变换与等差等比数列"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n已知 $b > 0$ 且 $b \\neq 1$ ，如果数列 $\\{a_n\\}$ 是等差数列，那么数列 $\\{b^{a_n}\\}$ 是否一定是等比数列？如果数列 $\\{a_n\\}$ 是",
+    "key": "atom-57f226439ed2cb53",
+    "kind": "problem",
+    "last": "是等比数列？如果数列 $\\{a_n\\}$ 是各项均为正的等比数列，那么数列 $\\{\\log_b a_n\\}$ 是否一定是等差数列？",
+    "length": 138,
+    "marker": null,
+    "source_range": [
+      1616,
+      1619
+    ],
+    "title": "等差与等比数列变换的推广"
+  },
+  {
+    "alias_to": null,
+    "first": "例 6 某工厂去年 12 月试产 1050 个高新电子产品，产品合格率为 90%。从今年 1 月开始，工厂在接下来的两年中将生产这款产品。1 月按去年 12 月的产量和产品合格率生产，以后每",
+    "key": "atom-c777070634b827af",
+    "kind": "question",
+    "last": "< 100$ .\n\n为什么 $n \\leqslant 24$ ?\n\n所以，生产该产品一年后，月不合格品的数量能控制在100个以内.",
+    "length": 1771,
+    "marker": null,
+    "source_range": [
+      1620,
+      1675
+    ],
+    "title": "产量与合格率的混合数列模型"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 求满足下列条件的数：\n\n（1）在9与243中间插入2个数，使这4个数成等比数列；\n\n(2) 在 160 与 -5 中间插入 4 个数，使这 6 个数成等比数列.",
+    "key": "atom-a2f3f5f4c7b3ec08",
+    "kind": "question",
+    "last": "在9与243中间插入2个数，使这4个数成等比数列；\n\n(2) 在 160 与 -5 中间插入 4 个数，使这 6 个数成等比数列.",
+    "length": 83,
+    "marker": null,
+    "source_range": [
+      1676,
+      1683
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 设数列 $\\{a_{n}\\}$ ， $\\{b_{n}\\}$ 都是等比数列，分别研究下列数列是不是等比数列。若是，证明结论；若不是，请说明理由。\n\n(1) 数列 $\\{c_{n}\\}$ ",
+    "key": "atom-bb2faf549d0cac33",
+    "kind": "question",
+    "last": "{n}b_{n}$ ;\n\n(2) 数列 $\\{d_{n}\\}$ ，其中 $d_{n}=\\frac{a_{n}}{b_{n}}$ .",
+    "length": 173,
+    "marker": null,
+    "source_range": [
+      1684,
+      1689
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 某汽车集团计划大力发展新能源汽车，2017年全年生产新能源汽车5000辆。如果在后续的几年中，后一年新能源汽车的产量都是前一年的 $150\\%$ ，那么2025年全年约生产新能源汽车多",
+    "key": "atom-77cc7046e4d43f3a",
+    "kind": "question",
+    "last": "。如果在后续的几年中，后一年新能源汽车的产量都是前一年的 $150\\%$ ，那么2025年全年约生产新能源汽车多少辆（精确到1）？",
+    "length": 104,
+    "marker": null,
+    "source_range": [
+      1690,
+      1691
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 某城市今年空气质量为 “优” “良” 的天数为 105，力争 2 年后使空气质量为 “优” “良” 的天数达到 240。这个城市空气质量为 “优” “良” 的天数的年平均增长率应达到多",
+    "key": "atom-f3088f3d16293207",
+    "kind": "question",
+    "last": "量为 “优” “良” 的天数达到 240。这个城市空气质量为 “优” “良” 的天数的年平均增长率应达到多少（精确到 0.01）?",
+    "length": 107,
+    "marker": null,
+    "source_range": [
+      1692,
+      1693
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 已知数列 $\\{a_{n}\\}$ 的通项公式为 $a_{n} = \\frac{n^{3}}{3^{n}}$ ，求使 $a_{n}$ 取得最大值时 $n$ 的值.",
+    "key": "atom-bf2506458c5f9e12",
+    "kind": "question",
+    "last": "$ 的通项公式为 $a_{n} = \\frac{n^{3}}{3^{n}}$ ，求使 $a_{n}$ 取得最大值时 $n$ 的值.",
+    "length": 83,
+    "marker": null,
+    "source_range": [
+      1694,
+      1695
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "国际象棋起源于古印度．相传国王要奖赏国际象棋的发明者，问他想要什么．发明者说：“请在棋盘的第1个格子里放上1颗麦粒，第2个格子里放上2颗麦粒，第3个格子里放上4颗麦粒……依此类\n\n![](高",
+    "key": "atom-45227f21520b5dd9",
+    "kind": "problem",
+    "last": "求第1个格子到第64个格子各格所放的麦粒数总和就是求这个等比数列前64项的和.\n\n一般地，如何求一个等比数列的前 $n$ 项和呢？",
+    "length": 488,
+    "marker": null,
+    "source_range": [
+      1697,
+      1706
+    ],
+    "title": "从棋盘麦粒倍增求和探索错位相减法"
+  },
+  {
+    "alias_to": null,
+    "first": "设等比数列 $\\{a_{n}\\}$ 的首项为 $a_1$ ，公比为 $q$ ，则 $\\{a_{n}\\}$ 的前 $n$ 项和是\n\n$$\nS _ {n} = a _ {1} + a _ {2}",
+    "key": "atom-2bebe6d717fda740",
+    "kind": "knowledge",
+    "last": "，那么以上这些麦粒的总质量超过了7000亿吨，约是2016—2017年度世界小麦产量的981倍。因此，国王根本不可能实现他的诺言。",
+    "length": 1029,
+    "marker": null,
+    "source_range": [
+      1707,
+      1755
+    ],
+    "title": "错位相减法与等比数列前 n 项和公式"
+  },
+  {
+    "alias_to": null,
+    "first": "例 7 已知数列 $\\{a_{n}\\}$ 是等比数列.\n\n(1) 若 $a_1 = \\frac{1}{2}$ , $q = \\frac{1}{2}$ , 求 $S_8$ ;\n\n?\n\n(2) ",
+    "key": "atom-e6e4fc7551f6c5e1",
+    "kind": "question",
+    "last": "(\\frac {1}{2}\\right) ^ {n} = \\frac {1}{3 2}.\n$$\n\n解得\n\n$$\nn = 5.\n$$",
+    "length": 1083,
+    "marker": null,
+    "source_range": [
+      1756,
+      1815
+    ],
+    "title": "等比数列前 n 项和公式的基本应用"
+  },
+  {
+    "alias_to": null,
+    "first": "例8 已知等比数列 $\\{a_{n}\\}$ 的首项为-1，前 $n$ 项和为 $S_{n}$ 。若 $\\frac{S_{10}}{S_5} = \\frac{31}{32}$ ，求公比 $q$",
+    "key": "atom-0ad06bd553ad54e9",
+    "kind": "question",
+    "last": "\n所以\n\n$$\nq ^ {5} = - \\frac {1}{3 2}.\n$$\n\n$$\nq = - \\frac {1}{2}.\n$$",
+    "length": 505,
+    "marker": null,
+    "source_range": [
+      1816,
+      1853
+    ],
+    "title": "由分段前 n 项和求公比"
+  },
+  {
+    "alias_to": null,
+    "first": "例9 已知等比数列 $\\{a_{n}\\}$ 的公比 $q \\neq -1$ ，前 $n$ 项和为 $S_{n}$ 。证明 $S_{n}, S_{2n} - S_{n}, S_{3n} - S",
+    "key": "atom-126629079a95a416",
+    "kind": "question",
+    "last": " $S_{n}$ ， $S_{2n} - S_{n}$ ， $S_{3n} - S_{2n}$ 成等比数列，公比为 $q^n$ .",
+    "length": 1028,
+    "marker": null,
+    "source_range": [
+      1854,
+      1897
+    ],
+    "title": "等比数列分段和的等比性"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 已知数列 $\\{a_{n}\\}$ 是等比数列.\n\n(1) 若 $a_{1}=3,\\quad q=2,\\quad n=6$ ，求 $S_{n}$ ;\n\n(2) 若 $a_1 = -2.7",
+    "key": "atom-1f23dcddab31c755",
+    "kind": "question",
+    "last": "\n\n(3) 若 $a_{3}=\\frac{3}{2}$ ， $S_{3}=\\frac{9}{2}$ ，求 $a_{1}$ 与 q.",
+    "length": 211,
+    "marker": null,
+    "source_range": [
+      1898,
+      1907
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 已知 $a \\neq b$ ，且 $ab \\neq 0$ 。对于 $n \\in \\mathbf{N}^*$ ，证明：\n\n$$\na ^ {n} + a ^ {n - 1} b + a ^",
+    "key": "atom-91ec7643b33d3536",
+    "kind": "question",
+    "last": " {n - 1} + b ^ {n} = \\frac {a ^ {n + 1} - b ^ {n + 1}}{a - b}.\n$$",
+    "length": 192,
+    "marker": null,
+    "source_range": [
+      1908,
+      1913
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 设等比数列 $\\{a_{n}\\}$ 的前 $n$ 项和为 $S_{n}$ ，已知 $a_{2} = 6$ ， $6a_{1} + a_{3} = 30$ 。求 $a_{n}$ 和 $S",
+    "key": "atom-1dd871e476a23053",
+    "kind": "question",
+    "last": "}$ ，已知 $a_{2} = 6$ ， $6a_{1} + a_{3} = 30$ 。求 $a_{n}$ 和 $S_{n}$ .",
+    "length": 102,
+    "marker": null,
+    "source_range": [
+      1914,
+      1915
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知三个数成等比数列，它们的和等于 14，积等于 64。求这个等比数列的首项和公比。",
+    "key": "atom-07c6e860341f5e75",
+    "kind": "question",
+    "last": "4. 已知三个数成等比数列，它们的和等于 14，积等于 64。求这个等比数列的首项和公比。",
+    "length": 45,
+    "marker": null,
+    "source_range": [
+      1916,
+      1917
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 如果一个等比数列前 5 项的和等于 10，前 10 项的和等于 50，那么这个数列的公比等于多少？",
+    "key": "atom-30628ac002d17aa4",
+    "kind": "question",
+    "last": "5. 如果一个等比数列前 5 项的和等于 10，前 10 项的和等于 50，那么这个数列的公比等于多少？",
+    "length": 52,
+    "marker": null,
+    "source_range": [
+      1918,
+      1919
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "例 10 如图 4.3-2，正方形 ABCD 的边长为 5 cm，取正方形 ABCD 各边的中点 E，F，G，H，作第 2 个正方形 EFGH，然后再取正方形 EFGH 各边的中点 I，J，",
+    "key": "atom-8a9528d71c08a4be",
+    "kind": "question",
+    "last": "frac{1}{2}\\right)^n$ 将趋近于0， $S_{n}$ 将趋近于50.\n\n所以，这些正方形的面积之和将趋近于50.",
+    "length": 1250,
+    "marker": null,
+    "source_range": [
+      1920,
+      1965
+    ],
+    "title": "正方形迭代面积的等比数列模型"
+  },
+  {
+    "alias_to": null,
+    "first": "例 11 去年某地产生的生活垃圾为 20 万吨，其中 14 万吨垃圾以填埋方式处理，6 万吨垃圾以环保方式处理。预计每年生活垃圾的总量递增 5%，同时，通过环保方式处理的垃圾量每年增加 1.",
+    "key": "atom-de86a80729e77b09",
+    "kind": "question",
+    "last": "n = 5$ 时， $S_{5}\\approx 63.5.$\n\n所以，从今年起5年内，通过填埋方式处理的垃圾总量约为63.5万吨.",
+    "length": 1028,
+    "marker": null,
+    "source_range": [
+      1966,
+      1979
+    ],
+    "title": "垃圾处理的等差与等比混合模型"
+  },
+  {
+    "alias_to": null,
+    "first": "例 12 某牧场今年初牛的存栏数为 1200，预计以后每年存栏数的增长率为 8%，且在每年年底卖出 100 头牛。设牧场从今年起每年年初的计划存栏数依次为 $c_{1}$ ， $c_{2}$",
+    "key": "atom-1c9a53c2ef21cae0",
+    "kind": "question",
+    "last": " 2 5 0 \\times 1 0 - 7 2 4. 3 = 1 1 7 7 5. 7 \\approx 1 1 7 7 6.\n$$",
+    "length": 1281,
+    "marker": null,
+    "source_range": [
+      1980,
+      2039
+    ],
+    "title": "牛群存栏的递推与等比转化"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 一个乒乓球从 $1\\mathrm{m}$ 高的高度自由落下，每次落下后反弹的高度都是原来高度的0.61倍.\n\n(1) 当它第 6 次着地时，经过的总路程是多少（精确到 $1 \\math",
+    "key": "atom-1122d8c3bee241fa",
+    "kind": "question",
+    "last": "1 \\mathrm{~cm}$ ）？\n\n(2) 至少在第几次着地后，它经过的总路程能达到 $400 \\mathrm{~cm}$ ?",
+    "length": 153,
+    "marker": null,
+    "source_range": [
+      2040,
+      2047
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 某牛奶厂 2015 年初有资金 1000 万元，由于引进了先进生产设备，资金年平均增长率可达到 50%。每年年底扣除下一年的消费基金后，剩余资金投入再生产。这家牛奶厂每年应扣除多少消费",
+    "key": "atom-cfa89dc04a1fdb04",
+    "kind": "question",
+    "last": "后，剩余资金投入再生产。这家牛奶厂每年应扣除多少消费基金，才能实现经过 5 年资金达到 2000 万元的目标（精确到 1 万元）？",
+    "length": 134,
+    "marker": null,
+    "source_range": [
+      2048,
+      2049
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 已知数列 $\\{a_{n}\\}$ 的前 $n$ 项和为 $S_{n}$ ，若 $S_{n} = 2a_{n} + 1$ ，求 $S_{n}$ .",
+    "key": "atom-eb9a4cbcc1043188",
+    "kind": "question",
+    "last": "{a_{n}\\}$ 的前 $n$ 项和为 $S_{n}$ ，若 $S_{n} = 2a_{n} + 1$ ，求 $S_{n}$ .",
+    "length": 75,
+    "marker": null,
+    "source_range": [
+      2050,
+      2051
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_a9c952f3f757aedd2374ec4f4e3ab5ffd0168d98b3",
+    "key": "atom-4d64e99dfd2f91a4",
+    "kind": "question",
+    "last": " $S_{4}$ ;\n\n(2) 若 $a_{5}-a_{1}=15$ ， $a_{4}-a_{2}=6$ ，求 $a_{3}$ .",
+    "length": 255,
+    "marker": null,
+    "source_range": [
+      2053,
+      2063
+    ],
+    "title": "习题4.3 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 已知 $\\{a_{n}\\}$ 是一个无穷等比数列，公比为 $q$ .\n\n（1）将数列 $\\{a_{n}\\}$ 中的前 $k$ 项去掉，剩余项组成一个新数列，这个新数列是等比数列吗？如果",
+    "key": "atom-00bc52a18ec23feb",
+    "kind": "question",
+    "last": "隔10项取出一项，组成一个新数列，这个新数列是等比数列吗？如果是，它的公比是多少？你能根据得到的结论作出关于等比数列的一个猜想吗？",
+    "length": 272,
+    "marker": null,
+    "source_range": [
+      2064,
+      2071
+    ],
+    "title": "习题4.3 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 求和：\n\n(1) $(2-3\\times5^{-1})+(4-3\\times5^{-2})+\\cdots+(2n-3\\times5^{-n})$ ;\n\n(2) $1+2x+3x^{2}",
+    "key": "atom-3712b26233a375d5",
+    "kind": "question",
+    "last": "+\\cdots+(2n-3\\times5^{-n})$ ;\n\n(2) $1+2x+3x^{2}+\\cdots+nx^{n-1}.$",
+    "length": 113,
+    "marker": null,
+    "source_range": [
+      2072,
+      2077
+    ],
+    "title": "习题4.3 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 放射性元素在 $t = 0$ 时的原子核总数为 $N_{0}$ ，经过一年原子核总数衰变为 $N_{0}q$ ，常数 $1 - q$ 称为年衰变率。考古学中常利用死亡的生物体中碳14元",
+    "key": "atom-1cb8a6bd41d2c659",
+    "kind": "question",
+    "last": "d5a2ac3eaf3d9081a7ee76c02f2aa6569111ab71493a5f661acf2ec71861.jpg)",
+    "length": 370,
+    "marker": null,
+    "source_range": [
+      2078,
+      2085
+    ],
+    "title": "习题4.3 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 已知 $S_{n}$ 是等比数列 $\\{a_{n}\\}$ 的前 $n$ 项和， $S_{3}, S_{9}, S_{6}$ 成等差数列。求证： $a_{2}, a_{8}, a_{5}",
+    "key": "atom-6c8e6477073692ae",
+    "kind": "question",
+    "last": " 项和， $S_{3}, S_{9}, S_{6}$ 成等差数列。求证： $a_{2}, a_{8}, a_{5}$ 成等差数列。",
+    "length": 103,
+    "marker": null,
+    "source_range": [
+      2086,
+      2089
+    ],
+    "title": "习题4.3 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 求下列数列的一个通项公式和一个前 $n$ 项和公式：\n\n1, 11, 111, 1 111, 11 111, ….",
+    "key": "atom-d5e25c7b9fc30896",
+    "kind": "question",
+    "last": "6. 求下列数列的一个通项公式和一个前 $n$ 项和公式：\n\n1, 11, 111, 1 111, 11 111, ….",
+    "length": 60,
+    "marker": null,
+    "source_range": [
+      2090,
+      2093
+    ],
+    "title": "习题4.3 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 已知数列 $\\{a_{n}\\}$ 的首项 $a_1 = 1$ ，且满足 $a_{n+1} + a_n = 3 \\times 2^n$ .\n\n(1) 求证: $\\{a_{n} - 2^{",
+    "key": "atom-042f9c382a8cfd75",
+    "kind": "question",
+    "last": "$\\{a_{n} - 2^{n}\\}$ 是等比数列.\n\n(2) 求数列 $\\{a_{n}\\}$ 的前 n 项和 $S_{n}$ .",
+    "length": 146,
+    "marker": null,
+    "source_range": [
+      2094,
+      2099
+    ],
+    "title": "习题4.3 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 若数列 $\\{a_{n}\\}$ 的首项 $a_1 = 1$ ，且满足 $a_{n+1} = 2a_{n} + 1$ ，求数列 $\\{a_{n}\\}$ 的通项公式及前10项的和.",
+    "key": "atom-3822b084ea9e2a97",
+    "kind": "question",
+    "last": "1 = 1$ ，且满足 $a_{n+1} = 2a_{n} + 1$ ，求数列 $\\{a_{n}\\}$ 的通项公式及前10项的和.",
+    "length": 91,
+    "marker": null,
+    "source_range": [
+      2100,
+      2101
+    ],
+    "title": "习题4.3 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 在流行病学中，基本传染数 $R_0$ 是指在没有外力介入，同时所有人都没有免疫力的情况下，一个感染者平均传染的人数。 $R_0$ 一般由疾病的感染周期、感染者与其他人的接触频率、每次接",
+    "key": "atom-7859565129c42625",
+    "kind": "question",
+    "last": "90022ef1ee9918211a6d3cd5928306c407fc8cc16b3e888bc65d8b1cd405.jpg)",
+    "length": 420,
+    "marker": null,
+    "source_range": [
+      2102,
+      2111
+    ],
+    "title": "习题4.3 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 已知数列 $\\{a_{n}\\}$ 为等比数列， $a_{1} = 1024$ ，公比 $q = \\frac{1}{2}$ 。若 $T_{n}$ 是数列 $\\{a_{n}\\}$ 的前 ",
+    "key": "atom-6328c8d434ad90c2",
+    "kind": "question",
+    "last": "\\frac{1}{2}$ 。若 $T_{n}$ 是数列 $\\{a_{n}\\}$ 的前 $n$ 项积，求 $T_{n}$ 的最大值。",
+    "length": 117,
+    "marker": null,
+    "source_range": [
+      2112,
+      2115
+    ],
+    "title": "习题4.3 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 已知数列 $\\{a_{n}\\}$ 的首项 $a_1 = \\frac{3}{5}$ ，且满足 $a_{n+1} = \\frac{3a_n}{2a_n + 1}$ .\n\n（1）求证：数列",
+    "key": "atom-07c9bcbcaa89e3cd",
+    "kind": "question",
+    "last": " \\frac{1}{a_{3}} + \\cdots + \\frac{1}{a_{n}} < 100$ ，求满足条件的最大整数 n.",
+    "length": 246,
+    "marker": null,
+    "source_range": [
+      2116,
+      2121
+    ],
+    "title": "习题4.3 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "12. 已知数列 $\\{a_{n}\\}$ 为等差数列， $a_{1} = 1$ ， $a_{3} = 2\\sqrt{2} + 1$ ，前 $n$ 项和为 $S_{n}$ ，数列 $\\{b_{",
+    "key": "atom-826c9c948a1552ac",
+    "kind": "question",
+    "last": "：\n\n(1) 数列 $\\{b_{n}\\}$ 为等差数列；\n\n(2) 数列 $\\{a_{n}\\}$ 中的任意三项均不能构成等比数列.",
+    "length": 199,
+    "marker": null,
+    "source_range": [
+      2122,
+      2129
+    ],
+    "title": "习题4.3 第12题"
+  },
+  {
+    "alias_to": null,
+    "first": "前面，我们用巧妙的“倒序相加法”和“错位相减法”推导出了等差数列和等比数列的前 $n$ 项和公式。人们对数列求和问题的兴趣由来已久，大约在公元前1800年，古埃及的“加罕纸草书”上就记载了等",
+    "key": "atom-1651372cf446f51c",
+    "kind": "guide",
+    "last": "家对推导高阶等差数列的求和公式很感兴趣，创造并发展了名为“垛积术”的算法，展现了聪明才智。下面，我们介绍中国数学家求数列和的方法。",
+    "length": 309,
+    "marker": null,
+    "source_range": [
+      2131,
+      2134
+    ],
+    "title": "从古埃及纸草书记载看数列求和方法"
+  },
+  {
+    "alias_to": null,
+    "first": "刘徽是我国魏晋时期的数学家，他在为《九章算术》所做的注文中给出了等差数列的求和公式（2）。《九章算术》“盈不足”章的第19问是一个等差数列问题：“今有良马与驽马发长安至齐。齐去长安三千里（里",
+    "key": "atom-b00f3b06b3318ad1",
+    "kind": "knowledge",
+    "last": "bc9cb510fa89d83657935ffc9b1d9849fed8ac74167fa57778fa021.jpg)  \n图3",
+    "length": 2040,
+    "marker": null,
+    "source_range": [
+      2135,
+      2163
+    ],
+    "title": "中国古代数列求和方法"
+  },
+  {
+    "alias_to": null,
+    "first": "在数列的学习过程中，我们已经用归纳的方法得出了一些结论，例如等差数列 $\\{a_{n}\\}$ 的通项公式 $a_{n} = a_{1} + (n - 1)d$ 等，但并没有给出严格的数学证明",
+    "key": "atom-5068f5a7b7b077c5",
+    "kind": "problem",
+    "last": "_n}$ （ $n\\in \\mathbf{N}^*$ ），计算 $a_2, a_3, a_4$ ，猜想其通项公式，并证明你的猜想.",
+    "length": 297,
+    "marker": null,
+    "source_range": [
+      2165,
+      2170
+    ],
+    "title": "由归纳猜想的证明需求引出数学归纳法"
+  },
+  {
+    "alias_to": null,
+    "first": "计算可得 $a_2 = 1$ ， $a_3 = 1$ ， $a_4 = 1$ 。再结合 $a_1 = 1$ ，由此猜想： $a_{n} = 1$ （ $n\\in \\mathbf{N}^{*}",
+    "key": "atom-f3379cbc669484d1",
+    "kind": "knowledge",
+    "last": "n，猜想都成立，即数列 $\\{a_{n}\\}$ 的通项公式是 $a_{n}=1$ $(n\\in\\mathbf{N}^{*})$ .",
+    "length": 1735,
+    "marker": null,
+    "source_range": [
+      2171,
+      2243
+    ],
+    "title": "从归纳猜想到数学归纳法的递推机制"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，证明一个与正整数 $n$ 有关的命题，可按下列步骤进行：\n\n（1）（归纳奠基）证明当 $n = n_0$ （ $n_0 \\in \\mathbf{N}^*$ ）时命题成立；\n\n（2）（",
+    "key": "atom-a1c703f05de40295",
+    "kind": "knowledge",
+    "last": "，就有 $P(n_{0})$ 真， $P(n_{0}+1)$ 真…… $P(k)$ 真， $P(k+1)$ 真……．从而完成证明.",
+    "length": 656,
+    "marker": null,
+    "source_range": [
+      2244,
+      2277
+    ],
+    "title": "数学归纳法的原理与步骤"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，证明一个与正整数 $n$ 有关的命题，可按下列步骤进行：\n（1）（归纳奠基）证明当 $n = n_0$ （ $n_0 \\in \\mathbf{N}^*$ ）时命题成立；\n（2）（归纳",
+    "key": "atom-derived-852fda60726af7d7",
+    "kind": "concept_formula",
+    "last": "题对从 $n_0$ 开始的所有正整数 $n$ 都成立，这种证明方法称为数学归纳法（mathematical induction).",
+    "length": 271,
+    "marker": null,
+    "source_range": [
+      2244,
+      2250
+    ],
+    "title": "数学归纳法"
+  },
+  {
+    "alias_to": null,
+    "first": "例1 用数学归纳法证明：如果 $\\{a_{n}\\}$ 是一个公差为 $d$ 的等差数列，那么\n\n$$\na _ {n} = a _ {1} + (n - 1) d\\tag{①}\n$$\n\n对任何",
+    "key": "atom-ab353a83133a5ac3",
+    "kind": "question",
+    "last": "当 $n = k + 1$ 时，①式也成立.\n\n由（1）（2）可知，①式对任何 $n \\in \\mathbf{N}^*$ 都成立.",
+    "length": 740,
+    "marker": null,
+    "source_range": [
+      2278,
+      2317
+    ],
+    "title": "用数学归纳法证明等差数列通项公式"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 下列各题在应用数学归纳法证明的过程中，有没有错误？如果有错误，错在哪里？\n\n(1) 求证：当 $n \\in N^{*}$ 时， $n = n + 1$ .\n\n证明：假设当 $n = k",
+    "key": "atom-53cb53f88fe29282",
+    "kind": "question",
+    "last": "时，等式也成立.\n\n由①②可知，等差数列的前 n 项和公式是 $S_{n}=\\frac{n(a_{1}+a_{n})}{2}$ .",
+    "length": 823,
+    "marker": null,
+    "source_range": [
+      2318,
+      2357
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 用数学归纳法证明：首项为 $a_1$ ，公比为 $q$ 的等比数列的通项公式是 $a_n = a_1 q^{n-1}$ ，前 $n$ 项和公式是 $S_n = \\frac{a_1 (1",
+    "key": "atom-dc69a31d2504cd43",
+    "kind": "question",
+    "last": "1}$ ，前 $n$ 项和公式是 $S_n = \\frac{a_1 (1 - q^n)}{1 - q} (q \\neq 1)$ .",
+    "length": 124,
+    "marker": null,
+    "source_range": [
+      2358,
+      2359
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "例2 用数学归纳法证明：\n\n$$\n1 ^ {2} + 2 ^ {2} + \\dots + n ^ {2} = \\frac {1}{6} n (n + 1) (2 n + 1) (n \\in ",
+    "key": "atom-17eb2510b6293719",
+    "kind": "question",
+    "last": "当 $n = k + 1$ 时，①式也成立.\n\n由（1）（2）可知，①式对任何 $n \\in \\mathbf{N}^*$ 都成立.",
+    "length": 967,
+    "marker": null,
+    "source_range": [
+      2360,
+      2391
+    ],
+    "title": "用数学归纳法证明恒等式"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 已知数列 $\\{a_{n}\\}$ 满足 $a_1 = 0$ ， $2a_{n + 1} - a_na_{n + 1} = 1 (n\\in \\mathbf{N}^{*})$ ，试猜想数列",
+    "key": "atom-70b630d6ea5de9c1",
+    "kind": "question",
+    "last": "+ 1},\n$$\n\n即当 $n=k+1$ 时，猜想也成立.\n\n由（1）（2）可知，猜想对任何 $n \\in N^{*}$ 都成立.",
+    "length": 1099,
+    "marker": null,
+    "source_range": [
+      2392,
+      2445
+    ],
+    "title": "猜想递推数列通项并用归纳法证明"
+  },
+  {
+    "alias_to": null,
+    "first": "例4 设 $x$ 为实数，且 $x > -1, x \\neq 0, n$ 为大于1的正整数，记数列\n\n$$\nx, x (1 + x), x (1 + x) ^ {2}, \\dots , x ",
+    "key": "atom-f8edd702f8c2a5bb",
+    "kind": "question",
+    "last": "= k + 1$ 时，猜想也成立.\n\n由（1）(2）可知，不等式 $S_{n} > nx$ 对任何大于1的正整数 $n$ 都成立.",
+    "length": 2535,
+    "marker": null,
+    "source_range": [
+      2446,
+      2559
+    ],
+    "title": "伯努利不等式的归纳证明"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 用数学归纳法证明： $-1+3-5+\\cdots+(-1)^{n}(2n-1)=(-1)^{n}n$",
+    "key": "atom-9c27f2f0d60e0435",
+    "kind": "question",
+    "last": "1. 用数学归纳法证明： $-1+3-5+\\cdots+(-1)^{n}(2n-1)=(-1)^{n}n$",
+    "length": 53,
+    "marker": null,
+    "source_range": [
+      2560,
+      2563
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 若数列 $\\frac{1}{1\\times2}$ ， $\\frac{1}{2\\times3}$ ， $\\frac{1}{3\\times4}$ ，…， $\\frac{1}{n(n+1)}",
+    "key": "atom-34d1eff8424e593b",
+    "kind": "question",
+    "last": " ，计算 $S_{1}$ ， $S_{2}$ ， $S_{3}$ ，由此推测计算 $S_{n}$ 的公式，并用数学归纳法进行证明.",
+    "length": 178,
+    "marker": null,
+    "source_range": [
+      2564,
+      2565
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 观察下列两个数列 $\\{a_{n}\\}, \\{b_{n}\\}$ :\n\n数列 $\\{a_{n}\\}$ ：1，4，9，16，25，36，49，64，81，…；\n\n数列 $\\{b_{n}\\}",
+    "key": "atom-dca9756da7d1e7b0",
+    "kind": "question",
+    "last": "，4，8，16，32，64，128，256，512，…\n\n猜想从第几项起 $a_{n}$ 小于 $b_{n}$ ，并证明你的结论.",
+    "length": 164,
+    "marker": null,
+    "source_range": [
+      2566,
+      2573
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 猜想满足 $a_1 = a$ ， $2a_{n+1} - a_na_{n+1} = 1$ 的数列 $\\{a_n\\}$ 的通项公式，并用数学归纳法证明你的结论.",
+    "key": "atom-d50341ad2bcd22d0",
+    "kind": "question",
+    "last": " ， $2a_{n+1} - a_na_{n+1} = 1$ 的数列 $\\{a_n\\}$ 的通项公式，并用数学归纳法证明你的结论.",
+    "length": 82,
+    "marker": null,
+    "source_range": [
+      2574,
+      2575
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_3274d680518762c1afb71ee03a4e544a1a02c87a78",
+    "key": "atom-48f6d595da175e9d",
+    "kind": "question",
+    "last": "（）.  \n(A) $-1$ (B) $-1 + 3$ (C) $-1 + 3 - 5$ (D) $-1 + 3 - 5 + 7$",
+    "length": 378,
+    "marker": null,
+    "source_range": [
+      2577,
+      2592
+    ],
+    "title": "习题4.4 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 用数学归纳法证明：\n\n(1) $1+3+5+\\cdots+(2n-1)=n^{2}$ ;\n\n(2) $1+2+2^{2}+\\cdots+2^{n-1}=2^{n}-1;$\n\n(3) $",
+    "key": "atom-b87711744b25243b",
+    "kind": "question",
+    "last": " + 3^{3} + \\dots +n^{3} = \\left[\\frac{1}{2} n(n + 1)\\right]^{2}.$",
+    "length": 173,
+    "marker": null,
+    "source_range": [
+      2593,
+      2600
+    ],
+    "title": "习题4.4 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 已知数列 $\\{a_{n}\\}$ 满足 $a_{1} = 1, 4a_{n + 1} - a_{n}a_{n + 1} + 2a_{n} = 9 (n\\in \\mathbf{N}^{*",
+    "key": "atom-6de2098e2dd6a2aa",
+    "kind": "question",
+    "last": ")$ 。计算 $a_{2}, a_{3}, a_{4}$ ，由此猜想数列 $\\{a_{n}\\}$ 的通项公式，并用数学归纳法证明。",
+    "length": 161,
+    "marker": null,
+    "source_range": [
+      2601,
+      2602
+    ],
+    "title": "习题4.4 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知数列 $\\frac{1}{1\\times4}$ ， $\\frac{1}{4\\times7}$ ， $\\frac{1}{7\\times10}$ ，…， $\\frac{1}{(3n-2",
+    "key": "atom-443623d09e29b63b",
+    "kind": "question",
+    "last": "da1e89f52cc0beb4ae2a41a82ef182bd824f36dad3fd7a664d77ed4f2ff3.jpg)",
+    "length": 319,
+    "marker": null,
+    "source_range": [
+      2603,
+      2606
+    ],
+    "title": "习题4.4 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 用数学归纳法证明： $\\frac{1^{2}}{1\\times3}+\\frac{2^{2}}{3\\times5}+\\cdots+\\frac{n^{2}}{(2n-1)(2n+1)}=\\",
+    "key": "atom-7ebd13b72a45c458",
+    "kind": "question",
+    "last": "imes5}+\\cdots+\\frac{n^{2}}{(2n-1)(2n+1)}=\\frac{n(n+1)}{2(2n+1)}.$",
+    "length": 118,
+    "marker": null,
+    "source_range": [
+      2607,
+      2610
+    ],
+    "title": "习题4.4 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 已知数列 $\\{a_{n}\\}$ ， $\\{b_{n}\\}$ 的通项公式分别为 $a_{n} = 2^{n}$ ， $b_{n} = n^{4}$ ，其中 $n \\in \\mathbf",
+    "key": "atom-7d517f2048a692c5",
+    "kind": "question",
+    "last": "$n \\in \\mathbf{N}^{*}$ 。试推断 $a_{n} > b_{n}$ 对哪些正整数 $n$ 成立，证明你的结论。",
+    "length": 146,
+    "marker": null,
+    "source_range": [
+      2611,
+      2612
+    ],
+    "title": "习题4.4 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 已知数列 $\\{x_{n}\\}$ 满足 $x_{1} = 1$ ， $x_{n} = x_{n + 1} + \\ln (1 + x_{n + 1})$ （ $n \\in \\mathbf",
+    "key": "atom-bb482d055d5a5977",
+    "kind": "question",
+    "last": "4622e2374abd234f621c4ed214ad5c0de5fd29742e8c07f610e06f310ed7.jpg)",
+    "length": 284,
+    "marker": null,
+    "source_range": [
+      2613,
+      2616
+    ],
+    "title": "习题4.4 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 证明： $n^{3}+5n\\quad(n\\in\\mathbf{N}^{*})$ 能够被6整除.",
+    "key": "atom-6ca4fa3d5f620cdb",
+    "kind": "question",
+    "last": "8. 证明： $n^{3}+5n\\quad(n\\in\\mathbf{N}^{*})$ 能够被6整除.",
+    "length": 50,
+    "marker": null,
+    "source_range": [
+      2617,
+      2620
+    ],
+    "title": "习题4.4 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 一本旧教材上有一个关于正整数 $n$ 的恒等式\n\n$$\n1 \\times 2 ^ {2} + 2 \\times 3 ^ {2} + \\dots + n (n + 1) ^ {2} = ",
+    "key": "atom-e76adb13a5dc7d10",
+    "kind": "question",
+    "last": "号处由于年代久远，只能看出它是关于 $n$ 的二次三项式，具体的系数已经看不清楚了。请你猜想这个恒等式的形式，并用数学归纳法证明。",
+    "length": 193,
+    "marker": null,
+    "source_range": [
+      2621,
+      2628
+    ],
+    "title": "习题4.4 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 已知命题：设 $a_1, a_2$ 为非负实数， $b_1, b_2$ 为正实数，若 $b_1 + b_2 = 1$ ，则\n\n$$\na _ {1} ^ {b _ {1}} a _ {",
+    "key": "atom-f8892a9f4b7e1640",
+    "kind": "question",
+    "last": "{1} b _ {1} + a _ {2} b _ {2}.\n$$\n\n请将该命题推广到一般形式，并用数学归纳法证明你所推广的命题.",
+    "length": 189,
+    "marker": null,
+    "source_range": [
+      2629,
+      2636
+    ],
+    "title": "习题4.4 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_2976e501eb48972a80222e56b3e7286a2106da8029",
+    "key": "atom-fca37d26ee67a235",
+    "kind": "guide",
+    "last": "观察—归纳—猜想—证明”的思维模式。需要注意的是，数学归纳法中的两个步骤是缺一不可的。\n\n请你带着下面的问题，复习一下全章内容吧！",
+    "length": 597,
+    "marker": null,
+    "source_range": [
+      2638,
+      2652
+    ],
+    "title": "第四章数列知识结构与方法回顾"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-fca37d26ee67a235",
+    "first": "在本章中，我们学习了数列的定义，并以取值规律最简单的两类数列——等差数列和等比数列为例，在研究它们的性质的基础上，推导出了这两类数列的通项公式与前 $n$ 项和公式，还通过建立数列模型，解决",
+    "key": "atom-derived-5f18532580c1a38a",
+    "kind": "concept_formula",
+    "last": "了一些数学问题和实际问题.\n数列的定义建立起了它的序号与项之间的对应关系。数列是一种特殊的函数，因此我们可以用函数的方法来研究数列",
+    "length": 160,
+    "marker": null,
+    "source_range": [
+      2645,
+      2647
+    ],
+    "title": "第四章数列知识结构与方法回顾"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 为什么说数列是一种特殊的函数？",
+    "key": "atom-1287117ed6c4d516",
+    "kind": "question",
+    "last": "1. 为什么说数列是一种特殊的函数？",
+    "length": 18,
+    "marker": null,
+    "source_range": [
+      2653,
+      2654
+    ],
+    "title": "第四章回顾与思考 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 在什么情况下可以用通项公式表示数列，在什么情况下可以用递推公式表示数列？",
+    "key": "atom-27f83dd5cad1231c",
+    "kind": "question",
+    "last": "2. 在什么情况下可以用通项公式表示数列，在什么情况下可以用递推公式表示数列？",
+    "length": 39,
+    "marker": null,
+    "source_range": [
+      2655,
+      2656
+    ],
+    "title": "第四章回顾与思考 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 数列的前 $n$ 项和公式与它的通项公式有什么关系？",
+    "key": "atom-7bac2e2784b998d1",
+    "kind": "question",
+    "last": "3. 数列的前 $n$ 项和公式与它的通项公式有什么关系？",
+    "length": 29,
+    "marker": null,
+    "source_range": [
+      2657,
+      2658
+    ],
+    "title": "第四章回顾与思考 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 等差数列和等比数列的通项公式分别是什么？你是如何推导出它们的？等差数列和等比数列的图象分别有什么特点？",
+    "key": "atom-a33d0b99dcd1ac9d",
+    "kind": "question",
+    "last": "4. 等差数列和等比数列的通项公式分别是什么？你是如何推导出它们的？等差数列和等比数列的图象分别有什么特点？",
+    "length": 54,
+    "marker": null,
+    "source_range": [
+      2659,
+      2660
+    ],
+    "title": "第四章回顾与思考 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. “等差中项”“等比中项”与“平均数”之间有什么内在联系？等差数列、等比数列有许多有趣的性质，你能列举一些吗？",
+    "key": "atom-fefe6d79aee43ae8",
+    "kind": "question",
+    "last": "5. “等差中项”“等比中项”与“平均数”之间有什么内在联系？等差数列、等比数列有许多有趣的性质，你能列举一些吗？",
+    "length": 57,
+    "marker": null,
+    "source_range": [
+      2661,
+      2662
+    ],
+    "title": "第四章回顾与思考 5"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 推导等差数列、等比数列的前 $n$ 项和公式时，各用了哪些巧妙的方法？",
+    "key": "atom-a45ecea6aa925b21",
+    "kind": "question",
+    "last": "6. 推导等差数列、等比数列的前 $n$ 项和公式时，各用了哪些巧妙的方法？",
+    "length": 38,
+    "marker": null,
+    "source_range": [
+      2663,
+      2664
+    ],
+    "title": "第四章回顾与思考 6"
+  },
+  {
+    "alias_to": null,
+    "first": "\\* 7. 为什么说数学归纳法的两个步骤（归纳奠基与归纳递推）缺一不可？你能说说两个步骤各自的作用吗？它们之间有怎样的关系？",
+    "key": "atom-e2b6c9455ed71f37",
+    "kind": "question",
+    "last": "\\* 7. 为什么说数学归纳法的两个步骤（归纳奠基与归纳递推）缺一不可？你能说说两个步骤各自的作用吗？它们之间有怎样的关系？",
+    "length": 62,
+    "marker": null,
+    "source_range": [
+      2665,
+      2666
+    ],
+    "title": "第四章回顾与思考 7"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_2e77ff2ab29c044bc83bdb52bc3efdb2be8a744614",
+    "key": "atom-a058cb34b7f45581",
+    "kind": "question",
+    "last": "$ ; (3) $c_{n}=\\frac{2n+1}{n}$ ; (4) $d_{n}=\\frac{(-1)^{n}}{n}$ .",
+    "length": 269,
+    "marker": null,
+    "source_range": [
+      2668,
+      2675
+    ],
+    "title": "复习参考题4 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 根据下列数列的前 4 项，写出数列的一个通项公式：\n(1) $\\frac{1}{2},\\frac{3}{4},\\frac{5}{8},\\frac{7}{16},\\cdots;$ (2)",
+    "key": "atom-d1887ab56b1d0537",
+    "kind": "question",
+    "last": "\\frac{7}{8^{2}},\\cdots;$\n\n(3) $0, \\sqrt{2}, 0, \\sqrt{2}, \\cdots.$",
+    "length": 218,
+    "marker": null,
+    "source_range": [
+      2676,
+      2680
+    ],
+    "title": "复习参考题4 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 选择题\n\n（1）预测人口的变化趋势有多种方法，“直接推算法”使用的公式是 $P_{n} = P_{0}(1 + k)^{n}$ $(k > - 1)$ ，其中 $P_{n}$ 为预测期",
+    "key": "atom-c74353604d58063d",
+    "kind": "question",
+    "last": "431275ecfb32e03f07718c171b6f4dc2f45540e2626a5855ccfc3de8.jpg)  \n④",
+    "length": 1240,
+    "marker": null,
+    "source_range": [
+      2681,
+      2704
+    ],
+    "title": "复习参考题4 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 填空题\n\n（1）已知 $a = 5 + 2\\sqrt{6}$ ， $c = 5 - 2\\sqrt{6}$ 。若 $a$ ， $b$ ， $c$ 三个数成等差数列，则 $b =$ ；若 ",
+    "key": "atom-d521a76b0977048f",
+    "kind": "question",
+    "last": "尖头几盏灯。”意思是：一座7层塔共挂了381盏灯，且相邻两层中的下一层灯数是上一层灯数的2倍，则塔的顶层共有\\_\\_\\_\\_盏灯.",
+    "length": 248,
+    "marker": null,
+    "source_range": [
+      2705,
+      2710
+    ],
+    "title": "复习参考题4 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 某教育网站本月的用户为 2000 人。网站改造后，预计平均每月的用户都比上一个月增加 30%，那么从本月起，大约经过几个月可使用户达到 1 万人（精确到 1）?",
+    "key": "atom-e02788b38c8b7168",
+    "kind": "question",
+    "last": "0 人。网站改造后，预计平均每月的用户都比上一个月增加 30%，那么从本月起，大约经过几个月可使用户达到 1 万人（精确到 1）?",
+    "length": 83,
+    "marker": null,
+    "source_range": [
+      2711,
+      2712
+    ],
+    "title": "复习参考题4 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 某中学的募捐小组暑假期间走上街头进行了一次募捐活动，共收到捐款 1200 元。他们第 1 天只得到 10 元，之后采取了积极措施，从第 2 天起，每天收到的捐款都比前一天多 10 元。",
+    "key": "atom-3ae039c072914958",
+    "kind": "question",
+    "last": " 1 天只得到 10 元，之后采取了积极措施，从第 2 天起，每天收到的捐款都比前一天多 10 元。这次募捐活动一共进行了多少天？",
+    "length": 110,
+    "marker": null,
+    "source_range": [
+      2713,
+      2714
+    ],
+    "title": "复习参考题4 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 某同学利用暑假中的一段时间（不超过20天）到一家商场勤工俭学。该商场向他提供了三种付酬方案：第一种，每天支付85元；第二种，第1天支付65元，从第2天起，每天比前一天都多支付2元；第三",
+    "key": "atom-6e17edd7c2e4a2a5",
+    "kind": "question",
+    "last": "d4aedceb614d899ef9eff91488c1eebbb05be73ddac6cab0032993cbdf4c.jpg)",
+    "length": 272,
+    "marker": null,
+    "source_range": [
+      2715,
+      2718
+    ],
+    "title": "复习参考题4 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 非零实数 $a, b, c$ 不全相等.\n\n（1）若 $a, b, c$ 成等差数列， $\\frac{1}{a}, \\frac{1}{b}, \\frac{1}{c}$ 能构成等差数列吗",
+    "key": "atom-0d02ea8d75be4ba8",
+    "kind": "question",
+    "last": "54a0d191a37b06a6ca06d17ada0490a1cf4879096a28b897fc80ef787285.jpg)",
+    "length": 631,
+    "marker": null,
+    "source_range": [
+      2719,
+      2728
+    ],
+    "title": "复习参考题4 第8至13题"
+  },
+  {
+    "alias_to": null,
+    "first": "14. 在 2015 年苏州世乒赛期间，某景点用乒乓球堆成若干堆 “正三棱锥” 形的装饰品，其中第 1 堆只有 1 层，就一个球；第 2，3，4，…堆最底层（第一层）分别按图中所示方式固定摆",
+    "key": "atom-d11114b292815d3c",
+    "kind": "question",
+    "last": " 的表达式.\n参考公式： $1^{2}+2^{2}+\\cdots+n^{2}=\\frac{1}{6}n(n+1)(2n+1)$ .",
+    "length": 432,
+    "marker": null,
+    "source_range": [
+      2729,
+      2741
+    ],
+    "title": "复习参考题4 第14题"
+  },
+  {
+    "alias_to": null,
+    "first": "15. 有理数都能表示成 $\\frac{m}{n}$ （ $m, n \\in \\mathbf{Z}$ ，且 $n \\neq 0$ ， $m$ 与 $n$ 互质）的形式，进而有理数集 $Q =",
+    "key": "atom-0c175d189749b504",
+    "kind": "question",
+    "last": "\n\n$$\n\\dot {2}\n$$\n\n$$\n\\overset {\\cdot} {2} \\overset {\\cdot} {4}\n$$",
+    "length": 341,
+    "marker": null,
+    "source_range": [
+      2742,
+      2751
+    ],
+    "title": "复习参考题4 第15题"
+  },
+  {
+    "alias_to": null,
+    "first": "16. 平面上有 $n$ ( $n \\in \\mathbf{N}$ , $n \\geqslant 3$ ) 个点，其中任何三点都不在同一条直线上。过这些点中任意两点作直线，这样的直线共有多少",
+    "key": "atom-e559b3d2740f139a",
+    "kind": "question",
+    "last": "\\geqslant 3$ ) 个点，其中任何三点都不在同一条直线上。过这些点中任意两点作直线，这样的直线共有多少条？证明你的结论。",
+    "length": 104,
+    "marker": null,
+    "source_range": [
+      2752,
+      2753
+    ],
+    "title": "复习参考题4 第16题"
+  },
+  {
+    "alias_to": null,
+    "first": "\\*17. 数学归纳法还有其他变化形式，例如，将数学归纳法中的第（1）步保持不变，第（2）步改为“以‘当 $n_0 \\leqslant n \\leqslant k$ （ $k \\in \\ma",
+    "key": "atom-e4d86ce5ab38ed54",
+    "kind": "question",
+    "last": "}{2}\\right)^{n} - \\left(\\frac{1 - \\sqrt{5}}{2}\\right)^{n}\\right]$",
+    "length": 499,
+    "marker": null,
+    "source_range": [
+      2754,
+      2757
+    ],
+    "title": "复习参考题4 第17题"
+  },
+  {
+    "alias_to": null,
+    "first": "为了描述现实世界中的运动、变化现象，在数学中引入了函数。刻画静态现象的数与刻画动态现象的函数都是数学中非常重要的概念。在对函数的深入研究中，数学家创立了微积分，这是具有划时代意义的伟大创造，",
+    "key": "atom-c58f5831a03de3b2",
+    "kind": "guide",
+    "last": "概念和导数的基本运算，体会导数的内涵与思想，感悟极限的思想。通过具体实例感受导数在研究函数和解决实际问题中的作用，体会导数的意义。",
+    "length": 652,
+    "marker": null,
+    "source_range": [
+      2759,
+      2769
+    ],
+    "title": "从瞬时速度与切线问题认识导数的研究路径"
+  },
+  {
+    "alias_to": null,
+    "first": "在必修第一册中，我们研究了函数的单调性，并利用函数单调性等知识定性地研究了一次函数、指数函数、对数函数增长速度的差异，知道“对数增长”是越来越慢的，“指数爆炸”比“直线上升”快得多。进一步地",
+    "key": "atom-e2954b16d7925f67",
+    "kind": "problem",
+    "last": "对数增长”是越来越慢的，“指数爆炸”比“直线上升”快得多。进一步地，能否精确定量地刻画变化速度的快慢呢？下面我们就来研究这个问题。",
+    "length": 127,
+    "marker": null,
+    "source_range": [
+      2771,
+      2773
+    ],
+    "title": "从函数增长快慢的定性比较走向变化率"
+  },
+  {
+    "alias_to": null,
+    "first": "问题 1 跳水运动员的速度\n\n探究\n\n在一次跳水运动中，某运动员在运动过程中的重心相对于水面的高度 $h$ （单位：m）与起跳后的时间 $t$ （单位：s）存在函数关系\n\n$$\nh (t) ",
+    "key": "atom-ea44943b793c367b",
+    "kind": "problem",
+    "last": ") = - 4. 9 t ^ {2} + 2. 8 t + 1 1.\n$$\n\n如何描述运动员从起跳到入水的过程中运动的快慢程度呢？",
+    "length": 158,
+    "marker": null,
+    "source_range": [
+      2775,
+      2786
+    ],
+    "title": "从跳水运动的高度变化逼近瞬时速度"
+  },
+  {
+    "alias_to": null,
+    "first": "直觉告诉我们，运动员从起跳到入水的过程中，在上升阶段运动得越来越慢，在下降阶段运动得越来越快。我们可以把整个运动时间段分成许多小段，用运动员在每段时间内的平均速度 $\\bar{v}$ 近似地",
+    "key": "atom-868757da340e6aa4",
+    "kind": "knowledge",
+    "last": "求运动员在 $t=0.5\\ s$ 时的瞬时速度；\n\n(2) 如何求运动员从起跳到入水过程中在某一时刻 $t_{0}$ 的瞬时速度?",
+    "length": 2987,
+    "marker": null,
+    "source_range": [
+      2787,
+      2851
+    ],
+    "title": "平均速度、瞬时速度与极限逼近"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-868757da340e6aa4",
+    "first": "一般地，在 $t_1 \\leqslant t \\leqslant t_2$ 这段时间里，\n$$\n\\bar {v} = \\frac {h (t _ {2}) - h (t _ {1})}{t ",
+    "key": "atom-derived-845bc6f320482be2",
+    "kind": "concept_formula",
+    "last": " {1})}{t _ {2} - t _ {1}} = - 4. 9 (t _ {1} + t _ {2}) + 2. 8.\n$$",
+    "length": 151,
+    "marker": null,
+    "source_range": [
+      2802,
+      2807
+    ],
+    "title": "平均速度、瞬时速度与极限逼近"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 求问题 1 中跳水运动员在 t=1.5 s 时的瞬时速度.",
+    "key": "atom-bfcdea317d8703d9",
+    "kind": "question",
+    "last": "1. 求问题 1 中跳水运动员在 t=1.5 s 时的瞬时速度.",
+    "length": 32,
+    "marker": null,
+    "source_range": [
+      2852,
+      2855
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 火箭发射 t s 后，其高度（单位：m）为 $h(t)=0.9t^{2}$ . 求：\n\n（1）在 $1 \\leqslant t \\leqslant 2$ 这段时间里，火箭爬高的平均速度",
+    "key": "atom-0d3ef9a85e9c504d",
+    "kind": "question",
+    "last": "slant t \\leqslant 2$ 这段时间里，火箭爬高的平均速度；\n\n(2) 发射后第 10 s 时，火箭爬高的瞬时速度.",
+    "length": 124,
+    "marker": null,
+    "source_range": [
+      2856,
+      2861
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 一个小球从 $5\\mathrm{m}$ 的高处自由下落，其位移 $y$ （单位： $\\mathrm{m}$ ）与时间 $t$ （单位：s）之间的关系为 $y(t) = -4.9t^2$",
+    "key": "atom-6cc15e2571f66eb8",
+    "kind": "question",
+    "last": "{m}$ ）与时间 $t$ （单位：s）之间的关系为 $y(t) = -4.9t^2$ ，求 $t = 1$ s时小球的瞬时速度.",
+    "length": 117,
+    "marker": null,
+    "source_range": [
+      2862,
+      2863
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "我们知道，如果一条直线与一个圆只有一个公共点，那么这条直线与这个圆相切。对于一般的曲线 $C$ ，如何定义它的切线呢？下面我们以抛物线 $f(x) = x^{2}$ 为例进行研究。\n\n探究\n",
+    "key": "atom-37488b939bdbd739",
+    "kind": "problem",
+    "last": "$ 为例进行研究。\n\n探究\n\n你认为应该如何定义抛物线 $f(x) = x^{2}$ 在点 $P_{0}(1, 1)$ 处的切线？",
+    "length": 146,
+    "marker": null,
+    "source_range": [
+      2864,
+      2870
+    ],
+    "title": "由抛物线割线逼近曲线切线斜率"
+  },
+  {
+    "alias_to": null,
+    "first": "与研究瞬时速度类似，为了研究抛物线 $f(x) = x^{2}$ 在点 $P_{0}(1,1)$ 处的切线，我们通常在点 $P_{0}(1,1)$ 的附近任取一点 $P(x,x^{2})$ ",
+    "key": "atom-1d714c149d766251",
+    "kind": "knowledge",
+    "last": "5a2de9476605860520e8d8a8f6c9435c4e81a275f13bc22a6a2.jpg)  \n图5.1-2",
+    "length": 2621,
+    "marker": null,
+    "source_range": [
+      2871,
+      2929
+    ],
+    "title": "曲线切线、割线斜率与瞬时变化率"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-1d714c149d766251",
+    "first": "从上述切线的定义可见，抛物线 $f(x) = x^2$ 在点 $P_0(1, 1)$ 处的切线 $P_0T$ 的斜率与割线 $P_0P$ 的斜率有内在联系。记 $\\Delta x = x -",
+    "key": "atom-derived-b1f4dd47cf46273a",
+    "kind": "concept_formula",
+    "last": "+ \\Delta x)^2)$ 。于是，割线 $P_0P$ 的斜率\n① $\\Delta x$ 可以是正值，也可以是负值，但不为0.",
+    "length": 198,
+    "marker": null,
+    "source_range": [
+      2889,
+      2891
+    ],
+    "title": "曲线切线、割线斜率与瞬时变化率"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 你认为应该怎样定义抛物线 $f(x) = x^2$ 在点 $(x_0, x_0^2)$ 处的切线？试求抛物线 $f(x) = x^2$ 在点 $(-1, 1)$ 处切线的斜率.",
+    "key": "atom-c263d12e04708d0c",
+    "kind": "question",
+    "last": "2$ 在点 $(x_0, x_0^2)$ 处的切线？试求抛物线 $f(x) = x^2$ 在点 $(-1, 1)$ 处切线的斜率.",
+    "length": 91,
+    "marker": null,
+    "source_range": [
+      2930,
+      2933
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求抛物线 $f(x)=x^{2}+1$ 在点 $(0,1)$ 处的切线方程.",
+    "key": "atom-8c422ae3da7c6634",
+    "kind": "question",
+    "last": "2. 求抛物线 $f(x)=x^{2}+1$ 在点 $(0,1)$ 处的切线方程.",
+    "length": 41,
+    "marker": null,
+    "source_range": [
+      2934,
+      2935
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "前面我们研究了两类变化率问题：一类是物理学中的问题，涉及平均速度和瞬时速度；另一类是几何学中的问题，涉及割线斜率和切线斜率。这两类问题来自不同的学科领域，但在解决问题时，都采用了由“平均变化",
+    "key": "atom-ff8cbf7434d964b4",
+    "kind": "guide",
+    "last": "题时，都采用了由“平均变化率”逼近“瞬时变化率”的思想方法；问题的答案也有一样的表示形式。下面我们用上述思想方法研究更一般的问题。",
+    "length": 147,
+    "marker": null,
+    "source_range": [
+      2937,
+      2938
+    ],
+    "title": "从速度与切线的共同变化率定义导数"
+  },
+  {
+    "alias_to": null,
+    "first": "对于函数 $y = f(x)$ ，设自变量 $x$ 从 $x_0$ 变化到 $x_0 + \\Delta x$ ，相应地，函数值 $y$ 就从 $f(x_0)$ 变化到 $f(x_0 + \\D",
+    "key": "atom-e03e14fd549e407a",
+    "kind": "knowledge",
+    "last": "化率，如效率、交变电流、比热容等。\n\n根据物体的路程关于时间的函数求速度与加速度和求已知曲线的切线这两类问题直接促使了导数的产生.",
+    "length": 1130,
+    "marker": null,
+    "source_range": [
+      2939,
+      2965
+    ],
+    "title": "平均变化率与导数的定义"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-e03e14fd549e407a",
+    "first": "由导数的定义可知，问题1中运动员在 $t = 1$ 时的瞬时速度 $v(1)$ ，就是函数 $h(t) = -4.9t^2 + 2.8t + 11$ 在 $t = 1$ 处的导数 $h'(1",
+    "key": "atom-derived-b8d49fe8a0526a29",
+    "kind": "concept_formula",
+    "last": "变化率，如效率、交变电流、比热容等。\n根据物体的路程关于时间的函数求速度与加速度和求已知曲线的切线这两类问题直接促使了导数的产生.",
+    "length": 286,
+    "marker": null,
+    "source_range": [
+      2962,
+      2964
+    ],
+    "title": "平均变化率与导数"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 设 $f(x)=\\frac{1}{x}$ ，求 $f'(1)$ .\n\n解：\n\n$$\n\\begin{array}{r l} \\text {解:} f ^ {\\prime} (1) & ",
+    "key": "atom-dfb10bf33ec8f2f4",
+    "kind": "question",
+    "last": "o 0} \\left(- \\frac {1}{1 + \\Delta x}\\right) = - 1. \\end{array}\n$$",
+    "length": 327,
+    "marker": null,
+    "source_range": [
+      2966,
+      2973
+    ],
+    "title": "按定义求函数在一点的导数"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 将原油精炼为汽油、柴油、塑胶等各种不同产品，需要对原油进行冷却和加热。已知在第 x h 时，原油的温度（单位：℃）为 $y=f(x)=x^{2}-7x+15\\ (0 \\leqslan",
+    "key": "atom-df911b798f5f46df",
+    "kind": "question",
+    "last": "})$ $(0 \\leqslant x_{0} \\leqslant 8)$ 反映了原油温度在时刻 $x_{0}$ 附近的变化情况。",
+    "length": 941,
+    "marker": null,
+    "source_range": [
+      2974,
+      2999
+    ],
+    "title": "温度的瞬时变化率"
+  },
+  {
+    "alias_to": null,
+    "first": "例 3 一辆汽车在公路上沿直线变速行驶，假设汽车在某一路段内 t s 时的速度（单位：m/s）为 $y = v(t) = -t^{2} + 6t + 17$ ，求汽车在第 2 s 与第 6 ",
+    "key": "atom-af30faf99c423b05",
+    "kind": "question",
+    "last": "2 s 附近，汽车的速度每秒大约增加 $2 \\, m/s$ ；在第 6 s 附近，汽车的速度每秒大约减少 $6 \\, m/s$ 。",
+    "length": 838,
+    "marker": null,
+    "source_range": [
+      3000,
+      3025
+    ],
+    "title": "速度的瞬时变化率与加速度"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 在例 2 中，计算第 3 h 与第 5 h 时，原油温度的瞬时变化率，并说明它们的意义.",
+    "key": "atom-fc83f979e5b6bc42",
+    "kind": "question",
+    "last": "1. 在例 2 中，计算第 3 h 与第 5 h 时，原油温度的瞬时变化率，并说明它们的意义.",
+    "length": 47,
+    "marker": null,
+    "source_range": [
+      3026,
+      3029
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 设 $f(x)=x$ ，求 $f'(1)$ .",
+    "key": "atom-a28388a637b75a06",
+    "kind": "question",
+    "last": "2. 设 $f(x)=x$ ，求 $f'(1)$ .",
+    "length": 26,
+    "marker": null,
+    "source_range": [
+      3030,
+      3031
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 一质点 $A$ 沿直线运动，位移 $y$ （单位： $\\mathrm{m}$ ）与时间 $t$ （单位：s）之间的关系为 $y(t) = 2t^2 +1$ ，求质点 $A$ 在 $t ",
+    "key": "atom-1db69e045a605a0c",
+    "kind": "question",
+    "last": "：s）之间的关系为 $y(t) = 2t^2 +1$ ，求质点 $A$ 在 $t = 2.7\\mathrm{s}$ 时的瞬时速度.",
+    "length": 119,
+    "marker": null,
+    "source_range": [
+      3032,
+      3033
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 设函数 $f(x) = x^2 - 1$ . 求:\n\n（1）当自变量 x 由 1 变到 1.1 时，函数的平均变化率；\n\n(2) 函数在 x=1 处的导数.",
+    "key": "atom-bf1a8392e0fa40fc",
+    "kind": "question",
+    "last": "^2 - 1$ . 求:\n\n（1）当自变量 x 由 1 变到 1.1 时，函数的平均变化率；\n\n(2) 函数在 x=1 处的导数.",
+    "length": 81,
+    "marker": null,
+    "source_range": [
+      3034,
+      3039
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "我们知道，导数 $f'(x_0)$ 表示函数 $y = f(x)$ 在 $x = x_0$ 处的瞬时变化率，反映了函数 $y = f(x)$ 在 $x = x_0$ 附近的变化情况。那么导数",
+    "key": "atom-7e8930882e88de98",
+    "kind": "problem",
+    "last": "ba746efcbdb40616afab93a8a24a795ff0ccd767f6fe.jpg)  \n图5.1-3\n\n表示什么？",
+    "length": 627,
+    "marker": null,
+    "source_range": [
+      3040,
+      3061
+    ],
+    "title": "从瞬时变化率理解导数的几何意义"
+  },
+  {
+    "alias_to": null,
+    "first": "容易发现，平均变化率\n\n$$\n\\frac {\\Delta y}{\\Delta x} = \\frac {f (x _ {0} + \\Delta x) - f (x _ {0})}{\\Delta",
+    "key": "atom-26ef1e612eeb32c9",
+    "kind": "knowledge",
+    "last": "16近似代替无理数 $\\pi$ 。这里，我们用曲线上某点处的切线近似代替这一点附近的曲线，这是微积分中重要的思想方法——以直代曲。",
+    "length": 1651,
+    "marker": null,
+    "source_range": [
+      3062,
+      3110
+    ],
+    "title": "导数的几何意义与以直代曲"
+  },
+  {
+    "alias_to": null,
+    "first": "如图 5.1-4，在曲线 $y = f(x)$ 上任取一点 $P(x, f(x))$ ，如果当点 $P(x, f(x))$ 沿着曲线 $y = f(x)$ 无限趋近于点 $P_{0}(x_{",
+    "key": "atom-derived-63a661a875fc8649",
+    "kind": "concept_formula",
+    "last": "这个确定位置的直线 $P_{0}T$ 称为曲线 $y = f(x)$ 在点 $P_{0}$ 处的切线（tangent line）.",
+    "length": 202,
+    "marker": null,
+    "source_range": [
+      3071,
+      3071
+    ],
+    "title": "曲线的切线"
+  },
+  {
+    "alias_to": null,
+    "first": "例4 图5.1-6是跳水运动中某运动员的重心相对于水面的高度随时间变化的函数 $h(t) = -4.9t^{2} + 2.8t + 11$ 的图象．根据图象，请描述、比较曲线 $h(t)$ ",
+    "key": "atom-fc4b70703cf009d4",
+    "kind": "question",
+    "last": "l_{2}$ 的倾斜程度，这说明曲线 $h(t)$ 在 $t = t_{1}$ 附近比在 $t = t_{2}$ 附近下降得缓慢.",
+    "length": 872,
+    "marker": null,
+    "source_range": [
+      3111,
+      3129
+    ],
+    "title": "用切线斜率描述函数变化"
+  },
+  {
+    "alias_to": null,
+    "first": "例 5 图 5.1-7 是人体血管中药物浓度 $c = f(t)$ （单位：mg/mL）随时间 t （单位：min）变化的函数图象．根据图象，估计 t = 0.2, 0.4, 0.6, 0.",
+    "key": "atom-e743be820399a1dd",
+    "kind": "question",
+    "last": "/td><td>0.4</td><td>0</td><td>-0.7</td><td>-1.4</td></tr></table>",
+    "length": 808,
+    "marker": null,
+    "source_range": [
+      3130,
+      3156
+    ],
+    "title": "从图象估计瞬时变化率"
+  },
+  {
+    "alias_to": null,
+    "first": "从求函数 $y=f(x)$ 在 $x=x_{0}$ 处导数的过程可以看到，当 $x=x_{0}$ 时， $f'(x_{0})$ 是一个唯一确定的数。这样，当 x 变化时， $y=f'(x)$",
+    "key": "atom-aa888d6d4f813d31",
+    "kind": "knowledge",
+    "last": "a x \\rightarrow 0} \\frac {f (x + \\Delta x) - f (x)}{\\Delta x}.\n$$",
+    "length": 293,
+    "marker": null,
+    "source_range": [
+      3157,
+      3162
+    ],
+    "title": "导函数的定义"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 根据图 5.1-6，描述曲线 $h(t)$ 在 $t=t_{3}$ ， $t_{4}$ 附近增（减）以及增（减）快慢的情况.",
+    "key": "atom-43cd946deeb2ff2d",
+    "kind": "question",
+    "last": "1. 根据图 5.1-6，描述曲线 $h(t)$ 在 $t=t_{3}$ ， $t_{4}$ 附近增（减）以及增（减）快慢的情况.",
+    "length": 65,
+    "marker": null,
+    "source_range": [
+      3163,
+      3166
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 函数 $f(x)$ 的图象如图所示，下列数值排序正确的是（）.\n(A) $f'(1) > f'(2) > f'(3) > 0$ (B) $f'(1) < f'(2) < f'(3) <",
+    "key": "atom-2979cd3c999f76d7",
+    "kind": "question",
+    "last": "$ (C) $0 < f'(1) < f'(2) < f'(3)$ (D) $f'(1) > f'(2) > 0 > f'(3)$",
+    "length": 162,
+    "marker": null,
+    "source_range": [
+      3167,
+      3169
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 求曲线 $y = -2x^{2} + 1$ 在点 $(1, -1)$ 处的切线方程.\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/par",
+    "key": "atom-a539bb7436db97ce",
+    "kind": "question",
+    "last": "953926a48a7282b29c3ccdbac8aae915e5625dcf04e4674460f82b7e9bd5.jpg)",
+    "length": 169,
+    "marker": null,
+    "source_range": [
+      3170,
+      3173
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 吹气球时，气球的半径 $r$ （单位： $\\mathrm{dm}$ ）与体积 $V$ （单位：L）之间的函数关系是 $r(V) = \\sqrt[3]{\\frac{3V}{4\\pi}}$",
+    "key": "atom-61dd0a8d3baedef9",
+    "kind": "question",
+    "last": "t V\\leqslant 5$ 时函数的图象，并根据其图象估计 $V = 0.6$ ，1.2L时，气球的瞬时膨胀率.\n\n(第2题)",
+    "length": 184,
+    "marker": null,
+    "source_range": [
+      3174,
+      3177
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_10020fff6b16e0ee079c1217e984a8232ffaec5059",
+    "key": "atom-c9f3b3e466ec05c4",
+    "kind": "question",
+    "last": "{m}$ ）为 $h(t) = -4.9t^2 + 10$ 。求该物体在 $t = 1$ 时的瞬时速度，并解释此时物体的运动状况。",
+    "length": 254,
+    "marker": null,
+    "source_range": [
+      3179,
+      3185
+    ],
+    "title": "习题5.1 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 圆的面积 $S$ （单位： $\\mathrm{cm}^2$ ）与半径 $R$ （单位： $\\mathrm{cm}$ ）的关系为 $S = \\pi R^2$ ，求 $R = 5\\math",
+    "key": "atom-c97b459f6e4625cf",
+    "kind": "question",
+    "last": "hrm{cm}$ ）的关系为 $S = \\pi R^2$ ，求 $R = 5\\mathrm{cm}$ 时面积关于半径的瞬时变化率.",
+    "length": 117,
+    "marker": null,
+    "source_range": [
+      3186,
+      3187
+    ],
+    "title": "习题5.1 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 某质点沿直线运动，位移 $y$ （单位：m）与时间 $t$ （单位：s）之间的关系为 $y(t) = 5t^2 + 6$ . 求：\n(1) $2 \\leqslant t \\leqsla",
+    "key": "atom-f5d1be987a2d0e3a",
+    "kind": "question",
+    "last": "qslant t \\leqslant 3$ 这段时间内的平均速度；\n(2) $t = 2 \\, \\text{s}$ 时的瞬时速度.",
+    "length": 144,
+    "marker": null,
+    "source_range": [
+      3188,
+      3191
+    ],
+    "title": "习题5.1 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知车轮旋转的角度 $\\theta$ (单位：rad) 与时间 $t$ (单位：s) 之间的关系为 $\\theta(t) = \\frac{25\\pi}{8} t^2$ 。求车轮转动开始",
+    "key": "atom-a6d70b8acabff2bb",
+    "kind": "question",
+    "last": "eta(t) = \\frac{25\\pi}{8} t^2$ 。求车轮转动开始后第 $3.2\\mathrm{s}$ 时的瞬时角速度。",
+    "length": 122,
+    "marker": null,
+    "source_range": [
+      3192,
+      3193
+    ],
+    "title": "习题5.1 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 小明骑车上学，开始时匀速行驶，途中因交通堵塞停留了一段时间，后为了赶时间加快速度行驶。与以上事件吻合得最好的图象是（）.\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学",
+    "key": "atom-d0864c3b96c2afa7",
+    "kind": "question",
+    "last": "3b423190335c77cfe2df91590367ba0e121ec558853dbb933b4fe3.jpg)  \n(D)",
+    "length": 583,
+    "marker": null,
+    "source_range": [
+      3194,
+      3207
+    ],
+    "title": "习题5.1 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 如图，试描述函数 $f(x)$ 在 $x = -5, -4, -2, 0, 1$ 附近的变化情况.",
+    "key": "atom-0903eff0ff28e7d9",
+    "kind": "question",
+    "last": "6. 如图，试描述函数 $f(x)$ 在 $x = -5, -4, -2, 0, 1$ 附近的变化情况.",
+    "length": 52,
+    "marker": null,
+    "source_range": [
+      3208,
+      3209
+    ],
+    "title": "习题5.1 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 求曲线 $y = \\frac{1}{2} x^2 - 2$ 在点 $\\left(1, -\\frac{3}{2}\\right)$ 处的切线的倾斜角.\n\n![](高中/课本/【人教版】高中",
+    "key": "atom-b3782c2077fd2939",
+    "kind": "question",
+    "last": "399f1ec48af7752231540cc0eed4a193583660d081d6a408800b59ccd463.jpg)",
+    "length": 332,
+    "marker": null,
+    "source_range": [
+      3210,
+      3216
+    ],
+    "title": "习题5.1 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 一个质量为 $m = 3\\mathrm{kg}$ 的物体做直线运动，设位移 $y$ （单位： $\\mathrm{m}$ )与时间 $t$ （单位：s）之间的关系为 $y(t) = 1 ",
+    "key": "atom-c1999c0ee5576573",
+    "kind": "question",
+    "last": " 1 + t^2$ ，并且物体的动能 $E_{k} = \\frac{1}{2} mv^{2}$ 。求物体开始运动后第5s时的动能。",
+    "length": 157,
+    "marker": null,
+    "source_range": [
+      3217,
+      3220
+    ],
+    "title": "习题5.1 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 根据下面的文字叙述，画出相应的路程关于时间的函数图象的大致形状.\n\n（1）汽车在笔直的公路上匀速行驶；\n\n(2) 汽车在笔直的公路上不断加速行驶；\n\n（3）汽车在笔直的公路上不断减速行",
+    "key": "atom-8f500534eca788c6",
+    "kind": "question",
+    "last": "形状.\n\n（1）汽车在笔直的公路上匀速行驶；\n\n(2) 汽车在笔直的公路上不断加速行驶；\n\n（3）汽车在笔直的公路上不断减速行驶.",
+    "length": 97,
+    "marker": null,
+    "source_range": [
+      3221,
+      3228
+    ],
+    "title": "习题5.1 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 如图，已知函数 $f(x)$ 的图象，试画出其导函数 $f'(x)$ 图象的大致形状.\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/p",
+    "key": "atom-9deb76973dd202b0",
+    "kind": "question",
+    "last": "b58d1bbec3dad5cc2bc3078f3646a07a9a35d4be9e60d207487d5d6726bf.jpg)",
+    "length": 569,
+    "marker": null,
+    "source_range": [
+      3229,
+      3243
+    ],
+    "title": "习题5.1 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 在一次跳水运动中， $t$ s 时运动员的重心相对于水面的高度（单位：m）是 $h(t) = -4.9t^2 + 2.8t + 11$ 。高度 $h$ 关于时间 $t$ 的导数是速度",
+    "key": "atom-d0c2e791d292c121",
+    "kind": "question",
+    "last": "，速度 $v$ 关于时间 $t$ 的导数 $v'$ 的物理意义是什么？试求 $v$ ， $v'$ 关于时间 $t$ 的函数解析式。",
+    "length": 165,
+    "marker": null,
+    "source_range": [
+      3244,
+      3247
+    ],
+    "title": "习题5.1 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "12. 根据下列条件，分别画出函数 $y=f(x)$ 的图象在这点附近的大致形状：\n(1) $f(1) = -5, \\quad f'(1) = -1;$ (2) $f(5) = 10, \\q",
+    "key": "atom-f5648bdfc18900f7",
+    "kind": "question",
+    "last": "f(5) = 10, \\quad f'(5) = 15;$ (3) $f(10) = 20, \\quad f'(10) = 0.$",
+    "length": 147,
+    "marker": null,
+    "source_range": [
+      3248,
+      3250
+    ],
+    "title": "习题5.1 第12题"
+  },
+  {
+    "alias_to": null,
+    "first": "由导函数的定义可知，一个函数的导数是唯一确定的。在必修第一册中我们学过基本初等函数，并且知道，很多复杂的函数都是通过对这些函数进行加、减、乘、除等运算得到的。由此自然想到，能否先求出基本初等",
+    "key": "atom-ba8cb9436cc7bebc",
+    "kind": "guide",
+    "last": "导数，然后研究出导数的“运算法则”，这样就可以利用导数的运算法则和基本初等函数的导数求出复杂函数的导数。本节我们就来研究这些问题。",
+    "length": 163,
+    "marker": null,
+    "source_range": [
+      3252,
+      3254
+    ],
+    "title": "由基本初等函数走向导数运算法则"
+  },
+  {
+    "alias_to": null,
+    "first": "根据导数的定义，求函数 $y = f(x)$ 的导数，就是求出当 $\\Delta x \\to 0$ 时， $\\frac{\\Delta y}{\\Delta x}$ 无限趋近的那个定值。下面我们",
+    "key": "atom-6a0b31599880fd1e",
+    "kind": "guide",
+    "last": "x \\to 0$ 时， $\\frac{\\Delta y}{\\Delta x}$ 无限趋近的那个定值。下面我们求几个常用函数的导数。",
+    "length": 106,
+    "marker": null,
+    "source_range": [
+      3256,
+      3258
+    ],
+    "title": "由变化率极限求基本初等函数的导数"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 函数 $y = f(x) = c$ 的导数\n\n因为\n\n$$\n\\frac {\\Delta y}{\\Delta x} = \\frac {f (x + \\Delta x) - f (x)}{",
+    "key": "atom-6810ec0469735f85",
+    "kind": "knowledge",
+    "last": "}{x\\ln a}$ ;\n特别地，若  $f(x)=\\ln x$ ，则  $f'(x)=\\frac{1}{x}$ .\n</div>",
+    "length": 4356,
+    "marker": null,
+    "source_range": [
+      3259,
+      3389
+    ],
+    "title": "基本初等函数的导数公式及推导"
+  },
+  {
+    "alias_to": null,
+    "first": "前面我们根据导数的定义求出了一些常用函数的导数。一般地，有下面的基本初等函数的导数公式表（表5.2-1），这些公式可以直接使用。\n表5.2-1\n<div class=\"mineru-algo",
+    "key": "atom-derived-f14e11a528d6289d",
+    "kind": "concept_formula",
+    "last": ")=\\log_{a}x$  (a&gt;0，且  $a\\neq1$ )，则  $f'(x)=\\frac{1}{x\\ln a}$ ;",
+    "length": 566,
+    "marker": null,
+    "source_range": [
+      3374,
+      3386
+    ],
+    "title": "基本初等函数的导数公式"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 求下列函数的导数:\n\n(1) $y = x^{\\frac{2}{3}}$ ; (2) $y = \\log_2 x$ .\n\n解：(1) $y' = \\left(x^{\\frac{2}{",
+    "key": "atom-1cf69ff484d8f20f",
+    "kind": "question",
+    "last": " x^{-\\frac{1}{3}}$ ;\n\n(2) $y' = (\\log_2 x)' = \\frac{1}{x \\ln 2}.$",
+    "length": 219,
+    "marker": null,
+    "source_range": [
+      3390,
+      3397
+    ],
+    "title": "基本初等函数求导"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 假设某地在 20 年间的年均通货膨胀率为 5%，物价 p（单位：元）与时间 t （单位：年）之间的关系为\n\n$$\np(t) = p_0(1 + 5\\%)^t,\n$$\n\n其中 $p_{",
+    "key": "atom-98c4e7e1d3437844",
+    "kind": "question",
+    "last": "在第10个年头，这种商品的价格上涨的速度大约是多少？\n\n所以，在第 10 个年头，这种商品的价格约以 0.08 元/年的速度上涨.",
+    "length": 409,
+    "marker": null,
+    "source_range": [
+      3398,
+      3423
+    ],
+    "title": "通货膨胀率的导数模型"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 求下列函数的导数：\n\n(1) $y = \\frac{1}{x^4}$ ; (2) $y = \\sqrt[3]{x^4}$ ; (3) $y = 3^x$ ; (4) $y = \\lef",
+    "key": "atom-a455d452e94026ae",
+    "kind": "question",
+    "last": "right)^x$ ; (5) $y = \\log_4 x$ ; (6) $y = \\log_{\\frac{1}{2}} x$ .",
+    "length": 174,
+    "marker": null,
+    "source_range": [
+      3424,
+      3429
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求下列函数在给定点处的导数：\n\n(1) $y = x^{5}$ 在 $x = 3$ 处的导数；\n\n(2) $y = \\ln x$ 在 $x = \\frac{2}{3}$ 处的导数；\n\n",
+    "key": "atom-bee3109f5c323e58",
+    "kind": "question",
+    "last": "sin x$ 在 $x=2\\pi$ 处的导数；\n\n(4) $y = \\mathrm{e}^{x}$ 在 $x = 0$ 处的导数.",
+    "length": 168,
+    "marker": null,
+    "source_range": [
+      3430,
+      3439
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 求余弦曲线 $y = \\cos x$ 在点 $\\left(\\frac{\\pi}{2}, 0\\right)$ 处的切线方程.",
+    "key": "atom-46dccb17bba262fc",
+    "kind": "question",
+    "last": "3. 求余弦曲线 $y = \\cos x$ 在点 $\\left(\\frac{\\pi}{2}, 0\\right)$ 处的切线方程.",
+    "length": 64,
+    "marker": null,
+    "source_range": [
+      3440,
+      3441
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 求曲线 $y = x^{\\frac{1}{2}}$ 在点（4，2）处的切线方程.",
+    "key": "atom-bdd3c65ab7f51ca7",
+    "kind": "question",
+    "last": "4. 求曲线 $y = x^{\\frac{1}{2}}$ 在点（4，2）处的切线方程.",
+    "length": 43,
+    "marker": null,
+    "source_range": [
+      3442,
+      3443
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "在例2中，当 $p_0 = 5$ 时， $p(t) = 5 \\times 1.05^t$ 。这时，求 $p$ 关于 $t$ 的导数可以看成求函数 $f(t) = 5$ 与 $g(t) = 1",
+    "key": "atom-9606ab329938880e",
+    "kind": "problem",
+    "last": "g(x)]'$ ，它们与 $f'(x)$ 和 $g'(x)$ 有什么关系？再取几组函数试试，上述关系仍然成立吗？由此你能想到什么？",
+    "length": 263,
+    "marker": null,
+    "source_range": [
+      3445,
+      3450
+    ],
+    "title": "从人口增长模型探索函数和差的导数"
+  },
+  {
+    "alias_to": null,
+    "first": "设 $y = f(x) + g(x) = x^2 + x$ ，因为\n\n$$\n\\begin{array}{r l} \\frac {\\Delta y}{\\Delta x} & = \\frac {",
+    "key": "atom-4639192144169644",
+    "kind": "knowledge",
+    "last": "pm g (x) ] ^ {\\prime} = f ^ {\\prime} (x) \\pm g ^ {\\prime} (x).\n$$",
+    "length": 820,
+    "marker": null,
+    "source_range": [
+      3451,
+      3483
+    ],
+    "title": "函数和与差的求导法则"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，对于两个函数 $f(x)$ 和 $g(x)$ 的和（或差）的导数，我们有如下法则：\n$$\n[ f (x) \\pm g (x) ] ^ {\\prime} = f ^ {\\prime} ",
+    "key": "atom-derived-4abc3bc207985fe1",
+    "kind": "concept_formula",
+    "last": "pm g (x) ] ^ {\\prime} = f ^ {\\prime} (x) \\pm g ^ {\\prime} (x).\n$$",
+    "length": 123,
+    "marker": null,
+    "source_range": [
+      3478,
+      3483
+    ],
+    "title": "函数和与差的求导法则"
+  },
+  {
+    "alias_to": null,
+    "first": "例 3 求下列函数的导数:\n\n(1) $y = x^{3} - x + 3$ ; (2) $y = 2^{x} + \\cos x$ .\n\n解：(1) $y'=(x^{3}-x+3)'$ $=",
+    "key": "atom-a6138204b49a84ba",
+    "kind": "question",
+    "last": "= (2^x + \\cos x)'$ $= (2^x)' + (\\cos x)'$ $= 2^x \\ln 2 - \\sin x.$",
+    "length": 202,
+    "marker": null,
+    "source_range": [
+      3484,
+      3491
+    ],
+    "title": "函数和差的求导"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n设 $f(x) = x^2$ ， $g(x) = x$ ，计算 $[f(x)g(x)]'$ 与 $f'(x)g'(x)$ ，它们是否相等？ $f(x)$ 与 $g(x)$ 商的导数是",
+    "key": "atom-5bb54d2c76141500",
+    "kind": "problem",
+    "last": ")g(x)]'$ 与 $f'(x)g'(x)$ ，它们是否相等？ $f(x)$ 与 $g(x)$ 商的导数是否等于它们导数的商呢？",
+    "length": 106,
+    "marker": null,
+    "source_range": [
+      3492,
+      3494
+    ],
+    "title": "从幂函数乘积反例探索积商求导法则"
+  },
+  {
+    "alias_to": null,
+    "first": "通过计算可知， $[f(x)g(x)]' = (x^3)' = 3x^2$ ， $f'(x)g'(x) = 2x \\cdot 1 = 2x$ ，因此 $[f(x)g(x)]' \\neq f'",
+    "key": "atom-c0623861f3177169",
+    "kind": "knowledge",
+    "last": "于常数与函数的导数的积，即\n\n$$\n[ c f (x) ] ^ {\\prime} = c f ^ {\\prime} (x).\n$$",
+    "length": 675,
+    "marker": null,
+    "source_range": [
+      3495,
+      3519
+    ],
+    "title": "函数积与商的求导法则"
+  },
+  {
+    "alias_to": null,
+    "first": "例4 求下列函数的导数：\n\n(1) $y = x^{3} \\mathrm{e}^{x}$ ; (2) $y = \\frac{2\\sin x}{x^2}$ .\n\n解：(1) $y'=(x^{3",
+    "key": "atom-9a4c30dcd8188f8e",
+    "kind": "question",
+    "last": "= \\frac {2 x \\cos x - 4 \\sin x}{x ^ {3}}. \\end{array} \\tag {2}\n$$",
+    "length": 511,
+    "marker": null,
+    "source_range": [
+      3520,
+      3529
+    ],
+    "title": "函数积商的求导"
+  },
+  {
+    "alias_to": null,
+    "first": "例 5 日常生活中的饮用水通常是经过净化的．随着水的纯净度的提高，所需净化费用不断增加．已知将 1 t 水净化到纯净度为 $x\\%$ 时所需费用（单位：元）为\n\n$$\nc (x) = \\fr",
+    "key": "atom-d4dc5fe50f96f4ed",
+    "kind": "question",
+    "last": "度为 $90\\%$ 左右时净化费用变化率的 25 倍。这说明，水的纯净度越高，需要的净化费用就越多，而且净化费用增加的速度也越快。",
+    "length": 911,
+    "marker": null,
+    "source_range": [
+      3530,
+      3551
+    ],
+    "title": "净化费用瞬时变化率"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 运用基本初等函数的导数公式与导数运算法则，重新求解 5.1 节例 2. 你是否感觉到运算法则给解题带来的方便简捷？",
+    "key": "atom-5c10584392b58cdb",
+    "kind": "question",
+    "last": "1. 运用基本初等函数的导数公式与导数运算法则，重新求解 5.1 节例 2. 你是否感觉到运算法则给解题带来的方便简捷？",
+    "length": 60,
+    "marker": null,
+    "source_range": [
+      3552,
+      3555
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求下列函数的导数：\n(1) $y=2x^{3}-3x^{2}-4$ ; (2) $y=3\\cos x+2^{x}$ ; (3) $y=e^{x}\\ln x$ ;\n(4) $y=(x^{",
+    "key": "atom-d29819c698435fad",
+    "kind": "question",
+    "last": "=(x^{2}+2x)\\sqrt{x}$ ; (5) $y=\\frac{\\ln x}{x}$ ; (6) $y=\\tan x$ .",
+    "length": 155,
+    "marker": null,
+    "source_range": [
+      3556,
+      3559
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 求曲线 $y=x^{2}+\\frac{3}{x}$ 在点（1，4）处的切线方程.",
+    "key": "atom-f1bf702a8ab5b86d",
+    "kind": "question",
+    "last": "3. 求曲线 $y=x^{2}+\\frac{3}{x}$ 在点（1，4）处的切线方程.",
+    "length": 43,
+    "marker": null,
+    "source_range": [
+      3560,
+      3561
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n如何求函数 $y=\\ln(2x-1)$ 的导数呢?\n\n函数 $y = \\ln (2x - 1)$ 不是由基本初等函数通过加、减、乘、除运算得到的，所以无法用现有的方法求它的导数。下面",
+    "key": "atom-0752f27aa2100d62",
+    "kind": "problem",
+    "last": " - 1)$ 不是由基本初等函数通过加、减、乘、除运算得到的，所以无法用现有的方法求它的导数。下面，我们先分析这个函数的结构特点。",
+    "length": 111,
+    "marker": null,
+    "source_range": [
+      3563,
+      3568
+    ],
+    "title": "由复合对数函数引出链式求导法则"
+  },
+  {
+    "alias_to": null,
+    "first": "若设 $u = 2x - 1\\left(x > \\frac{1}{2}\\right)$ ，则 $y = \\ln u$ 。从而 $y = \\ln (2x - 1)$ 可以看成是由 $y = \\",
+    "key": "atom-02d4a754f7caedfd",
+    "kind": "knowledge",
+    "last": "t u _ {x} ^ {\\prime}.}\n$$\n\n即 y 对 x 的导数等于 y 对 u 的导数与 u 对 x 的导数的乘积.",
+    "length": 1512,
+    "marker": null,
+    "source_range": [
+      3569,
+      3603
+    ],
+    "title": "复合函数与链式求导法则"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-02d4a754f7caedfd",
+    "first": "一般地，对于两个函数 $y=f(u)$ 和 $u=g(x)$ ，如果通过中间变量 u，y 可以表示成 x 的函数，那么称这个函数为函数 $y=f(u)$ 和 $u=g(x)$ 的复合函数（c",
+    "key": "atom-derived-728d14c33e86b576",
+    "kind": "concept_formula",
+    "last": "= 2 (\\cos^ {2} x - \\sin^ {2} x) \\\\ & = 2 \\cos 2 x. \\end{array}\n$$",
+    "length": 681,
+    "marker": null,
+    "source_range": [
+      3578,
+      3590
+    ],
+    "title": "复合函数与链式求导法则"
+  },
+  {
+    "alias_to": null,
+    "first": "例6 求下列函数的导数：\n\n(1) $y = (3x + 5)^{3}$ ; (2) $y = e^{-0.05x + 1}$ ;\n\n(3) $y=\\ln(2x-1)$ .\n\n解：（1）函数",
+    "key": "atom-03853bfd4d8afc8e",
+    "kind": "question",
+    "last": "= \\frac {1}{u} \\times 2 \\\\ & = \\frac {2}{2 x - 1}. \\end{array}\n$$",
+    "length": 1056,
+    "marker": null,
+    "source_range": [
+      3604,
+      3627
+    ],
+    "title": "简单复合函数求导"
+  },
+  {
+    "alias_to": null,
+    "first": "例 7 某个弹簧振子在振动过程中的位移 y (单位: mm) 与时间 t (单位: s) 之间的关系为 $y = 18 \\sin \\left( \\frac{2\\pi}{3} t - \\fra",
+    "key": "atom-6295ce3ba3b62a5a",
+    "kind": "question",
+    "last": "t)=0.$\n\n它表示当 $t=3\\ s$ 时，弹簧振子振动的瞬时速度为 $0\\ mm/s$ .\n\n第五章 一元函数的导数及其应用",
+    "length": 735,
+    "marker": null,
+    "source_range": [
+      3628,
+      3641
+    ],
+    "title": "弹簧振子的瞬时速度"
+  },
+  {
+    "alias_to": null,
+    "first": ". 求下列函数的导数：\n(1) $y=\\frac{2}{\\sqrt{3x+1}}$ ; (2) $y=(1-2x)^{3}$ ; (3) $y=\\log_{2}(2x+1)$ ;\n(4) $",
+    "key": "atom-08ea0ecf0e302cc6",
+    "kind": "question",
+    "last": "= \\sin \\left( \\frac{3\\pi}{2} - 3x \\right)$ ; (6) $y = 2^{2x+1}$ .",
+    "length": 191,
+    "marker": null,
+    "source_range": [
+      3642,
+      3647
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求下列函数在给定点处的导数：\n\n(1) $y = \\mathrm{e}^{-2x + 1}$ 在 $x = \\frac{1}{2}$ 处的导数；\n\n(2) $y = \\ln (5x +",
+    "key": "atom-2863508ba75c104e",
+    "kind": "question",
+    "last": "在 $x = \\frac{1}{2}$ 处的导数；\n\n(2) $y = \\ln (5x + 2)$ 在 $x = 1$ 处的导数.",
+    "length": 115,
+    "marker": null,
+    "source_range": [
+      3648,
+      3653
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 求曲线 $y = \\sqrt[3]{3x - 1}$ 在点 $\\left(\\frac{2}{3}, 1\\right)$ 处的切线方程.",
+    "key": "atom-5c6f56c3d5bfdfff",
+    "kind": "question",
+    "last": "线 $y = \\sqrt[3]{3x - 1}$ 在点 $\\left(\\frac{2}{3}, 1\\right)$ 处的切线方程.",
+    "length": 70,
+    "marker": null,
+    "source_range": [
+      3654,
+      3655
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_651869d1ed4c969b98698a962240bb6fd5023073c1",
+    "key": "atom-9b21f619e4e300e0",
+    "kind": "question",
+    "last": " 2^{x} + \\log_{2} x$ ;\n\n(6) $y = \\frac{\\sin x}{\\sin x + \\cos x}.$",
+    "length": 350,
+    "marker": null,
+    "source_range": [
+      3657,
+      3677
+    ],
+    "title": "习题5.2 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求下列函数的导数：\n(1) $y=(x+1)^{99}$ ; (2) $y=\\frac{x}{\\sqrt{2x+1}}$ ; (3) $y=(2x-3)\\sin(2x+5)$ ;\n(4",
+    "key": "atom-995dfc2337df2278",
+    "kind": "question",
+    "last": "(3x-2)}{2x}$ ; (5) $y=(3x+1)^{2}\\ln(3x)$ ; (6) $y=3^{x}e^{-3x}$ .",
+    "length": 175,
+    "marker": null,
+    "source_range": [
+      3678,
+      3681
+    ],
+    "title": "习题5.2 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 已知函数 $f(x) = 13 - 8x + \\sqrt{2} x^2$ ，且 $f'(x_0) = 4$ ，求 $x_0$ .",
+    "key": "atom-e589719eba5298fc",
+    "kind": "question",
+    "last": " 已知函数 $f(x) = 13 - 8x + \\sqrt{2} x^2$ ，且 $f'(x_0) = 4$ ，求 $x_0$ .",
+    "length": 67,
+    "marker": null,
+    "source_range": [
+      3682,
+      3683
+    ],
+    "title": "习题5.2 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知函数 $y = x \\ln x$ .\n\n(1) 求这个函数的导数；\n\n(2) 求这个函数的图象在点 $(1, 0)$ 处的切线方程.",
+    "key": "atom-694419a0b3f432ec",
+    "kind": "question",
+    "last": "数 $y = x \\ln x$ .\n\n(1) 求这个函数的导数；\n\n(2) 求这个函数的图象在点 $(1, 0)$ 处的切线方程.",
+    "length": 71,
+    "marker": null,
+    "source_range": [
+      3684,
+      3689
+    ],
+    "title": "习题5.2 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 求曲线 $y=\\frac{\\sin x}{x}$ 在点 $M(\\pi,0)$ 处的切线方程.\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images",
+    "key": "atom-86e3f248b3a7265e",
+    "kind": "question",
+    "last": "7d207e56163080f44baec863554ab035b4bcd3adc159732f7a5e8dc28ede.jpg)",
+    "length": 173,
+    "marker": null,
+    "source_range": [
+      3690,
+      3693
+    ],
+    "title": "习题5.2 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 已知函数 $f(x)$ 满足 $f(x) = f'\\left(\\frac{\\pi}{4}\\right)\\sin x - \\cos x$ ，求 $f(x)$ 在 $x = \\frac{\\",
+    "key": "atom-dbae99ec6adc5b07",
+    "kind": "question",
+    "last": "}{4}\\right)\\sin x - \\cos x$ ，求 $f(x)$ 在 $x = \\frac{\\pi}{4}$ 处的导数.",
+    "length": 108,
+    "marker": null,
+    "source_range": [
+      3694,
+      3697
+    ],
+    "title": "习题5.2 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 设函数 $f(x) = 1 - \\mathrm{e}^{x}$ 的图象与 $x$ 轴相交于点 $P$ ，求该曲线在点 $P$ 处的切线方程.",
+    "key": "atom-e85b4ada4dbac342",
+    "kind": "question",
+    "last": "f(x) = 1 - \\mathrm{e}^{x}$ 的图象与 $x$ 轴相交于点 $P$ ，求该曲线在点 $P$ 处的切线方程.",
+    "length": 73,
+    "marker": null,
+    "source_range": [
+      3698,
+      3699
+    ],
+    "title": "习题5.2 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 已知函数 $f(x) = \\frac{x^2}{2} + 2x - 3\\ln x$ ，求 $f(x)$ 的导数，并求出 $f'(x) > 0$ 的解集.",
+    "key": "atom-fc9c409040159eda",
+    "kind": "question",
+    "last": "= \\frac{x^2}{2} + 2x - 3\\ln x$ ，求 $f(x)$ 的导数，并求出 $f'(x) > 0$ 的解集.",
+    "length": 79,
+    "marker": null,
+    "source_range": [
+      3700,
+      3701
+    ],
+    "title": "习题5.2 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 氢气是一种从地表或建筑材料中自然散发的无色无味的放射性气体。如果 500 g 氢气经过 t 天散发后，剩余量为 $A(t)=500\\times0.834^{t}$ g.\n(1) 氢气的",
+    "key": "atom-d3f47918f81f5f24",
+    "kind": "question",
+    "last": "0.834^{t}$ g.\n(1) 氢气的散发速度是多少?\n(2) $A'(7)$ 的值是什么（精确到 0.1）？它表示什么意义？",
+    "length": 139,
+    "marker": null,
+    "source_range": [
+      3702,
+      3705
+    ],
+    "title": "习题5.2 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 设某高山滑雪运动员在一次滑雪训练中滑行的路程 $l$ （单位：m）与时间 $t$ （单位：s）之间的关系为 $l(t) = 2t^2 + \\frac{3}{2} t$ .\n\n（1）求",
+    "key": "atom-da5267d9f7b17000",
+    "kind": "question",
+    "last": "0dc36b17d22020700ce005b7fb0cf5ebe91b05368af23f00967b4b87c37a.jpg)",
+    "length": 311,
+    "marker": null,
+    "source_range": [
+      3706,
+      3715
+    ],
+    "title": "习题5.2 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 设曲线 $y = \\mathrm{e}^{2ax}$ 在点(0, 1)处的切线与直线 $2x - y + 1 = 0$ 垂直，求 $a$ 的值.",
+    "key": "atom-d52871ec08a1acfb",
+    "kind": "question",
+    "last": "= \\mathrm{e}^{2ax}$ 在点(0, 1)处的切线与直线 $2x - y + 1 = 0$ 垂直，求 $a$ 的值.",
+    "length": 76,
+    "marker": null,
+    "source_range": [
+      3716,
+      3719
+    ],
+    "title": "习题5.2 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "12. 请按步骤，完成下面的任务.\n\n（1）利用信息技术工具，分别画出 $h = 1,0.5,0.1,0.05$ 时，函数 $y = \\frac{\\sin(x + h) - \\sin x}{",
+    "key": "atom-e5437fdf18d89d8e",
+    "kind": "question",
+    "last": "到了什么？  \n(3）猜测 $y = \\sin x$ 的导数，它与基本初等函数的导数公式表中 $\\sin x$ 的导数公式一样吗？",
+    "length": 223,
+    "marker": null,
+    "source_range": [
+      3720,
+      3725
+    ],
+    "title": "习题5.2 第12题"
+  },
+  {
+    "alias_to": null,
+    "first": "13. 某海湾拥有世界上最大的海潮．假设在该海湾某一固定点处，大海水深 d （单位：m）与午夜后的时间 t （单位：h）\n之间的关系为 $d(t)=10+4\\cos\\frac{\\pi}{6}",
+    "key": "atom-a46dcf0d27f6b3ca",
+    "kind": "question",
+    "last": "0fd2bf3ffae7313e4b8ea5fb399084201984c73b57cf609574a1317a5e34.jpg)",
+    "length": 308,
+    "marker": null,
+    "source_range": [
+      3726,
+      3732
+    ],
+    "title": "习题5.2 第13题"
+  },
+  {
+    "alias_to": null,
+    "first": "人们很早以前就开始探索高次方程的数值求解问题。牛顿（Isaac Newton，1643—1727）在《流数法》一书中，给出了高次代数方程的一种数值解法——牛顿法。这种求方程根的方法，在科学界",
+    "key": "atom-38fac5f27696b4af",
+    "kind": "problem",
+    "last": "方程 $\\frac{1}{15} x^3 -\\frac{3}{5} x^2 +2x - \\frac{12}{5} = 0$ 的根.",
+    "length": 179,
+    "marker": null,
+    "source_range": [
+      3734,
+      3737
+    ],
+    "title": "从高次方程近似解认识牛顿法"
+  },
+  {
+    "alias_to": null,
+    "first": "从函数的观点看，方程 $\\frac{1}{15} x^3 -\\frac{3}{5} x^2 +2x - \\frac{12}{5} = 0$ 的根就是函数 $f(x) = \\frac{1}{1",
+    "key": "atom-576af2dd39a34cf2",
+    "kind": "knowledge",
+    "last": "请同学们自己推导.\n\n\n① 起始点当然是越接近零点越好，我们可以事先对零点作一个估计。如果使用信息技术工具，这种估计是比较容易的。",
+    "length": 1467,
+    "marker": null,
+    "source_range": [
+      3738,
+      3781
+    ],
+    "title": "牛顿法求方程的近似解"
+  },
+  {
+    "alias_to": null,
+    "first": "在必修第一册中，我们通过图象直观，利用不等式、方程等知识，研究了函数的单调性、周期性、奇偶性以及最大（小）值等性质。在本章前两节中，我们学习了导数的概念和运算，知道导数是关于瞬时变化率的数学",
+    "key": "atom-6711f37b71a5d011",
+    "kind": "guide",
+    "last": "道导数是关于瞬时变化率的数学表达，它定量地刻画了函数的局部变化。能否利用导数更加精确地研究函数的性质呢？本节我们就来讨论这个问题。",
+    "length": 146,
+    "marker": null,
+    "source_range": [
+      3783,
+      3785
+    ],
+    "title": "从函数图象走向用导数研究函数性质"
+  },
+  {
+    "alias_to": null,
+    "first": "我们先来研究前面学习过的跳水问题.\n\n思考\n\n图 5.3-1(1) 是某跳水运动员的重心相对于水面的高度 h 随时间 t 变化的函数 $h(t) = -4.9t^{2} + 2.8t + 1",
+    "key": "atom-f96b0912280aa6f2",
+    "kind": "problem",
+    "last": " = h'(t) = -9.8t + 2.8$ 的图象。 $a = \\frac{2}{7}$ ，b 是函数 $h(t)$ 的零点。",
+    "length": 207,
+    "marker": null,
+    "source_range": [
+      3787,
+      3792
+    ],
+    "title": "从跳水高度与速度图象判定函数单调性"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_04a621487549615cc9968e4ca67df02584adfa14fb",
+    "key": "atom-027c01fc6532bb7d",
+    "kind": "knowledge",
+    "last": "$ 在区间 $(a, b)$ 内单调递减.\n\n如果在某个区间上恒有 $f'(x) = 0$ ，那么函数 $f(x)$ 有什么特性？",
+    "length": 1997,
+    "marker": null,
+    "source_range": [
+      3793,
+      3856
+    ],
+    "title": "导数符号与函数单调性"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-027c01fc6532bb7d",
+    "first": "一般地，函数 $f(x)$ 的单调性与导函数 $f'(x)$ 的正负之间具有如下的关系：\n在某个区间 $(a, b)$ 内，如果 $f'(x) > 0$ ，那么函数 $y = f(x)$ 在",
+    "key": "atom-derived-4594086b2d744d4a",
+    "kind": "concept_formula",
+    "last": ")$ 在区间 $(a, b)$ 内单调递减.\n如果在某个区间上恒有 $f'(x) = 0$ ，那么函数 $f(x)$ 有什么特性？",
+    "length": 225,
+    "marker": null,
+    "source_range": [
+      3849,
+      3856
+    ],
+    "title": "导数符号与函数单调性"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 利用导数判断下列函数的单调性:\n\n(1) $f(x) = x^{3} + 3x$ (2) $f(x) = \\sin x - x, x \\in (0, \\pi)$ ;\n\n(3) $f(",
+    "key": "atom-09dedfc0ab7ae456",
+    "kind": "question",
+    "last": "- 1}{x}$ 在区间 $(- \\infty, 0)$ 和 $(0, +\\infty)$ 上单调递增，如图5.3-4(3）所示.",
+    "length": 1038,
+    "marker": null,
+    "source_range": [
+      3857,
+      3896
+    ],
+    "title": "用导数判断函数单调性"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 已知导函数 $f'(x)$ 的下列信息:\n\n当 1<x<4 时， $f'(x)>0$ ;\n\n当 x<1，或 x>4 时， $f'(x)<0$ ;\n\n当 x=1，或 x=4 时， $f",
+    "key": "atom-3f2bc3be0c38104a",
+    "kind": "question",
+    "last": "$ ，这两点比较特殊，我们称它们为“稳定点”.\n\n综上，函数 $f(x)$ 图象的大致形状如图 5.3-5 所示.\n\n图5.3-5",
+    "length": 464,
+    "marker": null,
+    "source_range": [
+      3897,
+      3918
+    ],
+    "title": "由导函数信息描述原函数"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n请同学们回顾一下函数单调性的定义，并思考在某个区间上单调的函数 $y=f(x)$ 的平均变化率的几何意义与 $f'(x)$ 的正负的关系.",
+    "key": "atom-5ba20f40419c6622",
+    "kind": "problem",
+    "last": "回顾一下函数单调性的定义，并思考在某个区间上单调的函数 $y=f(x)$ 的平均变化率的几何意义与 $f'(x)$ 的正负的关系.",
+    "length": 73,
+    "marker": null,
+    "source_range": [
+      3919,
+      3922
+    ],
+    "title": "导数为零与单调性的边界"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 判断下列函数的单调性：\n\n(1) $f(x) = x^{2} - 2x + 4$ ; (2) $f(x) = \\mathrm{e}^{x} - x$ .",
+    "key": "atom-b867f9753e77f985",
+    "kind": "question",
+    "last": "\n\n(1) $f(x) = x^{2} - 2x + 4$ ; (2) $f(x) = \\mathrm{e}^{x} - x$ .",
+    "length": 79,
+    "marker": null,
+    "source_range": [
+      3923,
+      3928
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 利用导数讨论二次函数 $f(x)=ax^{2}+bx+c$ 的单调区间.",
+    "key": "atom-6c361ad48a481aea",
+    "kind": "question",
+    "last": "2. 利用导数讨论二次函数 $f(x)=ax^{2}+bx+c$ 的单调区间.",
+    "length": 39,
+    "marker": null,
+    "source_range": [
+      3929,
+      3930
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 函数 $y = f(x)$ 的图象如图所示，试画出函数 $y = f'(x)$ 在区间（0，b）内图象的大致形状.\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课",
+    "key": "atom-0b468e07fded0686",
+    "kind": "question",
+    "last": "ax^3 + bx^2 + cx + d$ ( $a \\neq 0$ ) 的函数应用广泛，下面我们利用导数来研究这类函数的单调性.",
+    "length": 270,
+    "marker": null,
+    "source_range": [
+      3931,
+      3937
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 求函数 $f(x) = \\frac{1}{3} x^3 - \\frac{1}{2} x^2 - 2x + 1$ 的单调区间.\n\n解：函数 $f(x) = \\frac{1}{3} x^3",
+    "key": "atom-fc067881e592af3b",
+    "kind": "question",
+    "last": "x)$ 的定义域划分为若干个区间，列表给出 $f'(x)$ 在各区间上的正负，由此得出函数 $y=f(x)$ 在定义域内的单调性.",
+    "length": 1062,
+    "marker": null,
+    "source_range": [
+      3938,
+      3972
+    ],
+    "title": "求三次函数的单调区间"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n研究对数函数 $y = \\ln x$ 与幂函数 $y = x^3$ 在区间（0，+∞）上增长快慢的情况.",
+    "key": "atom-ebc8a120dcf79a9e",
+    "kind": "problem",
+    "last": "探究\n\n研究对数函数 $y = \\ln x$ 与幂函数 $y = x^3$ 在区间（0，+∞）上增长快慢的情况.",
+    "length": 56,
+    "marker": null,
+    "source_range": [
+      3973,
+      3975
+    ],
+    "title": "比较对数与幂函数增长证明不等式"
+  },
+  {
+    "alias_to": null,
+    "first": "对数函数 $y = \\ln x$ 的导数为 $y' = \\frac{1}{x} > 0 (x \\in (0, +\\infty))$ ，所以 $y = \\ln x$ 在区间 $(0, +\\in",
+    "key": "atom-b75607b5a56030e1",
+    "kind": "knowledge",
+    "last": "数在这个范围内变化得较快，这时函数的图象就比较“陡峭”（向上或向下）；反之，函数在这个范围内变化得较慢，函数的图象就比较“平缓”.",
+    "length": 728,
+    "marker": null,
+    "source_range": [
+      3976,
+      3989
+    ],
+    "title": "利用单调性比较函数值与证明不等式"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-b75607b5a56030e1",
+    "first": "一般地，如果一个函数在某一范围内导数的绝对值较大，那么函数在这个范围内变化得较快，这时函数的图象就比较“陡峭”（向上或向下）；反之，函数在这个范围内变化得较慢，函数的图象就比较“平缓”.",
+    "key": "atom-derived-cc22fce4dc29f72f",
+    "kind": "concept_formula",
+    "last": "数在这个范围内变化得较快，这时函数的图象就比较“陡峭”（向上或向下）；反之，函数在这个范围内变化得较慢，函数的图象就比较“平缓”.",
+    "length": 93,
+    "marker": null,
+    "source_range": [
+      3988,
+      3989
+    ],
+    "title": "利用单调性比较函数值与证明不等式"
+  },
+  {
+    "alias_to": null,
+    "first": "例 4 设 x > 0， $f(x) = \\ln x$ ， $g(x) = 1 - \\frac{1}{x}$ ，两个函数的图象如图 5.3-8 所示．判断 $f(x)$ ， $g(x)$ 的",
+    "key": "atom-f62e0c6bf2b7af49",
+    "kind": "question",
+    "last": "\n图5.3-8\n\n所以， $f(x)$ ， $g(x)$ 的图象依次是图 5.3-8 中的 $C_{2}$ ， $C_{1}$ .",
+    "length": 674,
+    "marker": null,
+    "source_range": [
+      3990,
+      4010
+    ],
+    "title": "用导数判断对数不等式"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 判断下列函数的单调性，并求出单调区间：\n\n(1) $f(x) = 3x - x^3$ ; (2) $f(x) = x^3 - x^2 - x$ .",
+    "key": "atom-ee6872ab839aa805",
+    "kind": "question",
+    "last": "调性，并求出单调区间：\n\n(1) $f(x) = 3x - x^3$ ; (2) $f(x) = x^3 - x^2 - x$ .",
+    "length": 76,
+    "marker": null,
+    "source_range": [
+      4011,
+      4016
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 证明函数 $f(x)=2x^{3}-6x^{2}+7$ 在区间 $(0,2)$ 内单调递减.",
+    "key": "atom-157737a1170e849b",
+    "kind": "question",
+    "last": "2. 证明函数 $f(x)=2x^{3}-6x^{2}+7$ 在区间 $(0,2)$ 内单调递减.",
+    "length": 49,
+    "marker": null,
+    "source_range": [
+      4017,
+      4018
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 函数 $y=f'(x)$ 的图象如图所示，试画出函数 $y=f(x)$ 图象的大致形状.\n\n![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/p",
+    "key": "atom-91006353db13e8d6",
+    "kind": "question",
+    "last": "67e4228073ea4a690864956357c0ef82d15e40b3fd6b60b35c.jpg)  \n(第 3 题)",
+    "length": 181,
+    "marker": null,
+    "source_range": [
+      4019,
+      4023
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "在用导数研究函数的单调性时，我们发现利用导数的正负可以判断函数的增减。如果函数在某些点处的导数为 0，那么在这些点处函数有什么性质呢？\n\n\n观察图5.3-9，我们发现，当 $t = a$ 时",
+    "key": "atom-4701ddc15279a36d",
+    "kind": "problem",
+    "last": "6254778adac3c5dfac85c922e703def5d697d25b2132f889ef.jpg)  \n图5.3-11",
+    "length": 870,
+    "marker": null,
+    "source_range": [
+      4025,
+      4045
+    ],
+    "title": "由跳水高度最大处认识导数与函数极值"
+  },
+  {
+    "alias_to": null,
+    "first": "以 $x = a$ ， $b$ 两点为例，可以发现，函数 $y = f(x)$ 在点 $x = a$ 处的函数值 $f(a)$ 比它在点 $x = a$ 附近其他点处的函数值都小， $f^{",
+    "key": "atom-6ce4d304e6ee7b92",
+    "kind": "knowledge",
+    "last": "大值点统称为极值点，极小值和极大值统称为极值（extremum）。\n\n极值反映了函数在某一点附近的大小情况，刻画了函数的局部性质.",
+    "length": 608,
+    "marker": null,
+    "source_range": [
+      4046,
+      4056
+    ],
+    "title": "函数极值的概念与导数判定"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-6ce4d304e6ee7b92",
+    "first": "我们把 $a$ 叫做函数 $y = f(x)$ 的极小值点， $f(a)$ 叫做函数 $y = f(x)$ 的极小值； $b$ 叫做函数 $y = f(x)$ 的极大值点， $f(b)$ 叫",
+    "key": "atom-derived-3983146a4e9e92d4",
+    "kind": "concept_formula",
+    "last": "(b)$ 叫做函数 $y = f(x)$ 的极大值。极小值点、极大值点统称为极值点，极小值和极大值统称为极值（extremum）。",
+    "length": 154,
+    "marker": null,
+    "source_range": [
+      4053,
+      4053
+    ],
+    "title": "函数极值"
+  },
+  {
+    "alias_to": null,
+    "first": "例5 求函数 $f(x) = \\frac{1}{3} x^3 - 4x + 4$ 的极值.\n\n解：因为 $f(x) = \\frac{1}{3} x^3 - 4x + 4$ ，所以\n\n$$\nf",
+    "key": "atom-1ad543ad4c126b6f",
+    "kind": "question",
+    "last": "ed28dce15149c5c98e63c677518ffb6ef636d2ab3dad866daa.jpg)  \n图5.3-12",
+    "length": 858,
+    "marker": null,
+    "source_range": [
+      4057,
+      4093
+    ],
+    "title": "用导数求函数极值"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n导数值为0的点一定是函数的极值点吗？",
+    "key": "atom-8ed5591a5d7f7818",
+    "kind": "problem",
+    "last": "思考\n\n导数值为0的点一定是函数的极值点吗？",
+    "length": 22,
+    "marker": null,
+    "source_range": [
+      4094,
+      4096
+    ],
+    "title": "从导数为零的点辨析函数极值点"
+  },
+  {
+    "alias_to": null,
+    "first": "导数值为 0 的点不一定是函数的极值点．例如，对于函数 $f(x)=x^{3}$ ，我们有 $f'(x)=3x^{2}$ ．虽然 $f'(0)=0$ ，但由于无论 x>0，还是 x<0，恒有",
+    "key": "atom-0e94f8f91bcfecb2",
+    "kind": "knowledge",
+    "last": "2) 如果在 $x_{0}$ 附近的左侧 $f'(x)<0$ ，右侧 $f'(x)>0$ ，那么 $f(x_{0})$ 是极小值.",
+    "length": 418,
+    "marker": null,
+    "source_range": [
+      4097,
+      4107
+    ],
+    "title": "极值点、驻点与不可导点的关系"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-0e94f8f91bcfecb2",
+    "first": "导数值为 0 的点不一定是函数的极值点．\n一般地，可按如下方法求函数 $y = f(x)$ 的极值：\n解方程 $f'(x)=0$ ，当 $f'(x_{0})=0$ 时：\n（1）如果在 $x_",
+    "key": "atom-derived-36093c7ee1f77538",
+    "kind": "concept_formula",
+    "last": "2) 如果在 $x_{0}$ 附近的左侧 $f'(x)<0$ ，右侧 $f'(x)>0$ ，那么 $f(x_{0})$ 是极小值.",
+    "length": 217,
+    "marker": null,
+    "source_range": [
+      4098,
+      4107
+    ],
+    "title": "极值点、驻点与不可导点的关系"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 函数 $f(x)$ 的导函数 $y=f'(x)$ 的图象如图所示，试找出函数 $f(x)$ 的极值点，并指出哪些是极大值点，哪些是极小值点.",
+    "key": "atom-3cda1b1a15f3064f",
+    "kind": "question",
+    "last": "(x)$ 的导函数 $y=f'(x)$ 的图象如图所示，试找出函数 $f(x)$ 的极值点，并指出哪些是极大值点，哪些是极小值点.",
+    "length": 73,
+    "marker": null,
+    "source_range": [
+      4108,
+      4111
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求下列函数的极值：\n(1) $f(x)=6x^{2}-x-2;$ (2) $f(x)=x^{3}-27x;$ (3) $f(x)=6+12x-x^{3};$ (4) $f(x)=3x-",
+    "key": "atom-4bbff1b1ec4e86e0",
+    "kind": "question",
+    "last": "d6722a27cd0c43ebe65bd754cffb5e0a07200aa32b51c0bd0089.jpg)  \n(第1题)",
+    "length": 235,
+    "marker": null,
+    "source_range": [
+      4112,
+      4117
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "我们知道，极值反映的是函数在某一点附近的局部性质，而不是函数在整个定义域内的性质。也就是说，如果 $x_0$ 是函数 $y = f(x)$ 的极大（小）值点，那么在 $x = x_0$ 附近",
+    "key": "atom-48849a01f228cfbe",
+    "kind": "problem",
+    "last": "753d690f351c09dabd0e54545d2b5580a3306ed56254694d1b.jpg)  \n图5.3-15",
+    "length": 1081,
+    "marker": null,
+    "source_range": [
+      4118,
+      4145
+    ],
+    "title": "从局部极值走向闭区间上的最值"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，如果在区间 $[a, b]$ 上函数 $y = f(x)$ 的图象是一条连续不断的曲线，那么它必有最大值和最小值.\n\n结合图 5.3-14、图 5.3-15，以及函数极值中的例子，不",
+    "key": "atom-84f613ba86569822",
+    "kind": "knowledge",
+    "last": "函数极值中的例子，不难看出，只要把函数 $y = f(x)$ 的所有极值连同端点的函数值进行比较，就可以求出函数的最大值与最小值.",
+    "length": 150,
+    "marker": null,
+    "source_range": [
+      4146,
+      4150
+    ],
+    "title": "闭区间上函数的最大值与最小值"
+  },
+  {
+    "alias_to": "rja-selective-2:atom-84f613ba86569822",
+    "first": "一般地，如果在区间 $[a, b]$ 上函数 $y = f(x)$ 的图象是一条连续不断的曲线，那么它必有最大值和最小值.\n结合图 5.3-14、图 5.3-15，以及函数极值中的例子，不难",
+    "key": "atom-derived-cead342998f99087",
+    "kind": "concept_formula",
+    "last": "函数极值中的例子，不难看出，只要把函数 $y = f(x)$ 的所有极值连同端点的函数值进行比较，就可以求出函数的最大值与最小值.",
+    "length": 149,
+    "marker": null,
+    "source_range": [
+      4147,
+      4150
+    ],
+    "title": "闭区间上函数的最大值与最小值"
+  },
+  {
+    "alias_to": null,
+    "first": "例6 求函数 $f(x) = \\frac{1}{3} x^3 - 4x + 4$ 在区间[0, 3]上的最大值与最小值.\n\n解：由例5可知，在区间 $[0,3]$ 上，当 $x = 2$ 时",
+    "key": "atom-04d98e512c09d8df",
+    "kind": "question",
+    "last": "qslant 0.\n$$\n\n所以，当 $x > 0$ 时， $1 - \\frac{1}{x} \\leqslant \\ln x$ .",
+    "length": 1360,
+    "marker": null,
+    "source_range": [
+      4151,
+      4216
+    ],
+    "title": "用导数求闭区间上函数的最值"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 参考求函数极值的练习，求下列函数在给定区间上的最大值与最小值：\n\n(1) $f(x)=6x^{2}-x-2,\\ x\\in[0,2];$\n\n(2) $f(x) = x^{3} - 27x",
+    "key": "atom-0677c9bbc393b6ad",
+    "kind": "question",
+    "last": "[-\\frac{1}{3}, 3\\right]$ ;\n\n(4) $f(x) = 3x - x^3, x \\in [2, 3]$ .",
+    "length": 218,
+    "marker": null,
+    "source_range": [
+      4217,
+      4228
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 证明不等式： $x-1 \\geqslant \\ln x, x \\in (0, +\\infty)$ .\n\n第五章 一元函数的导数及其应用\n\n下面我们通过实例说明如何利用导数解决与函数相关",
+    "key": "atom-6ea63dc8d357c8a0",
+    "kind": "question",
+    "last": "\\in (0, +\\infty)$ .\n\n第五章 一元函数的导数及其应用\n\n下面我们通过实例说明如何利用导数解决与函数相关的问题.",
+    "length": 99,
+    "marker": null,
+    "source_range": [
+      4229,
+      4234
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "例 7 给定函数 $f(x)=(x+1)\\mathrm{e}^{x}$ .\n\n(1) 判断函数 $f(x)$ 的单调性，并求出 $f(x)$ 的极值；\n\n(2) 画出函数 $f(x)$ 的大",
+    "key": "atom-2ba74d31c2234078",
+    "kind": "question",
+    "last": "的一些特殊点，以及图象的变化趋势；\n\n(5) 画出 $f(x)$ 的大致图象.\n\n下面我们通过实例介绍导数在解决实际问题中的应用.",
+    "length": 1971,
+    "marker": null,
+    "source_range": [
+      4235,
+      4298
+    ],
+    "title": "含参函数的单调性与极值条件"
+  },
+  {
+    "alias_to": null,
+    "first": "（1）你是否注意过，市场上等量的小包装的物品一般比大包装的要贵些？你想从数学上知道它的道理吗？\n\n(2) 是不是饮料瓶越大，饮料公司的利润越大？\n\n例8 某制造商制造并出售球形瓶装的某种饮料",
+    "key": "atom-676dea0508064d40",
+    "kind": "question",
+    "last": ")$ 单调递减，你能解释它的实际意义吗？\n\n图5.3-18\n\n通过此问题的解决，我们很容易回答开始时的问题。请同学们自己作出回答。",
+    "length": 1118,
+    "marker": null,
+    "source_range": [
+      4299,
+      4344
+    ],
+    "title": "饮料瓶利润的最优化模型"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 利用函数的单调性，证明下列不等式，并通过函数图象直观验证：\n\n$$\n\\sin x <   x, x \\in (0, \\pi).\n$$",
+    "key": "atom-ad70ca35d010b799",
+    "kind": "question",
+    "last": "用函数的单调性，证明下列不等式，并通过函数图象直观验证：\n\n$$\n\\sin x <   x, x \\in (0, \\pi).\n$$",
+    "length": 69,
+    "marker": null,
+    "source_range": [
+      4345,
+      4352
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 如图，用铁丝围成一个上面是半圆，下面是矩形的图形，其面积为 $a \\mathrm{~m}^{2}$ 。为使所用材料最省，圆的直径应为多少？\n\n![](高中/课本/【人教版】高中选择性必",
+    "key": "atom-a2f0e045bffc6f04",
+    "kind": "question",
+    "last": "98bd5150d8e0c68821ababd78a59ca9bdf662a7111adfd9a22e3.jpg)  \n(第2题)",
+    "length": 204,
+    "marker": null,
+    "source_range": [
+      4353,
+      4357
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_f5e1c3b897f6d22f3067b34545464be5016883a034",
+    "key": "atom-e508f75d8fc27449",
+    "kind": "question",
+    "last": "\\pi}{2}\\right)$ ;\n\n(3) $f(x) = 2x - 4;$ (4) $f(x) = 2x^{3} + 4x.$",
+    "length": 280,
+    "marker": null,
+    "source_range": [
+      4359,
+      4369
+    ],
+    "title": "习题5.3 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 判断下列函数的单调性，并求出单调区间：\n\n(1) $f(x) = x^{2} + 2x - 4;$ (2) $f(x) = 2x^{2} - 3x + 3;$\n\n(3) $f(x) =",
+    "key": "atom-5759391593d7e8db",
+    "kind": "question",
+    "last": " - 3x + 3;$\n\n(3) $f(x) = 3x + x^3$ ; (4) $f(x) = x^3 + x^2 - x$ .",
+    "length": 136,
+    "marker": null,
+    "source_range": [
+      4370,
+      4375
+    ],
+    "title": "习题5.3 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 如图，已知汽车在笔直的公路上行驶.\n\n（1）如果 $y = f(t)$ 表示时刻 $t$ 时汽车与起点的距离，请标出汽车速度等于0的点；  \n（2）如果 $y = f(t)$ 表示时刻",
+    "key": "atom-255c1e6567f6852f",
+    "kind": "question",
+    "last": "563aad6ced0c547bc4371106b54313bff4110430a72052075a5e.jpg)  \n(第4题)",
+    "length": 387,
+    "marker": null,
+    "source_range": [
+      4376,
+      4386
+    ],
+    "title": "习题5.3 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 导函数 $y = f'(x)$ 的图象如图所示。在标记的点中，在哪一点处\n(1) 导函数 $y = f'(x)$ 有极大值?\n(2) 导函数 $y = f'(x)$ 有极小值?\n(3)",
+    "key": "atom-353f9cb4185bf8b4",
+    "kind": "question",
+    "last": "(2) 导函数 $y = f'(x)$ 有极小值?\n(3) 函数 $f(x)$ 有极大值?\n(4) 函数 $f(x)$ 有极小值?",
+    "length": 131,
+    "marker": null,
+    "source_range": [
+      4387,
+      4392
+    ],
+    "title": "习题5.3 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 求下列函数的极值：\n(1) $f(x)=6x^{2}+x+2;$ (2) $f(x)=x^{3}-12x;$ (3) $f(x)=6-12x+x^{3};$ (4) $f(x)=48x",
+    "key": "atom-9de94d588cc1dff1",
+    "kind": "question",
+    "last": ") $f(x)=x^{3}-12x;$ (3) $f(x)=6-12x+x^{3};$ (4) $f(x)=48x-x^{3}.$",
+    "length": 103,
+    "marker": null,
+    "source_range": [
+      4393,
+      4395
+    ],
+    "title": "习题5.3 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 参照第5题，求下列函数在给定区间上的最大值与最小值：\n(1) $f(x)=6x^{2}+x+2,\\quad x\\in[-1,1]$ ;\n(2) $f(x)=x^{3}-12x,\\qua",
+    "key": "atom-3bb574d0ad268052",
+    "kind": "question",
+    "last": "0a13c730d44a58c10df5ef196e087ef8af4d120a95675bfd814035e6063b.jpg)",
+    "length": 341,
+    "marker": null,
+    "source_range": [
+      4396,
+      4403
+    ],
+    "title": "习题5.3 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 将一条长为 $l$ 的铁丝截成两段，分别弯成两个正方形。要使两个正方形的面积和最小，两段铁丝的长度分别是多少？",
+    "key": "atom-b96080bf9416b5f4",
+    "kind": "question",
+    "last": "7. 将一条长为 $l$ 的铁丝截成两段，分别弯成两个正方形。要使两个正方形的面积和最小，两段铁丝的长度分别是多少？",
+    "length": 58,
+    "marker": null,
+    "source_range": [
+      4404,
+      4407
+    ],
+    "title": "习题5.3 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 将一个边长为 $a$ 的正方形铁片的四角截去四个边长均为 $x$ 的小正方形，做成一个无盖方盒.\n（1）试把方盒的容积 $V$ 表示为 $x$ 的函数；\n(2) $x$ 多大时，方盒的",
+    "key": "atom-be88a34fed86d0dc",
+    "kind": "question",
+    "last": "形，做成一个无盖方盒.\n（1）试把方盒的容积 $V$ 表示为 $x$ 的函数；\n(2) $x$ 多大时，方盒的容积 $V$ 最大？",
+    "length": 105,
+    "marker": null,
+    "source_range": [
+      4408,
+      4411
+    ],
+    "title": "习题5.3 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 用测量工具测量某物体的长度，由于工具的精度以及测量技术的原因，测量 n 次得到的数据为： $a_{1}, a_{2}, a_{3}, \\cdots, a_{n}$ . 记这 n 个数据",
+    "key": "atom-d1274e85e167a94c",
+    "kind": "question",
+    "last": "$ 时，函数 $f(x) = \\frac{1}{n} \\sum_{i=1}^{n} (a_{i} - x)^{2}$ 取得最小值.",
+    "length": 259,
+    "marker": null,
+    "source_range": [
+      4412,
+      4415
+    ],
+    "title": "习题5.3 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 已知某商品的生产成本 $C$ 与产量 $q$ 之间的关系为 $C = 100 + 4q$ ，单价 $p$ 与产量 $q$ 之间的关系为 $p = 25 - \\frac{1}{8} q",
+    "key": "atom-df15f1d8989d302d",
+    "kind": "question",
+    "last": "单价 $p$ 与产量 $q$ 之间的关系为 $p = 25 - \\frac{1}{8} q$ 。产量 $q$ 为何值时，利润最大？",
+    "length": 115,
+    "marker": null,
+    "source_range": [
+      4416,
+      4417
+    ],
+    "title": "习题5.3 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 已知某商品进价为 $a$ 元/件，根据以往经验，当售价是 $b\\left(b \\geqslant \\frac{4}{3} a\\right)$ 元/件时，可卖出 $c$ 件。市场调查表",
+    "key": "atom-9857190174797de5",
+    "kind": "question",
+    "last": "c$ 件。市场调查表明，当售价下降 $10\\%$ 时，销量可增加 $40\\%$ 。现决定一次性降价，售价为多少时，可获得最大利润？",
+    "length": 150,
+    "marker": null,
+    "source_range": [
+      4418,
+      4419
+    ],
+    "title": "习题5.3 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "12. 利用函数的单调性，证明下列不等式，并通过函数图象直观验证：\n(1) $e^{x}>1+x, x\\neq0;$ (2) $\\ln x < x < e^{x}, x > 0.$\n\n![]",
+    "key": "atom-2626131f98d5529c",
+    "kind": "question",
+    "last": "d0e9d1559a248747d4ce13514b3f6daad3a1bf56012dabaf7063eca91755.jpg)",
+    "length": 214,
+    "marker": null,
+    "source_range": [
+      4420,
+      4424
+    ],
+    "title": "习题5.3 第12题"
+  },
+  {
+    "alias_to": null,
+    "first": "13. 利用信息技术工具，根据给定的 $a, b, c, d$ 的值，可以画出函数\n\n$$\nf (x) = a x ^ {3} + b x ^ {2} + c x + d \\quad (a ",
+    "key": "atom-93b5270f15dce7c4",
+    "kind": "question",
+    "last": "a59b42642aa3f6840b292c9b7c68a1c7bc8589f8b03469607fb.jpg)  \n(第13题)",
+    "length": 407,
+    "marker": null,
+    "source_range": [
+      4425,
+      4441
+    ],
+    "title": "习题5.3 第13题"
+  },
+  {
+    "alias_to": null,
+    "first": "信息技术发展到今天，图形计算器、计算机软件的图形技术功能已经非常强大。函数作图和分析功能是图形技术的一个重要方面，主要包括：",
+    "key": "atom-dd2e1c153e1c2c2e",
+    "kind": "problem",
+    "last": "信息技术发展到今天，图形计算器、计算机软件的图形技术功能已经非常强大。函数作图和分析功能是图形技术的一个重要方面，主要包括：",
+    "length": 62,
+    "marker": null,
+    "source_range": [
+      4443,
+      4444
+    ],
+    "title": "用图形计算工具观察函数性质"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 由函数 $f(x)$ 的解析式直接画出其图象；\n\n2. 移动光标，显示函数 $f(x)$ 图象上任一点的坐标；\n\n3. 由函数 $f(x)$ 的解析式及其图象求出其导函数 $f'(x)",
+    "key": "atom-9d96dbac466e6fc7",
+    "kind": "knowledge",
+    "last": "象进行观察和分析，并作出猜想和发现，从而探讨函数的性质；另一方面，用导数研究函数的性质后，可用图形技术进行直观验证，两者相辅相成。",
+    "length": 640,
+    "marker": null,
+    "source_range": [
+      4445,
+      4469
+    ],
+    "title": "用图形技术研究函数性质"
+  },
+  {
+    "alias_to": null,
+    "first": "17 世纪中叶，数学史上发生了一件具有划时代意义的重大事件，那就是微积分的诞生.\n\n微积分的创立有深刻的时代背景。从欧洲文艺复兴时期到17世纪上半叶，社会、经济、科学、贸易、航运等的发展，对",
+    "key": "atom-0abb9e4fc5634248",
+    "kind": "problem",
+    "last": "念的引入，微积分应运而生，这是继欧氏几何后数学史上最伟大的创造。微积分的创立不仅是数学思想史上的里程碑，也是科学思想史上的里程碑。",
+    "length": 176,
+    "marker": null,
+    "source_range": [
+      4471,
+      4475
+    ],
+    "title": "微积分创立的历史背景与时代意义"
+  },
+  {
+    "alias_to": null,
+    "first": "微积分是如何创立的？又是如何发展的？它在数学史和人类社会的发展中起了什么作用？请你按以下要求，查阅与微积分有关的文献，自己选题，写一份研究报告或一篇数学小论文。\n\n\n1. 微积分创立与发展的",
+    "key": "atom-534b20afed138ae7",
+    "kind": "question",
+    "last": "展.\n\n3. 微积分创立与发展的过程中，作出重要贡献的数学家以及他们的主要贡献。\n\n4. 微积分在数学思想史和科学思想史上的价值.",
+    "length": 442,
+    "marker": null,
+    "source_range": [
+      4476,
+      4507
+    ],
+    "title": "微积分创立与发展的文献阅读与数学写作"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_73cb2e65b1c6babd257d189fe717150ac7898faef5",
+    "key": "atom-084a7f83581b10ee",
+    "kind": "guide",
+    "last": "于掌握。学习时应通过具体实例感受导数在研究函数和解决实际问题中的作用，体会导数的意义。\n\n请你带着下面的问题，复习一下全章内容吧.",
+    "length": 613,
+    "marker": null,
+    "source_range": [
+      4509,
+      4523
+    ],
+    "title": "第五章导数知识结构与方法回顾"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 平均变化率与瞬时变化率之间有什么内在联系？有人说，“导数就是瞬时变化率”，对此你有什么认识？",
+    "key": "atom-6987a449aff9cad0",
+    "kind": "question",
+    "last": "1. 平均变化率与瞬时变化率之间有什么内在联系？有人说，“导数就是瞬时变化率”，对此你有什么认识？",
+    "length": 49,
+    "marker": null,
+    "source_range": [
+      4524,
+      4525
+    ],
+    "title": "第五章回顾与思考 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 你能从物理和几何两方面解释导数的意义吗？",
+    "key": "atom-f2bea5fe9a78a987",
+    "kind": "question",
+    "last": "2. 你能从物理和几何两方面解释导数的意义吗？",
+    "length": 23,
+    "marker": null,
+    "source_range": [
+      4526,
+      4527
+    ],
+    "title": "第五章回顾与思考 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 利用导数定义推导函数 $y = f(x)$ 的导数时，其基本步骤是什么？",
+    "key": "atom-dbec65ee47656a80",
+    "kind": "question",
+    "last": "3. 利用导数定义推导函数 $y = f(x)$ 的导数时，其基本步骤是什么？",
+    "length": 39,
+    "marker": null,
+    "source_range": [
+      4528,
+      4529
+    ],
+    "title": "第五章回顾与思考 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 导数的四则运算法则是什么？如何求简单复合函数的导数？",
+    "key": "atom-28425a4313470935",
+    "kind": "question",
+    "last": "4. 导数的四则运算法则是什么？如何求简单复合函数的导数？",
+    "length": 29,
+    "marker": null,
+    "source_range": [
+      4530,
+      4531
+    ],
+    "title": "第五章回顾与思考 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 利用导数研究函数性质的基本步骤是什么？",
+    "key": "atom-d991a7f1f11556e0",
+    "kind": "question",
+    "last": "5. 利用导数研究函数性质的基本步骤是什么？",
+    "length": 22,
+    "marker": null,
+    "source_range": [
+      4532,
+      4533
+    ],
+    "title": "第五章回顾与思考 5"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 通过本章的学习，你对“导数是研究函数性质的基本工具”有什么体会？",
+    "key": "atom-8be932ad5ab945a4",
+    "kind": "question",
+    "last": "6. 通过本章的学习，你对“导数是研究函数性质的基本工具”有什么体会？",
+    "length": 35,
+    "marker": null,
+    "source_range": [
+      4534,
+      4535
+    ],
+    "title": "第五章回顾与思考 6"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第二册数学电子课本/资源/images/part001_a12fbb2d980c51936980b14a4c59e654d7ed1e41e3",
+    "key": "atom-55fad6946894864d",
+    "kind": "question",
+    "last": "两点，且点 $P$ 的横坐标是1，点 $Q$ 的横坐标是4. 求：\n\n(1) 割线 PQ 的斜率; (2) 点 P 处的切线方程.",
+    "length": 235,
+    "marker": null,
+    "source_range": [
+      4537,
+      4545
+    ],
+    "title": "复习参考题5 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求下列函数的导数：\n(1) $y=2x\\tan x$ ; (2) $y=2^{x}\\ln x$ ; (3) $y=(x-2)^{3}(3x+1)^{2}$ ;\n\n$$\ny = \\fra",
+    "key": "atom-e5a159e4db14bc20",
+    "kind": "question",
+    "last": " \\cos (- x ^ {2} + x);\n$$\n\n$$\ny = \\frac {\\sin 2 x}{\\sqrt {x}}.\n$$",
+    "length": 225,
+    "marker": null,
+    "source_range": [
+      4546,
+      4560
+    ],
+    "title": "复习参考题5 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 已知函数 $y = f(x)$ 的图象是下列四个图象之一，且其导函数 $y = f'(x)$ 的图象如图所示，则该函数的图象是（ ）.\n\n![](高中/课本/【人教版】高中选择性必修%",
+    "key": "atom-8166d77e17af139b",
+    "kind": "question",
+    "last": "4c5f926a1c0b40115260197247c124fc6cd16c2e4d202a7142e61bf.jpg)\n\n(D)",
+    "length": 717,
+    "marker": null,
+    "source_range": [
+      4561,
+      4582
+    ],
+    "title": "复习参考题5 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 求下列曲线在给定点处的切线方程：\n\n(1) $y = x - \\frac{1}{x}, (1, 0);$ (2) $y = \\frac{\\mathrm{e}^{2x - 1}}{x^2",
+    "key": "atom-cc54d536282255c4",
+    "kind": "question",
+    "last": " = \\frac{\\mathrm{e}^{2x - 1}}{x^2}, \\left(\\frac{1}{2}, 4\\right).$",
+    "length": 127,
+    "marker": null,
+    "source_range": [
+      4583,
+      4586
+    ],
+    "title": "复习参考题5 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 一个距地心距离为 $r$ ，质量为 $m$ 的人造卫星，与地球之间的万有引力 $F$ 由公式 $F = \\frac{GMm}{r^2}$ 给出，其中 $M$ 为地球质量， $G$ 为引",
+    "key": "atom-28b2b3470a63949f",
+    "kind": "question",
+    "last": " \\frac{GMm}{r^2}$ 给出，其中 $M$ 为地球质量， $G$ 为引力常量。求 $F$ 对于 $r$ 的瞬时变化率。",
+    "length": 119,
+    "marker": null,
+    "source_range": [
+      4587,
+      4588
+    ],
+    "title": "复习参考题5 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 一杯 $80^{\\circ}\\mathrm{C}$ 的热红茶置于 $20^{\\circ}\\mathrm{C}$ 的房间里，它的温度会逐渐下降，温度 $T$ （单位： $^{\\circ}",
+    "key": "atom-aef76afe1ad719a5",
+    "kind": "question",
+    "last": "$f(3) = 65^{\\circ}\\mathrm{C}$ ，你能画出函数 $f(t)$ 在 $t = 3$ 时图象的大致形状吗？",
+    "length": 275,
+    "marker": null,
+    "source_range": [
+      4589,
+      4594
+    ],
+    "title": "复习参考题5 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 求函数 $f(x) = \\sqrt[3]{x^2}$ 的单调区间.",
+    "key": "atom-9e2dbf591ec263a4",
+    "kind": "question",
+    "last": "7. 求函数 $f(x) = \\sqrt[3]{x^2}$ 的单调区间.",
+    "length": 36,
+    "marker": null,
+    "source_range": [
+      4595,
+      4596
+    ],
+    "title": "复习参考题5 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 已知函数 $f(x) = x^{2} + px + q$ ，试确定 $p, q$ 的值，使得当 $x = 1$ 时， $f(x)$ 有最小值4.",
+    "key": "atom-38adf25cb8556fba",
+    "kind": "question",
+    "last": "(x) = x^{2} + px + q$ ，试确定 $p, q$ 的值，使得当 $x = 1$ 时， $f(x)$ 有最小值4.",
+    "length": 75,
+    "marker": null,
+    "source_range": [
+      4597,
+      4598
+    ],
+    "title": "复习参考题5 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 已知函数 $f(x)=x(x-c)^{2}$ 在 x=2 处有极大值，求 c 的值.",
+    "key": "atom-081f9741107b0c40",
+    "kind": "question",
+    "last": "9. 已知函数 $f(x)=x(x-c)^{2}$ 在 x=2 处有极大值，求 c 的值.",
+    "length": 45,
+    "marker": null,
+    "source_range": [
+      4599,
+      4600
+    ],
+    "title": "复习参考题5 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 如图，过点 $P(1, 1)$ 作直线 $AB$ ，分别与 $x$ 轴的正半轴、 $y$ 轴的正半轴交于点 $A$ ， $B$ 。当直线 $AB$ 在什么位置时， $\\triangl",
+    "key": "atom-181d64c0c45f2382",
+    "kind": "question",
+    "last": "df899d239c1621f091fd2eec912eea02c51af122a6a7b4826d0b2a891b0b.jpg)",
+    "length": 375,
+    "marker": null,
+    "source_range": [
+      4601,
+      4607
+    ],
+    "title": "复习参考题5 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 如图，直线 $l$ 和圆 $P$ ，当 $l$ 从 $l_0$ 开始在平面上按逆时针方向绕点 $O$ 匀速转动（转动角度不超过 $90^{\\circ}$ ）时，它扫过的圆内阴影部分的",
+    "key": "atom-c5db1a04935305db",
+    "kind": "question",
+    "last": "5981fb46e369b18ba5e7090274e09a9ad4fa257e14db52751d8466.jpg)  \n(D)",
+    "length": 782,
+    "marker": null,
+    "source_range": [
+      4608,
+      4627
+    ],
+    "title": "复习参考题5 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "12. 当室内的有毒细菌开始增加时，就要使用杀菌剂。刚开始使用的时候，细菌数量还会继续增加，随着时间的增加，它增加的幅度逐渐变小，到一定时间，细菌数量开始减少。已知使用杀菌剂 $t$ h后的",
+    "key": "atom-0a8652312a037139",
+    "kind": "question",
+    "last": " (1）求细菌数量在 $t = 5$ 与 $t = 10$ 时的瞬时变化率.(2）细菌数量在哪段时间增加，在哪段时间减少？为什么？",
+    "length": 205,
+    "marker": null,
+    "source_range": [
+      4628,
+      4629
+    ],
+    "title": "复习参考题5 第12题"
+  },
+  {
+    "alias_to": null,
+    "first": "13. 已知曲线 $y = x + \\ln x$ 在点（1，1）处的切线与曲线 $y = ax^2 + (2a + 3)x + 1$ 只有一个公共点，求 $a$ 的值.",
+    "key": "atom-2c1b8ef588c89ac8",
+    "kind": "question",
+    "last": "ln x$ 在点（1，1）处的切线与曲线 $y = ax^2 + (2a + 3)x + 1$ 只有一个公共点，求 $a$ 的值.",
+    "length": 84,
+    "marker": null,
+    "source_range": [
+      4630,
+      4631
+    ],
+    "title": "复习参考题5 第13题"
+  },
+  {
+    "alias_to": null,
+    "first": "14. 用总长 $14.8 \\mathrm{~m}$ 的钢条制作一个长方体容器的框架，如果所制容器底面一边的长比另一边的长多 $0.5 \\mathrm{~m}$ ，那么高为多少时容器的容积最",
+    "key": "atom-dcfce2955ab25265",
+    "kind": "question",
+    "last": "框架，如果所制容器底面一边的长比另一边的长多 $0.5 \\mathrm{~m}$ ，那么高为多少时容器的容积最大？最大容积是多少？",
+    "length": 105,
+    "marker": null,
+    "source_range": [
+      4632,
+      4633
+    ],
+    "title": "复习参考题5 第14题"
+  },
+  {
+    "alias_to": null,
+    "first": "15. 用半径为 $R$ 的圆形铁皮剪出一个圆心角为 $\\alpha$ 的扇形，制成一个圆锥形容器。扇形的圆心角 $\\alpha$ 为多大时，容器的容积最大？\n\n![](高中/课本/【人教版",
+    "key": "atom-804150de1e9e9cea",
+    "kind": "question",
+    "last": "612866d4a155a23bbfd187774d0780dcd5d96677f07c27c1975b259aabef.jpg)",
+    "length": 203,
+    "marker": null,
+    "source_range": [
+      4634,
+      4637
+    ],
+    "title": "复习参考题5 第15题"
+  },
+  {
+    "alias_to": null,
+    "first": "16. 已知 A, B 两地的距离是 $130 \\mathrm{~km}$ . 根据交通法规, 两地之间的公路车速应限制在 $50 \\sim 100 \\mathrm{~km} / \\math",
+    "key": "atom-60b9f310dd5ed237",
+    "kind": "question",
+    "last": "1 \\mathrm{~km} / \\mathrm{h}$ )? 如果不考虑其他费用, 这次行车的总费用是多少 (精确到 1 元)?",
+    "length": 325,
+    "marker": null,
+    "source_range": [
+      4638,
+      4641
+    ],
+    "title": "复习参考题5 第16题"
+  },
+  {
+    "alias_to": null,
+    "first": "17. 作函数 $y = \\frac{\\mathrm{e}^x(2x - 1)}{x - 1}$ 的大致图象.",
+    "key": "atom-ac14657afe393df9",
+    "kind": "question",
+    "last": "17. 作函数 $y = \\frac{\\mathrm{e}^x(2x - 1)}{x - 1}$ 的大致图象.",
+    "length": 55,
+    "marker": null,
+    "source_range": [
+      4642,
+      4643
+    ],
+    "title": "复习参考题5 第17题"
+  },
+  {
+    "alias_to": null,
+    "first": "18. 已知函数 $f(x) = \\mathrm{e}^{x} - \\ln (x + m)$ . 当 $m \\leqslant 2$ 时，求证 $f(x) > 0$ .",
+    "key": "atom-35cf7da69e6ce96f",
+    "kind": "question",
+    "last": "athrm{e}^{x} - \\ln (x + m)$ . 当 $m \\leqslant 2$ 时，求证 $f(x) > 0$ .",
+    "length": 84,
+    "marker": null,
+    "source_range": [
+      4644,
+      4645
+    ],
+    "title": "复习参考题5 第18题"
+  },
+  {
+    "alias_to": null,
+    "first": "19. 已知函数 $f(x) = a\\mathrm{e}^{2x} + (a - 2)\\mathrm{e}^x - x$ .\n\n(1) 讨论 $f(x)$ 的单调性;\n\n(2) 若 $f(x",
+    "key": "atom-b6b213660e8a0401",
+    "kind": "question",
+    "last": "m{e}^x - x$ .\n\n(1) 讨论 $f(x)$ 的单调性;\n\n(2) 若 $f(x)$ 有两个零点，求 a 的取值范围.",
+    "length": 114,
+    "marker": null,
+    "source_range": [
+      4646,
+      4651
+    ],
+    "title": "复习参考题5 第19题"
+  }
+]

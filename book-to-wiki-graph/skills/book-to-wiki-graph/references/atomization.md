@@ -19,14 +19,17 @@ Hard boundaries cannot be crossed or reclassified without human review:
 Blank lines, images, formulas, boxed conclusions, and activity labels are soft
 boundary evidence, but activity labels are not disposable: each printed
 `观察`/`思考`/`尝试`/`交流`/`探究` marker must be preserved in a source slice
-and explicitly dispositioned by the LLM as scenario, exercise, or
-`merged-with-knowledge`.
+and explicitly dispositioned by the LLM as `scenario`, `exercise`,
+`worked-example`, or `merged-with-knowledge`.
 
 ## First pass
 
 Run `atomize_book.py prepare`. Each job contains immutable numbered source
 lines, the draft atoms, detected hard boundaries, organizer owner, top-level
-scope, and a packet digest.
+scope, and a packet digest. `--max-chars` bounds numbered source and reading
+context in both rounds. A long draft atom can span multiple cores. Round one
+writes only inside its core and consults `context_before`, `context_after`, and
+candidate task starts for interpretation.
 
 For every job, create one `round-1-decisions.json` entry:
 
@@ -35,15 +38,20 @@ For every job, create one `round-1-decisions.json` entry:
   "job_id": "job-0001-...",
   "packet_sha256": "<packet digest>",
   "activity_dispositions": [
-    {"line": 104, "atom_id": "review-local-id", "disposition": "scenario", "rationale": "完整问题引发后续概念"}
+    {"line": 104, "atom_id": "review-local-id", "disposition": "scenario", "rationale": "The prompt sets up the error measure taught next."}
   ],
   "atoms": [
     {
       "atom_id": "review-local-id",
       "owner_key": "organizer-key",
       "source_range": [100, 118],
-      "category": "knowledge",
-      "title": "A source-grounded title",
+      "category": "scenario",
+      "scenario_role": "knowledge-motivation",
+      "title": "Comparing competing forecasts with an error measure",
+      "role_spans": [
+        {"role": "context", "source_range": [100, 104]},
+        {"role": "question", "source_range": [105, 118]}
+      ],
       "boundary_reason": "Why both boundaries are valid",
       "cohesion_reason": "Why these lines are one complete unit",
       "confidence": 0.97
@@ -55,6 +63,32 @@ For every job, create one `round-1-decisions.json` entry:
 Seal the document with `artifact_sha256`, calculated from canonical JSON after
 omitting that field. Decisions may contain ranges and metadata only. Fields
 such as `body`, `content`, `markdown`, or rewritten text are rejected.
+
+### Map teaching functions to the source before partitioning
+
+New category-aware jobs use `teaching_role_policy: source-spans-v1`. In both
+rounds and relation feedback, return ordered `role_spans` on every proposed
+atom. Each span has only `role` and `source_range`. Spans stay inside their
+atom and cover each nonblank source line once. Include figures, captions,
+tables, and equations with the role of the text that uses them.
+
+| Role | Source evidence |
+| --- | --- |
+| `context` | Framing, given conditions, labels, or previously taught facts used as setup. |
+| `question` | A task presented to the reader, including a motivating prompt or a follow-up after a conclusion. It may be an instruction or lack a printed label. |
+| `exposition` | The author's explanation, definition, derivation, proof, answer, or demonstration. |
+| `guided-question` | A rhetorical step answered later in the same explanation. If the answer is on the same line, use `exposition`. |
+| `inline-example` | A worked example whose stem and worked result share one source line. |
+| `mixed` | One source line containing a boundary between independently usable atoms. Send the source line for review before publishing a line-based partition. |
+
+A question that sets up a single forthcoming concept or method belongs with
+its lead-in as `knowledge-motivation`, including when the subject is abstract.
+Start the next knowledge atom where the author begins to answer. A reader task
+after the conclusion needs its own question or exercise atom. An exercise can
+supply tools, givens, or hints as context. A worked example keeps both its task
+and the author's solution. A knowledge atom needs affirmative teaching evidence
+and may include an inseparable rhetorical step that its exposition answers.
+These distinctions apply to numbered and unnumbered text across languages.
 
 Derived concept cards are definition references. Their evidence must remain
 inside a knowledge atom and select only the formal definition/property/rule
@@ -72,14 +106,15 @@ Choose a scenario role before choosing its boundaries:
 - `chapter-introduction`: one chapter-opening discourse;
 - `section-introduction`: one framing passage/question answered by several
   sibling topics;
-- `knowledge-motivation`: one complete problem, example, experiment, or
-  real-world context aimed at one target knowledge topic;
-- `reflection-question`: a complete post-teaching inquiry.
+- `knowledge-motivation`: one complete conceptual question, problem, example,
+  experiment, or context aimed at one target knowledge topic;
+- `reflection-question`: a complete independent inquiry, often after teaching.
 
 A book/chapter/section introduction is exactly one contiguous atom per owner
 and role. Keep all paragraphs, questions, figures and captions through the last
-introductory line before the next structural heading. Paragraph breaks, page
-breaks and image placement are never atom boundaries. Titles such as `续 2`
+introductory line, allowing for the source to start teaching before the next
+structural heading. Paragraph breaks, page breaks and image placement are soft
+signals. Titles such as `续 2`
 or `part 2`, multiple same-role atoms under one owner, and image-only
 continuations enter the blocking review queue.
 
@@ -137,15 +172,27 @@ The length threshold is a review trigger, not a target: merging until a note
 reaches 150 characters does not establish completeness. Independently reusable
 formal definitions still remain separate.
 
-`prepare-audit` joins packet seams belonging to the same owner run and creates
-an audit for every round-one adjacency. A round-two decision must:
+In `source-spans-v1` audit packets, first-round titles, categories and reasons
+are withheld. Map roles from the current bounded source window before consulting the list of
+first-round boundaries. Check transitions inside earlier atoms as well as at
+their edges. Where the author starts answering and where the author stops
+teaching need separate checks. Then return the complete revised partition and
+the action for every first-round boundary.
+
+`prepare-audit` includes both sides of every round-one adjacency. For a long
+run, overlapping windows may revise boundaries across a provisional seam.
+Return a partition for the full numbered window. The finalizer retains each
+atom from the window whose core contains its start. If two windows disagree
+and leave a gap or overlap, inspect the named windows and revise the decisions.
+For an unsplittable block beyond the budget, review the source layout or
+prepare new jobs with a larger `--max-chars`. A round-two decision must:
 
 - review every supplied boundary as `keep`, `merge`, or `resegment`;
 - give a reason and confidence for each action;
 - return the complete final contiguous partition for the audit range;
 - preserve all hard boundaries;
-- preserve activity markers and either classify their complete prompt as a
-  scenario/exercise or explicitly merge them into the knowledge they introduce;
+- preserve activity markers and explicitly place each in its scenario,
+  exercise, worked example, or inseparable guided exposition;
 - keep a short prior-knowledge question as a direct
   `scenario_role: section-introduction` when several sibling knowledge topics
   collectively answer it; place it before those topics and never absorb it
@@ -187,6 +234,9 @@ profiles without this policy retain their existing short-form review contract.
 artifact is `passed` and the queue has zero unresolved items. Structural
 errors, stale digests, incomplete adjacency review, low confidence, hard
 boundary violations, and unjustified short knowledge atoms all block.
+For `source-spans-v1`, missing or contradictory role evidence also blocks.
+Existing sealed artifacts without the policy retain their earlier review
+contract. A new category-aware `prepare` run uses the current policy.
 
 Apply the same integrity checks after relation feedback, after role review,
 and immediately before materialization. Revalidate source slices rather than
@@ -257,9 +307,12 @@ mapping also refuses a corpus whose required role audit is missing or stale.
 
 ## Category-aware graph mode
 
-`llm-category-aware-graph` is the default. Both model rounds return, alongside
-the complete partition, `knowledge_signatures`, `local_relations`, and
-`derived_card_candidates`. Knowledge uses complete teaching semantics;
+`llm-category-aware-graph` is the default. New profiles use
+`round1_metadata: boundaries-and-roles`. This pass returns the provisional
+partition, role spans and activity dispositions. The independent audit adds
+`knowledge_signatures`, `local_relations` and `derived_card_candidates` to the
+audited partition. Earlier frozen jobs retain their original round-one schema.
+Knowledge uses complete teaching semantics;
 worked examples preserve stem-analysis-solution-conclusion; one top-level
 exercise preserves every subpart and resource; a short activity prompt may
 merge into the knowledge it elicits only with an explicit disposition and the

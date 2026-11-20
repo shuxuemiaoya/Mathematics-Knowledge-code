@@ -1,0 +1,15 @@
+{
+  "backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/mst-navigation-20261114T084959166640Z",
+  "changes": [
+    {
+      "after_sha256": "78b26086a5809b566e045a912bc641232966a1e8d66114805efae4a02939c5ea",
+      "before_sha256": "3c8d867325570f028d1fd59731e25678f40d2b816be77c8445a395fc319480a8",
+      "path": "Mathmap/组织层/索引.md"
+    },
+    {
+      "after_sha256": "6a1cc89b6c43932b2dbb54d221208f46259db5282c15bd73cb1100922121dd9a",
+      "before_sha256": null,
+      "path": "Mathmap/组织层/mst老唐说题-圆锥曲线-2026.md"
+    }
+  ]
+}

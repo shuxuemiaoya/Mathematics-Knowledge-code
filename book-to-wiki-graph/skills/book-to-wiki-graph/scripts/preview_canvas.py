@@ -27,15 +27,22 @@ def discover_font(explicit: Path | None = None) -> Path:
     raise RuntimeError("PNG Canvas preview needs a readable font; pass --font or install a CJK-capable font")
 
 
-def render_payload(payload: dict, output: Path, font: Path | None = None, width: int = 2400, max_height: int = 12000) -> dict[str, int]:
+def render_payload(payload: dict, output: Path, font: Path | None = None, width: int = 2400,
+                   max_height: int = 12000, viewport: tuple[int, int, int, int] | None = None) -> dict[str, int]:
     from PIL import Image, ImageDraw, ImageFont
     data = payload
     nodes = data["nodes"]
     if not nodes:
         raise ValueError("Canvas has no nodes")
     by_id = {node["id"]:node for node in nodes}
-    x0,y0 = min(n['x'] for n in nodes)-80,min(n['y'] for n in nodes)-80
-    x1,y1 = max(n['x']+n['width'] for n in nodes)+80,max(n['y']+n['height'] for n in nodes)+80
+    if viewport is None:
+        x0,y0 = min(n['x'] for n in nodes)-80,min(n['y'] for n in nodes)-80
+        x1,y1 = max(n['x']+n['width'] for n in nodes)+80,max(n['y']+n['height'] for n in nodes)+80
+    else:
+        x0, y0, view_width, view_height = viewport
+        if view_width <= 0 or view_height <= 0:
+            raise ValueError("Viewport width and height must be positive")
+        x1, y1 = x0 + view_width, y0 + view_height
     scale = min(width / max(1, x1-x0), max_height / max(1, y1-y0))
     image_width = max(1, math.ceil((x1-x0)*scale))
     image_height = max(1, math.ceil((y1-y0)*scale))
@@ -46,13 +53,15 @@ def render_payload(payload: dict, output: Path, font: Path | None = None, width:
     font_path = discover_font(font)
     def face(size): return ImageFont.truetype(str(font_path), max(9,round(size*scale)))
     def label(node):
-        text = node.get('label',node.get('text','')).split('\n')[0].lstrip('# ')
-        return re.sub(r'\[([^\]]+)\]\([^)]*\)',r'\1',text)
+        text = node.get('label',node.get('text',''))
+        text = re.sub(r'\[([^\]]+)\]\([^)]*\)',r'\1',text)
+        text = text.replace('**', '').replace('✦', '*').replace('⌕', '').replace('§', '')
+        return [line.lstrip('# ').strip() for line in text.splitlines() if line.strip()]
     for node in nodes:
         if node['type'] != 'group': continue
         a,b=pt(node['x'],node['y']),pt(node['x']+node['width'],node['y']+node['height'])
         draw.rounded_rectangle([a,b],radius=5,fill='#252627',outline='#626469',width=max(1,round(scale)))
-        draw.text(pt(node['x']+12,node['y']+12),label(node),font=face(23),fill='#c5c6c8')
+        draw.text(pt(node['x']+12,node['y']+12),' '.join(label(node)),font=face(23),fill='#c5c6c8')
     def endpoint(node,side):
         x,y,w,h=node['x'],node['y'],node['width'],node['height']
         return {'right':(x+w,y+h/2),'left':(x,y+h/2),'top':(x+w/2,y),'bottom':(x+w/2,y+h)}[side]
@@ -81,24 +90,19 @@ def render_payload(payload: dict, output: Path, font: Path | None = None, width:
         a,b=pt(node['x'],node['y']),pt(node['x']+node['width'],node['y']+node['height'])
         color=colors.get(node.get('color'),'#686a6d')
         draw.rounded_rectangle([a,b],radius=max(2,round(6*scale)),fill='#292725' if node.get('color')=='2' else '#242628',outline=color,width=max(1,round(2*scale)))
-        text=label(node); f=face(17)
+        f=face(17)
         max_width=(node['width']-20)*scale
-        line_height=22*scale
         max_lines=max(1,int((node['height']-12)/22))
         lines=[]
-        while text and len(lines)<max_lines:
-            width=0
-            count=0
-            for char in text:
-                candidate=draw.textlength(text[:count+1],font=f)
-                if candidate>max_width and count:
-                    break
-                width=candidate
-                count+=1
-            if count==0: count=1
-            lines.append(text[:count])
-            text=text[count:]
-        if text:
+        for text in label(node):
+            while text and len(lines) <= max_lines:
+                count=1
+                while count < len(text) and draw.textlength(text[:count+1],font=f) <= max_width:
+                    count+=1
+                lines.append(text[:count])
+                text=text[count:]
+        if len(lines) > max_lines:
+            lines=lines[:max_lines]
             last=lines[-1]
             while last and draw.textlength(last+'…',font=f)>max_width:
                 last=last[:-1]
@@ -111,12 +115,17 @@ def render_payload(payload: dict, output: Path, font: Path | None = None, width:
     return {"width": image_width, "height": image_height}
 
 
-def render(canvas: Path, output: Path, font: Path | None = None, width: int = 2400) -> dict[str, int]:
-    return render_payload(json.loads(canvas.read_text(encoding="utf-8")), output, font, width)
+def render(canvas: Path, output: Path, font: Path | None = None, width: int = 2400,
+           viewport: tuple[int, int, int, int] | None = None) -> dict[str, int]:
+    return render_payload(json.loads(canvas.read_text(encoding="utf-8")), output, font, width, viewport=viewport)
 
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('canvas',type=Path);parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--font',type=Path);parser.add_argument('--width',type=int,default=2400)
-    args=parser.parse_args();render(args.canvas,args.output,args.font,args.width)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("canvas", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--font", type=Path)
+    parser.add_argument("--width", type=int, default=2400)
+    parser.add_argument("--viewport", type=int, nargs=4, metavar=("X", "Y", "W", "H"))
+    args = parser.parse_args()
+    render(args.canvas, args.output, args.font, args.width, args.viewport)

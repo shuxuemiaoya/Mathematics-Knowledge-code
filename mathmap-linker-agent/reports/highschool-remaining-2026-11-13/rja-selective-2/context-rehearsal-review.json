@@ -1,0 +1,306 @@
+{
+  "baseline_sha256": "9ecf5e931b68950291b39dfe4c86d8d8f881f4d47f033e252eda908c641d8015",
+  "kind": "knowledge-refinement-review",
+  "operations": [
+    {
+      "action": "keep",
+      "learning_objective": "理解导数符号与函数单调性，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K57bbd8899b13f1"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解复合函数与链式求导法则，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K3bac05b7baa461"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解数列的表示与单调性，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kf6f6674eabdb8f"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解极值点、驻点与不可导点的关系，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K59a5e7f0627fff"
+      ],
+      "reason": "原文说明导数为零的必要性、反例及符号变化判定，没有讨论不可导点；内容名删除未被正文支持的主题。",
+      "recommended_title": "导数为零与极值的关系及极值判定"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解等比数列与公比，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Ka384aef544e8a1"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解数列的前 n 项和及其与通项的关系，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K9720b9518d6e06"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解等差数列的通项公式，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kffcfd8222bd68e"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解曲线切线、割线斜率与瞬时变化率，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kf46d529c4418a9"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解等比中项，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K590465f340948b"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解等比数列与指数函数，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kfb6154cd6eaa0e"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解导数的几何意义与以直代曲，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K09a8dec6f8b736"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解错位相减法与等比数列前 n 项和公式，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K52bba45b8baf7c"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解数列的递推公式，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kc1b9db52b67b15"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解等比数列的通项公式，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Ka189a28a794706"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解函数和与差的求导法则，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Ke93c0c204079d2"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解倒序相加法与等差数列前 n 项和公式，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kca2b023a1532d2"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解牛顿法求方程的近似解，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kd62f215f695297"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解基本初等函数的导数公式及推导，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K0f7ac47d6a025b"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解函数极值的概念与导数判定，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K91152e5802173d"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解数列的通项公式，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K6079161c47a619"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解高斯求和与等差数列的对称性，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K5d1cbd21bf37a5"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解闭区间上函数的最大值与最小值，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kd53c5f8868afe0"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解斐波那契数列及其应用，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K742abdb5b33dca"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解平均速度、瞬时速度与极限逼近，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K0520150c1b281b"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解用图形技术研究函数性质，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K0445abad601f8e"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解数学归纳法的原理与步骤，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K8c3281ee1e9de0"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解数列的概念与有穷性，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K0be1f43435edf4"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解等差中项，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kcbbd92ba09e53d"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解数列的函数观点，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kfb76962848ff1a"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解导函数的定义，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K560e358131f611"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解中国古代数列求和方法，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K1ff535ebfcc3af"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解等差数列与一次函数，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K0c462b6c3fe835"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解利用单调性比较函数值与证明不等式，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kd3ae991988cf0a"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解函数积与商的求导法则，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K7014b121f49147"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解平均变化率与导数的定义，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K8d3dbd15916c78"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解等差数列与公差，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Ke8f0bbfbeb2b64"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解从归纳猜想到数学归纳法的递推机制，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Ke8dba1bf472c9d"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    }
+  ],
+  "source_id": "rja-selective-2",
+  "status": "passed",
+  "version": 1
+}

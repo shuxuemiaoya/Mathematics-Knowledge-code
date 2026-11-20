@@ -387,7 +387,8 @@ class BookToWikiGraphTests(unittest.TestCase):
             self.assertEqual(final["status"], "passed", final["errors"])
             # Rebuilding retains exact geometry, groups, and every semantic edge.
             before = (output_dir / index['chapter_maps'][0]['path']).read_bytes()
-            build_canvas.build_canvas_bundle(items['manifest'],output_dir,items['book'],overwrite=True)
+            updated = build_canvas.build_canvas_bundle(items['manifest'],output_dir,items['book'],overwrite=True)
+            self.assertEqual(updated['reused_previews'], updated['canvases'])
             self.assertEqual(before,(output_dir / index['chapter_maps'][0]['path']).read_bytes())
             # A frame that no longer encloses its true members must fail even
             # when it remains syntactically valid JSON Canvas.
@@ -397,6 +398,41 @@ class BookToWikiGraphTests(unittest.TestCase):
             (output_dir / index['chapter_maps'][0]['path']).write_text(json.dumps(damaged))
             final = validate_book_graph.validate_graph(items['manifest'],items['book'],output_dir/'canvas-index.json')
             self.assertIn('canvas-organizer-ownership-envelope',{item['code'] for item in final['errors']})
+            with self.assertRaisesRegex(ValueError, "local or untracked changes"):
+                build_canvas.build_canvas_bundle(items['manifest'], output_dir, items['book'], overwrite=True)
+            chapter_path = output_dir / index['chapter_maps'][0]['path']
+            self.assertEqual(json.loads(chapter_path.read_text()), damaged)
+
+            changed = json.loads(before)
+            changed['edges'][0]['label'] = 'Unreviewed relation'
+            chapter_path.write_text(json.dumps(changed))
+            index['chapter_maps'][0]['canvas_sha256'] = validate_book_graph.sha256_file(chapter_path)
+            (output_dir / 'canvas-index.json').write_text(json.dumps(index))
+            final = validate_book_graph.validate_graph(items['manifest'], items['book'], output_dir / 'canvas-index.json')
+            self.assertIn('canvas-projected-edges-mismatch', {item['code'] for item in final['errors']})
+
+    def test_three_level_bundle_links_pure_exercise_sections_to_markdown(self) -> None:
+        from constellation_v3 import CanvasBundleBuilderV3
+
+        with tempfile.TemporaryDirectory() as temporary:
+            items = self.standard_graph(Path(temporary))
+            payload = json.loads(items['manifest'].read_text())
+            nodes = {item['key']: item for item in payload['nodes']}
+            exercise = next(key for key in nodes['section-a']['children'] if nodes[key].get('category') == 'exercise')
+            nodes['section-a']['children'].remove(exercise)
+            nodes['chapter-a']['children'].append('practice-section')
+            nodes[exercise]['parent_key'] = 'practice-section'
+            payload['nodes'].append({'key': 'practice-section', 'title': '纯习题', 'layer': 'organizer',
+                                     'parent_key': 'chapter-a', 'children': [exercise], 'filename': '组织层/纯习题.md'})
+            output = items['book'] / 'Canvas'
+            canvases, index = CanvasBundleBuilderV3(payload, items['manifest'], items['book'], output).build()
+            practice = next(section for section in index['section_maps'] if section['root_key'] == 'practice-section')
+            self.assertEqual(practice['status'], 'markdown-only')
+            self.assertIsNone(practice['path'])
+            chapter = canvases[output / index['chapter_maps'][0]['path']]
+            portal = self.card_map(chapter)[build_canvas.stable_id('section-portal', 'chapter-a:practice-section')]
+            self.assertIn('原文', portal['text'])
+            self.assertIn('.md)', portal['text'])
 
     def test_bundle_builds_two_level_atlas_and_chapter_maps(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

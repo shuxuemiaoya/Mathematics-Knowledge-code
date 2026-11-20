@@ -1,0 +1,55 @@
+{
+  "applied": false,
+  "atom_contract": "source-independent/v2",
+  "changes": [],
+  "conflicts": [],
+  "errors": [],
+  "exercise_integration": {
+    "candidates": 263,
+    "linked_types": 211,
+    "shared_pages": 18
+  },
+  "mode": "dry-run",
+  "relocations": [],
+  "replayed_knowledge_refinement": false,
+  "source": "2026版高中《mst老唐说题》圆锥曲线专题（数学）",
+  "source_id": "mst-conics-2026",
+  "summary": {
+    "assets": 899,
+    "atoms": {
+      "answer": 604,
+      "guide": 34,
+      "knowledge": 155,
+      "question": 604
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 0,
+    "embedded_motivation_sections": 0,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 0,
+    "organization_views": {
+      "按章节分类": 17,
+      "按题型分类": 280,
+      "知识串联": 229
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 1476,
+    "source_files": 2758,
+    "source_heading_markers": 0,
+    "source_markdown": 1476,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 2830,
+    "update": 0,
+    "verified_source_corrections": 2,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "warnings": [],
+  "withdrawals": []
+}

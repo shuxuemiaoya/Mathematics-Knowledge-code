@@ -27,9 +27,9 @@ Convert any textbook or monograph cleanly without assuming subject, publisher, e
    - No synthesized topic subtree may cross the next retained heading; printed instructional subsections must not become exercise-only. Category-aware preparation/materialization rejects a missing or stale review.
 4. **Category-aware atomization (`prepare` → Round 1 → `validate-round1` → `prepare-audit` → Round 2 → `finalize`)**:
    - The current Agent is default reviewer (`llm-category-aware-graph`: LLM exclusively owns knowledge count, boundaries, and concrete disciplinary titles; draft spans are nonbinding hints; never emit `0001-K`, generic suffixes like `·核心概念`, bare list prefixes, raw questions, or OCR noise).
-   - Jointly output source ranges, `knowledge_signatures` (`teaches/assumes/outputs`), local relations, `derived_card_candidates`, and explicit `activity_dispositions` (`scenario`, `exercise`, or `merged-with-knowledge`). Give every scenario a content-grounded title joining its specific context/question with the knowledge it motivates; broad introductions name their concrete theme and knowledge path, never merely a chapter/section number or “导语/引入”.
+   - Read the numbered source for framing, reader tasks, and author-supplied answers before choosing a partition. Return provisional ranges, `role_spans` and `activity_dispositions` in round one. Round two collects `knowledge_signatures`, local relation seeds and `derived_card_candidates` for the accepted ranges. A single-topic motivating question stays with its setup as `knowledge-motivation`, including for abstract topics. Keep its answer, derivation and conclusion in the following knowledge unit.
    - Standalone question activities (`尝试·思考`, `尝试·交流`, `思考·交流`, `观察·思考`, `回顾·反思`, etc.) or post-knowledge open inquiries use `category: scenario`, `scenario_role: reflection-question` → `原子层/问题/<问题标题>.md` with **only the question stem (no answers/derivations)**, keeping textbook derivations/rules in `knowledge`.
-   - Round 2 checks every adjacency (`keep/merge/resegment`) plus `learning_objective` & `independence_review` (subject/conditions/figures/reasoning closed inside the atom; `<150` chars re-audited with `>=0.95` confidence). Stop unless `finalize` passes with zero unresolved queue items.
+   - Round 2 independently maps teaching roles in bounded overlapping source windows, then reports each supplied first-round boundary action (`keep/merge/resegment`). Check inside each previous atom for missed transitions, especially the start of the author's answer and an independent question after exposition. Return `learning_objective` and `independence_review` for each knowledge atom. `finalize` requires complete compatible role evidence and zero unresolved queue items.
    - *(Legacy repair only)* For unsealed/fragmented legacy corpora without hand-edits, see [references/atomization.md](references/atomization.md) for `repair_legacy_boundaries.py`, `migrate_scoped_introductions.py`, and `migrate_legacy_organizer_ownership.py`.
 5. **Pre-materialization relation closure (`$knowledge-relation-mapper`)**:
    - Run `prepare-concepts --atomization-final` → Pass 1 concepts (bare defined term only; definition-form evidence; exercises map only to existing concepts) → `prepare-relations` → Pass 2 candidates & merges (`0.90` explicit, `0.95` inferred with two-ended evidence, `0.97` concept merge) → `prepare-audit` → Pass 3 WCC/DAG/cycle/redundancy/isolation audit → `finalize`.
@@ -39,7 +39,7 @@ Convert any textbook or monograph cleanly without assuming subject, publisher, e
 7. **Validate & optional stages**:
    - Always validate with `scripts/validate_book_graph.py`.
    - *(Optional)* Invoke `$book-markdown-beautifier` (`--theme minimal-callout | minimal-clean | rich-callout`) only when requested or `markdown_beautification.enabled: true` (see `../book-markdown-beautifier/SKILL.md`).
-   - *(Optional / when `canvas.enabled: true` and applicable to knowledge map)* Run `build_canvas.py` → `canvas_review.py prepare` → view every sibling PNG via host image viewer (checking logic/direction/ports before aesthetics) → `seal-decisions` → `finalize` → `validate_book_graph.py --canvas-index ... --canvas-review ...`. Exclude non-knowledge/exercise-only sheets from fake Canvases.
+   - *(Optional / when `canvas.enabled: true` and applicable to knowledge map)* Run `build_canvas.py` → `canvas_review.py prepare` → view each new or changed PNG (checking logic/direction/ports before aesthetics) → `seal-decisions` → `finalize` → `validate_book_graph.py --canvas-index ... --canvas-review ...`. Exclude non-knowledge/exercise-only sheets from fake Canvases.
 
 ## Core Invariants (Non-Duplicated Quick Reference)
 
@@ -48,7 +48,24 @@ Convert any textbook or monograph cleanly without assuming subject, publisher, e
 - `book/chapter/section-introduction`: one contiguous atom per owner and role (never `续 2` or media-only fragments).
 - Check every kept atom independently before accepting: subject, conditions/notation, figures/captions, task, and solution/conclusion must stand on their own without needing neighbors.
 
-## Commands
+## Resumable entry point
+
+```bash
+python scripts/run_pipeline.py <staging_root> <book_root> --source <pdf-or-markdown>
+```
+
+Exit `0` means the selected stages completed. Exit `2` identifies a review
+checkpoint and names the needed decision artifact. Resume with the same
+command or select stages with `--resume-from` or `--stages`. Organizer and TOC
+review files go directly in staging, atomization artifacts in
+`staging/atomization/`, relation artifacts in `staging/relations/`, and Canvas
+review artifacts in `staging/canvas-review/`. The runner verifies the
+bindings before reuse. Use `--overwrite` to regenerate superseded generated
+jobs and finals after reviewing upstream changes. The runner leaves existing
+book editions intact and requests a new destination for a changed graph.
+It never supplies model decisions or visual observations.
+
+## Individual commands
 
 ```bash
 python scripts/init_book.py <source> <staging_root> <book_root> \
@@ -141,7 +158,7 @@ python ../book-markdown-beautifier/scripts/beautify_book_markdown.py \
 python scripts/validate_book_graph.py <book_root>/book-graph.json \
   --book-root <book_root>
 
-# Optional Canvas generation and PNG-verified two-pass review:
+# Optional Canvas generation and PNG review:
 python scripts/build_canvas.py <book_root>/book-graph.json \
   --book-root <book_root> --output-dir <book_root>/Canvas
 

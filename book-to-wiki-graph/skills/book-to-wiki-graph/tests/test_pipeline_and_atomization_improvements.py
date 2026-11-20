@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import unittest
+import subprocess
+import tempfile
 from pathlib import Path
 import sys
 
@@ -80,10 +82,28 @@ class PipelineAndAtomizationImprovementTests(unittest.TestCase):
         self.assertIn("[[集合]]", rendered_entries[4][1])
 
     def test_run_pipeline_stage_selection(self) -> None:
-        self.assertEqual(len(run_pipeline.ALL_STAGES), 8)
-        self.assertIn("materialize", run_pipeline.ALL_STAGES)
-        self.assertIn("canvas-review", run_pipeline.ALL_STAGES)
-        self.assertIn("validate", run_pipeline.ALL_STAGES)
+        stages = run_pipeline.ALL_STAGES
+        self.assertLess(stages.index("build-draft"), stages.index("refine-organizers"))
+        self.assertLess(stages.index("atomize"), stages.index("relate"))
+        self.assertLess(stages.index("materialize"), stages.index("canvas-review"))
+        self.assertLess(stages.index("canvas-review"), stages.index("validate"))
+
+    def test_entrypoint_waits_at_review_checkpoints(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.md"
+            staging, book = root / "staging", root / "book"
+            source.write_text("# Textbook\n\nA definition and a proof.\n")
+            cmd = [sys.executable, str(SCRIPTS_DIR / "run_pipeline.py"), str(staging), str(book)]
+            started = subprocess.run([*cmd, "--source", str(source)], capture_output=True, text=True)
+            self.assertEqual(started.returncode, 2, started.stderr)
+            self.assertTrue((staging / "book-profile.json").is_file())
+            self.assertIn("toc-plan.json", started.stderr)
+            missing = subprocess.run([*cmd, "--stages", "atomize,relate"], capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 2, missing.stderr)
+            self.assertIn("refined-draft-book-graph.json", missing.stderr)
+            self.assertNotIn("Completed requested stages", missing.stdout)
+            self.assertFalse(book.exists())
 
 
 if __name__ == "__main__":

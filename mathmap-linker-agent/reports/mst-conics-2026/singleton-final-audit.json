@@ -1,0 +1,27 @@
+{
+  "atom_contract": "source-independent/v2",
+  "errors": [],
+  "passed": true,
+  "source_id": "mst-conics-2026",
+  "summary": {
+    "archived_files": 2758,
+    "assets": 899,
+    "atoms": {
+      "answer": 604,
+      "guide": 34,
+      "knowledge": 155,
+      "question": 604
+    },
+    "checked_links": 6748,
+    "classified_problems": 0,
+    "errors": 0,
+    "knowledge_components": 0,
+    "owned_files": 2813,
+    "problem_organization_status": "not-in-source",
+    "source_markdown": 1476,
+    "source_unchanged": true,
+    "thought_categories": 0,
+    "thought_memberships": 0,
+    "verified_primary_parts": 5444
+  }
+}

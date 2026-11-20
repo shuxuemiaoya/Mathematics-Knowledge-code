@@ -1,0 +1,12 @@
+{
+  "existing_audit_findings": 2100,
+  "new_audit_errors": [],
+  "passed": true,
+  "renamed": 36,
+  "repeat_writes": 0,
+  "untouched_files": 14668,
+  "writes": 127,
+  "canvas_layouts_preserved": 31,
+  "updated_links_verified": 126,
+  "stable_ids_preserved": true
+}

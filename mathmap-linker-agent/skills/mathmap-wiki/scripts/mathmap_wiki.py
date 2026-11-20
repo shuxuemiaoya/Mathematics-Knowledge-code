@@ -346,6 +346,16 @@ def compile_graph(data, review=None, previous=None):
         for atom in sorted(members, key=lambda a: a["id"]):
             contributions.append({"atom_id": atom["id"], "path": atom["path"], "sha256": atom["sha256"],
                 "source_ids": atom["source_ids"], "markdown": rewrite(atom["markdown"], atom)})
+            scopes = set(atom["properties"].get("knowledge_point_scopes", []))
+            for prop_name in ("相关知识点", "引出知识点"):
+                for item in atom["properties"].get(prop_name, []):
+                    if not isinstance(item, str): continue
+                    m = WIKI_RE.fullmatch(item)
+                    path = resolve(m[2].partition("|")[0] if m else item, atom["path"])
+                    if path in paths:
+                        target_atom = paths[path]
+                        rel = "motivates" if prop_name == "引出知识点" else ("scope" if target_atom in scopes else "references")
+                        put(atom["id"], aliases[target_atom], rel, {"atom_id": atom["id"], "sha256": atom["sha256"], "path": atom["path"]})
         pages[entity] = {"id": entity, "markdown": contributions[0]["markdown"] if len(contributions) == 1 else
             f"# {nodes[entity]['title']}\n\n此入口汇集 {len(contributions)} 份来源表述，详见来源页签。",
             "origin": "source", "contributions": contributions, "history": []}

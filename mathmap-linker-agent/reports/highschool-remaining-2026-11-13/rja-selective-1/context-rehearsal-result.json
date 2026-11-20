@@ -1,0 +1,13 @@
+{
+  "actions": {
+    "composition": 4,
+    "keep": 35
+  },
+  "backup": "/private/tmp/mathmap-highschool-context-20261113/Mathmap/.mathmap-linker/backups/context-rja-selective-1-2026-11-13",
+  "deletes": 0,
+  "new_pages": 39,
+  "next_number": 476,
+  "old_pages": 39,
+  "status": "applied",
+  "writes": 41
+}

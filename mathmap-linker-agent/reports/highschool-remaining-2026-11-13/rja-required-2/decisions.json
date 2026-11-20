@@ -1,0 +1,1171 @@
+{
+  "atom-012ca527461855a4": {
+    "group": "atom-0a8c26f5cffdf0d6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "古典概型与概率计算"
+  },
+  "atom-04f938ce3b044748": {
+    "title": "思考-柱体锥体台体体积公式的统一"
+  },
+  "atom-053361a79bff51de": {
+    "group": "atom-c87c5e37762843ad",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "总体集中趋势的估计"
+  },
+  "atom-053a38a6d04cd95a": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-05b3372674579683": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 2106,
+        "group": "atom-05b3372674579683",
+        "kind": "guide",
+        "start": 0,
+        "title": "第十章 概率 小结"
+      },
+      {
+        "end": 2145,
+        "group": "rja-required-2:atom-05b3372674579683:review-question:1",
+        "kind": "question",
+        "start": 2106,
+        "title": "第十章 概率 小结·回顾问题1"
+      },
+      {
+        "end": 2173,
+        "group": "rja-required-2:atom-05b3372674579683:review-question:2",
+        "kind": "question",
+        "start": 2145,
+        "title": "第十章 概率 小结·回顾问题2"
+      },
+      {
+        "end": 2188,
+        "group": "rja-required-2:atom-05b3372674579683:review-question:3",
+        "kind": "question",
+        "start": 2173,
+        "title": "第十章 概率 小结·回顾问题3"
+      },
+      {
+        "end": 2215,
+        "group": "rja-required-2:atom-05b3372674579683:review-question:4",
+        "kind": "question",
+        "start": 2188,
+        "title": "第十章 概率 小结·回顾问题4"
+      },
+      {
+        "end": 2272,
+        "group": "rja-required-2:atom-05b3372674579683:review-question:5",
+        "kind": "question",
+        "start": 2215,
+        "title": "第十章 概率 小结·回顾问题5"
+      },
+      {
+        "end": 2327,
+        "group": "rja-required-2:atom-05b3372674579683:review-question:6",
+        "kind": "question",
+        "start": 2272,
+        "title": "第十章 概率 小结·回顾问题6"
+      },
+      {
+        "end": 2351,
+        "group": "rja-required-2:atom-05b3372674579683:review-question:7",
+        "kind": "question",
+        "start": 2327,
+        "title": "第十章 概率 小结·回顾问题7"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-081631325311b0b5": {
+    "group": "atom-411ad4e0832b1ef3",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "频率的稳定性与概率估计"
+  },
+  "atom-0885af04c377f8aa": {
+    "title": "思考-两枚骰子是否需要区分标记"
+  },
+  "atom-08eed08870ee5da8": {
+    "group": "atom-08eed08870ee5da8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的数量积与性质"
+  },
+  "atom-0a8c26f5cffdf0d6": {
+    "group": "atom-0a8c26f5cffdf0d6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "古典概型与概率计算"
+  },
+  "atom-0ce5eef76a69d75d": {
+    "group": "atom-45be5849b897222a",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的概念与数系扩充"
+  },
+  "atom-0d66fb450a17a0d3": {
+    "group": "atom-d8bc4101ff39edba",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数三角形式的乘除运算与几何意义"
+  },
+  "atom-11afa6f9a6c2d796": {
+    "title": "探究-复数除法的几何意义"
+  },
+  "atom-1269c3daed252343": {
+    "title": "探究-长方体中的异面直线"
+  },
+  "atom-1280443e224fe943": {
+    "group": "atom-46e8bbd6acf3ab51",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的加法与运算律"
+  },
+  "atom-160e0f39eb67b83b": {
+    "group": "atom-192bf17ec0c18adb",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的数乘运算与共线条件"
+  },
+  "atom-1794908a484a0a2d": {
+    "group": "atom-1794908a484a0a2d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "随机事件的关系与运算"
+  },
+  "atom-18653ede384b781a": {
+    "group": "atom-951d6f1b4072461f",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量基本定理及其证明"
+  },
+  "atom-192bf17ec0c18adb": {
+    "group": "atom-192bf17ec0c18adb",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的数乘运算与共线条件"
+  },
+  "atom-1a12c164cfb38e28": {
+    "group": "atom-a74acbc538b4d3cb",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "复数的三角表示式"
+  },
+  "atom-1e16712005b1057d": {
+    "group": "atom-33d37289163e94a3",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间直线垂直与异面直线所成角"
+  },
+  "atom-1e767ffa48e0a764": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-25d6b6d244fb79a8": {
+    "title": "观察-长方体中点线面的位置关系"
+  },
+  "atom-27f166e7c9019fe0": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-2b333c37a4c73fd4": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 2170,
+        "group": "atom-2b333c37a4c73fd4",
+        "kind": "guide",
+        "start": 0,
+        "title": "第六章 平面向量及其应用 小结"
+      },
+      {
+        "end": 2198,
+        "group": "rja-required-2:atom-2b333c37a4c73fd4:review-question:1",
+        "kind": "question",
+        "start": 2170,
+        "title": "第六章 平面向量及其应用 小结·回顾问题1"
+      },
+      {
+        "end": 2238,
+        "group": "rja-required-2:atom-2b333c37a4c73fd4:review-question:2",
+        "kind": "question",
+        "start": 2198,
+        "title": "第六章 平面向量及其应用 小结·回顾问题2"
+      },
+      {
+        "end": 2325,
+        "group": "rja-required-2:atom-2b333c37a4c73fd4:review-question:3",
+        "kind": "question",
+        "start": 2238,
+        "title": "第六章 平面向量及其应用 小结·回顾问题3"
+      },
+      {
+        "end": 2369,
+        "group": "rja-required-2:atom-2b333c37a4c73fd4:review-question:4",
+        "kind": "question",
+        "start": 2325,
+        "title": "第六章 平面向量及其应用 小结·回顾问题4"
+      },
+      {
+        "end": 2422,
+        "group": "rja-required-2:atom-2b333c37a4c73fd4:review-question:5",
+        "kind": "question",
+        "start": 2369,
+        "title": "第六章 平面向量及其应用 小结·回顾问题5"
+      },
+      {
+        "end": 2472,
+        "group": "rja-required-2:atom-2b333c37a4c73fd4:review-question:6",
+        "kind": "question",
+        "start": 2422,
+        "title": "第六章 平面向量及其应用 小结·回顾问题6"
+      },
+      {
+        "end": 2497,
+        "group": "rja-required-2:atom-2b333c37a4c73fd4:review-question:7",
+        "kind": "question",
+        "start": 2472,
+        "title": "第六章 平面向量及其应用 小结·回顾问题7"
+      },
+      {
+        "end": 2537,
+        "group": "rja-required-2:atom-2b333c37a4c73fd4:review-question:8",
+        "kind": "question",
+        "start": 2497,
+        "title": "第六章 平面向量及其应用 小结·回顾问题8"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-2b6c7e6a776f4591": {
+    "group": "atom-2b6c7e6a776f4591",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "棱柱的结构特征"
+  },
+  "atom-2cf59503ba3d1407": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-2ef8515be766c297": {
+    "title": "思考-线面垂直判定中相交条件的必要性"
+  },
+  "atom-307a76db7bf41018": {
+    "group": "atom-1794908a484a0a2d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "随机事件的关系与运算"
+  },
+  "atom-3125d414fe79f85f": {
+    "group": "atom-3125d414fe79f85f",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的减法与相反向量"
+  },
+  "atom-33d37289163e94a3": {
+    "group": "atom-33d37289163e94a3",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间直线垂直与异面直线所成角"
+  },
+  "atom-34565eb29f9000ad": {
+    "group": "atom-34565eb29f9000ad",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "简单随机抽样的概念与特征"
+  },
+  "atom-3a1ebc2785368e4d": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-3b78f6adbee1df09": {
+    "title": "探究-电视节目收视率的抽样方案"
+  },
+  "atom-3ce5ea1735be81b6": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-3dc190abade948c2": {
+    "group": "atom-835d5c2f40d90572",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "有限样本空间与随机事件"
+  },
+  "atom-3dc1e40fcfb53be1": {
+    "group": "atom-45be5849b897222a",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的概念与数系扩充"
+  },
+  "atom-4034e8716b1af59d": {
+    "group": "atom-411ad4e0832b1ef3",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "频率的稳定性与概率估计"
+  },
+  "atom-410e971396b03d5c": {
+    "kind": "guide"
+  },
+  "atom-411ad4e0832b1ef3": {
+    "group": "atom-411ad4e0832b1ef3",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "频率的稳定性与概率估计"
+  },
+  "atom-41c21ace1f6afdff": {
+    "group": "atom-6fbc4e981800d039",
+    "kind": "knowledge",
+    "reason": "按该学习目标补齐对象、假设与方法步骤，源片段顺序及主覆盖保持不变。",
+    "title": "频率分布直方图的绘制方法"
+  },
+  "atom-42176ab06d3e7e1d": {
+    "group": "atom-42176ab06d3e7e1d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "分层随机抽样与总体均值估计"
+  },
+  "atom-423c3e470db0a3d2": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-44b59066ff13cee1": {
+    "group": "atom-42176ab06d3e7e1d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "分层随机抽样与总体均值估计"
+  },
+  "atom-45be5849b897222a": {
+    "group": "atom-45be5849b897222a",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的概念与数系扩充"
+  },
+  "atom-460f17810b22a1f6": {
+    "group": "atom-460f17810b22a1f6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "立体图形的直观图与斜二测画法"
+  },
+  "atom-468c492263870498": {
+    "group": "atom-f0d50abee91eb17e",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量加减运算的坐标表示"
+  },
+  "atom-46e8bbd6acf3ab51": {
+    "group": "atom-46e8bbd6acf3ab51",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "平面向量的加法与运算律"
+  },
+  "atom-4a65e4ac4410cd50": {
+    "group": "atom-4a65e4ac4410cd50",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的正交分解与坐标表示"
+  },
+  "atom-4ada00a5f5ae33ff": {
+    "group": "atom-a74b7d89a19ea813",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "余弦定理与正弦定理"
+  },
+  "atom-4fa867174c2a2ea5": {
+    "group": "atom-4fa867174c2a2ea5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的乘除运算"
+  },
+  "atom-4fe6bb9685835ea5": {
+    "group": "atom-411ad4e0832b1ef3",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "频率的稳定性与概率估计"
+  },
+  "atom-5a0a0d476f74dba3": {
+    "title": "思考-棱柱棱锥棱台体积公式的联系"
+  },
+  "atom-5e3f3f1ff467914d": {
+    "group": "atom-5e3f3f1ff467914d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线与平面平行的判定"
+  },
+  "atom-5f98ba9d62d44ce5": {
+    "group": "atom-34565eb29f9000ad",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "简单随机抽样的概念与特征"
+  },
+  "atom-6039322736f79159": {
+    "group": "atom-6039322736f79159",
+    "kind": "knowledge",
+    "reason": "按该学习目标补齐对象、假设与方法步骤，源片段顺序及主覆盖保持不变。",
+    "title": "球的表面积与体积公式"
+  },
+  "atom-60ed8e974e4740d1": {
+    "group": "atom-3125d414fe79f85f",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的减法与相反向量"
+  },
+  "atom-6106fdc7c675483a": {
+    "group": "atom-6039322736f79159",
+    "kind": "knowledge",
+    "reason": "按该学习目标补齐对象、假设与方法步骤，源片段顺序及主覆盖保持不变。",
+    "title": "球的表面积与体积公式"
+  },
+  "atom-649da5f99a3d8860": {
+    "group": "atom-46e8bbd6acf3ab51",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "平面向量的加法与运算律"
+  },
+  "atom-653ede9a2412a316": {
+    "group": "atom-c0a1ab7a097d9ab9",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "概率的基本性质"
+  },
+  "atom-65d985a290cd9a53": {
+    "group": "atom-bc3ce0b57d0b7672",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量数乘的坐标表示与共线判定"
+  },
+  "atom-661e910dde110036": {
+    "answer_start": 88,
+    "other_answers": []
+  },
+  "atom-663b66212c4b46ea": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 1085,
+        "group": "atom-663b66212c4b46ea",
+        "kind": "guide",
+        "start": 0,
+        "title": "第七章 复数 小结"
+      },
+      {
+        "end": 1138,
+        "group": "rja-required-2:atom-663b66212c4b46ea:review-question:1",
+        "kind": "question",
+        "start": 1085,
+        "title": "第七章 复数 小结·回顾问题1"
+      },
+      {
+        "end": 1209,
+        "group": "rja-required-2:atom-663b66212c4b46ea:review-question:2",
+        "kind": "question",
+        "start": 1138,
+        "title": "第七章 复数 小结·回顾问题2"
+      },
+      {
+        "end": 1264,
+        "group": "rja-required-2:atom-663b66212c4b46ea:review-question:3",
+        "kind": "question",
+        "start": 1209,
+        "title": "第七章 复数 小结·回顾问题3"
+      },
+      {
+        "end": 1317,
+        "group": "rja-required-2:atom-663b66212c4b46ea:review-question:4",
+        "kind": "question",
+        "start": 1264,
+        "title": "第七章 复数 小结·回顾问题4"
+      },
+      {
+        "end": 1338,
+        "group": "rja-required-2:atom-663b66212c4b46ea:review-question:5",
+        "kind": "question",
+        "start": 1317,
+        "title": "第七章 复数 小结·回顾问题5"
+      },
+      {
+        "end": 1382,
+        "group": "rja-required-2:atom-663b66212c4b46ea:review-question:6",
+        "kind": "question",
+        "start": 1338,
+        "title": "第七章 复数 小结·回顾问题6"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-671aca5cf2669bf3": {
+    "title": "R软件生成随机数"
+  },
+  "atom-6896f114c4fdae6d": {
+    "kind": "guide"
+  },
+  "atom-68a1336489025694": {
+    "title": "探究-复数减法的几何意义"
+  },
+  "atom-69232f26b67438de": {
+    "title": "思考-向量差的几何表示与减法运算律"
+  },
+  "atom-6a42c1be13680e9b": {
+    "kind": "guide"
+  },
+  "atom-6bffe7e72e9f5b95": {
+    "group": "atom-921b1f9dcb223b11",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的几何意义"
+  },
+  "atom-6fbc4e981800d039": {
+    "group": "atom-6fbc4e981800d039",
+    "kind": "knowledge",
+    "reason": "按该学习目标补齐对象、假设与方法步骤，源片段顺序及主覆盖保持不变。",
+    "title": "频率分布直方图的绘制方法"
+  },
+  "atom-737e1651f004acef": {
+    "group": "atom-d8bc4101ff39edba",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数三角形式的乘除运算与几何意义"
+  },
+  "atom-73a36fdf3d91c886": {
+    "group": "atom-eb6d25a68e41faed",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "事件的相互独立性"
+  },
+  "atom-7442d034fdc9305a": {
+    "group": "atom-6fbc4e981800d039",
+    "kind": "knowledge",
+    "reason": "按该学习目标补齐对象、假设与方法步骤，源片段顺序及主覆盖保持不变。",
+    "title": "频率分布直方图的绘制方法"
+  },
+  "atom-75dab8f3a8e4eea0": {
+    "title": "用电子表格生成随机数"
+  },
+  "atom-77274e773626c3b7": {
+    "group": "atom-45be5849b897222a",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的概念与数系扩充"
+  },
+  "atom-785ef4e0079e70da": {
+    "group": "atom-46e8bbd6acf3ab51",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的加法与运算律"
+  },
+  "atom-79b260179ef056cc": {
+    "group": "atom-6fbc4e981800d039",
+    "kind": "knowledge",
+    "reason": "按该学习目标补齐对象、假设与方法步骤，源片段顺序及主覆盖保持不变。",
+    "title": "频率分布直方图的绘制方法"
+  },
+  "atom-79bb93ae76a21527": {
+    "kind": "guide"
+  },
+  "atom-7f4bd01a4bc45864": {
+    "group": "atom-eb6d25a68e41faed",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "事件的相互独立性"
+  },
+  "atom-82a2165f51f1bf68": {
+    "title": "用计算器生成随机数"
+  },
+  "atom-835d5c2f40d90572": {
+    "group": "atom-835d5c2f40d90572",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "有限样本空间与随机事件"
+  },
+  "atom-86aa91afd022213f": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-8709534f67f2f736": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-876df70e4eb29d4a": {
+    "title": "思考-合并样本点后概率计算的变化"
+  },
+  "atom-877ed0823f94bd4b": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-878a919c45cbb7a7": {
+    "group": "atom-878a919c45cbb7a7",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面的表示与基本性质"
+  },
+  "atom-88c3e0b57b76e179": {
+    "group": "atom-a74acbc538b4d3cb",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的三角表示式"
+  },
+  "atom-892753afb5fd2385": {
+    "group": "atom-892753afb5fd2385",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量数量积的坐标表示"
+  },
+  "atom-8acb396454c2bcad": {
+    "group": "atom-b9af9030cc971e90",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线与平面垂直的判定及性质"
+  },
+  "atom-8c66e805096f6d0f": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-921b1f9dcb223b11": {
+    "group": "atom-921b1f9dcb223b11",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的几何意义"
+  },
+  "atom-951d6f1b4072461f": {
+    "group": "atom-951d6f1b4072461f",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量基本定理及其证明"
+  },
+  "atom-9567cf8e31480229": {
+    "group": "atom-dfe30ad57b218f93",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面与平面垂直的判定及性质"
+  },
+  "atom-9a945a1791376a75": {
+    "title": "探究-力的分解中分力与夹角的关系"
+  },
+  "atom-9b7627a47ef5108b": {
+    "group": "atom-34565eb29f9000ad",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "简单随机抽样的概念与特征"
+  },
+  "atom-9d7327224f16de35": {
+    "title": "直线与平面平行的性质定理"
+  },
+  "atom-9dc8b272855d4103": {
+    "title": "R软件中的统计量计算"
+  },
+  "atom-a2b9ae45b5a6f79d": {
+    "group": "atom-a2b9ae45b5a6f79d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面与平面平行的判定及性质"
+  },
+  "atom-a52b0f8b05046a18": {
+    "group": "atom-6fbc4e981800d039",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "频率分布直方图的绘制方法"
+  },
+  "atom-a5332c76c17e9e46": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-a74acbc538b4d3cb": {
+    "group": "atom-a74acbc538b4d3cb",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "复数的三角表示式"
+  },
+  "atom-a74b7d89a19ea813": {
+    "group": "atom-a74b7d89a19ea813",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "余弦定理与正弦定理"
+  },
+  "atom-a88dc80f2469c2e1": {
+    "group": "atom-921b1f9dcb223b11",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的几何意义"
+  },
+  "atom-a8f22c18f1f4839a": {
+    "title": "思考-复数四则运算法则与数系扩充"
+  },
+  "atom-aa0de68a8e62712c": {
+    "group": "atom-4fa867174c2a2ea5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的乘除运算"
+  },
+  "atom-ab95c2a7439c5d71": {
+    "group": "atom-6fbc4e981800d039",
+    "kind": "knowledge",
+    "reason": "按该学习目标补齐对象、假设与方法步骤，源片段顺序及主覆盖保持不变。",
+    "title": "频率分布直方图的绘制方法"
+  },
+  "atom-ac3548eaa3403350": {
+    "title": "电子表格中的随机抽样"
+  },
+  "atom-ac5c377f25e4391a": {
+    "group": "atom-45be5849b897222a",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的概念与数系扩充"
+  },
+  "atom-acfa61eec66ecc63": {
+    "group": "atom-acfa61eec66ecc63",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "总体离散程度的估计"
+  },
+  "atom-adceaf861ad2e647": {
+    "group": "atom-a74acbc538b4d3cb",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的三角表示式"
+  },
+  "atom-ae02ddddb94fd424": {
+    "group": "atom-878a919c45cbb7a7",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面的表示与基本性质"
+  },
+  "atom-af5d654989639322": {
+    "title": "思考-圆柱圆锥圆台表面积公式的联系"
+  },
+  "atom-b209be6b07b8bb91": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-b308ab3d4621a2f1": {
+    "group": "atom-a74b7d89a19ea813",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "余弦定理与正弦定理"
+  },
+  "atom-b381c0e866e5bdce": {
+    "group": "atom-c0a1ab7a097d9ab9",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "概率的基本性质"
+  },
+  "atom-b79e838229326b53": {
+    "kind": "guide"
+  },
+  "atom-b7e4a55f817e40c4": {
+    "group": "atom-c87c5e37762843ad",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "总体集中趋势的估计"
+  },
+  "atom-b9af9030cc971e90": {
+    "group": "atom-b9af9030cc971e90",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线与平面垂直的判定及性质"
+  },
+  "atom-bc3ce0b57d0b7672": {
+    "group": "atom-bc3ce0b57d0b7672",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量数乘的坐标表示与共线判定"
+  },
+  "atom-c0a1ab7a097d9ab9": {
+    "group": "atom-c0a1ab7a097d9ab9",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "概率的基本性质"
+  },
+  "atom-c24fdaf8c0b0dcf2": {
+    "group": "atom-c0a1ab7a097d9ab9",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "概率的基本性质"
+  },
+  "atom-c273b613e84494c7": {
+    "title": "探究-用向量求线段中点坐标"
+  },
+  "atom-c3a7b154a8a3caa8": {
+    "group": "atom-f64365d6b3dc3655",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的加减运算与几何意义"
+  },
+  "atom-c3c24b3b70230d5f": {
+    "group": "atom-d8bc4101ff39edba",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数三角形式的乘除运算与几何意义"
+  },
+  "atom-c800b85d79b9beeb": {
+    "group": "atom-08eed08870ee5da8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的数量积与性质"
+  },
+  "atom-c87c5e37762843ad": {
+    "group": "atom-c87c5e37762843ad",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "总体集中趋势的估计"
+  },
+  "atom-c98f3364fc6c2fda": {
+    "group": "atom-5e3f3f1ff467914d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线与平面平行的判定"
+  },
+  "atom-cc683022e318a535": {
+    "group": "atom-b9af9030cc971e90",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线与平面垂直的判定及性质"
+  },
+  "atom-cdfb091db25359a9": {
+    "answer_start": 193,
+    "reason": "原文解答从此展示公式开始，OCR把“解”并入公式标签；保留公式字节，不据数学猜测校改。"
+  },
+  "atom-ce146d9ef4fd3880": {
+    "title": "用R软件生成随机数"
+  },
+  "atom-d1d252a5470f3afa": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-d3777beda0636fbe": {
+    "group": "atom-d3777beda0636fbe",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间直线的平行关系与等角定理"
+  },
+  "atom-d6d1591415c7ff62": {
+    "title": "思考-随机猜测多选题答案的正确概率"
+  },
+  "atom-d7536a50b727f32e": {
+    "group": "atom-d3777beda0636fbe",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间直线的平行关系与等角定理"
+  },
+  "atom-d8535b92ab6ceb49": {
+    "title": "电子表格中的统计量计算"
+  },
+  "atom-d88872aa651a63fa": {
+    "group": "atom-d88872aa651a63fa",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "圆柱圆锥圆台与球的结构特征"
+  },
+  "atom-d8bc4101ff39edba": {
+    "group": "atom-d8bc4101ff39edba",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数三角形式的乘除运算与几何意义"
+  },
+  "atom-d981602b028c040d": {
+    "group": "atom-46e8bbd6acf3ab51",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的加法与运算律"
+  },
+  "atom-dc40b01b612bcf71": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-deb10ed2ab32eb84": {
+    "group": "atom-b9af9030cc971e90",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线与平面垂直的判定及性质"
+  },
+  "atom-derived-006d2506f9cdaf95": {
+    "alias_to": "atom-2ee27b471110413c",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-24c8316abc65085a": {
+    "alias_to": "atom-08eed08870ee5da8",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-3de676a03019e6f5": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "棣莫弗定理"
+  },
+  "atom-derived-772ceab21a2dcf53": {
+    "alias_to": "atom-c0a1ab7a097d9ab9",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-77ec7d3f211793a5": {
+    "alias_to": "atom-08974f12ec29cba6",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-78c5c5c398dd6453": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "空间几何体"
+  },
+  "atom-derived-8fc4fc688a4bd526": {
+    "alias_to": "atom-3b9e83586183d59a",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-abf8efec2dab451a": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "向量与数量"
+  },
+  "atom-derived-ad81c73620dc6f33": {
+    "alias_to": "atom-e84e6e4f6fb244ec",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-c446c03ca72f6b34": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "棱柱棱锥棱台的体积公式"
+  },
+  "atom-derived-c4baa697c915c16b": {
+    "alias_to": "atom-05b3372674579683",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-cec558da34d24023": {
+    "alias_to": "atom-2b333c37a4c73fd4",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-d63fa97635f82d9c": {
+    "alias_to": "atom-3cfd424089f2af42",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-d6fa0f63c2b779fe": {
+    "alias_to": "atom-1794908a484a0a2d",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-dbb929469bd443d7": {
+    "alias_to": "atom-8e8d6860e7fb2f53",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-dd65068fee339579": {
+    "alias_to": "atom-2dbd2369878c3c55",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-e4020a4528a90868": {
+    "alias_to": "atom-0f5ee2f3c251c06c",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-e7f4c3207dd3e3a5": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "棱锥"
+  },
+  "atom-derived-f891c18b040d5b3f": {
+    "alias_to": "atom-c05a828d42102126",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-dfd1c6b84d1f47f7": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 883,
+        "group": "atom-dfd1c6b84d1f47f7",
+        "kind": "guide",
+        "start": 0,
+        "title": "第九章 统计 小结"
+      },
+      {
+        "end": 928,
+        "group": "rja-required-2:atom-dfd1c6b84d1f47f7:review-question:1",
+        "kind": "question",
+        "start": 883,
+        "title": "第九章 统计 小结·回顾问题1"
+      },
+      {
+        "end": 989,
+        "group": "rja-required-2:atom-dfd1c6b84d1f47f7:review-question:2",
+        "kind": "question",
+        "start": 928,
+        "title": "第九章 统计 小结·回顾问题2"
+      },
+      {
+        "end": 1136,
+        "group": "rja-required-2:atom-dfd1c6b84d1f47f7:review-question:3",
+        "kind": "question",
+        "start": 989,
+        "title": "第九章 统计 小结·回顾问题3"
+      },
+      {
+        "end": 1199,
+        "group": "rja-required-2:atom-dfd1c6b84d1f47f7:review-question:4",
+        "kind": "question",
+        "start": 1136,
+        "title": "第九章 统计 小结·回顾问题4"
+      },
+      {
+        "end": 1238,
+        "group": "rja-required-2:atom-dfd1c6b84d1f47f7:review-question:5",
+        "kind": "question",
+        "start": 1199,
+        "title": "第九章 统计 小结·回顾问题5"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-dfe30ad57b218f93": {
+    "group": "atom-dfe30ad57b218f93",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面与平面垂直的判定及性质"
+  },
+  "atom-e0367f95f5a7e403": {
+    "kind": "answer",
+    "pieces": [
+      {
+        "end": 2508,
+        "group": "rja-required-2:atom-2d266cbfb3338791:answer:1",
+        "kind": "answer",
+        "question": "rja-required-2:atom-2d266cbfb3338791",
+        "start": 0,
+        "title": "不同抽样方式下的概率计算解析"
+      }
+    ],
+    "reason": "该（1）段继续前一例题的三种抽样计算，归并同一解析，避免孤立解答冒充知识。"
+  },
+  "atom-e03c1179f175c8e4": {
+    "group": "atom-878a919c45cbb7a7",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面的表示与基本性质"
+  },
+  "atom-e04220ad326f9313": {
+    "title": "用R软件sample函数进行随机抽样"
+  },
+  "atom-e07fd5e3d85b52b1": {
+    "group": "atom-08eed08870ee5da8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量的数量积与性质"
+  },
+  "atom-e0985e836c341e42": {
+    "group": "atom-f64365d6b3dc3655",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的加减运算与几何意义"
+  },
+  "atom-e332691e85553f5c": {
+    "kind": "knowledge",
+    "reason": "这是前例的比较点评与抽样结论，不是新的例题。",
+    "title": "抽样方法对样本空间与代表性的影响"
+  },
+  "atom-e6caea6a16b8be1c": {
+    "group": "atom-c0a1ab7a097d9ab9",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "概率的基本性质"
+  },
+  "atom-e7f040fc00516830": {
+    "kind": "guide",
+    "reason": "正文仅交代本节研究范围、操作安排或过渡，不把小节导语单独作为知识原子。"
+  },
+  "atom-e84e6e4f6fb244ec": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 1400,
+        "group": "atom-e84e6e4f6fb244ec",
+        "kind": "guide",
+        "start": 0,
+        "title": "第八章 立体几何初步 小结"
+      },
+      {
+        "end": 1459,
+        "group": "rja-required-2:atom-e84e6e4f6fb244ec:review-question:1",
+        "kind": "question",
+        "start": 1400,
+        "title": "第八章 立体几何初步 小结·回顾问题1"
+      },
+      {
+        "end": 1518,
+        "group": "rja-required-2:atom-e84e6e4f6fb244ec:review-question:2",
+        "kind": "question",
+        "start": 1459,
+        "title": "第八章 立体几何初步 小结·回顾问题2"
+      },
+      {
+        "end": 1575,
+        "group": "rja-required-2:atom-e84e6e4f6fb244ec:review-question:3",
+        "kind": "question",
+        "start": 1518,
+        "title": "第八章 立体几何初步 小结·回顾问题3"
+      },
+      {
+        "end": 1620,
+        "group": "rja-required-2:atom-e84e6e4f6fb244ec:review-question:4",
+        "kind": "question",
+        "start": 1575,
+        "title": "第八章 立体几何初步 小结·回顾问题4"
+      },
+      {
+        "end": 1710,
+        "group": "rja-required-2:atom-e84e6e4f6fb244ec:review-question:5",
+        "kind": "question",
+        "start": 1620,
+        "title": "第八章 立体几何初步 小结·回顾问题5"
+      },
+      {
+        "end": 1861,
+        "group": "rja-required-2:atom-e84e6e4f6fb244ec:review-question:6",
+        "kind": "question",
+        "start": 1710,
+        "title": "第八章 立体几何初步 小结·回顾问题6"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-eb6d25a68e41faed": {
+    "group": "atom-eb6d25a68e41faed",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "事件的相互独立性"
+  },
+  "atom-ebd8acf74f272f9d": {
+    "group": "atom-a74b7d89a19ea813",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "余弦定理与正弦定理"
+  },
+  "atom-f01b5bbe397e13d7": {
+    "group": "atom-6fbc4e981800d039",
+    "kind": "knowledge",
+    "reason": "按该学习目标补齐对象、假设与方法步骤，源片段顺序及主覆盖保持不变。",
+    "title": "频率分布直方图的绘制方法"
+  },
+  "atom-f0d50abee91eb17e": {
+    "group": "atom-f0d50abee91eb17e",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面向量加减运算的坐标表示"
+  },
+  "atom-f2f51ba96cfead42": {
+    "title": "思考-共轭复数对应点的位置关系"
+  },
+  "atom-f64365d6b3dc3655": {
+    "group": "atom-f64365d6b3dc3655",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "复数的加减运算与几何意义"
+  },
+  "atom-fbee345ab5ec41f8": {
+    "group": "atom-dfe30ad57b218f93",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "平面与平面垂直的判定及性质"
+  },
+  "atom-fcacaad310edcfc3": {
+    "answer_start": 29,
+    "reason": "原文解答从此展示公式开始，OCR把“解”并入公式标签；保留公式字节，不据数学猜测校改。"
+  }
+}

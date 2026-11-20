@@ -1,0 +1,65 @@
+{
+  "bsd-7a": {
+    "errors": 0,
+    "kinds": [],
+    "passed": true
+  },
+  "bsd-7b": {
+    "errors": 2,
+    "kinds": [
+      "broken_local_link",
+      "published_file_changed"
+    ],
+    "passed": false
+  },
+  "bsd-8a": {
+    "errors": 2,
+    "kinds": [
+      "broken_local_link",
+      "published_file_changed"
+    ],
+    "passed": false
+  },
+  "bsd-8b": {
+    "errors": 2,
+    "kinds": [
+      "broken_local_link",
+      "published_file_changed"
+    ],
+    "passed": false
+  },
+  "rja-required-1": {
+    "errors": 2188,
+    "kinds": [
+      "broken_local_link",
+      "published_file_changed"
+    ],
+    "passed": false
+  },
+  "rja-required-2": {
+    "errors": 0,
+    "kinds": [],
+    "passed": true
+  },
+  "rja-selective-1": {
+    "errors": 20,
+    "kinds": [
+      "broken_local_link",
+      "published_file_changed"
+    ],
+    "passed": false
+  },
+  "rja-selective-2": {
+    "errors": 14,
+    "kinds": [
+      "broken_local_link",
+      "published_file_changed"
+    ],
+    "passed": false
+  },
+  "rja-selective-3": {
+    "errors": 0,
+    "kinds": [],
+    "passed": true
+  }
+}

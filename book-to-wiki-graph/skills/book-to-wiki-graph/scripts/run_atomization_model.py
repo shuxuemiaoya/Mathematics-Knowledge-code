@@ -11,7 +11,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
-from semantic_atomization import atomic_json, seal_artifact, verify_artifact
+from semantic_atomization import ROLE_INSTRUCTIONS, SOURCE_ROLES, TEACHING_ROLE_POLICY, atomic_json, seal_artifact, verify_artifact
 from validate_book_graph import artifact_digest, load_json
 
 
@@ -95,24 +95,53 @@ ACTIVITY_DISPOSITION_SCHEMA = {
 }
 
 
-def output_schema(round_number: int, category_aware_mode: bool = False) -> dict[str, Any]:
+def output_schema(round_number: int, category_aware_mode: bool = False, source_roles: bool = False,
+                  boundaries_only: bool = False) -> dict[str, Any]:
     semantic_properties = {"knowledge_signatures": {"type": "array", "items": SIGNATURE_SCHEMA}, "local_relations": {"type": "array", "items": LOCAL_RELATION_SCHEMA}, "derived_card_candidates": {"type": "array", "items": DERIVED_SCHEMA}, "activity_dispositions": {"type": "array", "items": ACTIVITY_DISPOSITION_SCHEMA}}
+    atom_schema = ATOM_SCHEMA
+    if source_roles:
+        span_schema = {
+            "type": "object", "additionalProperties": False,
+            "properties": {
+                "role": {"type": "string", "enum": list(SOURCE_ROLES)},
+                "source_range": ATOM_SCHEMA["properties"]["source_range"],
+            },
+            "required": ["role", "source_range"],
+        }
+        atom_schema = {
+            **ATOM_SCHEMA,
+            "properties": {**ATOM_SCHEMA["properties"], "role_spans": {"type": "array", "minItems": 1, "items": span_schema}},
+            "required": [*ATOM_SCHEMA["required"], "role_spans"],
+        }
+        disposition = ACTIVITY_DISPOSITION_SCHEMA["properties"]["disposition"]
+        semantic_properties["activity_dispositions"] = {
+            "type": "array", "items": {
+                **ACTIVITY_DISPOSITION_SCHEMA,
+                "properties": {
+                    **ACTIVITY_DISPOSITION_SCHEMA["properties"],
+                    "disposition": {**disposition, "enum": [*disposition["enum"], "worked-example"]},
+                },
+            },
+        }
+    if round_number == 1 and boundaries_only:
+        semantic_properties = {"activity_dispositions": semantic_properties["activity_dispositions"]}
     semantic_required = list(semantic_properties) if category_aware_mode else []
     if round_number == 1:
-        return {"type": "object", "additionalProperties": False, "properties": {"job_id": {"type": "string"}, "packet_sha256": {"type": "string"}, "atoms": {"type": "array", "minItems": 1, "items": ATOM_SCHEMA}, **semantic_properties}, "required": ["job_id", "packet_sha256", "atoms", *semantic_required]}
+        return {"type": "object", "additionalProperties": False, "properties": {"job_id": {"type": "string"}, "packet_sha256": {"type": "string"}, "atoms": {"type": "array", "minItems": 1, "items": atom_schema}, **semantic_properties}, "required": ["job_id", "packet_sha256", "atoms", *semantic_required]}
     boundary = {"type": "object", "additionalProperties": False, "properties": {"boundary_id": {"type": "string"}, "action": {"type": "string", "enum": ["keep", "merge", "resegment"]}, "reason": {"type": "string"}, "confidence": {"type": "number", "minimum": 0, "maximum": 1}}, "required": ["boundary_id", "action", "reason", "confidence"]}
-    return {"type": "object", "additionalProperties": False, "properties": {"audit_id": {"type": "string"}, "packet_sha256": {"type": "string"}, "boundary_reviews": {"type": "array", "items": boundary}, "atoms": {"type": "array", "minItems": 1, "items": ATOM_SCHEMA}, **semantic_properties}, "required": ["audit_id", "packet_sha256", "boundary_reviews", "atoms", *semantic_required]}
+    return {"type": "object", "additionalProperties": False, "properties": {"audit_id": {"type": "string"}, "packet_sha256": {"type": "string"}, "boundary_reviews": {"type": "array", "items": boundary}, "atoms": {"type": "array", "minItems": 1, "items": atom_schema}, **semantic_properties}, "required": ["audit_id", "packet_sha256", "boundary_reviews", "atoms", *semantic_required]}
 
 
-def prompt(round_number: int, category_aware_mode: bool = False) -> str:
+def prompt(round_number: int, category_aware_mode: bool = False, source_roles: bool = False,
+           boundaries_only: bool = False) -> str:
     shared = (
         "Audit book atomization using numbered source lines only. The LLM alone decides knowledge partition and atom count; "
         "baseline spans are nonbinding coverage hints. Return source ranges and metadata only; never rewrite or omit source text. "
         "Preserve organizer ownership and hard boundaries (exclusions, explicit worked examples, top-level exercises with subparts). "
         "Classify scenarios by scope: whole-book preface as book-introduction, chapter opening as chapter-introduction, "
-        "cross-topic framing prompt as section-introduction before sibling topics, single-topic real-world context/examples as knowledge-motivation "
+        "cross-topic framing prompt as section-introduction before sibling topics, single-topic motivating questions or context as knowledge-motivation "
         "(kept separate from the following formal definition), and standalone inquiry columns or post-teaching open questions (with only the question stem, leaving textbook answers/derivations in knowledge) as reflection-question. "
-        "Preserve every printed activity marker (观察/思考/尝试/交流/探究/回顾·反思) and record an explicit activity_disposition (scenario, exercise, or merged-with-knowledge). "
+        "Preserve every printed activity marker (观察/思考/尝试/交流/探究/回顾·反思) and record an explicit activity_disposition. "
         "Keep independently reusable parallel formal definitions or named methods separate even without transition words."
     )
     category = (
@@ -120,6 +149,8 @@ def prompt(round_number: int, category_aware_mode: bool = False) -> str:
         if category_aware_mode
         else ""
     )
+    if round_number == 1 and boundaries_only:
+        category = " Return teaching role spans and activity dispositions with the provisional boundaries."
     objective = (
         " Before keeping any boundary, verify each note stands alone cleanly with its subject, conditions/notation, figures/captions, reasoning, and conclusion; "
         "never isolate captions, bare calculations, detached solutions, or allow an activity prompt to swallow a formal definition/property block or an inline exercise to swallow subsequent teaching prose. "
@@ -132,7 +163,7 @@ def prompt(round_number: int, category_aware_mode: bool = False) -> str:
         if round_number == 1
         else " Review every adjacency (keep/merge/resegment) and return the final contiguous partition."
     )
-    return shared + category + objective + tail
+    return shared + category + objective + (" " + ROLE_INSTRUCTIONS if source_roles else "") + tail
 
 
 def default_transport(request: urllib.request.Request, timeout: float) -> bytes:
@@ -165,8 +196,8 @@ def extract_output(response: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def request_packet(packet: dict[str, Any], round_number: int, model: str, api_key: str, timeout: float, transport: Callable[[urllib.request.Request, float], bytes] = default_transport, category_aware_mode: bool = False) -> dict[str, Any]:
-    body = {"model": model, "store": False, "instructions": prompt(round_number, category_aware_mode), "input": json.dumps(packet, ensure_ascii=False, separators=(",", ":")), "text": {"format": {"type": "json_schema", "name": f"book_atomization_round_{round_number}", "strict": True, "schema": output_schema(round_number, category_aware_mode)}}}
+def request_packet(packet: dict[str, Any], round_number: int, model: str, api_key: str, timeout: float, transport: Callable[[urllib.request.Request, float], bytes] = default_transport, category_aware_mode: bool = False, source_roles: bool = False, boundaries_only: bool = False) -> dict[str, Any]:
+    body = {"model": model, "store": False, "instructions": prompt(round_number, category_aware_mode, source_roles, boundaries_only), "input": json.dumps(packet, ensure_ascii=False, separators=(",", ":")), "text": {"format": {"type": "json_schema", "name": f"book_atomization_round_{round_number}", "strict": True, "schema": output_schema(round_number, category_aware_mode, source_roles, boundaries_only)}}}
     request = urllib.request.Request(RESPONSES_URL, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}, method="POST")
     try:
         response = json.loads(transport(request, timeout).decode("utf-8"))
@@ -191,7 +222,10 @@ def run_packets(input_path: Path, output_path: Path, round_number: int, model: s
     binding = "jobs_sha256" if round_number == 1 else "round_2_jobs_sha256"
     packet_field, packets_field = ("job_id", "jobs") if round_number == 1 else ("audit_id", "audits")
     verify_artifact(source, input_kind)
-    category_mode = source.get("atomization", {}).get("mode") == "llm-category-aware-graph"
+    config = source.get("atomization", {})
+    category_mode = config.get("mode") == "llm-category-aware-graph"
+    source_roles = config.get("teaching_role_policy") == TEACHING_ROLE_POLICY
+    boundaries_only = config.get("round1_metadata") == "boundaries-and-roles"
     packets = source[packets_field]
     completed: dict[str, dict[str, Any]] = {}
     if output_path.exists():
@@ -204,7 +238,7 @@ def run_packets(input_path: Path, output_path: Path, round_number: int, model: s
         packet_id = str(packet[packet_field])
         if packet_id in completed:
             continue
-        decision = request_packet(packet, round_number, model, api_key, timeout, transport, category_mode)
+        decision = request_packet(packet, round_number, model, api_key, timeout, transport, category_mode, source_roles, boundaries_only)
         if decision.get(packet_field) != packet_id or decision.get("packet_sha256") != packet.get("packet_sha256"):
             raise ModelRunnerError(f"Model returned a wrong ID or stale digest for {packet_id}")
         completed[packet_id] = decision

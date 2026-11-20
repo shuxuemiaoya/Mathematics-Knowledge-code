@@ -1,0 +1,1262 @@
+[
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-ceee7162e4455dbb",
+    "source_file": "原子层/情景引入/从集合语言到三角函数的数学研究路径--0001-S.md",
+    "old_source_title": "本册导引",
+    "new_title": "从集合语言到三角函数的数学研究路径",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/本册导引--G7cc15661ad2327.md",
+    "kind": "guide",
+    "current_title": "本册导引",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/本册导引--G7cc15661ad2327.md",
+      "group": "rja-required-1:atom-ceee7162e4455dbb",
+      "id": "G7cc15661ad2327",
+      "kind": "guide",
+      "owners": [
+        "book-root"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 912,
+          "file": "原子层/情景引入/0001-S.md",
+          "node_key": "atom-ceee7162e4455dbb",
+          "sha256": "369f059086250c02a2288a3ae7c6abd78b8f23fb7c3fcdd44409d2fa9180cb94",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0001-S.md"
+      ],
+      "title": "本册导引"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-ef2d21ad88709d30",
+    "source_file": "原子层/情景引入/从方程解集与几何轨迹认识集合和逻辑语言--0002-S.md",
+    "old_source_title": "第一章 集合与常用逻辑用语 章引言",
+    "new_title": "从方程解集与几何轨迹认识集合和逻辑语言",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/第一章 集合与常用逻辑用语 章引言--G25c2cc7bcc9954.md",
+    "kind": "guide",
+    "current_title": "第一章 集合与常用逻辑用语 章引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/第一章 集合与常用逻辑用语 章引言--G25c2cc7bcc9954.md",
+      "group": "rja-required-1:atom-ef2d21ad88709d30",
+      "id": "G25c2cc7bcc9954",
+      "kind": "guide",
+      "owners": [
+        "node-toc-001"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 579,
+          "file": "原子层/情景引入/0002-S.md",
+          "node_key": "atom-ef2d21ad88709d30",
+          "sha256": "29362237f0aa09b97685cd86bc78c62790fdf6b58ff2b896b4daea65ad46eb71",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0002-S.md"
+      ],
+      "title": "第一章 集合与常用逻辑用语 章引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-ce6af4efcb1a7043",
+    "source_file": "原子层/情景引入/从偶数与班级学生实例认识集合及元素--0003-S.md",
+    "old_source_title": "1.1 集合的概念·引例与思考",
+    "new_title": "从偶数与班级学生实例认识集合及元素",
+    "target": "Mathmap/问题袋/1.1 集合的概念·引例与思考--Pedf899e879df65.md",
+    "kind": "problem",
+    "current_title": "1.1 集合的概念·引例与思考",
+    "unit": {
+      "destination": "Mathmap/问题袋/1.1 集合的概念·引例与思考--Pedf899e879df65.md",
+      "group": "rja-required-1:atom-ce6af4efcb1a7043",
+      "id": "Pedf899e879df65",
+      "kind": "problem",
+      "owners": [
+        "node-toc-002"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 374,
+          "file": "原子层/情景引入/0003-S.md",
+          "node_key": "atom-ce6af4efcb1a7043",
+          "sha256": "0e58f3a64c278947018b9b2b80e68f8759c071f3e6cbbe7248ecf71df5384394",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0003-S.md"
+      ],
+      "title": "1.1 集合的概念·引例与思考"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-3df49b4163615ce6",
+    "source_file": "原子层/情景引入/类比实数大小关系认识集合的包含关系--0004-S.md",
+    "old_source_title": "1.2 集合间的基本关系·引例与观察",
+    "new_title": "类比实数大小关系认识集合的包含关系",
+    "target": "Mathmap/问题袋/1.2 集合间的基本关系·引例与观察--P5496ffce68b0f3.md",
+    "kind": "problem",
+    "current_title": "1.2 集合间的基本关系·引例与观察",
+    "unit": {
+      "destination": "Mathmap/问题袋/1.2 集合间的基本关系·引例与观察--P5496ffce68b0f3.md",
+      "group": "rja-required-1:atom-3df49b4163615ce6",
+      "id": "P5496ffce68b0f3",
+      "kind": "problem",
+      "owners": [
+        "node-toc-003"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 395,
+          "file": "原子层/情景引入/0004-S.md",
+          "node_key": "atom-3df49b4163615ce6",
+          "sha256": "3dd5dba39dd36b8712d0ba57e2074baee4cbb97f9e2b964c9aa9e307e312cd2c",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0004-S.md"
+      ],
+      "title": "1.2 集合间的基本关系·引例与观察"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-a079025318c36546",
+    "source_file": "原子层/情景引入/类比实数运算认识集合的并与交--0005-S.md",
+    "old_source_title": "1.3 集合的基本运算 节引言",
+    "new_title": "类比实数运算认识集合的并与交",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/1.3 集合的基本运算 节引言--G579f4e24842eae.md",
+    "kind": "guide",
+    "current_title": "1.3 集合的基本运算 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/1.3 集合的基本运算 节引言--G579f4e24842eae.md",
+      "group": "rja-required-1:atom-a079025318c36546",
+      "id": "G579f4e24842eae",
+      "kind": "guide",
+      "owners": [
+        "node-toc-004"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 36,
+          "file": "原子层/情景引入/0005-S.md",
+          "node_key": "atom-a079025318c36546",
+          "sha256": "97b5962b1356c5a5a294549b27e709dbfc5e4572c7bb3250b2554037ff7fd77c",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0005-S.md"
+      ],
+      "title": "1.3 集合的基本运算 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-838c19977810d52b",
+    "source_file": "原子层/情景引入/从两组元素的合并认识并集--0006-S.md",
+    "old_source_title": "观察：类比实数加法的并集引入",
+    "new_title": "从两组元素的合并认识并集",
+    "target": "Mathmap/问题袋/观察：类比实数加法的并集引入--P0dd59efafef3dd.md",
+    "kind": "problem",
+    "current_title": "观察：类比实数加法的并集引入",
+    "unit": {
+      "destination": "Mathmap/问题袋/观察：类比实数加法的并集引入--P0dd59efafef3dd.md",
+      "group": "rja-required-1:atom-838c19977810d52b",
+      "id": "P0dd59efafef3dd",
+      "kind": "problem",
+      "owners": [
+        "topic-1-3-union"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 294,
+          "file": "原子层/情景引入/0006-S.md",
+          "node_key": "atom-838c19977810d52b",
+          "sha256": "76605ff3344f9753cde8e95fe467576a80820a5928b40b8eb7f09ecba599747b",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0006-S.md"
+      ],
+      "title": "观察：类比实数加法的并集引入"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-b19c4d34feb25ef5",
+    "source_file": "原子层/情景引入/从两组元素的共有部分认识交集--0007-S.md",
+    "old_source_title": "思考：交集的引例与观察",
+    "new_title": "从两组元素的共有部分认识交集",
+    "target": "Mathmap/问题袋/思考：交集的引例与观察--P7a4ce50464d0ad.md",
+    "kind": "problem",
+    "current_title": "思考：交集的引例与观察",
+    "unit": {
+      "destination": "Mathmap/问题袋/思考：交集的引例与观察--P7a4ce50464d0ad.md",
+      "group": "rja-required-1:atom-b19c4d34feb25ef5",
+      "id": "P7a4ce50464d0ad",
+      "kind": "problem",
+      "owners": [
+        "topic-1-3-intersection"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 286,
+          "file": "原子层/情景引入/0007-S.md",
+          "node_key": "atom-b19c4d34feb25ef5",
+          "sha256": "c24048ae8fdf40133c896986c5503c70658bd4fce8fe778ad1efa5d34fb60534",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0007-S.md"
+      ],
+      "title": "思考：交集的引例与观察"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-f977946c1cf5ac6a",
+    "source_file": "原子层/情景引入/从若p则q的命题认识充分与必要条件--0008-S.md",
+    "old_source_title": "1.4 充分条件与必要条件 节引言",
+    "new_title": "从若p则q的命题认识充分与必要条件",
+    "target": "Mathmap/知识点/命题、条件与结论--000101.md",
+    "kind": "knowledge",
+    "current_title": "命题、条件与结论",
+    "unit": {
+      "destination": "Mathmap/知识点/命题、条件与结论--000101.md",
+      "group": "rja-required-1:atom-f977946c1cf5ac6a",
+      "id": "K61150b24c7e796",
+      "kind": "knowledge",
+      "knowledge_number": 101,
+      "learning_objective": "理解命题的真假、条件与结论，以及“若p则q”的结构。",
+      "owners": [
+        "node-toc-006"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 248,
+          "file": "原子层/情景引入/0008-S.md",
+          "node_key": "atom-f977946c1cf5ac6a",
+          "sha256": "ae5025d57751f88c7923885b768ce6f01d0c451d343a0e4e544879b11413c321",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0008-S.md"
+      ],
+      "title": "命题、条件与结论"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-d3a1bb7b05b0c889",
+    "source_file": "原子层/情景引入/由真假命题辨析条件与结论的推出关系--0009-S.md",
+    "old_source_title": "思考：命题条件与结论的推出关系",
+    "new_title": "由真假命题辨析条件与结论的推出关系",
+    "target": "Mathmap/问题袋/思考：命题条件与结论的推出关系--Pe3c5c4d4d9ac47.md",
+    "kind": "problem",
+    "current_title": "思考：命题条件与结论的推出关系",
+    "unit": {
+      "destination": "Mathmap/问题袋/思考：命题条件与结论的推出关系--Pe3c5c4d4d9ac47.md",
+      "group": "rja-required-1:atom-d3a1bb7b05b0c889",
+      "id": "Pe3c5c4d4d9ac47",
+      "kind": "problem",
+      "owners": [
+        "semantic-00916"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 258,
+          "file": "原子层/情景引入/0009-S.md",
+          "node_key": "atom-d3a1bb7b05b0c889",
+          "sha256": "cb9ee0cb1d75d026859d4d7474a9802d033527ea4c7c1b97e575f9db9ffccbec",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0009-S.md"
+      ],
+      "title": "思考：命题条件与结论的推出关系"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-50b0099465196d90",
+    "source_file": "原子层/情景引入/从含变量的陈述句认识全称与存在量词--0010-S.md",
+    "old_source_title": "1.5 全称量词与存在量词 节引言",
+    "new_title": "从含变量的陈述句认识全称与存在量词",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/1.5 全称量词与存在量词 节引言--G5e308cefb1cd4f.md",
+    "kind": "guide",
+    "current_title": "1.5 全称量词与存在量词 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/1.5 全称量词与存在量词 节引言--G5e308cefb1cd4f.md",
+      "group": "rja-required-1:atom-50b0099465196d90",
+      "id": "G5e308cefb1cd4f",
+      "kind": "guide",
+      "owners": [
+        "node-toc-008"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 164,
+          "file": "原子层/情景引入/0010-S.md",
+          "node_key": "atom-50b0099465196d90",
+          "sha256": "d2911f9f2a790d6026c6e4bb0ed44ab4181230cfbc7dedde742d1b5297f73c60",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0010-S.md"
+      ],
+      "title": "1.5 全称量词与存在量词 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-b1110c90817601dd",
+    "source_file": "原子层/情景引入/从等量与不等量关系贯通二次函数方程和不等式--0011-S.md",
+    "old_source_title": "第二章 一元二次函数、方程和不等式 章引言",
+    "new_title": "从等量与不等量关系贯通二次函数方程和不等式",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/第二章 一元二次函数、方程和不等式 章引言--G1055ac0387a54d.md",
+    "kind": "guide",
+    "current_title": "第二章 一元二次函数、方程和不等式 章引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/第二章 一元二次函数、方程和不等式 章引言--G1055ac0387a54d.md",
+      "group": "rja-required-1:atom-b1110c90817601dd",
+      "id": "G1055ac0387a54d",
+      "kind": "guide",
+      "owners": [
+        "node-toc-011"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 511,
+          "file": "原子层/情景引入/0011-S.md",
+          "node_key": "atom-b1110c90817601dd",
+          "sha256": "415ae47530c491e2e2501b6f081f504d56229ca814b0471d1a38007e2d58070a",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0011-S.md"
+      ],
+      "title": "第二章 一元二次函数、方程和不等式 章引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-fedb96297156252a",
+    "source_file": "原子层/情景引入/从赵爽弦图发现相等关系与重要不等式--0012-S.md",
+    "old_source_title": "探究：赵爽弦图与重要不等式引入",
+    "new_title": "从赵爽弦图发现相等关系与重要不等式",
+    "target": "Mathmap/问题袋/探究：赵爽弦图与重要不等式引入--Pa8711288e4944c.md",
+    "kind": "problem",
+    "current_title": "探究：赵爽弦图与重要不等式引入",
+    "unit": {
+      "destination": "Mathmap/问题袋/探究：赵爽弦图与重要不等式引入--Pa8711288e4944c.md",
+      "group": "rja-required-1:atom-fedb96297156252a",
+      "id": "Pa8711288e4944c",
+      "kind": "problem",
+      "owners": [
+        "topic-2-1-comparison-and-inequality"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 691,
+          "file": "原子层/情景引入/0012-S.md",
+          "node_key": "atom-fedb96297156252a",
+          "sha256": "e9c76e203c85d3155b71e23be64db461d90e7fe6dcfa88ba66fc695b48b23a0e",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0012-S.md"
+      ],
+      "title": "探究：赵爽弦图与重要不等式引入"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-96842511c2d43972",
+    "source_file": "原子层/情景引入/类比乘法公式寻找解决不等式的基本工具--0013-S.md",
+    "old_source_title": "2.2 基本不等式 节引言",
+    "new_title": "类比乘法公式寻找解决不等式的基本工具",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/2.2 基本不等式 节引言--Gcc3f76a52c5213.md",
+    "kind": "guide",
+    "current_title": "2.2 基本不等式 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/2.2 基本不等式 节引言--Gcc3f76a52c5213.md",
+      "group": "rja-required-1:atom-96842511c2d43972",
+      "id": "Gcc3f76a52c5213",
+      "kind": "guide",
+      "owners": [
+        "node-toc-013"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 74,
+          "file": "原子层/情景引入/0013-S.md",
+          "node_key": "atom-96842511c2d43972",
+          "sha256": "61d0615a8d15c51feca248c031ed0a9b190a7d9226c97e466ffc53b30ec97139",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0013-S.md"
+      ],
+      "title": "2.2 基本不等式 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-1d66220ad7c4ce5d",
+    "source_file": "原子层/情景引入/从天宫发射与蓄水池水位认识函数模型--0014-S.md",
+    "old_source_title": "第三章 函数的概念与性质 章引言",
+    "new_title": "从天宫发射与蓄水池水位认识函数模型",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/第三章 函数的概念与性质 章引言--Gb027203eb602ce.md",
+    "kind": "guide",
+    "current_title": "第三章 函数的概念与性质 章引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/第三章 函数的概念与性质 章引言--Gb027203eb602ce.md",
+      "group": "rja-required-1:atom-1d66220ad7c4ce5d",
+      "id": "Gb027203eb602ce",
+      "kind": "guide",
+      "owners": [
+        "node-toc-017"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 515,
+          "file": "原子层/情景引入/0014-S.md",
+          "node_key": "atom-1d66220ad7c4ce5d",
+          "sha256": "8a2d5f0e11bd5c4148ca78c2e31f0754d503c10122d197fd01f79565bb1d79f2",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0014-S.md"
+      ],
+      "title": "第三章 函数的概念与性质 章引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-bc4fe9c7577e811e",
+    "source_file": "原子层/情景引入/从正方形周长与边长的对应认识函数--0015-S.md",
+    "old_source_title": "3.1 函数的概念及其表示 节引言",
+    "new_title": "从正方形周长与边长的对应认识函数",
+    "target": "Mathmap/问题袋/3.1 函数的概念及其表示 节引言--P23e045686f2c92.md",
+    "kind": "problem",
+    "current_title": "3.1 函数的概念及其表示 节引言",
+    "unit": {
+      "destination": "Mathmap/问题袋/3.1 函数的概念及其表示 节引言--P23e045686f2c92.md",
+      "group": "rja-required-1:atom-bc4fe9c7577e811e",
+      "id": "P23e045686f2c92",
+      "kind": "problem",
+      "owners": [
+        "node-toc-018"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 223,
+          "file": "原子层/情景引入/0015-S.md",
+          "node_key": "atom-bc4fe9c7577e811e",
+          "sha256": "d8d94c69b632a2c253b16f2b71b41b596ab32d9b9d2e1c28660aed6756a8d325",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0015-S.md"
+      ],
+      "title": "3.1 函数的概念及其表示 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-bbf1d3117b807c84",
+    "source_file": "原子层/问题/思考-比较初中与高中函数定义的新认识.md",
+    "old_source_title": "思考：三维立体图形体积公式中的函数关系",
+    "new_title": "思考：比较初中与高中函数定义的新认识",
+    "target": "Mathmap/问题袋/思考：比较函数的两种定义--P1cdc8930c1e6dc.md",
+    "kind": "problem",
+    "current_title": "思考：比较函数的两种定义",
+    "unit": {
+      "destination": "Mathmap/问题袋/思考：比较函数的两种定义--P1cdc8930c1e6dc.md",
+      "group": "rja-required-1:atom-bbf1d3117b807c84",
+      "id": "P1cdc8930c1e6dc",
+      "kind": "problem",
+      "owners": [
+        "semantic-02746"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 89,
+          "file": "原子层/思考题/0007-T.md",
+          "node_key": "atom-bbf1d3117b807c84",
+          "sha256": "3a05f89f8fdec37fc31e8ab37e891909d2d99334a6e6f131cfc5b9fd65ed09f2",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/思考题/0007-T.md"
+      ],
+      "title": "思考：比较函数的两种定义"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-c97ad73a0d6d6411",
+    "source_file": "原子层/情景引入/从变量变化规律研究函数的单调性与最值--0016-S.md",
+    "old_source_title": "3.2 函数的基本性质 节引言",
+    "new_title": "从变量变化规律研究函数的单调性与最值",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/3.2 函数的基本性质 节引言--Gf3203137d039ae.md",
+    "kind": "guide",
+    "current_title": "3.2 函数的基本性质 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/3.2 函数的基本性质 节引言--Gf3203137d039ae.md",
+      "group": "rja-required-1:atom-c97ad73a0d6d6411",
+      "id": "Gf3203137d039ae",
+      "kind": "guide",
+      "owners": [
+        "node-toc-020"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 390,
+          "file": "原子层/情景引入/0016-S.md",
+          "node_key": "atom-c97ad73a0d6d6411",
+          "sha256": "b2e81c403b4bb7a8c23ef7c7c8cf7a6897866c412c8c6014492cb5002086cc70",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0016-S.md"
+      ],
+      "title": "3.2 函数的基本性质 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-72140afac4b83f9a",
+    "source_file": "原子层/情景引入/从蔬菜价格与正方形面积认识幂函数--0018-S.md",
+    "old_source_title": "思考：实际生活中的幂函数关系模型引入",
+    "new_title": "从蔬菜价格与正方形面积认识幂函数",
+    "target": "Mathmap/问题袋/思考：实际生活中的幂函数关系模型引入--P2d272bc3cc79de.md",
+    "kind": "problem",
+    "current_title": "思考：实际生活中的幂函数关系模型引入",
+    "unit": {
+      "destination": "Mathmap/问题袋/思考：实际生活中的幂函数关系模型引入--P2d272bc3cc79de.md",
+      "group": "rja-required-1:atom-72140afac4b83f9a",
+      "id": "P2d272bc3cc79de",
+      "kind": "problem",
+      "owners": [
+        "node-toc-022"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 572,
+          "file": "原子层/情景引入/0018-S.md",
+          "node_key": "atom-72140afac4b83f9a",
+          "sha256": "327a5e3fa615adf1a96ba196881884bde69266294e94ef700d98935be3832b5e",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0018-S.md"
+      ],
+      "title": "思考：实际生活中的幂函数关系模型引入"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-9100ef420f7486f0",
+    "source_file": "原子层/情景引入/从现实问题建立一次二次与幂函数模型--0019-S.md",
+    "old_source_title": "3.4 函数的应用（一） 节引言",
+    "new_title": "从现实问题建立一次二次与幂函数模型",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/3.4 函数的应用（一） 节引言--G54acb33085bf5d.md",
+    "kind": "guide",
+    "current_title": "3.4 函数的应用（一） 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/3.4 函数的应用（一） 节引言--G54acb33085bf5d.md",
+      "group": "rja-required-1:atom-9100ef420f7486f0",
+      "id": "G54acb33085bf5d",
+      "kind": "guide",
+      "owners": [
+        "node-toc-024"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 71,
+          "file": "原子层/情景引入/0019-S.md",
+          "node_key": "atom-9100ef420f7486f0",
+          "sha256": "1fe56a2c005f0d4d1efbd8a3b5d5289a4abf4d4da6afdd40c7ebdaa337818094",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0019-S.md"
+      ],
+      "title": "3.4 函数的应用（一） 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-26f8fc2305bc72ef",
+    "source_file": "原子层/情景引入/由良渚遗址碳十四测年走向指数与对数函数--0020-S.md",
+    "old_source_title": "第四章 指数函数与对数函数 章引言",
+    "new_title": "由良渚遗址碳十四测年走向指数与对数函数",
+    "target": "Mathmap/问题袋/第四章 指数函数与对数函数 章引言--P374c3c33737eb6.md",
+    "kind": "problem",
+    "current_title": "第四章 指数函数与对数函数 章引言",
+    "unit": {
+      "destination": "Mathmap/问题袋/第四章 指数函数与对数函数 章引言--P374c3c33737eb6.md",
+      "group": "rja-required-1:atom-26f8fc2305bc72ef",
+      "id": "P374c3c33737eb6",
+      "kind": "problem",
+      "owners": [
+        "node-toc-028"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 512,
+          "file": "原子层/情景引入/0020-S.md",
+          "node_key": "atom-26f8fc2305bc72ef",
+          "sha256": "fec0606d65f3b6b1e4d2e25d79caeadb993954771adb70749dc5a6c9b9e90495",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0020-S.md"
+      ],
+      "title": "第四章 指数函数与对数函数 章引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-6b17d01fb0fa960b",
+    "source_file": "原子层/情景引入/从正方形边长与面积理解分数指数幂--0021-S.md",
+    "old_source_title": "4.1 指数 节引言",
+    "new_title": "从正方形边长与面积理解分数指数幂",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.1 指数 节引言--Gbf9d1b44bc40e2.md",
+    "kind": "guide",
+    "current_title": "4.1 指数 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.1 指数 节引言--Gbf9d1b44bc40e2.md",
+      "group": "rja-required-1:atom-6b17d01fb0fa960b",
+      "id": "Gbf9d1b44bc40e2",
+      "kind": "guide",
+      "owners": [
+        "node-toc-029"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 181,
+          "file": "原子层/情景引入/0021-S.md",
+          "node_key": "atom-6b17d01fb0fa960b",
+          "sha256": "8e1f0bbd6c58205c8619cf672c8d1813d78289854c1094171ac553aec86debe0",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0021-S.md"
+      ],
+      "title": "4.1 指数 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-4cce50b3eb69a78e",
+    "source_file": "原子层/情景引入/从实数指数幂走向指数函数--0022-S.md",
+    "old_source_title": "4.2 指数函数 节引言",
+    "new_title": "从实数指数幂走向指数函数",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.2 指数函数 节引言--G48c10aac780d5d.md",
+    "kind": "guide",
+    "current_title": "4.2 指数函数 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.2 指数函数 节引言--G48c10aac780d5d.md",
+      "group": "rja-required-1:atom-4cce50b3eb69a78e",
+      "id": "G48c10aac780d5d",
+      "kind": "guide",
+      "owners": [
+        "node-toc-030"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 105,
+          "file": "原子层/情景引入/0022-S.md",
+          "node_key": "atom-4cce50b3eb69a78e",
+          "sha256": "38a87b3557dbbf3fb0d36907463de0c0638ae0a4bb49f3e5a4dcf902d86e1877",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0022-S.md"
+      ],
+      "title": "4.2 指数函数 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-540c3272c4ef0d55",
+    "source_file": "原子层/情景引入/从景区游客增长倍数反求时间引出对数--0023-S.md",
+    "old_source_title": "4.3 对数 节引言",
+    "new_title": "从景区游客增长倍数反求时间引出对数",
+    "target": "Mathmap/问题袋/4.3 对数 节引言--Pf0acb51107a67d.md",
+    "kind": "problem",
+    "current_title": "4.3 对数 节引言",
+    "unit": {
+      "destination": "Mathmap/问题袋/4.3 对数 节引言--Pf0acb51107a67d.md",
+      "group": "rja-required-1:atom-540c3272c4ef0d55",
+      "id": "Pf0acb51107a67d",
+      "kind": "problem",
+      "owners": [
+        "node-toc-033"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 126,
+          "file": "原子层/情景引入/0023-S.md",
+          "node_key": "atom-540c3272c4ef0d55",
+          "sha256": "4b87457e37533a0dd36db10e8a0d412dabfe7d11a59dd82836e6acd3f060e56b",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0023-S.md"
+      ],
+      "title": "4.3 对数 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-2ad4ba5a73640446",
+    "source_file": "原子层/情景引入/从指数运算类比推求对数运算性质--0024-S.md",
+    "old_source_title": "4.3.2 对数的运算 节引言",
+    "new_title": "从指数运算类比推求对数运算性质",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.3.2 对数的运算 节引言--G3b287d46ec9992.md",
+    "kind": "guide",
+    "current_title": "4.3.2 对数的运算 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.3.2 对数的运算 节引言--G3b287d46ec9992.md",
+      "group": "rja-required-1:atom-2ad4ba5a73640446",
+      "id": "G3b287d46ec9992",
+      "kind": "guide",
+      "owners": [
+        "semantic-05149"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 31,
+          "file": "原子层/情景引入/0024-S.md",
+          "node_key": "atom-2ad4ba5a73640446",
+          "sha256": "49514086cee6c9eed541d4cda7ab16438fa1454df1bd18885e4d48a0ee4ab088",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0024-S.md"
+      ],
+      "title": "4.3.2 对数的运算 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-1dc38b90f7d69afe",
+    "source_file": "原子层/情景引入/从指数增长与衰减反观对数函数--0025-S.md",
+    "old_source_title": "4.4 对数函数 节引言",
+    "new_title": "从指数增长与衰减反观对数函数",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.4 对数函数 节引言--G9398f13aac0bcf.md",
+    "kind": "guide",
+    "current_title": "4.4 对数函数 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.4 对数函数 节引言--G9398f13aac0bcf.md",
+      "group": "rja-required-1:atom-1dc38b90f7d69afe",
+      "id": "G9398f13aac0bcf",
+      "kind": "guide",
+      "owners": [
+        "node-toc-035"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 78,
+          "file": "原子层/情景引入/0025-S.md",
+          "node_key": "atom-1dc38b90f7d69afe",
+          "sha256": "5ee88146a1803533e264716848b816c9fc0248f589f513eba7bb5c018512f484",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0025-S.md"
+      ],
+      "title": "4.4 对数函数 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-31804bcf6658ebe5",
+    "source_file": "原子层/情景引入/比较指数与对数函数图象探索反函数关系--0026-S.md",
+    "old_source_title": "互为反函数的两个函数图象间的关系 探究引言",
+    "new_title": "比较指数与对数函数图象探索反函数关系",
+    "target": "Mathmap/问题袋/互为反函数的两个函数图象间的关系 探究引言--Pe1d642f48b5ead.md",
+    "kind": "problem",
+    "current_title": "互为反函数的两个函数图象间的关系 探究引言",
+    "unit": {
+      "destination": "Mathmap/问题袋/互为反函数的两个函数图象间的关系 探究引言--Pe1d642f48b5ead.md",
+      "group": "rja-required-1:atom-31804bcf6658ebe5",
+      "id": "Pe1d642f48b5ead",
+      "kind": "problem",
+      "owners": [
+        "node-toc-036"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 149,
+          "file": "原子层/情景引入/0026-S.md",
+          "node_key": "atom-31804bcf6658ebe5",
+          "sha256": "f035cbbeca57a2f66e5aed7a08c2a17762faf241e5da664f29b91c3c90ac16df",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0026-S.md"
+      ],
+      "title": "互为反函数的两个函数图象间的关系 探究引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-c27e550358ec1639",
+    "source_file": "原子层/情景引入/由函数模型走向二分法与实际问题建模--0027-S.md",
+    "old_source_title": "4.5 函数的应用（二） 节引言",
+    "new_title": "由函数模型走向二分法与实际问题建模",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.5 函数的应用（二） 节引言--G6b7fab75a9a0b3.md",
+    "kind": "guide",
+    "current_title": "4.5 函数的应用（二） 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.5 函数的应用（二） 节引言--G6b7fab75a9a0b3.md",
+      "group": "rja-required-1:atom-c27e550358ec1639",
+      "id": "G6b7fab75a9a0b3",
+      "kind": "guide",
+      "owners": [
+        "node-toc-037"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 148,
+          "file": "原子层/情景引入/0027-S.md",
+          "node_key": "atom-c27e550358ec1639",
+          "sha256": "7f4f65cc189b960e653025c3006b0ae8fda973add145133e1919cb56656aef9d",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0027-S.md"
+      ],
+      "title": "4.5 函数的应用（二） 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-8287d166e6615922",
+    "source_file": "原子层/情景引入/从实际变化规律选择合适的函数模型--0028-S.md",
+    "old_source_title": "4.5.3 函数模型的应用 节引言",
+    "new_title": "从实际变化规律选择合适的函数模型",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.5.3 函数模型的应用 节引言--G3c2300f73f29cb.md",
+    "kind": "guide",
+    "current_title": "4.5.3 函数模型的应用 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/4.5.3 函数模型的应用 节引言--G3c2300f73f29cb.md",
+      "group": "rja-required-1:atom-8287d166e6615922",
+      "id": "G3c2300f73f29cb",
+      "kind": "guide",
+      "owners": [
+        "semantic-05956"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 72,
+          "file": "原子层/情景引入/0028-S.md",
+          "node_key": "atom-8287d166e6615922",
+          "sha256": "1ff3c4d4d31774c3dab87a3968cc82225d63a7120a239733c54cb0cd5cad3f23",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0028-S.md"
+      ],
+      "title": "4.5.3 函数模型的应用 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-29d7a28f9b4ced75",
+    "source_file": "原子层/情景引入/从昼夜与潮汐的周期变化走向三角函数--0029-S.md",
+    "old_source_title": "第五章 三角函数 章引言",
+    "new_title": "从昼夜与潮汐的周期变化走向三角函数",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/第五章 三角函数 章引言--Gab1283bbdd50bc.md",
+    "kind": "guide",
+    "current_title": "第五章 三角函数 章引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/第五章 三角函数 章引言--Gab1283bbdd50bc.md",
+      "group": "rja-required-1:atom-29d7a28f9b4ced75",
+      "id": "Gab1283bbdd50bc",
+      "kind": "guide",
+      "owners": [
+        "node-toc-043"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 405,
+          "file": "原子层/情景引入/0029-S.md",
+          "node_key": "atom-29d7a28f9b4ced75",
+          "sha256": "ef8cddc168ec55402d511c11be1be679cc39893ca5129312e1570cf159b7c59c",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0029-S.md"
+      ],
+      "title": "第五章 三角函数 章引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-59378b776e484fc6",
+    "source_file": "原子层/情景引入/从圆周运动的位置变化走向任意角与弧度制--0030-S.md",
+    "old_source_title": "5.1 任意角和弧度制 节引言",
+    "new_title": "从圆周运动的位置变化走向任意角与弧度制",
+    "target": "Mathmap/问题袋/5.1 任意角和弧度制 节引言--P8256a08ec49d57.md",
+    "kind": "problem",
+    "current_title": "5.1 任意角和弧度制 节引言",
+    "unit": {
+      "destination": "Mathmap/问题袋/5.1 任意角和弧度制 节引言--P8256a08ec49d57.md",
+      "group": "rja-required-1:atom-59378b776e484fc6",
+      "id": "P8256a08ec49d57",
+      "kind": "problem",
+      "owners": [
+        "node-toc-044"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 594,
+          "file": "原子层/情景引入/0030-S.md",
+          "node_key": "atom-59378b776e484fc6",
+          "sha256": "822a43304f67fe574bcfcb0cce32f36320c4b239d5957eb5ee2f215fa35bff89",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0030-S.md"
+      ],
+      "title": "5.1 任意角和弧度制 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-7d38d5df39f069d6",
+    "source_file": "原子层/情景引入/由单位圆上的点定义任意角三角函数--0031-S.md",
+    "old_source_title": "5.2 三角函数的概念 节引言",
+    "new_title": "由单位圆上的点定义任意角三角函数",
+    "target": "Mathmap/问题袋/5.2 三角函数的概念 节引言--Pa6627064705d1a.md",
+    "kind": "problem",
+    "current_title": "5.2 三角函数的概念 节引言",
+    "unit": {
+      "destination": "Mathmap/问题袋/5.2 三角函数的概念 节引言--Pa6627064705d1a.md",
+      "group": "rja-required-1:atom-7d38d5df39f069d6",
+      "id": "Pa6627064705d1a",
+      "kind": "problem",
+      "owners": [
+        "node-toc-045"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 263,
+          "file": "原子层/情景引入/0031-S.md",
+          "node_key": "atom-7d38d5df39f069d6",
+          "sha256": "d0be640e51413ba1c810a4df95bbf149c59f96037004d5579f6e07137fb94577",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0031-S.md"
+      ],
+      "title": "5.2 三角函数的概念 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-5eae5dde20533b9b",
+    "source_file": "原子层/情景引入/从单位圆旋转探究三角函数图象与周期性--0032-S.md",
+    "old_source_title": "5.4 三角函数的图象与性质 节引言",
+    "new_title": "从单位圆旋转探究三角函数图象与周期性",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/5.4 三角函数的图象与性质 节引言--Ga3c4640109d322.md",
+    "kind": "guide",
+    "current_title": "5.4 三角函数的图象与性质 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/5.4 三角函数的图象与性质 节引言--Ga3c4640109d322.md",
+      "group": "rja-required-1:atom-5eae5dde20533b9b",
+      "id": "Ga3c4640109d322",
+      "kind": "guide",
+      "owners": [
+        "node-toc-048"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 261,
+          "file": "原子层/情景引入/0032-S.md",
+          "node_key": "atom-5eae5dde20533b9b",
+          "sha256": "871c773b579f342f3226cb32ad75b032a42f251fd0db7bb9e98a3adcf82a157c",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0032-S.md"
+      ],
+      "title": "5.4 三角函数的图象与性质 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-85abbeea418ed6a2",
+    "source_file": "原子层/问题/思考-求含负系数的正弦型函数单调递增区间.md",
+    "old_source_title": "思考：在例5中先求全体单调递增区间再求交集的解法",
+    "new_title": "思考：求含负系数的正弦型函数单调递增区间",
+    "target": "Mathmap/问题袋/思考：含负系数的正弦型函数的单调递增区间--Pfa199ce5ad101a.md",
+    "kind": "problem",
+    "current_title": "思考：含负系数的正弦型函数的单调递增区间",
+    "unit": {
+      "destination": "Mathmap/问题袋/思考：含负系数的正弦型函数的单调递增区间--Pfa199ce5ad101a.md",
+      "group": "rja-required-1:atom-85abbeea418ed6a2",
+      "id": "Pfa199ce5ad101a",
+      "kind": "problem",
+      "owners": [
+        "topic-5-4-2-monotonicity-and-extrema"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 99,
+          "file": "原子层/思考题/0014-T.md",
+          "node_key": "atom-85abbeea418ed6a2",
+          "sha256": "238523ceeb9ed10d0975e6978cd50f4b40f57b80168e60febc078d0b8df4f0c5",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/思考题/0014-T.md"
+      ],
+      "title": "思考：含负系数的正弦型函数的单调递增区间"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-882f444b30f733d9",
+    "source_file": "原子层/情景引入/由诱导公式推广到任意角的三角恒等变换--0033-S.md",
+    "old_source_title": "5.5 三角恒等变换 节引言",
+    "new_title": "由诱导公式推广到任意角的三角恒等变换",
+    "target": "Mathmap/问题袋/5.5 三角恒等变换 节引言--P1a79fa00780c9c.md",
+    "kind": "problem",
+    "current_title": "5.5 三角恒等变换 节引言",
+    "unit": {
+      "destination": "Mathmap/问题袋/5.5 三角恒等变换 节引言--P1a79fa00780c9c.md",
+      "group": "rja-required-1:atom-882f444b30f733d9",
+      "id": "P1a79fa00780c9c",
+      "kind": "problem",
+      "owners": [
+        "node-toc-051"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 244,
+          "file": "原子层/情景引入/0033-S.md",
+          "node_key": "atom-882f444b30f733d9",
+          "sha256": "4684e76e1a4bc7a33c06bb67217c42d56bbdc82d4197299eeba3f059c6d7dc9f",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0033-S.md"
+      ],
+      "title": "5.5 三角恒等变换 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-8ef0481f2124e4e0",
+    "source_file": "原子层/问题/思考-用多种方法证明诱导与和差角恒等式.md",
+    "old_source_title": "思考：在例3中利用同角商数关系直接求 tan(π/4-α)",
+    "new_title": "思考：用多种方法证明诱导与和差角恒等式",
+    "target": "Mathmap/问题袋/思考：正弦与余弦的互余角恒等关系--P8c9183bf4406ca.md",
+    "kind": "problem",
+    "current_title": "思考：正弦与余弦的互余角恒等关系",
+    "unit": {
+      "destination": "Mathmap/问题袋/思考：正弦与余弦的互余角恒等关系--P8c9183bf4406ca.md",
+      "group": "rja-required-1:atom-8ef0481f2124e4e0",
+      "id": "P8c9183bf4406ca",
+      "kind": "problem",
+      "owners": [
+        "topic-5-5-1-sum-diff-formulas"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 148,
+          "file": "原子层/思考题/0015-T.md",
+          "node_key": "atom-8ef0481f2124e4e0",
+          "sha256": "9afaeec5671cb0a044b4605793999daeb92f26e993d8fd8de3331f81d6a1278a",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/思考题/0015-T.md"
+      ],
+      "title": "思考：正弦与余弦的互余角恒等关系"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-c6f69a09e43a757e",
+    "source_file": "原子层/情景引入/利用和差角与二倍角公式进行三角恒等变换--0034-S.md",
+    "old_source_title": "5.5.2 简单的三角恒等变换 节引言",
+    "new_title": "利用和差角与二倍角公式进行三角恒等变换",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/5.5.2 简单的三角恒等变换 节引言--Gda16c45a6df60b.md",
+    "kind": "guide",
+    "current_title": "5.5.2 简单的三角恒等变换 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/5.5.2 简单的三角恒等变换 节引言--Gda16c45a6df60b.md",
+      "group": "rja-required-1:atom-c6f69a09e43a757e",
+      "id": "Gda16c45a6df60b",
+      "kind": "guide",
+      "owners": [
+        "semantic-09132"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 60,
+          "file": "原子层/情景引入/0034-S.md",
+          "node_key": "atom-c6f69a09e43a757e",
+          "sha256": "16390d32e3fff2037af6da8b5d620d274c591c9e9b31dd37a4ff79d9361e8491",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0034-S.md"
+      ],
+      "title": "5.5.2 简单的三角恒等变换 节引言"
+    }
+  },
+  {
+    "source_id": "rja-required-1",
+    "node_key": "atom-ebac5430a4475c7e",
+    "source_file": "原子层/情景引入/从匀速圆周运动建立正弦型函数模型--0035-S.md",
+    "old_source_title": "5.6 函数 y=Asin(ωx+φ) 节引言",
+    "new_title": "从匀速圆周运动建立正弦型函数模型",
+    "target": "Mathmap/知识串联/人教A-必修第一册/教材说明/5.6 函数 y=Asin(ωx+φ) 节引言--Geec5d18134dcfa.md",
+    "kind": "guide",
+    "current_title": "5.6 函数 y=Asin(ωx+φ) 节引言",
+    "unit": {
+      "destination": "Mathmap/知识串联/人教A-必修第一册/教材说明/5.6 函数 y=Asin(ωx+φ) 节引言--Geec5d18134dcfa.md",
+      "group": "rja-required-1:atom-ebac5430a4475c7e",
+      "id": "Geec5d18134dcfa",
+      "kind": "guide",
+      "owners": [
+        "node-toc-053"
+      ],
+      "pieces": [
+        {
+          "derived": false,
+          "end": 90,
+          "file": "原子层/情景引入/0035-S.md",
+          "node_key": "atom-ebac5430a4475c7e",
+          "sha256": "1ca0bd2c53826788b88830acd0d2b0926aa2c5cee2550c88f7549f77e86d87f4",
+          "start": 0
+        }
+      ],
+      "question": null,
+      "sources": [
+        "原子层/情景引入/0035-S.md"
+      ],
+      "title": "5.6 函数 y=Asin(ωx+φ) 节引言"
+    }
+  }
+]

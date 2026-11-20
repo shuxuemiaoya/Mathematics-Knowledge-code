@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Reviewed native-book import into Mathmap's eight atom/organization folders.
 
-The review owns semantic classification and text boundaries. This compiler checks
-coverage, rewrites resources, projects source order, and protects published files.
+Native imports reuse upstream atom boundaries. Explicit reviewed repairs may
+override them. The compiler checks coverage, rewrites resources, projects source
+order, and protects published files.
 """
 from __future__ import annotations
 
@@ -25,8 +26,12 @@ from problem_taxonomy import ProblemTaxonomy
 from knowledge_number_ledger import LEDGER, validate_ledger, reserve_number
 from types import SimpleNamespace
 from atom_contract import (VERSION as ATOM_CONTRACT, LEGACY, ATOM_KINDS, NAMED_KINDS,
-    EXERCISE_LEDGER, DEFAULT_SUBJECT, CLASSIFICATION_FIELDS, validate_content_title,
-    empty_exercise_ledger, validate_exercise_ledger, reserve_exercise_id)
+    EXERCISE_LEDGER, DEFAULT_SUBJECT, CLASSIFICATION_FIELDS, CANVAS_LEVELS, validate_content_title,
+    empty_exercise_ledger, validate_exercise_ledger, reserve_exercise_id,
+    clean_question_stem, clean_answer_body)
+from exercise_source import source_graph, navigation_only
+from source_atom_boundaries import normalized_excerpt, review_source_atoms
+import knowledge_contributions as contributions
 
 
 CONTENT_FOLDERS = ("习题", "题型", "知识点", "知识串联", "问题袋", "问题归类", "概念或公式", "公式总结")
@@ -82,13 +87,16 @@ class BookImport:
         self.inventory = {p: sha256_bytes(data) for p, data in self.inputs.items()}
         if review.get("status") != "passed" or review.get("inventory_sha256") != inventory_digest(self.inventory):
             raise ValueError("审核未通过或来源快照已变化，须重新检查受影响的决定")
-        self.graph = json.loads(self.inputs["book-graph.json"].decode("utf-8-sig"))
+        self.exercise_tree = review.get("source_format") == "exercise-tree"
+        self.graph = source_graph(self.inputs, review)
         self.nodes = {n["key"]: n for n in self.graph["nodes"]}
         if len(self.nodes) != len(self.graph["nodes"]):
             raise ValueError("重复的来源节点 key")
         self.file_nodes = {n["filename"]: n for n in self.nodes.values()}
         self.text = {p: body(data.decode("utf-8-sig")) for p, data in self.inputs.items() if p.endswith(".md")}
         self.units, self.source_groups = {}, defaultdict(list)
+        self.question_bindings = review.get("question_bindings", {})
+        self.pending_bound_questions = {}
         self.markers, self.aliases = {}, {}
         self.outputs, self.assets, self.errors, self.warnings = {}, {}, [], []
         self.short_inputs = defaultdict(list)
@@ -116,31 +124,77 @@ class BookImport:
         self.state_original = state_file.read_bytes() if state_file.is_file() else None
         self.state = json.loads(self.state_original) if self.state_original else {"version": 1, "files": {}, "sources": {}, "owners": {}}
         self.state.setdefault("owners", {})
+        self.prior_registered_files = set(self.state["files"])
         previous = self.state["sources"].get(self.sid)
         if previous and previous.get("inventory_sha256") != inventory_digest(self.inventory):
             raise ValueError("已发布来源的快照变化，需要单独审核迁移，不能以新导入覆盖")
         self.expected, self.conflicts, self.retirements = {}, [], {}
+        self.external_expected = {}
+        self.contribution_path = f"{self.output}/{contributions.STATE}"
+        contribution_file = self.vault / self.contribution_path
+        self.external_expected[self.contribution_path] = sha256_bytes(contribution_file.read_bytes()) if contribution_file.is_file() else None
+        self.contributions = contributions.load(self.vault, self.output)
+        self.reviewed_shared_paths = set()
         self.run_id = _run_id()
         self.replayed_refinement = False
         self.previous_source = previous
         prior_record = self.target / f".mathmap-linker/sources/{self.sid}.json"
         self.prior_record = json.loads(prior_record.read_bytes()) if prior_record.is_file() else {}
+        self.source_atom_reuse = None
+        self.source_boundary_errors = []
+        if not self.exercise_tree:
+            self.source_atom_reuse = review_source_atoms(self.nodes, review, self.text, self.inventory)
+            self.warnings.extend(self.source_atom_reuse["issues"])
+            inherited = previous and json_bytes(self.prior_record.get("review")) == json_bytes(review)
+            if inherited:
+                self.warnings.extend({**item, "kind": "inherited_source_atom_boundary_change"}
+                                     for item in self.source_atom_reuse["errors"])
+            else:
+                self.source_boundary_errors = self.source_atom_reuse["errors"]
+                self.errors.extend(self.source_boundary_errors)
         self.atom_contract = review.get("atom_contract", self.prior_record.get("atom_contract", LEGACY) if previous else ATOM_CONTRACT)
         if self.atom_contract not in {ATOM_CONTRACT, LEGACY}:
             raise ValueError("未知的原子层契约版本")
         if previous and self.atom_contract != self.prior_record.get("atom_contract", LEGACY):
             raise ValueError("已发布来源升级原子命名和编号，需要单独的哈希绑定迁移；普通重导不得变更身份或路径")
         self.neutral_atoms = self.atom_contract == ATOM_CONTRACT
+        if self.prior_record.get("title_updates", {}).get("manual_conflicts"):
+            raise ValueError("改名时发现原子页已有手工修改，须先审核并合并这些内容后重导")
         if self.prior_record.get("knowledge_refinement"):
             self._replay_refinement()
             return
+        if self.prior_record.get("title_updates"):
+            self._replay_title_updates()
+            return
+        if self.prior_record.get("question_dedup"):
+            if json_bytes(self.prior_record.get("review")) != json_bytes(self.review):
+                raise ValueError("题目合并后来源审核变化，需要专项迁移")
+            self.units = self.prior_record["units"]
+            self._replay_record_snapshot()
+            return
+        if self.prior_record.get('review', {}).get('question_bindings'):
+            if json_bytes(self.prior_record.get('review')) != json_bytes(self.review):
+                raise ValueError('共享题目来源审核变化，需要专项迁移')
+            self.units = self.prior_record['units']
+            self._replay_record_snapshot()
+            return
         self._compile_units()
         self._assign_paths()
+        if self.exercise_tree:
+            from exercise_integration import bind_knowledge
+            bind_knowledge(self)
         self._review_exercise_classifications()
         self.taxonomy = ProblemTaxonomy(self, component, frontmatter, link)
         self._project_organizations()
         self._build_relations()
         self._render()
+        self._merge_bound_questions()
+        if self.exercise_tree:
+            from exercise_integration import integrate
+            integrate(self)
+        for path, raw in list(self.outputs.items()):
+            if path not in self.reviewed_shared_paths:
+                self.outputs[path] = contributions.replay_output(self.vault, self.output, path, raw, self.contributions)
         self._apply_presentation_overrides()
         self._audit()
 
@@ -164,8 +218,27 @@ class BookImport:
             unit = current[kid]
             if (unit["destination"] != page["destination"] or unit.get("knowledge_number") != page["number"]
                     or ledger["assignments"].get(kid) != {"number": page["number"], "status": "active"}
-                    or sha256_bytes((self.vault / page["destination"]).read_bytes()) != page["sha256"]):
+                    or sha256_bytes(contributions.verified_base(self.vault, self.output, page["destination"], (self.vault / page["destination"]).read_bytes(), self.contributions)) != page["sha256"]):
                 raise ValueError(f"知识点修订页或编号已变化: {kid}")
+        self._replay_record_snapshot()
+
+    def _replay_title_updates(self):
+        """Keep reviewed names and paths when replaying the frozen source."""
+        overlay = self.prior_record["title_updates"]
+        if (overlay.get("version") != 1
+                or overlay.get("origin_inventory_sha256") != inventory_digest(self.inventory)
+                or overlay.get("base_review_sha256") != sha256_bytes(json_bytes(self.review))
+                or json_bytes(self.prior_record.get("review")) != json_bytes(self.review)):
+            raise ValueError("标题迁移绑定已变化，需要单独审核更新")
+        self.units = self.prior_record["units"]
+        self.coverage, self.assets = self.prior_record["coverage"], self.prior_record["assets"]
+        by_id = {u["id"]: u for u in self.units.values()}
+        for uid, row in overlay["units"].items():
+            if uid not in by_id or any(by_id[uid][k] != row[k] for k in ("title", "destination")):
+                raise ValueError("标题迁移身份与当前来源记录不一致")
+        self._replay_record_snapshot()
+
+    def _replay_record_snapshot(self):
         for path, owners in self.state["owners"].items():
             if self.sid not in owners:
                 continue
@@ -227,6 +300,8 @@ class BookImport:
             unit["owners"].append(owner)
         contribution = {"file": filename, "node_key": node["key"], "start": start, "end": end,
                         "sha256": sha256_text(text[start:end]), "derived": derived}
+        if part.get("context_role"):
+            contribution["context_role"] = part["context_role"]
         for correction in self.corrections[filename]:
             if start < correction["end"] and correction["start"] < end and not (start <= correction["start"] and correction["end"] <= end):
                 raise ValueError(f"呈现修订跨越原子审核边界: {filename}")
@@ -262,7 +337,11 @@ class BookImport:
             for part in parts:
                 if part["start"] != position:
                     raise ValueError(f"审核区间有遗漏或重叠: {filename} at {position}")
-                self._add_piece(filename, part)
+                if part["kind"] == "navigation" and self.exercise_tree:
+                    if not navigation_only(self.text[filename][part["start"]:part["end"]]):
+                        raise ValueError(f"实质正文不能作为导航跳过: {filename}")
+                else:
+                    self._add_piece(filename, part)
                 position = part["end"]
             if position != len(self.text[filename]):
                 raise ValueError(f"审核未覆盖全部正文: {filename}")
@@ -276,14 +355,7 @@ class BookImport:
             filename = self.nodes[key]["filename"]
             unit = self.units[group]
             joined = "\n".join(self.text[p["file"]][p["start"]:p["end"]] for p in unit["pieces"])
-            def normalize(t):
-                # Adding a wiki link to a defined term does not create a new
-                # source wording or justify appending an incomplete excerpt.
-                def label(match):
-                    target, separator, alias = match[2].partition("|")
-                    return alias if separator else target
-                return re.sub(r"\s+", "", WIKI_RE.sub(label, t))
-            if normalize(self.text[filename]) not in normalize(joined):
+            if normalized_excerpt(self.text[filename]) not in normalized_excerpt(joined):
                 self._add_piece(filename, {"start": 0, "end": len(self.text[filename]), "group": group,
                     "kind": unit["kind"], "title": unit["title"], "question": unit.get("question")}, derived=True)
             if filename not in unit["sources"]:
@@ -302,7 +374,8 @@ class BookImport:
             raise ValueError("知识点编号台账未知、丢失或经过手工修改，拒绝分配编号")
         ledger = json.loads(ledger_raw) if ledger_raw is not None else {"version": 1, "next_number": 1, "assignments": {}}
         validate_ledger(ledger)
-        knowledge = [u for u in self.units.values() if u["kind"] == "knowledge"]
+        bound = set(self.review.get("knowledge_bindings", {})) if self.exercise_tree else set()
+        knowledge = [u for u in self.units.values() if u["kind"] == "knowledge" and u["group"] not in bound]
         # Already-published legacy sources require an explicit naming migration.
         numbered = self.previous_source is None or all("K" + sha256_text(u["group"])[:14] in ledger["assignments"] for u in knowledge)
         if numbered:
@@ -325,7 +398,7 @@ class BookImport:
                 filename = component(unit["title"]) + f"--{unit['knowledge_number']:06d}.md"
             else:
                 filename = component(unit["title"]) + "--" + identifier + ".md"
-            folder = POOLS.get(kind, f"知识串联/{self.system}/教材说明")
+            folder = POOLS.get(kind, self._exercise_source_notes_root() + "/说明" if self.exercise_tree else f"知识串联/{self.system}/教材说明")
             unit["destination"] = f"{self.output}/{folder}/{filename}"
         if self.neutral_atoms:
             exercise_path = f"{self.output}/{EXERCISE_LEDGER}"
@@ -337,9 +410,38 @@ class BookImport:
             exercise_ledger = json.loads(raw) if raw is not None else empty_exercise_ledger()
             validate_exercise_ledger(exercise_ledger)
             subject = self.review.get("subject_code", DEFAULT_SUBJECT)
+            if set(self.question_bindings) - {g for g, u in self.units.items() if u['kind'] == 'question'}:
+                raise ValueError("题目复用审核指向未知题目")
             for unit in sorted(self.units.values(), key=lambda u: min(
                     (self.file_nodes[p["file"]].get("source_range", [0])[0], p["start"], u["group"]) for p in u["pieces"])):
                 if unit["kind"] in {"question", "answer"}:
+                    binding = self.question_bindings.get(unit['group']) if unit['kind'] == 'question' else None
+                    if binding:
+                        from generate_organization_layer import note_properties
+                        from exercise_integration import evidence
+                        if not binding.get('reason'):
+                            raise ValueError("题目复用缺少语义审核理由")
+                        evidence(self, binding.get('evidence'))
+                        destination = binding.get('destination')
+                        if not isinstance(destination, str):
+                            raise ValueError("题目复用缺少目标路径")
+                        target = local_path(self.vault, destination)
+                        if (target.parent != self.target / '习题' or destination not in self.state['files']
+                                or not target.is_file()):
+                            raise ValueError("题目复用只能指向已登记的 Q 原子")
+                        raw = target.read_bytes()
+                        props = note_properties(target)
+                        if (sha256_bytes(raw) != self.state['files'][destination]
+                                or sha256_bytes(raw) != binding.get('sha256')
+                                or props.get('kind') != 'question' or props.get('id') != binding.get('id')
+                                or props.get('subject_code') != subject):
+                            raise ValueError("题目复用身份或审核快照不匹配")
+                        if 'question:' + unit['group'] in exercise_ledger['assignments']:
+                            raise ValueError("已分配的题目身份不能直接改绑")
+                        unit.update(id=props['id'], subject_code=subject, destination=destination,
+                                    question_binding=binding)
+                        self.external_expected[destination] = sha256_bytes(raw)
+                        continue
                     existing_identity = unit["kind"] + ":" + unit["group"] in exercise_ledger["assignments"]
                     unit["id"] = reserve_exercise_id(exercise_ledger, unit["kind"], unit["group"], subject)
                     unit["subject_code"] = subject
@@ -359,6 +461,13 @@ class BookImport:
             raise ValueError("输出文件名冲突")
         for key, groups in self.source_groups.items():
             self.source_mapping[key] = [self.units[g]["destination"] for g in groups]
+
+    def _exercise_source_notes_root(self):
+        projection = self.review.get("question_type_projection", {})
+        topic = self.review.get("source_notes_topic") or (
+            "综合训练" if self.prior_record.get("unified_type_migration") or projection.get("name") == self.system
+            else projection.get("name", "综合训练"))
+        return f"{self.output}/题型/按题型分类/{component(topic)}/来源说明/{self.system}"
 
     def _review_exercise_classifications(self):
         self.exercise_organizers = {"question": set(), "question_type": set()}
@@ -413,7 +522,30 @@ class BookImport:
             relative = (self.system + ".md",)
         if self.neutral_atoms and kind in {"question", "question_type"}:
             dimension = "按章节分类" if kind == "question" else "按题型分类"
-            base = f"{self.output}/题型/{dimension}/{self.system}"
+            projection = self.review.get("question_type_projection") if kind == "question_type" and self.exercise_tree else None
+            if projection:
+                if (not isinstance(projection, dict) or not projection.get("name")
+                        or not isinstance(projection.get("flatten_roles", []), list)):
+                    raise ValueError("题型主题投影缺少规范名称或层级审核")
+                topic = component(projection["name"])
+                if key == root["key"]:
+                    relative = (topic + ".md",)
+                else:
+                    volume_dirs = {Path(n["filename"]).parent.name for n in self.nodes.values()
+                                   if n.get("role") == "volume"}
+                    relative = tuple(p for p in relative if p not in volume_dirs)
+                    if projection.get("strip_chapter_numbers"):
+                        relative = tuple(re.sub(r"^第\s*\d+\s*章[_\s·-]*", "", p) for p in relative)
+                    sibling_pages = [n for n in self.nodes.values() if n["layer"] == "organizer"
+                                     and Path(n["filename"]).parent == Path(node["filename"]).parent]
+                    if (projection.get("collapse_single_file_leaves") and len(relative) >= 2
+                            and len(sibling_pages) == 1
+                            and not any(self.nodes[child]["layer"] == "organizer"
+                                        for child in node.get("children", []))):
+                        relative = (*relative[:-2], relative[-1])
+                base = f"{self.output}/题型/{dimension}/{topic}"
+            else:
+                base = f"{self.output}/题型/{dimension}/{self.system}"
         else:
             base = f"{self.output}/知识串联/{self.system}/教材问题顺序" if kind == "problem" else f"{self.output}/{VIEWS[kind]}/{self.system}"
         return base + "/" + "/".join(relative)
@@ -421,10 +553,13 @@ class BookImport:
     def _project_organizations(self):
         summary = self.review.get("formula_organization", {})
         self.formula_summary_keys = set()
+        self.formula_summary_spans = summary.get("summary_spans", {})
+        if not isinstance(self.formula_summary_spans, dict):
+            raise ValueError("总结原文投影必须按组织记录")
         if summary.get("status", "not-in-source") == "passed":
             if summary.get("origin") != "source" or not summary.get("organizers"):
                 raise ValueError("公式总结必须审核来源实际提供的总结组织")
-            evidence_files = set()
+            evidence_files, evidence_spans = set(), set()
             for item in summary.get("source_evidence", []):
                 filename = item.get("file")
                 if (filename not in self.text or not isinstance(item.get("start"), int)
@@ -433,9 +568,18 @@ class BookImport:
                         or sha256_text(self.text[filename][item["start"]:item["end"]]) != item.get("sha256")):
                     raise ValueError("公式总结缺少有效的原文范围证据")
                 evidence_files.add(filename)
+                evidence_spans.add((filename, item["start"], item["end"], item["sha256"]))
+            if set(self.formula_summary_spans) - set(summary["organizers"]):
+                raise ValueError("总结原文投影引用未审核的组织")
             for key in summary["organizers"]:
+                spans = self.formula_summary_spans.get(key)
+                if spans is not None and (not isinstance(spans, list) or not spans or any(
+                        not isinstance(s, dict) or not all(isinstance(s.get(k), t) for k, t in
+                            (("file", str), ("start", int), ("end", int), ("sha256", str))) or
+                        (s["file"], s["start"], s["end"], s["sha256"]) not in evidence_spans for s in spans)):
+                    raise ValueError("总结原文投影须逐段绑定已审核的范围证据")
                 if (key not in self.nodes or self.nodes[key].get("layer") != "organizer"
-                        or self.nodes[key]["filename"] not in evidence_files):
+                        or (spans is None and self.nodes[key]["filename"] not in evidence_files)):
                     raise ValueError("公式总结节点必须各自绑定总结原文证据")
                 self.formula_summary_keys.add(key)
         elif summary.get("status", "not-in-source") != "not-in-source":
@@ -444,10 +588,10 @@ class BookImport:
         # ordering for fallback entrances without rescanning every unit per view.
         members = defaultdict(dict)
         ordered = sorted(self.units.values(), key=lambda u: min(
-            self.file_nodes[p["file"]].get("source_range", [0])[0] for p in u["pieces"]))
+            (self.file_nodes[p["file"]].get("source_range", [0])[0] for p in u["pieces"]), default=-1))
         for unit in ordered:
             group = unit["group"]
-            view = "knowledge" if unit["kind"] == "guide" else unit["kind"]
+            view = ("question_type" if self.exercise_tree else "knowledge") if unit["kind"] == "guide" else unit["kind"]
             item = (unit["destination"], unit["title"])
             if self.neutral_atoms:
                 for axis, memberships in self.exercise_memberships.items():
@@ -458,6 +602,8 @@ class BookImport:
                     members[(owner, view)][group] = item
         visiting = set()
         def visit(key, kind):
+            if self.exercise_tree and kind in {"knowledge", "problem", "concept_formula"}:
+                return []
             if kind == "question_type" and not self.neutral_atoms:
                 return []
             if self.neutral_atoms and kind in self.exercise_organizers and key not in self.exercise_organizers[kind]:
@@ -477,8 +623,13 @@ class BookImport:
                     raise ValueError(f"组织引用未知子项: {key} → {child_key}")
                 child = self.nodes[child_key]
                 if child.get("layer") == "organizer":
-                    if visit(child_key, kind):
-                        children.append((self._org_path(child_key, kind), child["title"]))
+                    found = visit(child_key, kind)
+                    if found:
+                        if (kind == "question_type" and self.exercise_tree
+                                and child.get("role") in self.review.get("question_type_projection", {}).get("flatten_roles", [])):
+                            children.extend(found)
+                        else:
+                            children.append((self._org_path(child_key, kind), self._org_title(child_key, kind)))
                 else:
                     for group in self.source_groups[child_key]:
                         unit = self.units[group]
@@ -500,6 +651,9 @@ class BookImport:
                     raise ValueError(f"组织顺序修订不能添加或移除入口: {key}:{kind}")
                 children = desired
             self.view_members[pair] = children
+            if (kind == "question_type" and self.exercise_tree
+                    and node.get("role") in self.review.get("question_type_projection", {}).get("flatten_roles", [])):
+                return children
             if children:
                 self.views[pair] = self._org_path(key, kind)
             return children
@@ -507,9 +661,11 @@ class BookImport:
             if node.get("layer") == "organizer":
                 for kind in VIEWS:
                     visit(node["key"], kind)
+        if len(set(self.views.values())) != len(self.views):
+            raise ValueError("组织视图路径重名，不能折叠单文件目录")
         for key, marker in self.markers.items():
             owner = self.nodes[key]["parent_key"]
-            view = marker if marker in VIEWS else "knowledge"
+            view = marker if marker in VIEWS else ("question_type" if self.exercise_tree else "knowledge")
             if self.neutral_atoms and view == "question" and not any(v == view for k, v in self.views):
                 view = "question_type"
             while (owner, view) not in self.views and owner:
@@ -531,14 +687,47 @@ class BookImport:
                 direct[owner][unit["kind"]].add(group)
             if unit["kind"] == "answer":
                 self._put_relation(unit["question"], group, "解析", "对应题目")
+        def descendants(owner, kind):
+            found = set()
+            stack = [owner]
+            seen = set()
+            while stack:
+                cur = stack.pop()
+                if cur in seen or cur not in self.nodes:
+                    continue
+                seen.add(cur)
+                found.update(direct[cur][kind])
+                for child in self.nodes[cur].get("children", []):
+                    if self.nodes.get(child, {}).get("layer") == "organizer":
+                        stack.append(child)
+            return found
         def nearest(owner, kind):
-            while owner:
-                if direct[owner][kind]:
-                    return direct[owner][kind]
-                owner = self.nodes[owner].get("parent_key")
+            cursor = owner
+            while cursor:
+                if direct[cursor][kind]:
+                    return direct[cursor][kind]
+                cursor = self.nodes[cursor].get("parent_key")
+            cursor = owner
+            while cursor:
+                found = descendants(cursor, kind)
+                if found:
+                    return found
+                cursor = self.nodes[cursor].get("parent_key")
             return set()
+        for rel in self.graph.get("relations", []):
+            if rel.get("type") != "practices":
+                continue
+            q_groups = [g for g in self.source_groups.get(rel.get("from_key"), [])
+                        if self.units.get(g, {}).get("kind") == "question"]
+            k_groups = [g for g in self.source_groups.get(rel.get("to_key"), [])
+                        if self.units.get(g, {}).get("kind") == "knowledge"]
+            for qg in q_groups:
+                for kg in k_groups:
+                    self._put_relation(qg, kg, "相关知识点", "相关习题")
         for group, unit in self.units.items():
-            if unit["kind"] in {"question", "problem"}:
+            if unit["kind"] in {"question", "problem"} and not self.exercise_tree:
+                if unit["kind"] == "question" and self.sections[group].get("相关知识点"):
+                    continue
                 for owner in unit["owners"]:
                     for knowledge in nearest(owner, "knowledge"):
                         self._put_relation(group, knowledge, "本节相关知识（范围关联）",
@@ -617,6 +806,12 @@ class BookImport:
             relative, anchor = resolved
             if relative.endswith(".md"):
                 node = self.file_nodes.get(relative)
+                if self.exercise_tree:
+                    organizer = next((n for n in self.nodes.values() if n["layer"] == "organizer" and n["filename"] == relative), None)
+                    if organizer:
+                        paths = [self.views[(organizer["key"], k)] for k in ("question_type", "knowledge", "question") if (organizer["key"], k) in self.views]
+                        if paths:
+                            return quote(os.path.relpath(paths[0], str(Path(owner).parent)).replace(os.sep, "/"), safe="/.-_") + ("#" + quote(anchor) if anchor else "")
                 paths = self.source_mapping.get(node["key"], []) if node else []
                 if len(paths) != 1:
                     raise ValueError(f"来源链接目标在拆分后有歧义: {relative}")
@@ -669,8 +864,12 @@ class BookImport:
                     a, b = correction["start"] - piece["start"], correction["end"] - piece["start"]
                     raw = raw[:a] + correction["replacement"] + raw[b:]
             if piece["derived"]:
-                heading = "题目补充材料（来源原文）" if unit["kind"] == "question" else "定义摘录（来源原文）"
-                raw = f"\n## {heading}\n\n" + raw
+                if self.neutral_atoms and unit["kind"] in {"question", "answer", "problem"}:
+                    raw = "\n\n" + raw
+                else:
+                    heading = ("上下文补充（来源原文）" if piece.get("context_role") == "context" else
+                               "题目补充材料（来源原文）" if unit["kind"] == "question" else "定义摘录（来源原文）")
+                    raw = f"\n## {heading}\n\n" + raw
             fragments.append((raw + "\n\n", piece["file"]))
         joined = "".join(t for t, f in fragments)
         index, offset, result = 0, 0, []
@@ -692,9 +891,20 @@ class BookImport:
             return "按章节分类"
         return VIEWS[kind]
 
+    def _org_title(self, key, kind):
+        node = self.nodes[key]
+        projection = self.review.get("question_type_projection", {}) if kind == "question_type" and self.exercise_tree else {}
+        if projection and not node.get("parent_key"):
+            return projection["name"]
+        if projection.get("strip_chapter_numbers") and node.get("role") == "chapter":
+            return re.sub(r"^第\s*\d+\s*章[_\s·-]*", "", node["title"])
+        return node["title"]
+
     def _render_exercise(self, group, unit):
         owner = unit["destination"]
         props = {"id": unit["id"], "kind": unit["kind"], "subject_code": unit["subject_code"]}
+        revised = [c for p in unit["pieces"] for c in self.corrections[p["file"]]
+                   if p["start"] <= c["start"] < c["end"] <= p["end"]]
         if unit["kind"] == "question":
             answers = sorted(self.sections[group].get("解析", []), key=lambda g: min(
                 (self.file_nodes[p["file"]].get("source_range", [0])[0], p["start"], g) for p in self.units[g]["pieces"]))
@@ -708,30 +918,58 @@ class BookImport:
             props.update(answer_ids=[self.units[g]["id"] for g in answers],
                          knowledge_points=[self.units[g]["id"] for g in knowledge],
                          knowledge_point_scopes=[self.units[g]["id"] for g in knowledge if g in scope_only],
+                         相关知识点=[f"[[{self.units[g]['destination']}]]" for g in knowledge],
+                         来源=[self.label],
                          solution_status="provided" if answers else "not-in-source")
-            text = frontmatter(props) + self._render_pieces(unit).rstrip() + "\n\n"
+            if revised:
+                props["verified_corrections"] = len(revised)
+                props["原文校核记录"] = [c["reason"] for c in revised]
+            stem_text = clean_question_stem(self._render_pieces(unit))
+            text = frontmatter(props) + stem_text + "\n"
             if answers:
-                text += "\n\n".join(link(owner, self.units[g]["destination"], "", embed=True) for g in answers) + "\n\n"
-            text += "## 相关知识点\n\n"
-            text += ("\n".join("- " + link(owner, self.units[g]["destination"], self.units[g]["title"] + ("（范围关联）" if g in scope_only else ""))
-                               for g in knowledge) if knowledge else "暂无已审核的相关知识点。") + "\n\n"
+                text += "\n" + "\n\n".join(link(owner, self.units[g]["destination"], "", embed=True) for g in answers) + "\n"
+            return text.encode()
         else:
             question = self.units[unit["question"]]
             props["question_id"] = question["id"]
-            text = frontmatter(props) + self._render_pieces(unit).rstrip() + "\n\n"
-            text += "对应题目：" + link(owner, question["destination"], question["id"]) + "\n\n"
-        return (text + f"> 来源：{self.label}\n").encode()
+            props["来源"] = [self.label]
+            if revised:
+                props["verified_corrections"] = len(revised)
+                props["原文校核记录"] = [c["reason"] for c in revised]
+            rendered_body = clean_answer_body(self._render_pieces(unit), self.label)
+            text = frontmatter(props) + rendered_body + "\n"
+            return text.encode()
+
+    def _merge_bound_questions(self):
+        if not self.pending_bound_questions:
+            return
+        from deduplicate_questions import merge_question
+        from question_identity import signature
+        staged = {(self.vault / path).resolve(): raw for path, raw in self.outputs.items()}
+        for path, rendered in self.pending_bound_questions.items():
+            target = self.vault / path
+            current = target.read_bytes()
+            if signature(current.decode(), target) != signature(rendered.decode(), target, staged):
+                raise ValueError("题目复用审核失败：题干或图像不同")
+            self.outputs[path] = merge_question([current.decode(), rendered.decode()])
+            self.reviewed_shared_paths.add(path)
 
     def _render(self):
         for group, unit in self.units.items():
             owner = unit["destination"]
+            if unit.get("external") or unit.get("knowledge_binding"):
+                continue
             properties = {"id": unit["id"], "kind": unit["kind"], "title": unit["title"],
                 "source_id": self.sid, "source": self.label, "source_files": unit["sources"],
                 "source_node_keys": list(dict.fromkeys(self.file_nodes[f]["key"] for f in unit["sources"]))}
             if self.neutral_atoms and unit["kind"] in ATOM_KINDS:
                 properties = {"id": unit["id"], "kind": unit["kind"], "title": unit["title"]}
             if self.neutral_atoms and unit["kind"] in {"question", "answer"}:
-                self.outputs[owner] = self._render_exercise(group, unit)
+                rendered = self._render_exercise(group, unit)
+                if unit.get('question_binding'):
+                    self.pending_bound_questions[owner] = rendered
+                else:
+                    self.outputs[owner] = rendered
                 continue
             if unit["kind"] == "concept_formula":
                 # A shared concept owns its identity, not one textbook's source.
@@ -754,15 +992,30 @@ class BookImport:
                 properties["引出知识点"] = [f"[[{self.units[g]['destination']}]]" for g in
                     sorted(introduced, key=lambda g: (self.units[g]["title"], g))
                     if self.units[g]["kind"] == "knowledge"]
+                properties["来源"] = [self.label]
             elif unit["kind"] == "problem" and self.taxonomy.by_problem.get(group):
                 properties["thought_categories"] = [m["node"] for m in self.taxonomy.by_problem.get(group, [])]
             revised = [c for p in unit["pieces"] for c in self.corrections[p["file"]]
                        if p["start"] <= c["start"] < c["end"] <= p["end"]]
             if revised:
                 properties["verified_corrections"] = len(revised)
+            if self.neutral_atoms and unit["kind"] == "problem":
+                body_content = self._render_pieces(unit).strip()
+                body_lines = body_content.splitlines()
+                while body_lines and (
+                    re.match(r"^#\s+" + re.escape(unit["title"]) + r"\s*$", body_lines[0].strip()) or
+                    re.match(r"^#{1,3}\s+" + re.escape(self.label) + r"\s*$", body_lines[0].strip()) or
+                    not body_lines[0].strip()
+                ):
+                    body_lines.pop(0)
+                body_content = "\n".join(body_lines).strip()
+                text = frontmatter(properties) + body_content + "\n"
+                if revised:
+                    text += "\n## 原文校核记录\n\n" + "\n".join("- " + c["reason"] for c in revised) + "\n\n"
+                self.outputs[owner] = text.encode()
+                continue
             text = frontmatter(properties) + f"# {unit['title']}\n\n"
-            motivations = (set() if self.neutral_atoms and unit["kind"] == "problem"
-                           else self.sections[group].get("情境引入与思考", set()))
+            motivations = self.sections[group].get("情境引入与思考", set())
             if motivations:
                 ordered = sorted(motivations, key=lambda g: (
                     min((self.file_nodes[p["file"]].get("source_range", [0])[0], p["start"])
@@ -792,7 +1045,10 @@ class BookImport:
                 text += f"## {heading}\n\n" + "\n".join("- " + link(owner, self.units[t]["destination"], self.units[t]["title"])
                     for t in sorted(targets, key=lambda x: (self.units[x]["title"], x))) + "\n\n"
             text += "## 所属组织\n\n"
-            view = "question" if unit["kind"] == "answer" else "knowledge" if unit["kind"] == "guide" else unit["kind"]
+            if self.exercise_tree:
+                view = "question" if unit["kind"] == "answer" else "question_type"
+            else:
+                view = "question" if unit["kind"] == "answer" else "knowledge" if unit["kind"] == "guide" else unit["kind"]
             organizations = set()
             for parent in unit["owners"]:
                 while parent and (parent, view) not in self.views:
@@ -811,6 +1067,7 @@ class BookImport:
                 if practice:
                     text += "\n## 相关练习组织（范围关联）\n\n" + "\n".join("- " + link(owner, p, t) for p, t in sorted(practice)) + "\n"
             self.outputs[owner] = text.encode()
+        question_paths = {u["destination"] for u in self.units.values() if u["kind"] == "question"}
         for (key, kind), owner in self.views.items():
             node = self.nodes[key]
             properties = {"id": f"{self.sid}:{key}:{kind}", "node_type": "organizer", "view": kind,
@@ -824,21 +1081,28 @@ class BookImport:
                 properties["member_atom_ids"] = [by_path[p] for p, title in self.view_members[(key, kind)] if p in by_path]
             if kind == "problem":
                 properties["organizer_role"] = "source-problem-order"
-            text = frontmatter(properties) + f"# {node['title']}\n\n"
+            text = frontmatter(properties) + f"# {self._org_title(key, kind)}\n\n"
             if kind == "concept_formula":
                 properties["organizer_role"] = "source-formula-summary"
-                text = frontmatter(properties) + f"# {node['title']}\n\n"
-                text += self._rewrite(self.text[node["filename"]], node["filename"],
-                    {"destination": owner, "kind": "guide", "id": properties["id"]}) + "\n\n"
+                text = frontmatter(properties) + f"# {self._org_title(key, kind)}\n\n"
+                spans = self.formula_summary_spans.get(key)
+                for span in spans if spans is not None else [{"file": node["filename"], "start": 0, "end": len(self.text[node["filename"]])}]:
+                    text += self._rewrite(self.text[span["file"]][span["start"]:span["end"]], span["file"],
+                        {"destination": owner, "kind": "guide", "id": properties["id"]}) + "\n\n"
             for path, title in self.view_members[(key, kind)]:
-                text += "- " + link(owner, path, title) + "\n"
+                if kind in {"question", "question_type"} and path in question_paths:
+                    if text.endswith("\n") and not text.endswith("\n\n"):
+                        text += "\n"
+                    text += link(owner, path, "", embed=True) + "\n\n"
+                else:
+                    text += "- " + link(owner, path, title) + "\n"
             parent = node.get("parent_key")
             if (parent, kind) in self.views:
-                text += "\n上级：" + link(owner, self.views[(parent, kind)], self.nodes[parent]["title"]) + "\n"
+                text = text.rstrip() + "\n\n上级：" + link(owner, self.views[(parent, kind)], self._org_title(parent, kind)) + "\n"
             counterparts = [(v, p) for (k, v), p in self.views.items() if k == key and v != kind]
             if counterparts:
                 heading = "同一组织的其他视图" if self.neutral_atoms else "同一章节的其他视图"
-                text += f"\n## {heading}\n\n" + "\n".join("- " + link(owner, p, self._view_label(v)) for v, p in counterparts) + "\n"
+                text = text.rstrip() + f"\n\n## {heading}\n\n" + "\n".join("- " + link(owner, p, self._view_label(v)) for v, p in counterparts) + "\n"
             self.outputs[owner] = text.encode()
         self.outputs.update(self.taxonomy.render())
         for item in self.graph.get("derived_indexes", []):
@@ -853,7 +1117,8 @@ class BookImport:
                 paths = [p for (key, kind), p in self.views.items() if key == node["key"]]
                 if not paths:
                     raise ValueError(f"组织节点没有任何内容视图: {node['key']}")
-                self.coverage[node["filename"]] = {"disposition": "organization-projection", "destinations": paths}
+                if not self.exercise_tree:
+                    self.coverage[node["filename"]] = {"disposition": "organization-projection", "destinations": paths}
         if set(self.coverage) != set(self.text):
             raise ValueError(f"Markdown 未完整归类: {set(self.text)-set(self.coverage)}")
         archive = io.BytesIO()
@@ -877,8 +1142,12 @@ class BookImport:
         if self.neutral_atoms:
             provenance["atom_contract"] = ATOM_CONTRACT
             provenance["exercise_organization"] = self.review.get("exercise_organization", {})
+        if self.source_atom_reuse is not None and (not self.previous_source or "source_atom_reuse" in self.prior_record):
+            provenance["source_atom_reuse"] = self.source_atom_reuse
+        if self.exercise_tree:
+            provenance["organization_targets"] = {k: [p for (key, _), p in self.views.items() if key == k] for k in self.nodes}
         self.outputs[f"{self.output}/.mathmap-linker/sources/{self.sid}.json"] = json_bytes(provenance)
-        overview = f"{self.output}/知识串联/{self.system}/来源与整理说明.md"
+        overview = self._exercise_source_notes_root() + "/来源与整理说明.md" if self.exercise_tree else f"{self.output}/知识串联/{self.system}/来源与整理说明.md"
         counts = Counter(u["kind"] for u in self.units.values())
         missing = sum(u["kind"] == "question" and not self.sections[g].get("解析") for g, u in self.units.items())
         text = frontmatter({"node_type": "organizer", "source_id": self.sid, "source": self.label})
@@ -890,7 +1159,10 @@ class BookImport:
             text += f"- 概念或公式：{counts['concept_formula']} 份；各来源的表述在正文按来源分节记录。\n"
             if not self.formula_summary_keys:
                 text += "- 公式总结：本来源未提供独立总结，导入 0 份。\n"
-        text += f"- 教材导语、小结及实施说明：{counts['guide']} 份，存于本体系的教材说明。\n"
+        if self.exercise_tree:
+            text += f"- 题型说明及实施说明：{counts['guide']} 份，存于本体系的说明。\n"
+        else:
+            text += f"- 教材导语、小结及实施说明：{counts['guide']} 份，存于本体系的教材说明。\n"
         text += f"- {missing} 道题在此来源中未附解析，已明确标记；未补造答案。\n\n"
         text += f"已合并 {len(self.aliases)} 份派生概念入口，{len(self.markers)} 个空标题保留为来源组织标记。"
         text += "混合题目与知识、跨文件解析按已审核区间拆分或接续，原文主覆盖无遗漏。\n\n"
@@ -903,7 +1175,11 @@ class BookImport:
             text += "问题归类：本来源未提供，导入 0 份。教材章节仅作为来源导航保留，没有自行生成思想、策略或模型分类。\n\n"
         if self.review.get("corrections"):
             text += "## 原文校核\n\n"
-            text += f"已对照原教材核实 {len(self.review['corrections'])} 处呈现修订；修订保留原文哈希、页码和理由，并在受影响页面标明。其他正文保留来源表述，未宣称整册 OCR 已逐字校对。\n\n"
+            formatting = sum(c.get("evidence", {}).get("kind") == "source-formatting" for c in self.review["corrections"] if isinstance(c.get("evidence"), dict))
+            if formatting == len(self.review["corrections"]):
+                text += f"已审核 {formatting} 处纯排版消歧，保留原文区间、哈希和理由；数学数字与公式未改写。未宣称整册 OCR 或计算已逐字校对。\n\n"
+            else:
+                text += f"已对照原教材核实 {len(self.review['corrections'])} 处呈现修订；修订保留原文哈希、页码和理由，并在受影响页面标明。其他正文保留来源表述，未宣称整册 OCR 已逐字校对。\n\n"
         text += "## 追溯\n\n"
         text += "- " + link(overview, f"{self.output}/.mathmap-linker/sources/{self.sid}.json", "完整来源、原文区间与关系证据") + "\n"
         text += "- " + link(overview, f"{self.output}/.mathmap-linker/source-archives/{self.sid}.zip", "原始来源档案（含原图与上游报告）") + "\n"
@@ -939,7 +1215,24 @@ class BookImport:
                         self.errors.append({"kind": "broken_target", "path": path, "target": raw})
         if _has_cycle(embed_edges):
             self.errors.append({"kind": "note_embed_cycle"})
+        question_paths = {u["destination"] for u in self.units.values() if u["kind"] == "question"}
+        for (key, kind), owner in self.views.items():
+            if kind not in {"question", "question_type"} or owner not in self.outputs:
+                continue
+            rendered = self.outputs[owner].decode()
+            cursor = -1
+            for path, _ in self.view_members[(key, kind)]:
+                if path not in question_paths:
+                    continue
+                embed = link(owner, path, "", embed=True)
+                pos = rendered.find(embed)
+                if pos < 0 or pos < cursor:
+                    self.errors.append({"kind": "question_not_embedded_in_type", "path": owner, "target": path})
+                    break
+                cursor = pos
         for group, unit in self.units.items():
+            if unit.get("external"):
+                continue
             value = "".join(self.text[p["file"]][p["start"]:p["end"]] for p in unit["pieces"]).strip()
             if not value or re.fullmatch(r"(?:#+\s*)?(?:思考|探究|练习|课堂练习|知识点)[\s：:]*", value):
                 self.errors.append({"kind": "empty_or_heading_atom", "group": group})
@@ -953,7 +1246,7 @@ class BookImport:
         source_count = len(set(self.state["sources"]) | {self.sid})
         index = index.replace("当前状态：**目录结构已建立，尚未导入正式内容**。", f"当前状态：已导入 **{source_count} 个来源**。")
         index = re.sub(r"当前状态：已导入 \*\*\d+ 个来源\*\*。", f"当前状态：已导入 **{source_count} 个来源**。", index)
-        index = index.replace("组织层后续按来源、版本和组织体系建立子目录，目前不预造空的教材或教师体系。", "组织层按来源、版本和组织体系保留子目录，通过下方教材入口浏览。")
+        index = index.replace("组织层后续按来源、版本和组织体系建立子目录，目前不预造空的教材或教师体系。", "组织层每本书合并为单个页面，通过下方教材入口浏览。")
         index = index.replace("图片入库后按内容哈希前两位分桶；目前只建立图片容器，不预建 256 个空桶。", "图片按内容哈希前两位分桶，只创建实际使用的桶。")
         index = index.replace("保存有趣问题和情境导入；保留问题专题与探究路线", "保存有趣问题和情境导入；按数学思想、方法策略和思维模型组织问题")
         begin, end = f"<!-- mathmap-source:{self.sid}:begin -->", f"<!-- mathmap-source:{self.sid}:end -->"
@@ -965,9 +1258,10 @@ class BookImport:
                     entry += "- " + link(index_path, self.views[(node["key"], kind)], self._view_label(kind)) + "\n"
         if self.taxonomy.root_path:
             entry += "- " + link(index_path, self.taxonomy.root_path, "问题归类：数学思想、方法策略与思维模型") + "\n"
-        elif self.taxonomy.status == "not-in-source":
+        elif self.taxonomy.status == "not-in-source" and not self.exercise_tree:
             entry += "- 问题归类：本来源未提供（0 份）。\n"
-        entry += "- " + link(index_path, f"{self.output}/知识串联/{self.system}/来源与整理说明.md", "本册来源与整理说明") + "\n"
+        overview = self._exercise_source_notes_root() + "/来源与整理说明.md" if self.exercise_tree else f"{self.output}/知识串联/{self.system}/来源与整理说明.md"
+        entry += "- " + link(index_path, overview, "本册来源与整理说明") + "\n"
         entry += f"\n{end}"
         if begin in index:
             index = re.sub(re.escape(begin) + r".*?" + re.escape(end), lambda m: entry, index, flags=re.S)
@@ -979,9 +1273,10 @@ class BookImport:
             layout = json.loads((self.vault / layout_path).read_text())
             layout.update({"version": 2, "status": "active", "formal_sources_imported": source_count,
                            "content_folders": list(CONTENT_FOLDERS), "atom_containers": list(POOLS.values()),
-                           "image_pools": [f"{pool}/attachments" for pool in POOLS.values()]})
+                           "image_pools": [f"{pool}/attachments" for pool in POOLS.values()],
+                           "canvas_folders": [f"canvas/{level}" for level in CANVAS_LEVELS]})
             self.outputs[layout_path] = json_bytes(layout)
-        allowed_append = {index_path, layout_path, f"{self.output}/{LEDGER}", f"{self.output}/{EXERCISE_LEDGER}"}
+        allowed_append = {index_path, layout_path, f"{self.output}/{LEDGER}", f"{self.output}/{EXERCISE_LEDGER}", self.contribution_path} | self.reviewed_shared_paths
         withdrawal = self.review.get("withdraw_formula_projections", {})
         self.formula_withdrawals = set()
         candidates = {p: h for p, h in withdrawal.get("files", {}).items() if p in self.state["files"]}
@@ -1045,8 +1340,51 @@ class BookImport:
             self.retirements[old_path] = new_path
             self.state["files"].pop(old_path)
             self.state["owners"].pop(old_path)
-        self.errors = []
+        # A reviewed exercise source may withdraw its invented chapter projection
+        # and move its type taxonomy to a subject-wide path. Only the source's
+        # registered, unchanged view files can be retired; atoms remain stable.
+        migration = self.review.get("classification_migration", {})
+        if self.exercise_tree and migration:
+            if (migration.get("authorization") != "explicit-user-request" or not migration.get("request")
+                    or not self.previous_source):
+                raise ValueError("题型分类迁移需要明确请求和既有来源记录")
+            from generate_organization_layer import note_properties
+            for paths in self.prior_record.get("organization_targets", {}).values():
+                for old_path in paths:
+                    if not any(old_path.startswith(f"{self.output}/题型/{axis}/")
+                               for axis in ("按章节分类", "按题型分类")):
+                        continue
+                    if old_path in self.outputs:
+                        continue
+                    absolute = local_path(self.vault, old_path)
+                    digest = sha256_bytes(absolute.read_bytes()) if absolute.is_file() else None
+                    props = note_properties(absolute) if absolute.is_file() else {}
+                    key, view = props.get("source_organizer_key"), props.get("view")
+                    if (digest != self.state["files"].get(old_path)
+                            or set(self.state["owners"].get(old_path, [])) != {self.sid}
+                            or props.get("source_id") != self.sid or view not in {"question", "question_type"}):
+                        self.conflicts.append({"destination": old_path, "reason": "旧分类视图已有手工修改或其他来源贡献"})
+                        continue
+                    self.expected[old_path] = digest
+                    self.retirements[old_path] = self.views.get((key, view))
+                    self.state["files"].pop(old_path)
+                    self.state["owners"].pop(old_path)
+        # Exercise trees never belong in 知识串联. Retire any previously published
+        # knowledge views/overview owned solely by this exercise source.
+        if self.exercise_tree and self.sid in self.state["sources"]:
+            zhishi_prefix = f"{self.output}/知识串联/{self.system}/"
+            for old_path in sorted(list(self.state["files"])):
+                if old_path.startswith(zhishi_prefix):
+                    if set(self.state["owners"].get(old_path, [])) == {self.sid}:
+                        absolute = local_path(self.vault, old_path)
+                        digest = sha256_bytes(absolute.read_bytes()) if absolute.is_file() else None
+                        self.expected[old_path] = digest
+                        self.retirements[old_path] = None
+                        self.state["files"].pop(old_path, None)
+                        self.state["owners"].pop(old_path, None)
+        self.errors = list(self.source_boundary_errors)
         self._audit()
+        self._audit_new_question_identities()
         for path, content in self.outputs.items():
             absolute = local_path(self.vault, path)
             current = absolute.read_bytes() if absolute.is_file() else None
@@ -1067,9 +1405,37 @@ class BookImport:
             self.state["owners"][path] = sorted(set(self.state["owners"].get(path, [])) | {self.sid})
         return self
 
+    def _audit_new_question_identities(self):
+        """Block a new Q atom when its exact normalized stem already exists."""
+        from question_identity import signature
+        new_questions = {u["destination"]: u for u in self.units.values()
+                         if u["kind"] == "question" and u["destination"] not in self.prior_registered_files}
+        if not new_questions:
+            return
+        existing = defaultdict(list)
+        staged = {(self.vault / path).resolve(): data for path, data in self.outputs.items()}
+        for path in (self.target / "习题").glob("Q*.md"):
+            relative = path.relative_to(self.vault).as_posix()
+            if relative not in self.prior_registered_files:
+                continue
+            digest = signature(path.read_text(), path)
+            if digest:
+                existing[digest].append(relative)
+        for relative, unit in new_questions.items():
+            digest = signature(self.outputs[relative].decode(), self.vault / relative, staged)
+            if not digest:
+                self.errors.append({"kind": "question_identity_unverifiable", "path": relative})
+            elif existing[digest]:
+                self.errors.append({"kind": "duplicate_question_stem", "path": relative,
+                                    "existing": sorted(existing[digest])})
+            else:
+                existing[digest].append(relative)
+
     def report(self):
         changed = [p for p, b in self.outputs.items() if self.expected.get(p) != sha256_bytes(b)]
         return {"source_id": self.sid, "source": self.label, "atom_contract": self.atom_contract, "mode": "dry-run", "applied": False, "replayed_knowledge_refinement": self.replayed_refinement,
+            "source_atom_reuse": self.source_atom_reuse,
+            "exercise_integration": ({"candidates": len(self.review.get("question_type_review", {})), "linked_types": len(self.review.get("question_type_links", [])), "shared_pages": len(self.reviewed_shared_paths)} if self.exercise_tree else None),
             "summary": {"source_files": len(self.inputs), "source_markdown": len(self.text),
                 "source_atoms": sum(n.get("layer") == "atom" for n in self.nodes.values()),
                 "atoms": dict(Counter(u["kind"] for u in self.units.values())),
@@ -1111,11 +1477,18 @@ class BookImport:
         current_state = (self.vault / self.state_path).read_bytes() if (self.vault / self.state_path).is_file() else None
         if current_state != self.state_original:
             raise RuntimeError("规划后导入注册表变化，请重新规划")
+        for path, digest in self.external_expected.items():
+            absolute = local_path(self.vault, path)
+            actual = sha256_bytes(absolute.read_bytes()) if absolute.is_file() else None
+            if actual != digest:
+                raise RuntimeError(f"规划后知识贡献依赖变化: {path}")
         for path, digest in self.expected.items():
             absolute = local_path(self.vault, path)
             actual = sha256_bytes(absolute.read_bytes()) if absolute.is_file() else None
             if actual != digest:
                 raise RuntimeError(f"规划后目标变化: {path}")
+        for level in CANVAS_LEVELS:
+            (self.target / "canvas" / level).mkdir(parents=True, exist_ok=True)
         if self.replayed_refinement:
             return {**self.report(), "mode": "apply", "applied": True}
         backup = self.target / ".mathmap-linker/backups" / self.run_id
@@ -1126,15 +1499,16 @@ class BookImport:
         if self.neutral_atoms:
             for dimension in ("按章节分类", "按题型分类"):
                 (self.target / "题型" / dimension).mkdir(parents=True, exist_ok=True)
+        originals = {}
         for path, data in self.outputs.items():
             if self.expected[path] == sha256_bytes(data):
                 continue
             absolute = local_path(self.vault, path)
+            originals[path] = absolute.read_bytes() if absolute.is_file() else None
             if absolute.is_file():
                 saved = backup / absolute.relative_to(self.target)
                 saved.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(absolute, saved)
-            _atomic_write_bytes(absolute, data)
         for old_path in self.retirements:
             absolute = local_path(self.vault, old_path)
             if sha256_bytes(absolute.read_bytes()) != self.expected[old_path]:
@@ -1142,16 +1516,64 @@ class BookImport:
             saved = backup / absolute.relative_to(self.target)
             saved.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(absolute, saved)
-            absolute.unlink()
+            originals[old_path] = absolute.read_bytes()
+        if current_state is not None:
+            _atomic_write_bytes(backup / "import-registry.json", current_state)
+        written = []
+        registry_written = False
+        try:
+            for path, previous in originals.items():
+                absolute = local_path(self.vault, path)
+                actual = absolute.read_bytes() if absolute.is_file() else None
+                if actual != previous:
+                    raise RuntimeError(f"备份后目标变化: {path}")
+                if path in self.retirements:
+                    absolute.unlink()
+                else:
+                    _atomic_write_bytes(absolute, self.outputs[path])
+                written.append(path)
+            # Commit the registry last, and never overwrite a concurrent import.
+            actual_state = (self.vault / self.state_path).read_bytes() if (self.vault / self.state_path).is_file() else None
+            if actual_state != current_state:
+                raise RuntimeError("写入期间导入注册表变化，回滚本次文件")
+            _atomic_write_bytes(self.vault / self.state_path, json_bytes(self.state))
+            registry_written = True
+            if self.exercise_tree:
+                zhishi_dir = self.target / "知识串联" / self.system
+                if zhishi_dir.is_dir():
+                    for root, dirs, files in os.walk(zhishi_dir, topdown=False):
+                        if not files:
+                            try:
+                                os.rmdir(root)
+                            except OSError:
+                                pass
+        except BaseException:
+            rollback_conflicts = []
+            if registry_written:
+                if current_state is None:
+                    (self.vault / self.state_path).unlink()
+                else:
+                    _atomic_write_bytes(self.vault / self.state_path, current_state)
+            for path in reversed(written):
+                absolute = local_path(self.vault, path)
+                actual = absolute.read_bytes() if absolute.is_file() else None
+                own = None if path in self.retirements else self.outputs[path]
+                if actual != own:
+                    rollback_conflicts.append(path)
+                    continue
+                if originals[path] is None:
+                    absolute.unlink()
+                else:
+                    _atomic_write_bytes(absolute, originals[path])
+            if rollback_conflicts:
+                raise RuntimeError("回滚时发现并发修改，已保留现场及备份: " + ", ".join(rollback_conflicts))
+            raise
         parents = {p for old in self.retirements for p in local_path(self.vault,old).parents
                    if any(p.is_relative_to(self.target / folder) and p != self.target / folder
-                          for folder in ("问题归类", "公式总结"))}
+                          for folder in ("问题归类", "公式总结", "题型"))}
         for parent in sorted(parents, key=lambda p: len(p.parts), reverse=True):
             if parent.is_dir() and not any(parent.iterdir()):
                 parent.rmdir()
-        if current_state is not None:
-            _atomic_write_bytes(backup / "import-registry.json", current_state)
-        _atomic_write_bytes(self.vault / self.state_path, json_bytes(self.state))
         report.update({"mode": "apply", "applied": True, "backup": str(backup)})
         atomic_write_json(backup / "result.json", report)
         return report

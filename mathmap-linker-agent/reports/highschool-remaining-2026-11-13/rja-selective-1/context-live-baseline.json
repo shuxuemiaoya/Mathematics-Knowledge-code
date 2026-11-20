@@ -1,0 +1,2475 @@
+{
+  "archive_sha256": "31f0637a1c054b4f125a7fbe917ff0f68e6794a82f80a90303031a971760fd93",
+  "artifact_sha256": "eb2b346e088faabfca6ad469b79777b7f18abb1a9d0bbcf0cb4739d0666805d4",
+  "global_knowledge_files": {
+    "Mathmap/知识点/1的n次方根.md": "e1a4d8645a7babc741572195843c2b88cd7a7cdeebb06639e0056a7335dcc2fb",
+    "Mathmap/知识点/R软件中的统计量计算.md": "27559b3d384c50906605baf952d3468f8fa780e29cde17c435bf0076748ae4a8",
+    "Mathmap/知识点/R软件生成随机数.md": "9960e0c4ab64e2492d9f2a830a948ff2255c667557ab29635aed119b15890a6b",
+    "Mathmap/知识点/n次方根与根式--000132.md": "03e20226a93c44a595c3c272c9fb8c0051a5ca750b0bcd0c1eebb6b18b441aae",
+    "Mathmap/知识点/“边边角”（SSA）不一定全等的反例结论与图示.md": "ac252319cd339e4692e16a55b080b0c7de04d12d73cadf7ecade4d28e1d4407f",
+    "Mathmap/知识点/一元二次不等式的概念--000117.md": "9eff9143c90c76548052ecabd0f1b6f980243fd0035271a12ef83a67d4a735f9",
+    "Mathmap/知识点/一元线性回归参数的最小二乘估计.md": "0de72fd6b7c7f59abd06cff00098c1128dcf70d26f24cfdf1aa2bf695254ee22",
+    "Mathmap/知识点/一元线性回归模型与随机误差.md": "6a4bf4114769a7b0d617328484461b95f77feacd0faa53be817bb6aa06365ae6",
+    "Mathmap/知识点/三个内角分别相等的两个三角形不一定全等.md": "e0efab63c1cebcf611c0c806a1e84444ce4205cd8508ea25a4233b8b5a2cc629",
+    "Mathmap/知识点/三角学与天文学--000159.md": "335d730736996e3b1718fe76d009fbb290243b1951a8cce2d7978055946d0716",
+    "Mathmap/知识点/三角形三条中线交于一点（三角形的重心）.md": "c21fa24c0cb0258f8fec67146b45c266b4a4c0162d354b5f704b597297606e5a",
+    "Mathmap/知识点/三角形三条角平分线与三条高所在直线的共点性质.md": "8a3b7a7868abb41a0665a9a34ae7be4f68961fa03ddc713b7fd7a43c0f022fbf",
+    "Mathmap/知识点/三角形任意两边之和大于第三边.md": "2b90c83bb8e6d8937653d4e529a0ac3ff0009b47e6a87046cb171e88fc53a66d",
+    "Mathmap/知识点/三角形任意两边之差小于第三边.md": "55e8b2c5365a894143c886b26a88f2ee435c6ba4c6dbb44d93a0e7a056d10f18",
+    "Mathmap/知识点/三角形内角和定理的探索与验证.md": "5a26dcea1b67710e0de8770150b0901c93ffadd15aba58c42f9f9c592910d158",
+    "Mathmap/知识点/三角形按内角大小分类及直角三角形的表示.md": "8a772d1ab0ba2c606f3909f99db6c65c7646e307a31979e20274b44596dac4e6",
+    "Mathmap/知识点/三角形按边长分类：等腰三角形与等边三角形.md": "a8b0b0f79a12017519d18119434e35b1e454a2190698944e4c40dab6cb2bbe06",
+    "Mathmap/知识点/三角形的定义、基本元素与符号表示.md": "c94fd1839d294295d30c0365b4f529153fc034568b5678fd3bea288d3bedb1b4",
+    "Mathmap/知识点/三角形的稳定性.md": "13cdd3dd60109193b59275fbad0a6bbceb9bb5149234b09ec8aec0fecc2d6b39",
+    "Mathmap/知识点/三角形的高线、中线与角平分线的概念.md": "26d40c5195caa0792adfd8240a107560e02e4fc7f07f4c6697b48c89e760ffcc",
+    "Mathmap/知识点/三角恒等变换的基本思路与特点--000177.md": "934d3d6fd542dbfb7db7dee71b0ead81e56366b15af3523504c45c09d7a629a4",
+    "Mathmap/知识点/不同函数增长的差异--000146.md": "a21b4a0f5ba07774512f8e5c8d4b8c33fb1019437dd647e2651910ad3e88c08d",
+    "Mathmap/知识点/不等关系与实数大小比较的基本事实--000112.md": "18e3c057693f3c2034ddb99b4af108210f946e362b2113a0b515316cbbb0aa85",
+    "Mathmap/知识点/不等式的性质--000115.md": "8d4cdaae4c827c75a8f737c57c1ba90232540a6e62d574e8963053510b68b1b0",
+    "Mathmap/知识点/两个图形成轴对称的概念.md": "9fb5c16752ac25e3153fa6e9beb6bea300e17f822cba559880e8b1ddc11104a1",
+    "Mathmap/知识点/两数和的完全平方公式.md": "b88f0dd6b88629c04a564e343487d8c510f5c0e9c8f3d44afac8dcf0fe607565",
+    "Mathmap/知识点/两数差的完全平方公式.md": "cab9609c42a1698dc17404015fc18398e1c8d0f23ee985aea800eea3e36ffc21",
+    "Mathmap/知识点/两条平行直线间的距离.md": "b9f758c6dd2a1e44c084583c7a3760dd4dd8a93b98974cba94872611e6e21a33",
+    "Mathmap/知识点/两条直线互相垂直、垂线与垂足的概念.md": "ae8637c746bca1d2fab8c39220ac56c9bd313afcd96362cc9fd20044be3f3e02",
+    "Mathmap/知识点/两条直线平行与垂直的斜率判定.md": "d8f4797aab357a534feb9db17430749a34d16b69a704adc2733621cc39e787f7",
+    "Mathmap/知识点/两条直线的交点坐标.md": "131c9e13c1f52c572c1ed54837e4538bc331bff67a9514cf42c148610c41196c",
+    "Mathmap/知识点/两角和与差的正切公式--000174.md": "5bb25adddd782b7a6380d11e610faad86b2924c268f9cb9943364afbed380a24",
+    "Mathmap/知识点/两角和的余弦公式与两角和、差的正弦公式--000173.md": "0958f02eec6599c39fed4ab8a4937798a4fe1ada710bfdb162d03e9eed30596a",
+    "Mathmap/知识点/两角差的余弦公式--000172.md": "c2ce195e50f3d360412bd987e0fd4a717899d954f2d15fa5ef1473f8dc716ef5",
+    "Mathmap/知识点/中国古代数列求和方法.md": "ffd1553fe5155a4cd34bcc43ae8b179fbd1f248fa8dfbc94db7f326e288d2c1f",
+    "Mathmap/知识点/中外历史上的方程求解--000150.md": "a3ddc1a18c8548fac3c765a3b56c4170d9c8dc9f9fb2fd2af481aba3e58d5b8e",
+    "Mathmap/知识点/事件发生的频率概念与计算.md": "78e79b53747ea4062407d7890a5c05fc4fa86aad599fb1db852d077d77558ab0",
+    "Mathmap/知识点/事件的相互独立性.md": "657966daa694a10f18212ba4816cee958c160555db551c421386d85abc56de3d",
+    "Mathmap/知识点/二倍角的正弦、余弦、正切公式--000175.md": "6b40236ddfa25c57928e4b4f931dd3cfd68a87466d8ac05d4d199d8515058d4a",
+    "Mathmap/知识点/二次函数的零点与一元二次不等式的解法--000118.md": "39ebff8a734acd25f3c0f4fe8b593de3e7daefda2eb58ccb94774d73912d713d",
+    "Mathmap/知识点/二项分布的均值与方差.md": "7ed2569d8225c57425d42f6a455aa6d01067d150c0ec027974de47255b26b726",
+    "Mathmap/知识点/二项分布的概率公式.md": "6a291487cd4e712b1ce31eb410477d21d354880348a0859c120686752a680422",
+    "Mathmap/知识点/二项式定理及其计数推导.md": "adf1b5aaf1c0cd5f326966c7b6790306b7a4973697466b9e1d32174e19cd16a7",
+    "Mathmap/知识点/二项式系数与杨辉三角.md": "166ea1129104bb2b71d2528f8082cecbe3ae4facece6b7af3b1086998cb0c440",
+    "Mathmap/知识点/二项式系数的增减性与最大值.md": "a230709b3709997a1cb9ef6c94e1ace5ce63412d340cf016deef049d602bb36c",
+    "Mathmap/知识点/二项式系数的对称性.md": "9a19246a099c316104e1536d5eef53f3ec88973863fe7bf31189b2a3194a5106",
+    "Mathmap/知识点/交流展示.md": "90b648fa3b8ab3cb2d83c770e9bed87b9ad7b7a6d4bb3d330e6402e34bcc006b",
+    "Mathmap/知识点/交集--000098.md": "ed12b4fa27b2799ff9b9d069992657ab6a7815979fad60443580ddf406a6d6ac",
+    "Mathmap/知识点/从归纳猜想到数学归纳法的递推机制.md": "0e9e9bce653b682843006ee143b51c874a05d17a853b2a7ca937d862a303c690",
+    "Mathmap/知识点/任意角与象限角--000152.md": "392f42b780c0ee13ef87f2984f65dccaa86cb298bd675cd47309f2a8e1ec7c7e",
+    "Mathmap/知识点/任意角的三角函数定义与定义域--000156.md": "7c825481678e4f99b0b4c226cbe7ac6af51fd5b2604c49420ba0c6b0a1db2d4c",
+    "Mathmap/知识点/伯努利试验与n重伯努利试验.md": "c29b120b5d03b07c530b23ba3a7085e98259124e0da96ebdc2f4d3935572217d",
+    "Mathmap/知识点/余弦函数的图象--000164.md": "87aa4ddccaddb53c92531a320367cb042f2b7c131cf3ae786a506e570c509534",
+    "Mathmap/知识点/余弦定理与正弦定理.md": "64b7b4435edb5381868717a895ba3170b9ec017a8572dd5830cc1d87b17bbbc0",
+    "Mathmap/知识点/信息技术应用：探究指数函数的性质--000138.md": "4098b07f9538164b95201b34d875cd5c92a26e32d855b158ab985dc307fc7dfc",
+    "Mathmap/知识点/倒序相加法与等差数列前 n 项和公式.md": "9dad916662246112289b5bb26dd4a807edf0b4cd51e9d8ecc9a80e04a26563c9",
+    "Mathmap/知识点/偶函数--000127.md": "9c9dd37911a84500ae830bda58c4b55f7285a7f3dbe9a0bbe48192a285168878",
+    "Mathmap/知识点/充分条件与必要条件--000102.md": "63c5f2155ca7bf9f0d45cf9d91d053b57b225773d7df76661dddab7087af1b65",
+    "Mathmap/知识点/充要条件--000105.md": "bf422fe5c746b5226378ec14a4403bb861b442c66765a8d061b14b554df7cb77",
+    "Mathmap/知识点/先验概率与后验概率的解释.md": "d77b26b6c88fe2a02a3d6829afdaf4094254115ddba72f07af83211fb93f04d2",
+    "Mathmap/知识点/全概率公式及其应用.md": "08e58061c9352de10d8b245ab3c0c6f93a22323ea9851397ce946505101b986b",
+    "Mathmap/知识点/全称量词与全称量词命题--000108.md": "0e5a9197cc4f86fc47fcc79d853d38706b76a38d154e68a837ec5e42b069e853",
+    "Mathmap/知识点/全称量词命题的否定--000110.md": "d3394ecd243a42c9e164ccb6699402e9e2026b917a58357fa3e6757e05e7a1d5",
+    "Mathmap/知识点/全等三角形判定条件一：“边边边”（SSS）.md": "818b7c26273fde4ce3b73f4766305374a74fa5eb27416c2e7ba894e0e9713555",
+    "Mathmap/知识点/全等三角形判定条件三：“角角边”（AAS）.md": "16398f02617c661e4d7e06b8e5233fbca00e882fe5d81307f70d68eb6e206c8a",
+    "Mathmap/知识点/全等三角形判定条件二：“角边角”（ASA）.md": "df4be1fa6527bb202ab483ea2b997fbc7d9135e9a4edf79f44687f3eff338756",
+    "Mathmap/知识点/全等三角形判定条件四：“边角边”（SAS）.md": "57fe28eba70613098a458e67f11fc6df5b90839819b07893fd4cee00c3bf0ee4",
+    "Mathmap/知识点/全等三角形的概念、性质与符号记法.md": "2f382fc7a6d591fac496373b36c564176c384d5de224870f1f7af2388312eae3",
+    "Mathmap/知识点/全集与补集--000099.md": "7d90db9aec65aedb19d95c2749b9466ebc229e1b624d0e365b500efb49e40881",
+    "Mathmap/知识点/内错角与同旁内角的概念.md": "2a46511185b64e0511232660f7598d9c3049549ea12bd8fdae2212fceb1183ad",
+    "Mathmap/知识点/几何命题与充分条件、必要条件--000107.md": "33e758b6aa8c063ef74eb96c6cea75eead3e252861392312abf482fb62fb4774",
+    "Mathmap/知识点/函数 y=Asin(ωx+φ) 及 y=Acos(ωx+φ) 的周期推导--000167.md": "25884f9b9aed3d95b909957b66b7b13c8824a4ecefb1434b621c197e44e4aac1",
+    "Mathmap/知识点/函数 y=Asin(ωx+φ) 的物理意义与简谐运动模型--000180.md": "ff8b58e931c754bcda7823a63d3091b4dab15279a5033f53ef6aaa42bd03c1f5",
+    "Mathmap/知识点/函数和与差的求导法则.md": "900d43966959c0a0f9b763d659da6eed749a790a8056fc13f12ee9d5697c9b11",
+    "Mathmap/知识点/函数极值的概念与导数判定.md": "745a82bf0370dae94ba2374600c90465931a0087c3df4bfa466ecfdc7acf3c67",
+    "Mathmap/知识点/函数概念的发展历程--000124.md": "d7941ed77b234b8345f726bae1c4ec54dc170ca1ee7bcb51d6e1deec7b662007",
+    "Mathmap/知识点/函数的三种表示法--000122.md": "e049053bee3b7f15d487c826db85a5f5b8540ba6694fc7bf89e4cb792a4c4138",
+    "Mathmap/知识点/函数的单调性--000125.md": "f0fd62f458a73bfc331370edc36856b26c1c3b3b7074fd12c87e1ac1a06f1df5",
+    "Mathmap/知识点/函数的最大（小）值--000126.md": "1bc5c1c62ac6eed0617ae7597580ec498fcccfac0cc73debabde7754720ea511",
+    "Mathmap/知识点/函数的构成要素与同一个函数的判定--000121.md": "87cdb487682b4b150284dac7c8a167b4b301324ccead832583186ae9562e4513",
+    "Mathmap/知识点/函数的概念--000119.md": "99f12f4bc018d4d502b9d5263605a97e838a521cdb0a782a819d069218c0fe19",
+    "Mathmap/知识点/函数的零点与方程的解--000147.md": "501541b2ed9cf472f2dcaa175d1e2e359f32e5ab8cc6926d414ea08105edc954",
+    "Mathmap/知识点/函数积与商的求导法则.md": "eebb8558b00539b739bdf0c1b69c69f51afb44e784fb7d24b08c6eb867bde82c",
+    "Mathmap/知识点/函数零点存在定理--000148.md": "e66bfa0a44ca48862df2475444529699c00bd0537c12ba58551e8f846a612b7b",
+    "Mathmap/知识点/分层随机抽样与总体均值估计.md": "2f09795d8184501576ed72bff1111caea86085591c2ca42ddc39b1e95b23bb9b",
+    "Mathmap/知识点/分数指数幂与有理数指数幂的运算性质--000133.md": "9a5eb738deec4f9df2cf328d19eb97d0d60b81273f2de0f450df13256b931901",
+    "Mathmap/知识点/分析速度随时间变化的图象（分段运动状态解读）.md": "ac8baa56fa3140473c1f73734e2caf0de073fd800e649b4469ce6c4a35a0c4a4",
+    "Mathmap/知识点/分步乘法计数原理.md": "551461ca9be2f8fcce493a3df7336dfbc36f6bc9eb587bb5603765cc9b330464",
+    "Mathmap/知识点/分段函数的概念--000123.md": "96fc4f2e4d96c3e8c5fe0336bf7ad0e94d6debbf5ec4845bf67adf8449565744",
+    "Mathmap/知识点/分类加法计数原理.md": "ecdb67d2863eda4a0ec00f79202c3b82c8fd9d3edf1f0cb0781ee83b2e977500",
+    "Mathmap/知识点/分类变量的概念与列联表.md": "3d8a0565137a97817c3fe898eae5a138c8259173ccbf2fc9791287faca809724",
+    "Mathmap/知识点/列举法--000092.md": "fe5c6d6ac822b82d62f4114345d807519d9de2263d5d65148c240d6cbe55ab42",
+    "Mathmap/知识点/判定定理与充分条件的关系--000103.md": "cd3d1c1074bcbd13f43daf680015efe34024a87f766679b0aafdd110f7fcb4cb",
+    "Mathmap/知识点/利用信息技术制作三角函数表--000176.md": "ec75bb08119caace3d1c78c9b24b839be3b2ce6193b470cf41f63e9d82e7613a",
+    "Mathmap/知识点/利用单位圆的性质研究正弦函数、余弦函数的性质--000169.md": "67acccb0224c5244f7c45cc5fbcd0139b8a25b8e0357ea7a1179e69598457b9c",
+    "Mathmap/知识点/利用单调性比较函数值与证明不等式.md": "1b280ce0767d8b6479d5573c69f3807dbdef65ba6cd5f3954ae3a048d1cb489e",
+    "Mathmap/知识点/利用完全平方公式进行数的简便计算.md": "824c9ab20695c3cb09c090fe69d672c03598499266aa7768a6b0dd137fa59152",
+    "Mathmap/知识点/利用等分扇形思想求解几何转盘概率.md": "97d37e0ff4d41a02b9015da2fee2ddf65ba55b0550e469d3177ac51190c7b6ee",
+    "Mathmap/知识点/利用诱导公式将任意角三角函数化归为锐角三角函数的方法--000161.md": "c807607ea1c60ce5c13622e67a4b4ac9fed34e240fe4e1efeda7b32249189358",
+    "Mathmap/知识点/匀速圆周运动的数学模型--000178.md": "a5216e46c2a683484f5297e0cd9d07d929d488f4d9b70ca5abeb9773e37075b1",
+    "Mathmap/知识点/区间的概念--000120.md": "042a147c0df09b578664da3fa942ab0226c84ad5277a8d1a0cfe6af48e0d8de2",
+    "Mathmap/知识点/单项式与单项式相乘的法则.md": "167ea161473601e1c8a067d85b62af840f7b02b408d7c60aa263567b38cb90f9",
+    "Mathmap/知识点/单项式与多项式相乘的法则.md": "2895434976b1ade1dd62bf41380b060b515d6df72234bd65bda3521bdcce5a37",
+    "Mathmap/知识点/单项式除以单项式的法则.md": "db6f98055f63a3310ce6b3955f1ea9995b4d7414ea3176e12faac2d78ddfe569",
+    "Mathmap/知识点/参数 φ、ω、A 对函数 y=Asin(ωx+φ) 图象的影响与图象变换--000179.md": "055d1b1a9448666aa78baf89cfdea3f8b1db4f4ac7d295b7f94f73e45d949b25",
+    "Mathmap/知识点/双曲线渐近线方程的证明.md": "df380e26463ea32d9b730d05395c9a12e7a6558930f1a943db8bb66a51b0f1ce",
+    "Mathmap/知识点/双曲线的定义与标准方程.md": "9e1d6184b95d839849665f1ffbc18803609bf3ded3c328064930aa730e511b40",
+    "Mathmap/知识点/双曲线的对称性.md": "28af2cc183f8e8d3729084e1bbf6e5b311f904874990399079dd27d3eeec4e33",
+    "Mathmap/知识点/双曲线的渐近线.md": "918c069387b01f57ce33e46fa2056570f3610d13603a81af1996fc00e6fcd5e1",
+    "Mathmap/知识点/双曲线的离心率.md": "c94c9b2bc8f251bb4aa1cbfce294ba0a38195302e282794d7b044b2ee599cdba",
+    "Mathmap/知识点/双曲线的范围.md": "348fc8347abc2324c17851decdb03bff365e05eecc56666d3292c2334b15d7e6",
+    "Mathmap/知识点/双曲线的顶点与实虚轴.md": "496f794b7c363b1c2d57f54e64a377f308b61f1f7686499cc085d670e7e9a92f",
+    "Mathmap/知识点/反函数的概念--000145.md": "384e9c179c47475a7db60b787cda888eb3e2c07b6261fa20e4821bd8d596caa2",
+    "Mathmap/知识点/变量、自变量、因变量与常量的概念.md": "a5490e74b1de3dc1e8a9461d85f73ec5fe6edfe61a00dbc7556dac4dc411f49a",
+    "Mathmap/知识点/变量的相关关系.md": "c2df4bda6bce2c69ff0b62573f9b471be7ab60753e83278c9d031e6e2f9342e4",
+    "Mathmap/知识点/古典概型与概率计算.md": "69f49456f67a37c12f4c4bd13f5c655f0c66ae2be687b937ac353c6bb66c3c44",
+    "Mathmap/知识点/各二项式系数的和.md": "91759308031a93baacfcd777c76cbccd3f5adc64ca633ad3453d9a7c2f6b5458",
+    "Mathmap/知识点/同一平面内两条直线的位置关系：相交线与平行线.md": "e192f8113419b51a6d01657c017c0d1b00cd088a4ea93f4f0083b501e3fe6629",
+    "Mathmap/知识点/同位角概念与平行线判定一（同位角相等，两直线平行）.md": "ab73aa1bd348e5f9131996e8f96a155d61f3fbe9fec528b6af2725133aff43ee",
+    "Mathmap/知识点/同底数幂的乘法法则.md": "e5379fcf2cc51f4bc062da9da6b13b6384578fca09c0cee3b5227727d9baa90e",
+    "Mathmap/知识点/同底数幂的除法法则.md": "34a6df654da5ef78aaa09fc518daaa0a0258fb84189d411b10d84921ef6632e0",
+    "Mathmap/知识点/同角三角函数的基本关系--000158.md": "77d0f532a83eed730e81284076155f04a6746b23ea3dc4f9121fbaed15ebf38a",
+    "Mathmap/知识点/同角（或等角）的补角与余角相等性质.md": "a5de078d657e07161c49156c905a5a683c1473e334b0cd792456c4099132f99d",
+    "Mathmap/知识点/向量的实际背景与概念.md": "47df1206734558f2219fc910416fff6c83236dcbb338f82e3bcf73838dfbf079",
+    "Mathmap/知识点/周期函数与最小正周期--000165.md": "ac0ec752b21f9516dcd94543f10c92523f34438004abadb5b714b260f1264049",
+    "Mathmap/知识点/周期运动与声音中的三角函数--000181.md": "71bf03e1b84d58224695115431bb1e3741443815ce5f504c70f90f18fef091ac",
+    "Mathmap/知识点/命题、条件与结论--000101.md": "239d9641c69a39e1b95baf01ed47744c0197c29cf869054237f969cac46697e8",
+    "Mathmap/知识点/回归预测与残差分析.md": "1eabb2d1b340bba240de423ed1986bafb9f29b6b7d66fe6190b89cc86dc7730c",
+    "Mathmap/知识点/圆柱、圆锥、圆台的表面积和体积.md": "267e0b14783cf97d5cf1d9054b46266613380d9f9a48ea7fbf149e089d2179e2",
+    "Mathmap/知识点/圆柱圆锥圆台与球的结构特征.md": "0fb57327b68a090f6a7ea51127c36352b959e9f10b2b3b1fc23c5bbe88d5a143",
+    "Mathmap/知识点/圆的一般方程与成立条件.md": "8479e8e5143b7b6c23c95c9d7f0b65bf1d5f9816672232931eb79f6beeebf325",
+    "Mathmap/知识点/圆的标准方程及其推导.md": "a078cc22f0f6297d1f92814f04d87e60bb16929618da408ab2d8f9ec3b904360",
+    "Mathmap/知识点/垂线的唯一性、垂线段最短与点到直线的距离.md": "7f7847994bb850e5f56785c75074f34c728e828af70d368e3c3b4e1b38b17f57",
+    "Mathmap/知识点/基本不等式--000116.md": "25a1b640aa91423ecaff313dc8f75a6ae7ed503ac88144e2375d75808ed80199",
+    "Mathmap/知识点/基本初等函数的导数公式及推导.md": "9775f76d0ad8f29a4bb42d18143e2a24da376327157088c71ba418b616cc6780",
+    "Mathmap/知识点/基本立体图形.md": "808f5b552ee72fc177f58a43000d288dc412b5a8513822e4919214fd44f6bd5b",
+    "Mathmap/知识点/复合函数与链式求导法则.md": "79d584102277a695e859aaf9a85257628b3352eded45c9ccc0b2f8cdc5e02f49",
+    "Mathmap/知识点/复数三角形式的乘除运算与几何意义.md": "57bfe3320834193e573523ce686371d2cfb69e03be7c1fc4c994ff069811f1a0",
+    "Mathmap/知识点/复数的三角表示式.md": "a1e6687ccba2cb146ea44edf4356c5f3acb9ce464f5105b0495373da58971597",
+    "Mathmap/知识点/复数的乘除运算.md": "bebcaed97810df3ff69650d7ba71f3f6f5667220820c732a71d05067c8af179a",
+    "Mathmap/知识点/复数的几何意义.md": "c854a2ae43489e2ea78681e5bafc16e3ab81e998eae5cba23de5357cc530a020",
+    "Mathmap/知识点/复数的加减运算与几何意义.md": "6e0dafe5e6c167a6e6c427683385783f1759c5b151d629c2f88cf1aa8244c9a3",
+    "Mathmap/知识点/复数的概念与数系扩充.md": "c6e12b840a13264cf35fc63525ed1ee0abe745d87d816f747f0be32bc2134b29",
+    "Mathmap/知识点/多项式与多项式相乘的法则.md": "c6d870dde6e391f970f956d1668c2bf3024bceae8bd9f3447fae789038510eca",
+    "Mathmap/知识点/多项式除以单项式的法则.md": "3cd58246567d72d026999bb4b65d7b0cf8f02987e1dc1494e399ae4cd359ca5f",
+    "Mathmap/知识点/奇函数--000128.md": "cf226e38d3e7b8c1106905ab5db759a40e04ccd1bbcbfd0f853e59de21a0a319",
+    "Mathmap/知识点/子集与Venn图--000094.md": "29aa28d1d5dbd8da15a2112dc66ebfbab8ffe66f8876d4b95a3761a0fef756b4",
+    "Mathmap/知识点/存在量词与存在量词命题--000109.md": "05b8631eb78938c4ae9fb1fcddb7fa846a4bb53a620172a5982192d375246e4f",
+    "Mathmap/知识点/存在量词命题的否定--000111.md": "049afedf7721e5665ec713813f7c7533f037397d537f7b4b9e866ece3e173ff7",
+    "Mathmap/知识点/完全平方公式概念命名与乘法公式定位.md": "b39f778c7aa00356dc730cff23115238b19cf86da9bfd276209d6cd3b7e8adb5",
+    "Mathmap/知识点/对数函数的图象和性质--000144.md": "5875c65669090ee6936cc4af20aec1988ef25ff1b037b60ebd15a1c364ae0fc4",
+    "Mathmap/知识点/对数函数的概念--000143.md": "7634588d0e8e7d54a3ee5756fc1422ad63dd43eeaa411a4eb9b0c6d1e8c00152",
+    "Mathmap/知识点/对数的发明历史--000142.md": "e93b219d76fb9b3817918d51fc3b4e152c97167bbae29626906a548a5c1cb88f",
+    "Mathmap/知识点/对数的换底公式--000141.md": "829c645eabc4031bd419c93a609b0c85d01d0f4980e52c7ad824d128ea1127a8",
+    "Mathmap/知识点/对数的概念--000139.md": "c8ab1e4e6270d81be2c5d41a181e51ee2be28e54db94efde3d2ed4ffdcb67fe1",
+    "Mathmap/知识点/对数的运算性质--000140.md": "1d27d2d52809eb803d1edc053f54cdf2c14cc73aa95599ee6608b7a2ead04bef",
+    "Mathmap/知识点/对顶角的概念与性质.md": "8d26ba4da46db4304d3c5b9ecde75d3f52baec886a2b1964373a3993d7fad59a",
+    "Mathmap/知识点/导函数的定义.md": "a8bb0ffbd35c3fb08201ed3e8b91d90bd99cffa26f0e2dc9c40a6cb2841fd2da",
+    "Mathmap/知识点/导数的几何意义与以直代曲.md": "be69bd78d943941f3e9323cbf2dafbc2739b42e76992d5eb8335886569f4fed6",
+    "Mathmap/知识点/导数符号与函数单调性.md": "2204576cef6025a2b3d6f9418207a12bb26a63f3cb5acc50dee864d2518c2ac6",
+    "Mathmap/知识点/小明的特殊化转化解法示范（旋转正方形重叠面积）.md": "f550bdb90c061ebee084fd00d039ed75026c8470c8515a0628dd7bcee452aac5",
+    "Mathmap/知识点/小明的轴对称最短路径转化模型示范（将军饮马模型）.md": "50c0bcaea71f6abf9d257d7ff0f58fe607e619490532754e367cd135ad3beb18",
+    "Mathmap/知识点/尺规作图：已知三角形三边作三角形.md": "32491874a85da7571ccfce20159f8d7d4b3249618d9b689b13e7454113c1c04d",
+    "Mathmap/知识点/尺规作图：已知三角形的两角及其夹边作三角形.md": "8d34cf2e81d37e558b5dd0f48d1f1d9f11e369c369e703a347552902bf6c0e57",
+    "Mathmap/知识点/尺规作图：已知三角形的两边及其夹角作三角形.md": "767300380db540ea10b81d2da960ca8ff73e345df032c559d024295fba99673f",
+    "Mathmap/知识点/尺规作图：过直线外一点作已知直线的平行线.md": "85740cc3c9360f914abdc1bca4cfffc4c20ad41012e3f5d2fe59344b24dfb542",
+    "Mathmap/知识点/幂函数的图象与性质--000131.md": "3f3e65bb3dd4cd843f08970d5c01ea7a2a6290f9a142c2e18a2720a46aa17a9b",
+    "Mathmap/知识点/幂函数的概念--000130.md": "5b4c521775782e3d0ee8c18a85f00624c8172d62e711a9e5cf90ba8e1835a0d5",
+    "Mathmap/知识点/幂的乘方法则.md": "7e70ff669b024774ca125f7214b5c4ed18101336fe270ad46d6c76754b0a5b8f",
+    "Mathmap/知识点/平均变化率与导数的定义.md": "85a3a95f0101a6e8ec1bc2bd665f789054fd9f733d88f0951b505ae74cc26956",
+    "Mathmap/知识点/平均速度、瞬时速度与极限逼近.md": "ce34f1a2cbab3b5762584352f4529ab6aca7e475e30d61558080d019551a7358",
+    "Mathmap/知识点/平方差公式及其特征.md": "52a90b36c767c39e098debabd737929609abe4ca7c0b5b9761aadd9cd81e3755",
+    "Mathmap/知识点/平方差公式的几何面积验证.md": "7be7a2827cfa70953683c0850f830d3f366aab44f6491b57bb0d16da3da3f7b8",
+    "Mathmap/知识点/平行线判定二与判定三（内错角相等与同旁内角互补）.md": "7bceeeca18f270540378659bf7b9b4c25fb5720665e48f2201455d3d5c1dadf5",
+    "Mathmap/知识点/平行线基本事实：过直线外一点作平行线的唯一性.md": "3d71bdcc5e47b33f676a4696e61ff0dbc93aec9508945be962dd3103cb0a3aeb",
+    "Mathmap/知识点/平行线的三条基本性质.md": "41d00004bc8b0ea574310a65a366dbf634e65d9d906ba92ce23c10b58c8c70cc",
+    "Mathmap/知识点/平行线的传递性.md": "9d170c1f60e9f5586830f082efac0664b1ce9b32c6af1128ec2632550f934376",
+    "Mathmap/知识点/平面与平面垂直的判定及性质.md": "61e010e8ec211232a3ea8c9a2093c1cacf18590cb2f827ded15f22f1cc74482d",
+    "Mathmap/知识点/平面与平面平行的判定及性质.md": "c0ab855a0d99ce5238105543053d5f0f73e8763dc618ba6b089544c15353917f",
+    "Mathmap/知识点/平面两点间的距离公式及其推导.md": "b96da3b70d34a392f928aaa2e0ee52142f55a0e1501a1662b888f92bdbc68c98",
+    "Mathmap/知识点/平面向量加减运算的坐标表示.md": "52371bac125f23bc8b42885a9a655c29aadb70eb542440f35a6927002c4f72b9",
+    "Mathmap/知识点/平面向量基本定理及其证明.md": "c09cabee4accf261ab3a281e3c8938b40876ec7f065e769efb883fd2a540e360",
+    "Mathmap/知识点/平面向量数乘的坐标表示与共线判定.md": "eb835ae1582634d0fb35dbab0cac42263e373c69e7fb704dbcd30e5fd1ee784e",
+    "Mathmap/知识点/平面向量数量积的坐标表示.md": "897604e6f0a9995230502c8b5fad5444b22b68359bcc6245a8457f55a248491d",
+    "Mathmap/知识点/平面向量的减法与相反向量.md": "bb3e34adf6ab1b48a2eee84bfeadc651146841dcb619a5dcca2e21699f584e88",
+    "Mathmap/知识点/平面向量的加法与运算律.md": "e80c6ee1596d51b8c59962bfa40b36839454a128b40a5e0e5fb4814385ca069c",
+    "Mathmap/知识点/平面向量的数乘运算与共线条件.md": "752a490bb8f7cae68ac57be750464912a006988e0053ddc601ea919ed089f655",
+    "Mathmap/知识点/平面向量的数量积与性质.md": "a77a64a33bf57d6c005ec746f9681c7c1e3ccce6a3617443b905bfd19f2fae60",
+    "Mathmap/知识点/平面向量的正交分解与坐标表示.md": "58cad0ab87a88a5c470d767a8204701c795115c4c3e9f9009509bd23be9352df",
+    "Mathmap/知识点/平面的表示与基本性质.md": "9a643bbc78ed6dc0f7677d72eb1239ae1c8cee89abe335ab32b32d86c8ba90e0",
+    "Mathmap/知识点/并集--000097.md": "d53d31a77e084b232df383d6d4aa2be74e7f84cca39e52bc739ea518bd263352",
+    "Mathmap/知识点/建立函数模型解决实际问题的基本过程--000151.md": "ad7b7a3c8f56ba933a5be986cc6f9bc1a5a8a30a17242bdb54c5206c09277ff8",
+    "Mathmap/知识点/弧度制的概念--000154.md": "b272318fd1be60f92fc93e19ac55ede1af5871375125c1a0831b31e6b6b90c39",
+    "Mathmap/知识点/必然事件、不可能事件与随机事件.md": "0e6aa4310b363cadfef8eba9522c3319c6a6193269de0230527bf1481d0b4a81",
+    "Mathmap/知识点/必然事件、不可能事件与随机事件概率的取值范围.md": "bc536c131f2b9935a88257f9247415f7da5181fa2f142dad2c285dd76c589b4e",
+    "Mathmap/知识点/性质定理与必要条件的关系--000104.md": "a186e92056f511d54675362eb8f24cf55fb5790cd11c37b37adebef38e78eda0",
+    "Mathmap/知识点/总体离散程度的估计.md": "52eaeed1daf25ab2a8492cbf30c8c3d155aed620a30b85eee497d9e3c69391a1",
+    "Mathmap/知识点/总体集中趋势的估计.md": "f5545a86bfb2a1ed84a5f38c5bb64193a3f379b7d63b3b4cf5551595a6288741",
+    "Mathmap/知识点/抛物线的定义与标准方程.md": "fd733e32a48826518fe9887653e91c8f0dd6a4b8bb6c0bb4a36a79d743a0b90a",
+    "Mathmap/知识点/抛物线的对称性.md": "80baf62a2e4e88dcb6da6c223915bf7c84b57d0aa44a115f8d2459ca7c25d2e3",
+    "Mathmap/知识点/抛物线的离心率.md": "a9724bb93105803db357e3bbceb07e8c3df11b98fb4a11d2d3c07adc44dab77f",
+    "Mathmap/知识点/抛物线的范围.md": "9b8a3dc623692795907169f8f78683d70df66f5f2314e072f23459e92278e56e",
+    "Mathmap/知识点/抛物线的顶点.md": "3e208efcf100993d343f5a0121587bff43b82fe0acca06aec1a644d15d8f5f5c",
+    "Mathmap/知识点/抛瓶盖试验揭示的频率稳定性.md": "e96fee9c42247d847c9f3365db06457799de140225ccb8c36403219665e7e5b5",
+    "Mathmap/知识点/抽样方法对样本空间与代表性的影响.md": "eeb279efa97c50d92504eceed5e563f67594725cd4ba50b649e8a4ee4873eb73",
+    "Mathmap/知识点/抽签法.md": "dabfdb7c4fbe45e3a809814c77896b0cc65092f128211f8fe7a36be93c71b895",
+    "Mathmap/知识点/指数函数的图象和性质--000137.md": "b38176494482cb59897c311fcbc3e85c165bcfd7793faad360277f6c79e26e68",
+    "Mathmap/知识点/指数函数的概念--000135.md": "769f8d99736fb66631b046e9e88155b571ff806a9c476d1513e5413e92dc699b",
+    "Mathmap/知识点/排列与组合的联系和区别.md": "c76fba327cb003d5c37d69da6f62f4210645b980be0a5a50ae1736b3e31d44cb",
+    "Mathmap/知识点/排列数公式及其推导.md": "c0d83fb65d4e46ab907c0627a91bcf668fe52ef735bb1d216e586a77fb13a1c1",
+    "Mathmap/知识点/排列数公式的阶乘表示.md": "6bc88dd55e9f8138b823c213ceef6867de556de4910f4dff1ea1995fdb1649d0",
+    "Mathmap/知识点/排列的概念与实际背景.md": "2066193963a24404c9d27f86d4085cd0a68fdaaa18b637366de16b699993c05d",
+    "Mathmap/知识点/探究与发现 二项分布的性质.md": "aa957af05b1c12349d8ef71c71cd35cb5c4eaef091a901d1fe69866584a12bdd",
+    "Mathmap/知识点/探究与发现 子集的个数有多少.md": "930eea1eab3c055f638e5e506c3183489c66000c2479075a1b06525b40975852",
+    "Mathmap/知识点/探究与发现 方向向量与直线的参数方程.md": "acc778dac9cccdd04aa20bcab6935d827296ee5c91592c2fed45c75a76d913e2",
+    "Mathmap/知识点/探究与发现 组合数的两个性质.md": "f47cb5ef890b38966023457c9a3fd00cba2e297745e7560ac966823811e1d0c6",
+    "Mathmap/知识点/描述法--000093.md": "163957b7a8841f872ae8eb6de8da36806b7de4bcfb00b3e1939a614e9b66fd3c",
+    "Mathmap/知识点/放射性物质的衰减与半衰期模型--000136.md": "fc6263bf835e0829c21755a72e028a1b167cb52d6a0735af27963b1c969c886d",
+    "Mathmap/知识点/数列的函数观点.md": "a5747f4bec77c9c2361ac35c002c03c27bae433fc925bf67b3268d10f66c78f6",
+    "Mathmap/知识点/数列的前 n 项和及其与通项的关系.md": "99633a0b0e8927e7d9c56b68ed12cef9af52c609b11e45a26220d2424ce726b5",
+    "Mathmap/知识点/数列的概念与有穷性.md": "af7d33ddb7c8d937263c8815bbc81ba5d51cead168d24052eef7ed6d08caf5cf",
+    "Mathmap/知识点/数列的表示与单调性.md": "5c7a0af0231fd9308de4d84a79535608efc7b02b56aa87ae5a1029013424b73e",
+    "Mathmap/知识点/数列的递推公式.md": "15cca91e52a6c9655b7088caccaded946cefd452a7b2dbf2984419b547a767a3",
+    "Mathmap/知识点/数列的通项公式.md": "bc23995872c7b479820938480052d31a5a551285bb9b72eb85b29759080473db",
+    "Mathmap/知识点/数学定义与充要条件的关系--000106.md": "95d45d22c936c668ecd0e2264496fef74df353c3c6beb91328de7a0b63293e25",
+    "Mathmap/知识点/数学归纳法的原理与步骤.md": "e47f0faa7c903bd903443e528c50d37a73844c1a38ad67fbae3c089d8f99d888",
+    "Mathmap/知识点/斐波那契数列及其应用.md": "23e515f3a149071549f03090a902417722efb5a85249d5400a12543d8fef0998",
+    "Mathmap/知识点/方差的平移与伸缩规律.md": "7a1c9ff566b7456b3920fef45a454ad26c2de4e5032d6a891588f6319910935d",
+    "Mathmap/知识点/无理数指数幂及其运算性质--000134.md": "df1694bebb52aef0059f6756f79bbc71de1a00859d4cdd9c74404ed9d6daa73d",
+    "Mathmap/知识点/曲线切线、割线斜率与瞬时变化率.md": "652ee9eefcb6e8fbfd64eba7723c8cb4fb0c6aaf429482135e76c4edb67f30db",
+    "Mathmap/知识点/有限样本空间与随机事件.md": "4914b909852023e76ef89cd1b1cabbc0f6fc51bb647071aa4a52e18111609e21",
+    "Mathmap/知识点/有限集合中元素的个数与容斥原理--000100.md": "072679872e52ed05243d50154df1df0176039274be9d19c05c6a897198c24201",
+    "Mathmap/知识点/条件概率的样本空间解释与性质.md": "f2435a73590369b65627b749b973d9fc955bd36565540220c3c5e32860e9504b",
+    "Mathmap/知识点/条件概率的概念与计算.md": "d6f4750b3b0fbaef5693b8f1290133a9808542d49524d6ed1cade66ca8e5c782",
+    "Mathmap/知识点/杨辉三角与 $(a+b)^n$ 展开系数规律.md": "6ce5cb958d6f942f5465595c470fc564f6b3fc8c0e0180f01967cb957ae23f7d",
+    "Mathmap/知识点/杨辉三角的历史与结构.md": "ab39cbf0a9240090832370f78ecc8ea886cf5752a25c268d282278a2ee7de99a",
+    "Mathmap/知识点/杨辉三角的应用.md": "d85a56e211e80e05e8fe3fcdd2b249930b8dfaa0eb796a004126b2fa20403e98",
+    "Mathmap/知识点/杨辉三角的性质.md": "1ae89cb4515a86b39eb8e93f98a1ccab6d73871ec47678b330c2315fea2347fa",
+    "Mathmap/知识点/极值点、驻点与不可导点的关系.md": "5fb3fc0b4815dcd147486e10f7b70d87c5620eac6dd8132d9ad655576f78483b",
+    "Mathmap/知识点/构造全等三角形测量不可直达距离的原理与模型（SAS 中心倍长模型）.md": "0aee7d35ccb5b88c3b8a75eccbb4ef2b868012e211bd9edda8a4d2a09100127a",
+    "Mathmap/知识点/柱体与锥体的体积推导.md": "65e265f1f06209f53fa4e4902f43ff5ad54ccf2a7d8bf344909d69c3ca267f09",
+    "Mathmap/知识点/样本相关系数的性质与解释.md": "0af34c7659a98052d2917b9da89b0e3c91c5e47d0de20a99469b33755d75e540",
+    "Mathmap/知识点/样本相关系数的构造与定义.md": "924906f8721acb39d2f1ad5653b3fe1fc1161fb4a8053521751e4712708d9cef",
+    "Mathmap/知识点/样本频率比较与独立性检验的差异.md": "d772b4c26a0cc51ccb0bb4178bc9260a0d6b22239e26e914206e6e86fc3abdb0",
+    "Mathmap/知识点/棱台.md": "3d9d478bb7e95c1176a6d2063610966d8e41d09f5eb638399536716960702386",
+    "Mathmap/知识点/棱柱、棱锥、棱台的体积.md": "7644403b3437b1db7964681d8e54a750e9022ea179a7d8f38559c2c16f37d8a8",
+    "Mathmap/知识点/棱柱的结构特征.md": "ec26b01657536c8aad51e4f53af638268357cd892ead078022278f48a14c32b5",
+    "Mathmap/知识点/棱锥.md": "4741c8a5e967ca1c3ebbec68638e8483ca6929ef873b10a5f873a2cdd965d157",
+    "Mathmap/知识点/椭圆的定义与标准方程.md": "d34e7a821c18d0845307eaa710ad7d9e54ce0d1699fce314dd6d7bd1187dc562",
+    "Mathmap/知识点/椭圆的离心率.md": "866532aeaa9c656ee2586409eccb047b364e2caf3a07607284dd2773a52d33e8",
+    "Mathmap/知识点/椭圆的范围对称性与顶点.md": "7c9cc9bf2fd8fd36e6a5542dcf7eda8f875a5777209164d34f8e3ebaa00724aa",
+    "Mathmap/知识点/概率的乘法公式.md": "34064d7fd0513667aa6abc054ad1da880e717216491a7722303eff8d992e61ef",
+    "Mathmap/知识点/概率的基本性质.md": "ed9292372ac1e0b3fce3f27f57290969fced908d20f6cdace8662836bc0ff7df",
+    "Mathmap/知识点/正切函数的周期性与奇偶性--000170.md": "c20a0cfabbf88323ea024bfd49096a1d7436df8205acbcc1d9629d74861f7334",
+    "Mathmap/知识点/正切函数的图象与单调性、值域--000171.md": "db37a6a490d695e05949dda1e5708b8cba3eba3086bcc264802bf00aa83e58ea",
+    "Mathmap/知识点/正弦函数、余弦函数的单调性--000168.md": "0e124a965e99bd7bf4c46782a2489b98c0aa7404e74424fa31b7645b09e50e15",
+    "Mathmap/知识点/正弦函数、余弦函数的奇偶性--000166.md": "d7b1564f24cf9120b28d59191622281bbbf3e0e811eadcefe0be093375333664",
+    "Mathmap/知识点/正弦函数的图象与五点法--000163.md": "57692b6131f8d13d72b29011a415cae6146542854975c65133add8d7e4a4f05b",
+    "Mathmap/知识点/正态分布与正态曲线.md": "7af48de46bb63b2b563f5740a3538e96542feb29eac10badf7a801e2114975ae",
+    "Mathmap/知识点/正态分布参数与标准差区间概率.md": "1d16f41523e8b93ef14cc6376aa221a8eb8ff29b3a3ba1da7e63def46591a587",
+    "Mathmap/知识点/正态曲线的基本性质.md": "9e834ab77f509131f045f39ef40f6d66decda3c57ae9c6db9e40efd0377c5b98",
+    "Mathmap/知识点/正相关与负相关的散点图特征.md": "5e2d54b873797456dd4f7727e2962ada5b579d22d87e6cd77c7f8462c38bcb19",
+    "Mathmap/知识点/海伦公式与秦九韶三斜求积.md": "a19d8264af17565cc8f5d2e52a880a51a151b3adcd692244e13738a1d1613e7a",
+    "Mathmap/知识点/点到直线距离公式的代数推导.md": "97e2c8f8aa9256fa37b8e653a3f5ff6eb45d47a1f65a815f3bf549d8e8fe44b3",
+    "Mathmap/知识点/点到直线距离公式的向量推导.md": "e3de171ee19892bfe33fe2feec19ad80130a514baaad293273f3c420018855df",
+    "Mathmap/知识点/牛顿法求方程的近似解.md": "276a0ee75de6843fb440326dcb1fdc6d0c9895a48c6feccd73c6c7001835ef52",
+    "Mathmap/知识点/特殊化策略方法总结：限制不确定因素考虑最特殊情形.md": "140f10266dd66f4a1cd2a1780b52e970ff13a2c6b904a8c4033163b83d77c0cc",
+    "Mathmap/知识点/特殊化策略的思想与适用特点.md": "a1c73e6d5e17039b9feeebb347229364332df1e41341ff91ebb64fa7ba099fc3",
+    "Mathmap/知识点/独立事件与条件概率.md": "db17b93a644b5dd426773e5438a814b12ea10516a49f72ec1c9cec21329204bf",
+    "Mathmap/知识点/独立性检验的思想与卡方统计量.md": "04d6654a5fbce019d0273b9ec484481549479f5b07b9e81e69542c70d168df1d",
+    "Mathmap/知识点/球的表面积与体积公式.md": "6c5ad18035a13c2285262a5b3778ddb72591bace5176125a05274c47efc92781",
+    "Mathmap/知识点/用GeoGebra计算二项分布概率.md": "899b137df42f1a210d4261b4e7cf5ec13eb5ee378b4797dbbbe3702fa7e24f10",
+    "Mathmap/知识点/用GeoGebra计算正态分布概率.md": "818478879eabddd644fc7e8e34c76380b040c56217a0909f5b09363aedda33a8",
+    "Mathmap/知识点/用GeoGebra计算超几何分布概率.md": "8c25f461cdde4b26bc63bb7c3c34c1f0f2a84f56862a51af39f561c08706ca13",
+    "Mathmap/知识点/用R软件sample函数进行随机抽样.md": "7959bfc3c166d2e425bf51c2da4feb2015dbb2dcc8ae9bdbed83a3aa09a26e63",
+    "Mathmap/知识点/用R软件生成随机数.md": "6e167266891d92f087ba5c7409d9ec0256cf64399e95ca2b29ef05d294517489",
+    "Mathmap/知识点/用二分法求方程近似解--000149.md": "a5e462625d0d2567262607c2fff1999302bcdf26b1d233ea2b0583776c4df991",
+    "Mathmap/知识点/用关系式表示变量之间的关系.md": "ae78f8011f8fd164a088f7651772faecdbb8dbb53ad41a8cd7a65374f5ee18d7",
+    "Mathmap/知识点/用向量法研究三角形的性质.md": "12b29d86e19f31905cc0edff43b392576d3d85259e4dd4dcac9d98b65468f5c7",
+    "Mathmap/知识点/用图形技术研究函数性质.md": "25f9ba558414737211ccddf7520c37a7161c068da6797f8e8eac7a2ecbf888ca",
+    "Mathmap/知识点/用图象直观表示变量之间的关系（图象法概述）.md": "7b3fb706eb3b2845b7d473409d3979ef97bf8dee42ab2bb9cd0c6f5f871aee0e",
+    "Mathmap/知识点/用汽车流量预测PM2.5浓度的统计建模.md": "7df9178d52f3f92e4ba729d50f0637bdcc1f0781353ca3920d10c6d40d23a1b4",
+    "Mathmap/知识点/用电子表格生成随机数.md": "f5732d5c78e1064723f076637ba916340dec40b791f5c9c16c5d506e582d3131",
+    "Mathmap/知识点/用科学记数法表示绝对值较小的数.md": "2bb411250d2a5e689a870158b3a490f992051d417631fd4d4a29ef833fa6b097",
+    "Mathmap/知识点/用表格表示变量之间的关系.md": "777c58c03a901fd265272f927b875276c7a86a3c0e611a3d6c8c17307d2c492e",
+    "Mathmap/知识点/用计算器生成随机数.md": "1e96cd0dc71cfd70a2a30aad90e755d9298181ee0a5d0fbbeb5bd2d564a31d9c",
+    "Mathmap/知识点/用计算机绘制函数图象--000129.md": "12e5640a09d51e3ebd6e641cd18de9f00e5da9a2a578504e0ad270602899cd22",
+    "Mathmap/知识点/电子表格中的统计量计算.md": "ff0a13d2da7a89b683de9e26b8af20d636b084a081d44fdc17c2bf5817d603a8",
+    "Mathmap/知识点/电子表格中的随机抽样.md": "bac16d6f59b3f0656a89dd246db54c8b04a8fe3d4c7500e2c6bed579852045ab",
+    "Mathmap/知识点/直线与平面垂直的判定及性质.md": "6ce2b112034491688af5cd283c53446356533b7c33cc44470ec664c4ea0a4a09",
+    "Mathmap/知识点/直线与平面平行的判定.md": "f7c3d3b20c911577a2f1ccb4c694f80d47de10dd71dfba5e6facbf158415effe",
+    "Mathmap/知识点/直线与平面平行的性质定理.md": "31ad98f181e1f85e707dd1ebad37fb057fe61167236b5077579962bc5e0c6821",
+    "Mathmap/知识点/直线的一般式方程.md": "3c5c5068466f5bbe4e495ee6372c812aab1f04b4dd5cd3a92e4ac6753892f108",
+    "Mathmap/知识点/直线的两点式与截距式方程.md": "6502d52b7a5871652530b97fbb2e27ecdc882b480d0a1793b90291b76fa9c5c6",
+    "Mathmap/知识点/直线的倾斜角与斜率.md": "efdf2c797a3818f504dabb8db55310ca8b02455ad570b42facd9414fa328c0af",
+    "Mathmap/知识点/直线的点斜式与斜截式方程.md": "2881d80983e64bb2eb7b9dd6172fc9cecdbdf06e822e61098d9d82661f63df93",
+    "Mathmap/知识点/直角三角形两锐角互余.md": "dad2352ce352877aa60b12c2435bad3aabbad1a15e33e574a658c82962a4862d",
+    "Mathmap/知识点/确定三角形全等所需条件数的初步探索（一、二个条件不足）.md": "bb2049a7807a6d429470f20369c042bcddb6a6fceb20a1633e3c9081f26140fd",
+    "Mathmap/知识点/祖暅原理.md": "81a225b52c06156ab6ca25881396b39af4e417030fe75b4dbae554d5efcc1551",
+    "Mathmap/知识点/离散型随机变量的均值.md": "4d0d78ce4a35bd291b93f91f5748d59414407735934deba16ddb6f764987943a",
+    "Mathmap/知识点/离散型随机变量的方差.md": "ce6906ba3f44adc0252c998a5b078597d58c8ed7053df007e8ac65c8996a4414",
+    "Mathmap/知识点/积的乘方法则.md": "b3a6cfc5588460cc76ce8b22a6a7d32cfb2ff4499544d1488f3dd16a568680a7",
+    "Mathmap/知识点/空间中平面与平面的位置关系.md": "672ada9aae1690b62183706018e022a7cd5799eb4774d45a8c8738124736f2b5",
+    "Mathmap/知识点/空间中直线与平面的位置关系.md": "8736fc8b6931c12d30a7bf5eb9ee6f8bf5f11064bb3299da1e772a4593455ca0",
+    "Mathmap/知识点/空间中直线与直线的位置关系.md": "39bb713ac6ba7d712bd8fb6ad6e4ffcadd49082529adc1ff3ba49b7dedaf4b47",
+    "Mathmap/知识点/空间向量基本定理及其证明.md": "8631b77458917241a4baba7ed0b3f5f58041d5721ba128cd6c8950a4651b4d2b",
+    "Mathmap/知识点/空间向量的数量积运算.md": "d8671da6f9b522cdaa6443597683e4dfaba2194d42983a4f69f782541dab951d",
+    "Mathmap/知识点/空间向量的概念与线性运算.md": "a03fb4c1ba70511fefd976cd21e4a15edca683ec0f2770a42a5296f1bfb04a1f",
+    "Mathmap/知识点/空间向量运算的坐标表示.md": "af15b0a5aa89ebee30e4fc6464fde0e9e54161617370a633ebc6e7b49d0697dc",
+    "Mathmap/知识点/空间直线与平面平行垂直的向量判定.md": "dea64990a27b6ec859e574168b2c7098c1f378f0d49f68818ba475ca35d54b28",
+    "Mathmap/知识点/空间直线垂直与异面直线所成角.md": "2ba41187a7af77f9c5d114e6143e863eaa6f878fb5eeb9b847249439fb3c794e",
+    "Mathmap/知识点/空间直线的平行关系与等角定理.md": "4f1407304d027ee80aa0889632ad5bb538ddce56373887cadf4e07eb1aa965d2",
+    "Mathmap/知识点/空间直角坐标系与点的坐标.md": "e7030f3c36c4343a8b874d600fe46afc2cadcdb9c969120dd9dfb46ee280c8e3",
+    "Mathmap/知识点/空间距离与夹角的向量计算.md": "1b9e447cdc21a7cd525137755ebc54f6c11c295054cc2979632ea12098a714c8",
+    "Mathmap/知识点/空集与子集的性质--000096.md": "c1e281df985a83fcb4c32c7687be707a4549ac1a73b6b26ab98536bdf491220e",
+    "Mathmap/知识点/立体图形的直观图与斜二测画法.md": "cde5bb7d2d9e7826e7648c2853e620a9b6a5ca7a77a28b3bc9ba255ee8b09d06",
+    "Mathmap/知识点/等可能事件的概率计算公式.md": "dad54d5e3afff99bdf7cf70738a44bacc6e1d7e956abf8c43d4a53d3fffcfe0c",
+    "Mathmap/知识点/等可能结果识别与双人游戏公平性判断（摸球模型）.md": "b6f9a64cebe9182cf727a12e84d530014b0f0c5d3c39a35cbd89722bbb19759c",
+    "Mathmap/知识点/等可能试验结果的概念与判断.md": "e7aff306d5c175ed14a8147acaa4f83088bec0a5115531c048e77f3d904a6ab4",
+    "Mathmap/知识点/等差中项.md": "be326f78b629af5bb305aa519b0a7ea2b1eb30272c94795fee8f9f07d2acf26c",
+    "Mathmap/知识点/等差数列与一次函数.md": "40437c5e47565d3b09415c3533184560d5945ac0ca923436a0babc1b3034e469",
+    "Mathmap/知识点/等差数列与公差.md": "0e3a84f77b6ae0d1f501128742a961b6906fdb9333aec510296651fba3b47eec",
+    "Mathmap/知识点/等差数列的通项公式.md": "6bf3e8872ad28a679439b43f44db9cdb9479ce4a7ac21d8af6e984d6069029cd",
+    "Mathmap/知识点/等式的基本性质--000114.md": "65e18608a5d8bbba942a30375b9400b0516f952e48c1e126c6161bb23b15df63",
+    "Mathmap/知识点/等比中项.md": "64eaf978eb018f110c6436eb6e59ba59e077a9455199020f8df4dcb32cf99c82",
+    "Mathmap/知识点/等比数列与公比.md": "1ccfe38ed33b40f6ab0ff0ee886e15412747a19d54e3f1e371c63d284190f91f",
+    "Mathmap/知识点/等比数列与指数函数.md": "90a76cb11f5af880c1a438bb2a9143ef0b7c9a4b65f89331ec7caf270583adb7",
+    "Mathmap/知识点/等比数列的通项公式.md": "3888073f75622c7c11e7d0e926c4f404474c55ad20e11aedee4b745a43547b66",
+    "Mathmap/知识点/等腰三角形的轴对称性、“三线合一”与两底角相等.md": "f2dc8e3d4e851dc9aedd118909d81122f92a2ff1437101662befcc54a722e4f9",
+    "Mathmap/知识点/简单随机抽样的概念与特征.md": "1c84ba7e378cf5d19f6b854e8a7a112d3f73498d26443f5d5a778673d6061179",
+    "Mathmap/知识点/线性相关与非线性相关.md": "f364d4a57323c37ca64c40683ffed178e57e56aa6971f172e2cf4c10160b3959",
+    "Mathmap/知识点/线段垂直平分线的性质.md": "50f0fb1373a146c08c53a15e7e2cd228e004d0f844d243c4f7bddeb6136628b2",
+    "Mathmap/知识点/线段的轴对称性与垂直平分线（中垂线）的定义.md": "4768771675dacc1fcf944e2c742d4dd1368286821f9c97d0df993565b3ec3ce7",
+    "Mathmap/知识点/组合数公式及其推导.md": "27e437f9f77b403e342a5f20fa3bbc2e48d441b6991ec62d7974fb0d36252a54",
+    "Mathmap/知识点/组合的概念.md": "b114311e90ce363fcfd039f7d1bc8524698057d5f96a939fb295fd3ea79f36b8",
+    "Mathmap/知识点/终边相同的角--000153.md": "4e1e4c5b82c148524a7a77a271c347673c5957e30eff1d0dc98616eb593aa3c1",
+    "Mathmap/知识点/补角与余角的概念.md": "24339c84f06dc12f1ca35fd9c52c73cad34f38754450e4715f45bdbe1498530b",
+    "Mathmap/知识点/角平分线的性质.md": "ed007e2b3196beb4bbad8e523b5cd6fa13a1c3fabcec9edc09774dd0e8ecec03",
+    "Mathmap/知识点/角度与弧度的换算--000155.md": "cd0d2d945f174eb44d9aa9d1cb5d35616ff0eca11d15ee6eac81ed3627dd3442",
+    "Mathmap/知识点/角的轴对称性与角平分线所在对称轴.md": "efa950ab2ce9a8e7766eb93cfa13aa97abf4267e2d29fc14f63ccabb06d27445",
+    "Mathmap/知识点/诱导公式一--000157.md": "f2e759ee0d20eb18894535e0502013a5227760322886a287fedf91f4e2880666",
+    "Mathmap/知识点/诱导公式二、三、四--000160.md": "9f8b062db3fcb2b2062de5bb00c4f092e9a7f06cd0119d756d615264d9112e0f",
+    "Mathmap/知识点/诱导公式五、六--000162.md": "019428e9153c4cdfa861cdfd008e13ae2b227bffae1dbad0011db9d62dfb7cf5",
+    "Mathmap/知识点/超几何分布的均值.md": "34da54af5888a83b577f8bb04326d1e583627083c4257730a0e6bd6152762e60",
+    "Mathmap/知识点/超几何分布的概念与分布列.md": "b41f01a77f32e48e907adf31bad134cf816859b7f2109e6263d8adeb8ac7ef34",
+    "Mathmap/知识点/转化策略的数学思想与定义.md": "244ca72802f0838db4f9b7c3fbb87549522c657fd00158168849042c6dd3eca2",
+    "Mathmap/知识点/转化策略的等价转化意义总结.md": "3cd8cad4008fedc4e197a23f39441f7398ae1f6d2b2d30a137842b6712dbf5cb",
+    "Mathmap/知识点/轴对称图形、对称轴与对应元素概念.md": "bf4532763a358045cc07c54b515d3420bfd2939a837783e8bcabf9b511a3710e",
+    "Mathmap/知识点/轴对称的基本性质.md": "62469e0926cffb687a397791d33062ef529fe52a8cdbf9f15bd50d666a08f74f",
+    "Mathmap/知识点/通过查询获得数据.md": "c90303a5df8f0891f37e844525904fc468ee40b80cf8b66f539d7ed0f241c47a",
+    "Mathmap/知识点/通过试验获取数据.md": "d11fdd8ccbdafbc4e2ae4cce032971a4b7ddca884483473efe1f3d3f75a06e94",
+    "Mathmap/知识点/通过调查获取数据.md": "b262f00c2ebd6a7ab284da6adb1a199ac56322c4238a55a3a26ec1c5c2606edd",
+    "Mathmap/知识点/重要不等式--000113.md": "1233e9f2f6da6b00d8f1d64dd4fe4b57fbf2c61e8790c8feea14ea74b11405c9",
+    "Mathmap/知识点/错位相减法与等比数列前 n 项和公式.md": "586e7270f329decc766ac7633905fcefacdc86595efa3aba180ef974d932e465",
+    "Mathmap/知识点/闭区间上函数的最大值与最小值.md": "06158368cf35fa36f47de7adaaca344bea324c2edae6539e33f7f313e9eba4d6",
+    "Mathmap/知识点/阅读·思考：埃拉托色尼利用平行线内错角测地球周长.md": "f29b72ac48eaba508c46e9cf4844d061aa67f6adf38595351f4a5180f0eae56d",
+    "Mathmap/知识点/阅读·思考：概率小史与“分赌注”起源问题.md": "abf7541790f23c3abd2ed2e525b4153b1e376013e43ac36edec448922c1ebe47",
+    "Mathmap/知识点/阅读·欣赏：人的正常体温随时间变化规律曲线.md": "0cbf631f7a44f235ee22347581f7ab5a29d68ff8b991513d1a80826b09255de7",
+    "Mathmap/知识点/阅读·欣赏：跪姿射击稳定性中的三个三角形模型.md": "5498e40025f74095b6a112a79237c71bcf7e0b863a975bb38d240477f8186984",
+    "Mathmap/知识点/阅读与思考 代数基本定理.md": "fe97256b4dee0125a01ac3ab8fd183d71d5062eb443b7c42061057849f3b13d1",
+    "Mathmap/知识点/阅读与思考 向量及向量符号的由来.md": "3813ac738295378fe8638da7ff385b0a76657b9c9b5ce7dcf0e3c2adeaeff129",
+    "Mathmap/知识点/阅读与思考 向量概念的推广与应用.md": "2361a8caace085dbc27cc68239328ff78950443afe9fb1fc7b2380d9ea89216b",
+    "Mathmap/知识点/阅读与思考 回归与相关.md": "5b18a5d3a212ec39da64af1900cfdd6eea99429ae7a7f64b24a0b8a2fa07add1",
+    "Mathmap/知识点/阅读与思考 圆锥曲线的光学性质及其应用.md": "19bda9cb7421b8c8d808a40506e8d3e5840a1037ffd6556dfb039e6cd35a6eb8",
+    "Mathmap/知识点/阅读与思考 坐标法与数学机械化.md": "d947fcc519369e2228655f35950d3873f90b94b6b162ab647fa5dcf4112d42b6",
+    "Mathmap/知识点/阅读与思考 大数据.md": "91c79f5de35aa3353a2b4e91acc0e21be19e6bfc0710a4c922983a72f87da88e",
+    "Mathmap/知识点/阅读与思考 孟德尔遗传规律.md": "faeb1f84404f4e289b51abd8799bf6f39788aba1903855e2d92638b0b67e9266",
+    "Mathmap/知识点/阅读与思考 欧几里得《原本》与公理化方法.md": "1c4a4be7df791c633fd07006f40824e38fed77c663f02bff8c22e70f17397ac5",
+    "Mathmap/知识点/阅读与思考 画法几何与蒙日.md": "ee1048eddb5fa2a96f9774e78e4d4b40154887b80b1dd1daac23324e09501757",
+    "Mathmap/知识点/阅读与思考 笛卡儿与解析几何.md": "f61784cd1fbfd410049e1d07beffb46cb3b01e15f5e09043a07154e4d672a3c3",
+    "Mathmap/知识点/阅读与思考 贝叶斯公式与人工智能.md": "35aee065cfd2c39e7b1b740069a366917838342c71c42896f397b0c40ad92133",
+    "Mathmap/知识点/随机事件发生可能性的大小.md": "5ccca8a73e19c6b271fb6e435a52083cb340d533fee6c4b28fb82e9d386245d9",
+    "Mathmap/知识点/随机事件的关系与运算.md": "33f82164c669ac3828c963ecf63343c429f0a087a3f13cfa7f0652034605ecc5",
+    "Mathmap/知识点/随机变量与离散型分布列.md": "08043209b29be4694d3e6aae590f4cb1f40b19a0afc9307af036a53a07494c27",
+    "Mathmap/知识点/随机变量均值的线性运算法则.md": "054b4520d9c7b1cde4b7ed1f55e9de17095be4dc1298c38c0a4b935646dd65e2",
+    "Mathmap/知识点/随机变量均值的统计含义.md": "da63d1dcf8f23eca9d95ed80749ccc95ec1e8d36f0fb0309eb1aeb2bea27b354",
+    "Mathmap/知识点/随机数与伪随机数.md": "dc1dabaa6cab2678e01e060af89c25b635c8c22a600fb630006829676e7e5205",
+    "Mathmap/知识点/随机数法.md": "6bc8b32e8c6d0aca1cdb9c3cf272fe3f861a9a657bbb96648091b384da8c401f",
+    "Mathmap/知识点/集合的概念--000091.md": "e195ab7fb88238cc83d4af0100fe229e69a5f4c9fb9be0f50c2c240127974a60",
+    "Mathmap/知识点/集合相等与真子集--000095.md": "e771dfaa54bf0df035dc2eba0e1eb9415eecf5369855b8a03cb11048285ad18b",
+    "Mathmap/知识点/零指数幂与负整数指数幂规定及整数指数幂推广.md": "90ac9da02e4d69a4eb475c8a2ecf1f5a0ecc93abb40e417316babb33d385346c",
+    "Mathmap/知识点/频率分布直方图的绘制方法.md": "02426c617cbdce0af92d205ae5cdf3ccbcd3b8f7341422931b7c425c8b5e5350",
+    "Mathmap/知识点/频率的稳定性、概率的定义与用频率估计概率.md": "183f2a544b4cb2cb44038ea6f39d69c24b143f5877d47f70c106e4b7cffe658f",
+    "Mathmap/知识点/频率的稳定性与概率估计.md": "45ae4ede424dca4aff1b98a54ea76285903bdd1e27311362fc63d0f3751e71f7",
+    "Mathmap/知识点/高斯求和与等差数列的对称性.md": "8da132f25a210ae941c6aa1737adc3049ee25a553284564be455233aea5cd36e"
+  },
+  "kind": "knowledge-refinement-baseline",
+  "ledger_sha256": "7675675fb0896824ae0b56a6b61218e43027bd3f96f868d65d264d2bd334dcbb",
+  "origin_inventory_sha256": "46eafa1e167e41c496b88024beaeeb21403efe0673324a7e6e8f467ce73a0585",
+  "output": "Mathmap",
+  "pages": {
+    "K03bb8c73f1ebb9": {
+      "destination": "Mathmap/知识点/双曲线的对称性.md",
+      "group": "rja-selective-1:atom-a7ccd73753853d9b",
+      "id": "K03bb8c73f1ebb9",
+      "registered_sha256": "28af2cc183f8e8d3729084e1bbf6e5b311f904874990399079dd27d3eeec4e33",
+      "sha256": "28af2cc183f8e8d3729084e1bbf6e5b311f904874990399079dd27d3eeec4e33",
+      "source_order": [
+        5566,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n类比研究椭圆 $\\frac{x^2}{a^2} +\\frac{y^2}{b^2} = 1$ （ $a > b > 0$ ）对称性的方法，容易得到，双曲线 $\\frac{x^2}{a^2} -\\frac{y^2}{b^2} = 1$ （ $a > 0$ ， $b > 0$ ）关于 $x$ 轴、 $y$ 轴和原点都是对称的．这时，坐标轴是双曲线的对称轴，原点是双曲线的对称中心．双曲线的对称中心叫做双曲线的中心.",
+      "teaching_range": [
+        503,
+        732
+      ],
+      "teaching_sha256": "a96b36093f16996e18ceb508e9d39f4ed2411314902bfa6693864031087e40ea",
+      "title": "双曲线的对称性",
+      "unit": {
+        "destination": "Mathmap/知识点/双曲线的对称性.md",
+        "group": "rja-selective-1:atom-a7ccd73753853d9b",
+        "id": "K03bb8c73f1ebb9",
+        "kind": "knowledge",
+        "knowledge_number": 371,
+        "learning_objective": "理解双曲线的对称性，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05528"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 205,
+            "file": "原子层/知识点/0035-K.md",
+            "node_key": "atom-a7ccd73753853d9b",
+            "sha256": "36eb3ee6f8189b20a4e74c0d941bdc56749293dac868f6bd2ba7fb7e52f1e918",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0035-K.md",
+          "原子层/概念/对称性--286178.md"
+        ],
+        "title": "双曲线的对称性"
+      }
+    },
+    "K07259624b9ef37": {
+      "destination": "Mathmap/知识点/阅读与思考 笛卡儿与解析几何.md",
+      "group": "rja-selective-1:atom-b6fc1f70536de097",
+      "id": "K07259624b9ef37",
+      "registered_sha256": "f61784cd1fbfd410049e1d07beffb46cb3b01e15f5e09043a07154e4d672a3c3",
+      "sha256": "f61784cd1fbfd410049e1d07beffb46cb3b01e15f5e09043a07154e4d672a3c3",
+      "source_order": [
+        3680,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n解析几何的创立适应了17世纪科学技术发展的迫切需要。法国数学家笛卡儿（Descartes，1596—1650）是解析几何的创始人之一。他对当时的几何方法和代数方法进行比较，分析了它们各自的优缺点。他认为，没有任何东西比几何图形更容易印入人脑，用图形表达事物非常有益。但他对欧几里得几何中许多定理的证明需要某种奇巧的想法深感不安，他还批评古希腊人的几何过\n\n![](attachments/c2/c271e082626c5feaac38dc6af5fdf25b67c33e25cf4f7b4bebdc7079ba0d26fb.jpg)  \n笛卡儿\n\n多地依赖图形。他看到了代数的力量，认为代数在提供广泛的方法论方面高于欧几里得的几何学。他认为，代数具有一般性，例如用字母代替数时，可以代表各种数：正数、负数和0；代数中的公式可以使解题过程机械化；代数具有作为一门普遍的科学方法的潜力。\n\n笛卡儿的中心思想是使代数和几何结合起来。他说：“我决心放弃那个仅仅是抽象的几何，这就是说，不再去考虑那些仅仅是用来练习思想的问题。我这样做，是为了研究另一种几何，即目的在于解释自然现象的几何。”\n\n笛卡儿曾计划写一本书《思想的指导法则》，在书中他大胆地提出了一个解决一切问题的方案：把一切问题归结为数学问题，把一切数学问题归结为代数问题，把一切代数问题归结为方程，最后得到关于一个未知数的方程。可能不久他自己就发现这个设想过于大胆，根本无法实现，这本书没有写完就搁下了（在他去世后人们将它出版）。他的这个方案虽然失败了，但确有很多问题可以用列方程的方法来解。\n\n1637年笛卡儿发表了《更好地指导推理和寻找科学真理的方法论》，这是一本哲学的经典著作，包含了三个附录，《几何学》就是其中之一。《几何学》是笛卡儿所写的唯一一本数学书。笛卡儿在《几何学》中引入了坐标方法和用方程表示曲线的思想。于是后人就把这本《几何学》的发表作为解析几何创立的标志。\n\n笛卡儿最初所使用的坐标系中，两条坐标轴的夹角不要求一定是直角，而且y轴并没有明显地出现。至于“坐标”“坐标系”“横坐标”“纵坐标”等名词，也都是后来人们逐渐使用的。虽然笛卡儿当初的坐标系还不够完善，但是笛卡儿当初迈出的第一步具有决定意义，所以人们仍然把后来的直角坐标系，叫做笛卡儿直角坐标系。\n\n差不多与笛卡儿同时，另一位法国数学家费马（Fermat，1601—1665）在自己的研究中也独立地形成了用方程表示曲线的思想。因此，费马和笛卡儿同为解析几何的创始人。\n\n解析几何的创立在数学发展史上具有划时代的意义，是数学发展史上的一个里程碑。它促进了微积分的创立，从此数学进入了变量数学的新时期。正如恩格斯在《自然\n\n![](attachments/f0/f0638d53ea90e8eeae574df6452ee5a51afc2ace9eeb3d4c8888c8bc82405675.jpg)  \n费马\n\n辩证法》一书中所指出的：“数学中的转折点是笛卡儿的变数，有了变数，运动进入了数学，有了变数，辩证法进入了数学，有了变数，微分和积分也就立刻成为必要的了。”\n\n解析几何的创立提供了研究几何问题的一种新方法，借助于坐标系，把几何问题转化为代数问题来研究。这种方法具有一般性，它沟通了数学内部数与形、代数与几何两大学科之间的联系。从此代数和几何互相汲取新鲜的活力，得到迅速的发展。",
+      "teaching_range": [
+        167,
+        1597
+      ],
+      "teaching_sha256": "23b29f390c00ea87e5d4ed1ffdd3a0ae0e76714c7b8856e95fc158a3aff19bf9",
+      "title": "阅读与思考 笛卡儿与解析几何",
+      "unit": {
+        "destination": "Mathmap/知识点/阅读与思考 笛卡儿与解析几何.md",
+        "group": "rja-selective-1:atom-b6fc1f70536de097",
+        "id": "K07259624b9ef37",
+        "kind": "knowledge",
+        "knowledge_number": 362,
+        "learning_objective": "理解阅读与思考 笛卡儿与解析几何，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-014"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1475,
+            "file": "原子层/知识点/0018-K.md",
+            "node_key": "atom-b6fc1f70536de097",
+            "sha256": "29f0b64e8a65f1229da7398ec8dc1aeb538dca17c1a5d2aeb04ff8f0248c0866",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0018-K.md",
+          "原子层/概念/笛卡儿与解析几何.md"
+        ],
+        "title": "阅读与思考 笛卡儿与解析几何"
+      }
+    },
+    "K0c30ac1f5fd9f9": {
+      "destination": "Mathmap/知识点/空间向量运算的坐标表示.md",
+      "group": "rja-selective-1:atom-30e997e489a482ec",
+      "id": "K0c30ac1f5fd9f9",
+      "registered_sha256": "af15b0a5aa89ebee30e4fc6464fde0e9e54161617370a633ebc6e7b49d0697dc",
+      "sha256": "af15b0a5aa89ebee30e4fc6464fde0e9e54161617370a633ebc6e7b49d0697dc",
+      "source_order": [
+        860,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n探究\n\n有了空间向量的坐标表示，你能类比平面向量的坐标运算，得出空间向量运算的坐标表示并给出证明吗？\n\n设\n\n$$\n\\boldsymbol {a} = \\left(a _ {1}, a _ {2}, a _ {3}\\right), \\boldsymbol {b} = \\left(b _ {1}, b _ {2}, b _ {3}\\right),\n$$\n\n与平面向量运算的坐标表示一样，我们有：\n\n$$\n\\boldsymbol {a} + \\boldsymbol {b} = (a _ {1} + b _ {1}, a _ {2} + b _ {2}, a _ {3} + b _ {3}),\n$$\n\n$$\n\\boldsymbol {a} - \\boldsymbol {b} = \\left(a _ {1} - b _ {1}, a _ {2} - b _ {2}, a _ {3} - b _ {3}\\right),\n$$\n\n$$\n\\lambda \\boldsymbol {a} = (\\lambda a _ {1}, \\lambda a _ {2}, \\lambda a _ {3}), \\lambda \\in \\mathbf {R},\n$$\n\n$$\n\\boldsymbol {a} \\cdot \\boldsymbol {b} = a _ {1} b _ {1} + a _ {2} b _ {2} + a _ {3} b _ {3}.\n$$\n\n下面我们证明空间向量数量积运算的坐标表示.\n\n设 $\\{i,j,k\\}$ 为空间的一个单位正交基底，则\n\n\n$$\n\\boldsymbol {a} = a _ {1} \\boldsymbol {i} + a _ {2} \\boldsymbol {j} + a _ {3} \\boldsymbol {k}, \\boldsymbol {b} = b _ {1} \\boldsymbol {i} + b _ {2} \\boldsymbol {j} + b _ {3} \\boldsymbol {k},\n$$\n\n所以\n\n$$\n\\boldsymbol {a} \\cdot \\boldsymbol {b} = \\left(a _ {1} \\boldsymbol {i} + a _ {2} \\boldsymbol {j} + a _ {3} \\boldsymbol {k}\\right) \\cdot \\left(b _ {1} \\boldsymbol {i} + b _ {2} \\boldsymbol {j} + b _ {3} \\boldsymbol {k}\\right).\n$$\n\n其他运算的坐标表示可以类似证明，请同学们自己完成.\n\n利用向量数量积的分配律以及\n\n$$\ni \\cdot i = j \\cdot j = k \\cdot k = 1, i \\cdot j = j \\cdot k = k \\cdot i = 0,\n$$\n\n得\n\n$$\n\\boldsymbol {a} \\cdot \\boldsymbol {b} = a _ {1} b _ {1} + a _ {2} b _ {2} + a _ {3} b _ {3}.\n$$\n\n由上述结论可知，空间向量运算的坐标表示与平面向量运算的坐标表示是完全一致的．例如，我们有：\n\n一个空间向量的坐标等于表示此向量的有向线段的终点坐标减去起点坐标.\n\n类似平面向量运算的坐标表示，我们还可以得到：\n\n当 $b \\neq 0$ 时， $a // b \\Leftrightarrow a = \\lambda b \\Leftrightarrow a_{1} = \\lambda b_{1}$ ， $a_{2} = \\lambda b_{2}$ ， $a_{3} = \\lambda b_{3} (\\lambda \\in \\mathbf{R})$ ;\n\n当 $a \\neq 0, b \\neq 0$ 时， $a \\perp b \\Leftrightarrow a \\cdot b = 0 \\Leftrightarrow a_1b_1 + a_2b_2 + a_3b_3 = 0$ ;\n\n$$\n\\left| \\boldsymbol {a} \\right| = \\sqrt {\\boldsymbol {a} \\cdot \\boldsymbol {a}} = \\sqrt {a _ {1} ^ {2} + a _ {2} ^ {2} + a _ {3} ^ {2}};\n$$\n\n$$\n\\cos \\langle \\boldsymbol {a}, \\boldsymbol {b} \\rangle = \\frac {\\boldsymbol {a} \\cdot \\boldsymbol {b}}{| \\boldsymbol {a} | | \\boldsymbol {b} |} = \\frac {a _ {1} b _ {1} + a _ {2} b _ {2} + a _ {3} b _ {3}}{\\sqrt {a _ {1} ^ {2} + a _ {2} ^ {2} + a _ {3} ^ {2}} \\sqrt {b _ {1} ^ {2} + b _ {2} ^ {2} + b _ {3} ^ {2}}}.\n$$\n\n探究\n\n你能利用空间向量运算的坐标表示推导空间两点间的距离公式吗？\n\n如图1.3-7建立空间直角坐标系 $Oxyz$ ，设 $P_{1}(x_{1},y_{1},z_{1})$ $P_{2}(x_{2},y_{2},z_{2})$ 是空间中任意两点，则\n\n$$\n\\overrightarrow {P _ {1} P _ {2}} = \\overrightarrow {O P _ {2}} - \\overrightarrow {O P _ {1}} = \\left(x _ {2} - x _ {1}, y _ {2} - y _ {1}, z _ {2} - z _ {1}\\right).\n$$\n\n于是\n\n$$\n\\begin{array}{r l} \\left| \\overrightarrow {P _ {1} P _ {2}} \\right| & = \\sqrt {\\overrightarrow {P _ {1} P _ {2}} \\cdot \\overrightarrow {P _ {1} P _ {2}}} \\\\ & = \\sqrt {(x _ {2} - x _ {1}) ^ {2} + (y _ {2} - y _ {1}) ^ {2} + (z _ {2} - z _ {1}) ^ {2}}. \\end{array}\n$$\n\n![](attachments/0d/0d28bfffc565569c937a3ab36856be0efdffe69d701e88dfcb852ade9851b6e5.jpg)  \n图1.3-7\n\n所以\n\n$$\nP _ {1} P _ {2} = \\left| \\overrightarrow {P _ {1} P _ {2}} \\right| = \\sqrt {\\left(x _ {2} - x _ {1}\\right) ^ {2} + \\left(y _ {2} - y _ {1}\\right) ^ {2} + \\left(z _ {2} - z _ {1}\\right) ^ {2}}.\n$$\n\n这就是空间两点间的距离公式.\n\n将空间向量的运算与向量的坐标表示结合起来，不仅可以解决夹角和距离的计算问题，而且可以使一些问题的解决变得简单.",
+      "teaching_range": [
+        158,
+        3333
+      ],
+      "teaching_sha256": "4ed683f7fcc993c297768744db5f47f3202a9c489559d72264e041b3339c9bc4",
+      "title": "空间向量运算的坐标表示",
+      "unit": {
+        "destination": "Mathmap/知识点/空间向量运算的坐标表示.md",
+        "group": "rja-selective-1:atom-30e997e489a482ec",
+        "id": "K0c30ac1f5fd9f9",
+        "kind": "knowledge",
+        "knowledge_number": 347,
+        "learning_objective": "理解空间向量运算的坐标表示，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00858"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 2200,
+            "file": "原子层/思考题/0009-T.md",
+            "node_key": "atom-30e997e489a482ec",
+            "sha256": "25a1666f934d241072c5f889946d28c65f098bdb9b35a65f3f5dd7ea818af11a",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 984,
+            "file": "原子层/思考题/0010-T.md",
+            "node_key": "atom-f57120f0d9cfc240",
+            "sha256": "d81e96547f133b057b40763bc8ef6844bef49decb760ef0ba9cb42cf7d5de8bb",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0009-T.md",
+          "原子层/思考题/0010-T.md"
+        ],
+        "title": "空间向量运算的坐标表示"
+      }
+    },
+    "K0dddadef318bed": {
+      "destination": "Mathmap/知识点/直线的两点式与截距式方程.md",
+      "group": "rja-selective-1:atom-0ed4a7f090469b66",
+      "id": "K0dddadef318bed",
+      "registered_sha256": "6502d52b7a5871652530b97fbb2e27ecdc882b480d0a1793b90291b76fa9c5c6",
+      "sha256": "6502d52b7a5871652530b97fbb2e27ecdc882b480d0a1793b90291b76fa9c5c6",
+      "source_order": [
+        2766,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n思考\n\n已知直线 l 经过两点 $P_{1}(x_{1}, y_{1})$ ， $P_{2}(x_{2}, y_{2})$ （其中 $x_{1} \\neq x_{2}$ ， $y_{1} \\neq y_{2}$ ），因为两点确定一条直线，所以直线 l 是唯一确定的。也就是说，对于直线 l 上的任意一点 $P(x, y)$ ，它的坐标与点 $P_{1}$ ， $P_{2}$ 的坐标之间具有唯一确定的关系。这一关系是什么呢？\n\n由经过两点 $P_{1}$ ， $P_{2}$ 的直线的斜率公式可以求出直线 $l$ 的斜率，因此我们可以利用直线的点斜式方程来解决问题.\n\n当 $x_{1} \\neq x_{2}$ 时，经过两点 $P_{1}(x_{1}, y_{1})$ ， $P_{2}(x_{2}, y_{2})$ 的直线的斜率 $k = \\frac{y_{2} - y_{1}}{x_{2} - x_{1}}$ 。任取 $P_{1}$ ， $P_{2}$ 中的一点，例如，取点 $P_{1}(x_{1}, y_{1})$ ，由直线的点斜式方程，得\n\n$$\ny - y _ {1} = \\frac {y _ {2} - y _ {1}}{x _ {2} - x _ {1}} (x - x _ {1}),\n$$\n\n当 $y_{2} \\neq y_{1}$ 时，上式可写为\n\n$$\n\\boxed {\\frac {y - y _ {1}}{y _ {2} - y _ {1}} = \\frac {x - x _ {1}}{x _ {2} - x _ {1}}.}\n$$\n\n不利用点斜式方程，\n你能求出两点式方程吗？\n\n这就是经过两点 $P_{1}(x_{1},y_{1})$ ， $P_{2}(x_{2},y_{2})$ （其中 $x_{1}\\neq x_{2}$ ， $y_{1}\\neq y_{2}$ ）的直线的方程，我们把它叫做直线的两点式方程，简称两点式（two-point form).\n\n在 $P_{1}(x_{1},y_{1})$ ， $P_{2}(x_{2},y_{2})$ 中，如果 $x_{1} = x_{2}$ 或 $y_{1} = y_{2}$ ，则直线 $P_{1}P_{2}$ 没有两点式方程．当 $x_{1} = x_{2}$ 时，直线 $P_{1}P_{2}$ 垂直于 $x$ 轴，直线方程为 $x - x_{1} = 0$ ，即 $x = x_{1}$ ；当 $y_{1} = y_{2}$ 时，直线 $P_{1}P_{2}$ 垂直于 $y$ 轴，直线方程为 $y - y_1 = 0$ ，即 $y = y_{1}$\n\n第二章 直线和圆的方程",
+      "teaching_range": [
+        161,
+        1321
+      ],
+      "teaching_sha256": "c847a272c5689e2914c49677c271aac26f9963ea95413e7af22e1476fa22333f",
+      "title": "直线的两点式与截距式方程",
+      "unit": {
+        "destination": "Mathmap/知识点/直线的两点式与截距式方程.md",
+        "group": "rja-selective-1:atom-0ed4a7f090469b66",
+        "id": "K0dddadef318bed",
+        "kind": "knowledge",
+        "knowledge_number": 354,
+        "learning_objective": "理解直线的两点式与截距式方程，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02764"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1137,
+            "file": "原子层/思考题/0023-T.md",
+            "node_key": "atom-0ed4a7f090469b66",
+            "sha256": "4c92bfb204073f264399a91eaac72d5f040400bb9a8428028fdca5c6b1b5b3ab",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0023-T.md"
+        ],
+        "title": "直线的两点式与截距式方程"
+      }
+    },
+    "K1ae7ac12e85690": {
+      "destination": "Mathmap/知识点/椭圆的范围对称性与顶点.md",
+      "group": "rja-selective-1:atom-d3849ebfee93b2e6",
+      "id": "K1ae7ac12e85690",
+      "registered_sha256": "7c9cc9bf2fd8fd36e6a5542dcf7eda8f875a5777209164d34f8e3ebaa00724aa",
+      "sha256": "7c9cc9bf2fd8fd36e6a5542dcf7eda8f875a5777209164d34f8e3ebaa00724aa",
+      "source_order": [
+        4991,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n观察\n\n观察椭圆 $\\frac{x^2}{a^2} +\\frac{y^2}{b^2} = 1$ （ $a > b > 0$ ）的形状，你能从图上看出它的范围吗？它具有怎样的对称性？椭圆上哪些点比较特殊？\n\n思考\n\n观察图3.1-7，容易看出椭圆上的点都在一个特定的矩形内，你能利用方程（代数方法）确定出它的具体边界吗？\n\n由方程 $\\frac{x^2}{a^2} +\\frac{y^2}{b^2} = 1(a > b > 0)$ ，可知\n\n$$\n\\frac {y ^ {2}}{b ^ {2}} = 1 - \\frac {x ^ {2}}{a ^ {2}} \\geqslant 0,\n$$\n\n所以，椭圆上点的横坐标都适合不等式\n\n![](attachments/13/13d4affb13d2404a803e75bd2fa921e874b0aeb4fc2f2911688908c76c74ff6b.jpg)  \n图3.1-7\n\n即\n\n$$\n\\begin{array}{l} \\frac {x ^ {2}}{a ^ {2}} \\leqslant 1, \\\\ - a \\leqslant x \\leqslant a. \\end{array}\n$$\n\n同理有\n\n$$\n\\frac {y ^ {2}}{b ^ {2}} \\leqslant 1,\n$$\n\n即\n\n$$\n- b \\leqslant y \\leqslant b.\n$$\n\n这说明椭圆位于直线 $x = \\pm a$ 和 $y = \\pm b$ 围成的矩形框里（图3.1-7）.\n\n探究\n\n观察椭圆的形状，可以发现椭圆既是轴对称图形，又是中心对称图形。如何利用方程说明椭圆的对称性？\n\n在椭圆的标准方程 $\\frac{x^2}{a^2} +\\frac{y^2}{b^2} = 1 (a > b > 0)$ 中，以一 $y$ 代 $y$ ，方程不变．这说明当点 $P(x,y)$ 在椭圆上时，它关于 $x$ 轴的对称点 $P_{1}(x, - y)$ 也在椭圆上，所以椭圆关于 $x$ 轴对称．同理，以一 $x$ 代 $x$ ，方程也不变，这说明如果点 $P(x,y)$ 在椭圆上，那么它关于 $y$ 轴的对称点 $P_{2}(-x,y)$ 也在椭圆上，所以椭圆关于 $y$ 轴对称．以一 $x$ 代 $x$ ，以一 $y$ 代 $y$ 方程也不变，这说明当点 $P(x, y)$ 在椭圆上时，它关于原点的对称点 $P_{3}(-x, -y)$ 也在椭圆上，所以椭圆关于原点对称.\n\n综上，椭圆关于 $x$ 轴、 $y$ 轴都是对称的。这时，坐标轴是椭圆的对称轴，原点是椭圆的对称中心，椭圆的对称中心叫做椭圆的中心。\n\n思考\n\n你认为椭圆 $\\frac{x^2}{a^2} +\\frac{y^2}{b^2} = 1 (a > b > 0)$ 上哪些点比较特殊？为什么？如何得到这些点的坐标？\n\n在椭圆的标准方程 $\\frac{x^2}{a^2} +\\frac{y^2}{b^2} = 1(a > b > 0)$ 中，令 $x = 0$ ，得 $y = \\pm b$ 因此 $B_{1}(0, - b)$ ， $B_{2}(0,b)$ 是椭圆与 $y$ 轴的两个交点同理，令 $y = 0$ ，得 $x = \\pm a$ 因此 $A_{1}(-a,0),A_{2}(a,0)$ 是椭圆与 $x$ 轴的两个交点．因为 $x$ 轴、 $y$ 轴是椭圆的对称轴，所以椭圆与它的对称轴有四个交点，这四个交点叫做椭圆的顶点（图3.1-8).\n\n![](attachments/67/67b2f5f1192956dfa6b0a3c715a76c57e3fd783db69a0628ead336d335af8b54.jpg)  \n图3.1-8\n\n线段 $A_{1}A_{2}$ ， $B_{1}B_{2}$ 分别叫做椭圆的长轴和短轴，它们的长分别等于 2a 和 2b，a 和 b 分别叫做椭圆的长半轴长和短半轴长.",
+      "teaching_range": [
+        158,
+        1854
+      ],
+      "teaching_sha256": "172070bfb5e242443c3d7ece0564ee2ad66df26c2a205396c0ab13fdb6980606",
+      "title": "椭圆的范围对称性与顶点",
+      "unit": {
+        "destination": "Mathmap/知识点/椭圆的范围对称性与顶点.md",
+        "group": "rja-selective-1:atom-d3849ebfee93b2e6",
+        "id": "K1ae7ac12e85690",
+        "kind": "knowledge",
+        "knowledge_number": 367,
+        "learning_objective": "理解椭圆的范围对称性与顶点，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-04981"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 101,
+            "file": "原子层/思考题/0052-T.md",
+            "node_key": "atom-d3849ebfee93b2e6",
+            "sha256": "d693a46b78a3f260d0a03f2b44b62473a666084492a6a7808297865d1d771fcc",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 595,
+            "file": "原子层/思考题/0053-T.md",
+            "node_key": "atom-32ffe5f66549ec53",
+            "sha256": "5dc2df521e84bba1097f7e80dbd91679c145ad03276e4e9c1100e2097c195637",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 466,
+            "file": "原子层/思考题/0054-T.md",
+            "node_key": "atom-969c9b525d8327de",
+            "sha256": "d47858d2de297a905e418ce5a91d61983fc4d7539a26f8122d8c756493e9f0eb",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 573,
+            "file": "原子层/思考题/0055-T.md",
+            "node_key": "atom-b83cc1c0a4cad29f",
+            "sha256": "3745c4a930d47bedfcb66dcb16c6dc8aa3eca79a4b6cbe3465f2ca6b319747fd",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0052-T.md",
+          "原子层/思考题/0053-T.md",
+          "原子层/思考题/0054-T.md",
+          "原子层/思考题/0055-T.md"
+        ],
+        "title": "椭圆的范围对称性与顶点"
+      }
+    },
+    "K1db7fb83e5e418": {
+      "destination": "Mathmap/知识点/直线的一般式方程.md",
+      "group": "rja-selective-1:atom-241bcd1c57e6951a",
+      "id": "K1db7fb83e5e418",
+      "registered_sha256": "3c5c5068466f5bbe4e495ee6372c812aab1f04b4dd5cd3a92e4ac6753892f108",
+      "sha256": "3c5c5068466f5bbe4e495ee6372c812aab1f04b4dd5cd3a92e4ac6753892f108",
+      "source_order": [
+        2878,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n观察直线的点斜式、斜截式、两点式、截距式方程，我们发现，它们都是关于 $x$ ， $y$ 的二元一次方程。直线与二元一次方程是否都有这种关系呢？下面我们探讨这个问题。\n\n思考\n\n（1）平面直角坐标系中的任意一条直线都可以用一个关于 $x$ ， $y$ 的二元一次方程表示吗？\n\n(2) 任意一个关于 $x, y$ 的二元一次方程都表示一条直线吗？\n\n先看问题（1）．任意一条直线 l，在其上任取一点 $P_{0}(x_{0}, y_{0})$ ，当直线 l 的斜率为 k 时（此时直线的倾斜角 $\\alpha \\neq 90^{\\circ}$ ），其方程为\n\n$$\ny - y _ {0} = k \\left(x - x _ {0}\\right),\n$$\n\n分类讨论时，常按 $\\alpha \\neq 90^{\\circ}$ 和 $\\alpha = 90^{\\circ}$ 分类，这样可以做到不重不漏.\n\n这是关于 x，y 的二元一次方程.\n\n第二章 直线和圆的方程\n\n当直线 $l$ 的斜率不存在，即直线 $l$ 的倾斜角 $\\alpha = 90^{\\circ}$ 时，直线的方程为\n\n$$\nx - x _ {0} = 0,\n$$\n\n上述方程可以认为是关于 x，y 的二元一次方程，因为此时方程中 y 的系数为 0.\n\n方程 $y - y_0 = k(x - x_0)$ 和 $x - x_0 = 0$ 都是二元一次方程，因此平面直角坐标系中的任意一条直线都可以用一个关于 $x, y$ 的二元一次方程表示.\n\n反之，对于任意一个二元一次方程\n\n$$\nA x + B y + C = 0 (A, B \\text {不同时为} 0),\n$$\n\n如果能把它化为直线方程的某种形式，那么我们就可以断定它表示一条直线.\n\n当 $B \\neq 0$ 时，方程 $Ax + By + C = 0$ 可变形为\n\n$$\ny = - \\frac {A}{B} x - \\frac {C}{B},\n$$\n\n它表示过点 $\\left(0,-\\frac{C}{B}\\right)$ ，斜率为 $-\\frac{A}{B}$ 的直线.\n\n当 $B = 0$ 时， $A \\neq 0$ ，方程 $Ax + By + C = 0$ 可变形为\n\n$$\nx = - \\frac {C}{A},\n$$\n\n它表示过点 $(-\\frac{C}{A}, 0)$ ，且垂直于 $x$ 轴的直线.\n\n由上可知，关于 x，y 的二元一次方程都表示一条直线.\n\n我们把关于 $x, y$ 的二元一次方程\n\n$$\nA x + B y + C = 0\n$$\n\n(其中 A, B 不同时为 0) 叫做直线的一般式方程，简称一般式（general form）.",
+      "teaching_range": [
+        365,
+        1542
+      ],
+      "teaching_sha256": "9a53e9abf877ef71ddab497515929f27364be3a5334d49433a47677b50e6ce3b",
+      "title": "直线的一般式方程",
+      "unit": {
+        "destination": "Mathmap/知识点/直线的一般式方程.md",
+        "group": "rja-selective-1:atom-241bcd1c57e6951a",
+        "id": "K1db7fb83e5e418",
+        "kind": "knowledge",
+        "knowledge_number": 355,
+        "learning_objective": "理解直线的一般式方程，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02877"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 83,
+            "file": "原子层/知识点/0011-K.md",
+            "node_key": "atom-314b5f8b5f5382d7",
+            "sha256": "f089c968c9faa1b74ba05097a44750aefffb5748c459f23bbc9d93088307b356",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1068,
+            "file": "原子层/思考题/0024-T.md",
+            "node_key": "atom-241bcd1c57e6951a",
+            "sha256": "71fa71fc077642f57fd396ed3c744200513240db20edb237d43b6ed3c5e2ef3c",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0011-K.md",
+          "原子层/思考题/0024-T.md"
+        ],
+        "title": "直线的一般式方程"
+      }
+    },
+    "K266ef899282d66": {
+      "destination": "Mathmap/知识点/两条直线的交点坐标.md",
+      "group": "rja-selective-1:atom-48fc9752f5519087",
+      "id": "K266ef899282d66",
+      "registered_sha256": "131c9e13c1f52c572c1ed54837e4538bc331bff67a9514cf42c148610c41196c",
+      "sha256": "131c9e13c1f52c572c1ed54837e4538bc331bff67a9514cf42c148610c41196c",
+      "source_order": [
+        3148,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n思考\n\n已知两条直线\n\n$$\n\\begin{array}{l} l _ {1}: A _ {1} x + B _ {1} y + C _ {1} = 0, \\\\ l _ {2}: A _ {2} x + B _ {2} y + C _ {2} = 0 \\end{array}\n$$\n\n相交，它们的交点坐标与直线 $l_{1}$ ， $l_{2}$ 的方程有什么关系？你能由此得到求两条相交直线交点坐标的方法吗？\n\n设这两条直线的交点为 P，则点 P 既在直线 $l_{1}$ 上，也在直线 $l_{2}$ 上．所以点 P 的坐标既满足直线 $l_{1}$ 的方程 $A_{1}x + B_{1}y + C_{1} = 0$ ，也满足直线 $l_{2}$ 的方程 $A_{2}x + B_{2}y + C_{2} = 0$ ，即点 P 的坐标是方程组\n\n$$\n\\left\\{ \\begin{array}{l} A _ {1} x + B _ {1} y + C _ {1} = 0, \\\\ A _ {2} x + B _ {2} y + C _ {2} = 0 \\end{array} \\right.\n$$\n\n的解．解这个方程组就可以得到这两条直线的交点坐标.",
+      "teaching_range": [
+        377,
+        930
+      ],
+      "teaching_sha256": "1d9727f80df2fd9dd0d34f4d35fbe196eeb62900efc6dcbfcd963dbd27de147f",
+      "title": "两条直线的交点坐标",
+      "unit": {
+        "destination": "Mathmap/知识点/两条直线的交点坐标.md",
+        "group": "rja-selective-1:atom-48fc9752f5519087",
+        "id": "K266ef899282d66",
+        "kind": "knowledge",
+        "knowledge_number": 357,
+        "learning_objective": "理解两条直线的交点坐标，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03146"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 529,
+            "file": "原子层/思考题/0026-T.md",
+            "node_key": "atom-48fc9752f5519087",
+            "sha256": "02006feb50b0d11ae58bd19e309241b54b8433c8d2b42cf63d7f1b8486c1f013",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0026-T.md"
+        ],
+        "title": "两条直线的交点坐标"
+      }
+    },
+    "K2d8b62110ae6b2": {
+      "destination": "Mathmap/知识点/点到直线距离公式的代数推导.md",
+      "group": "rja-selective-1:atom-9fe040f3007be1ac",
+      "id": "K2d8b62110ae6b2",
+      "registered_sha256": "97e2c8f8aa9256fa37b8e653a3f5ff6eb45d47a1f65a815f3bf549d8e8fe44b3",
+      "sha256": "97e2c8f8aa9256fa37b8e653a3f5ff6eb45d47a1f65a815f3bf549d8e8fe44b3",
+      "source_order": [
+        3386,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n探究\n\n如图2.3-5，已知点 $P(x_0, y_0)$ ，直线 $l: Ax + By + C = 0$ ，如何求点 $P$ 到直线 $l$ 的距离？\n\n![](attachments/17/17becf12cca8aaca7c586e98d9e15308cee73981e04cfc398c19f56624680756.jpg)  \n图2.3-5\n\n点 $P$ 到直线 $l$ 的距离，就是从点 $P$ 到直线 $l$ 的垂线段 $PQ$ 的长度，其中 $Q$ 是垂足（图2.3-5）。因此，求出垂足 $Q$ 的坐标，利用两点间的距离公式求出 $|PQ|$ ，就可以得到\n\n点 P 到直线 l 的距离.\n\n设 $A \\neq 0, B \\neq 0$ 。由 $PQ \\perp l$ ，以及直线 $l$ 的斜率为 $-\\frac{A}{B}$ ，可得 $l$ 的垂线 $PQ$ 的斜率为 $\\frac{B}{A}$ ，因此，垂线 $PQ$ 的方程为 $y - y_0 = \\frac{B}{A} (x - x_0)$ ，即 $Bx - Ay = Bx_0 - Ay_0$ 。\n\n解方程组\n\n$$\n\\left\\{ \\begin{array}{l} A x + B y + C = 0, \\\\ B x - A y = B x _ {0} - A y _ {0}, \\end{array} \\right.\\tag{①}\n$$\n\n得直线 $l$ 与 $PQ$ 的交点坐标，即垂足 $Q$ 的坐标为\n\n$$\n\\left(\\frac {B ^ {2} x _ {0} - A B y _ {0} - A C}{A ^ {2} + B ^ {2}}, \\frac {- A B x _ {0} + A ^ {2} y _ {0} - B C}{A ^ {2} + B ^ {2}}\\right).\n$$\n\n于是\n\n$$\n\\begin{array}{r l} \\mid P Q \\mid & = \\sqrt {\\left(\\frac {B ^ {2} x _ {0} - A B y _ {0} - A C}{A ^ {2} + B ^ {2}} - x _ {0}\\right) ^ {2} + \\left(\\frac {- A B x _ {0} + A ^ {2} y _ {0} - B C}{A ^ {2} + B ^ {2}} - y _ {0}\\right) ^ {2}} \\\\ & = \\sqrt {\\frac {(A x _ {0} + B y _ {0} + C) ^ {2}}{A ^ {2} + B ^ {2}}} = \\frac {\\mid A x _ {0} + B y _ {0} + C \\mid}{\\sqrt {A ^ {2} + B ^ {2}}}. \\end{array}\n$$\n\n因此，点 $P(x_{0}, y_{0})$ 到直线 l: $Ax + By + C = 0$ 的距离\n\n$$\nd = \\frac {\\mid A x _ {0} + B y _ {0} + C \\mid}{\\sqrt {A ^ {2} + B ^ {2}}}.\n$$\n\n可以验证，当 A=0，或 B=0 时，上述公式仍然成立.\n\n思考\n\n上述方法中，我们根据点到直线距离的定义，将点到直线的距离转化为两点之间的距离，思路自然但运算量较大。反思求解过程，你发现引起复杂运算的原因了吗？由此能否给出简化运算的方法？\n\n在上述方法中，若设垂足 Q 的坐标为 $(x, y)$ ，则\n\n$$\n\\left| P Q \\right| = \\sqrt {\\left(x - x _ {0}\\right) ^ {2} + \\left(y - y _ {0}\\right) ^ {2}}.\\tag{②}\n$$\n\n对于②式，你能给出它的几何意义吗？结合方程组①，能否直接求出 $(x - x_0)^2 + (y - y_0)^2$ ，进而求出 $|PQ|$ 呢？请你试一试！",
+      "teaching_range": [
+        380,
+        2087
+      ],
+      "teaching_sha256": "4eb90722fe0a18b0b77350c591eae9c2c8e22613dbef4e574fc5d4d991cd1952",
+      "title": "点到直线距离公式的代数推导",
+      "unit": {
+        "destination": "Mathmap/知识点/点到直线距离公式的代数推导.md",
+        "group": "rja-selective-1:atom-9fe040f3007be1ac",
+        "id": "K2d8b62110ae6b2",
+        "kind": "knowledge",
+        "knowledge_number": 359,
+        "learning_objective": "理解点到直线距离公式的代数推导，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03384"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1403,
+            "file": "原子层/思考题/0032-T.md",
+            "node_key": "atom-9fe040f3007be1ac",
+            "sha256": "99217a1a0cffb6d78e5acce9019dbf8e66a598f71c769efa14cf8cd0ad00592f",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 312,
+            "file": "原子层/思考题/0033-T.md",
+            "node_key": "atom-692cf3ccd1b87d06",
+            "sha256": "60f3b75145f72e060a56dd98b3d559890b348d413727273e5908dd392cdbdb18",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0032-T.md",
+          "原子层/思考题/0033-T.md"
+        ],
+        "title": "点到直线距离公式的代数推导"
+      }
+    },
+    "K30f408945ee143": {
+      "destination": "Mathmap/知识点/抛物线的离心率.md",
+      "group": "rja-selective-1:atom-63a2cc5b152a452b",
+      "id": "K30f408945ee143",
+      "registered_sha256": "a9724bb93105803db357e3bbceb07e8c3df11b98fb4a11d2d3c07adc44dab77f",
+      "sha256": "a9724bb93105803db357e3bbceb07e8c3df11b98fb4a11d2d3c07adc44dab77f",
+      "source_order": [
+        6018,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n抛物线上的点 $M$ 与焦点 $F$ 的距离和点 $M$ 到准线的距离 $d$ 的比 $\\frac{|MF|}{d}$ ，叫做抛物线的离心率，用 $e$ 表示。由抛物线的定义可知， $e = 1$ 。",
+      "teaching_range": [
+        521,
+        645
+      ],
+      "teaching_sha256": "e653e1a51d0a71251c1a479f4b3ae7d7d896bc9f3d0122b7ae0b53f3444bc384",
+      "title": "抛物线的离心率",
+      "unit": {
+        "destination": "Mathmap/知识点/抛物线的离心率.md",
+        "group": "rja-selective-1:atom-63a2cc5b152a452b",
+        "id": "K30f408945ee143",
+        "kind": "knowledge",
+        "knowledge_number": 380,
+        "learning_objective": "理解抛物线的离心率，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05994"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 100,
+            "file": "原子层/知识点/0046-K.md",
+            "node_key": "atom-63a2cc5b152a452b",
+            "sha256": "cb8d6e8c5d4d99a45ecda73066bf4406d57de3e215e90a0bb5db0601abc6bf1b",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0046-K.md"
+        ],
+        "title": "抛物线的离心率"
+      }
+    },
+    "K315ee6fa99179e": {
+      "destination": "Mathmap/知识点/双曲线的离心率.md",
+      "group": "rja-selective-1:atom-70b9a9819f885c00",
+      "id": "K315ee6fa99179e",
+      "registered_sha256": "c94c9b2bc8f251bb4aa1cbfce294ba0a38195302e282794d7b044b2ee599cdba",
+      "sha256": "c94c9b2bc8f251bb4aa1cbfce294ba0a38195302e282794d7b044b2ee599cdba",
+      "source_order": [
+        5604,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n与椭圆类似，双曲线的焦距与实轴长的比 $\\frac{c}{a}$ ，叫做双曲线的离心率。因为 $c > a > 0$ ，所以双曲线的离心率 $e = \\frac{c}{a} > 1$ 。",
+      "teaching_range": [
+        503,
+        620
+      ],
+      "teaching_sha256": "72edbecfe822145463f8152aaecbfec6d2a9d7b086604c0e6c66de29ab077bb9",
+      "title": "双曲线的离心率",
+      "unit": {
+        "destination": "Mathmap/知识点/双曲线的离心率.md",
+        "group": "rja-selective-1:atom-70b9a9819f885c00",
+        "id": "K315ee6fa99179e",
+        "kind": "knowledge",
+        "knowledge_number": 374,
+        "learning_objective": "理解双曲线的离心率，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05528"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 93,
+            "file": "原子层/知识点/0038-K.md",
+            "node_key": "atom-70b9a9819f885c00",
+            "sha256": "0116ab3f4b87d0d8e3e51a0e70d9fe7d08c54ed58282f65e9851d3031cf87997",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0038-K.md"
+        ],
+        "title": "双曲线的离心率"
+      }
+    },
+    "K3339667d4367b7": {
+      "destination": "Mathmap/知识点/两条平行直线间的距离.md",
+      "group": "rja-selective-1:atom-cc8812fdf5249c83",
+      "id": "K3339667d4367b7",
+      "registered_sha256": "b9f758c6dd2a1e44c084583c7a3760dd4dd8a93b98974cba94872611e6e21a33",
+      "sha256": "b9f758c6dd2a1e44c084583c7a3760dd4dd8a93b98974cba94872611e6e21a33",
+      "source_order": [
+        3542,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n前面我们已经得到了两点间的距离公式、点到直线的距离公式．关于平面上的距离问题，两条平行直线间的距离也是值得研究的.\n\n两条平行直线间的距离是指夹在这两条平行直线间的公垂线段的长.",
+      "teaching_range": [
+        326,
+        439
+      ],
+      "teaching_sha256": "02cc98e93edd5d32777b0c53d19bbe8eeb0575ef7318bc43e3a3fb8ec09aae31",
+      "title": "两条平行直线间的距离",
+      "unit": {
+        "destination": "Mathmap/知识点/两条平行直线间的距离.md",
+        "group": "rja-selective-1:atom-cc8812fdf5249c83",
+        "id": "K3339667d4367b7",
+        "kind": "knowledge",
+        "knowledge_number": 361,
+        "learning_objective": "理解两条平行直线间的距离，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03541"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 89,
+            "file": "原子层/知识点/0017-K.md",
+            "node_key": "atom-cc8812fdf5249c83",
+            "sha256": "bd33344f57026d971ea0f947f35e28102552ec392df9ec27288196e8fbc27bbb",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0017-K.md"
+        ],
+        "title": "两条平行直线间的距离"
+      }
+    },
+    "K33418901b92cdd": {
+      "destination": "Mathmap/知识点/空间向量的概念与线性运算.md",
+      "group": "rja-selective-1:atom-17b405f2f9726a60",
+      "id": "K33418901b92cdd",
+      "registered_sha256": "a03fb4c1ba70511fefd976cd21e4a15edca683ec0f2770a42a5296f1bfb04a1f",
+      "sha256": "a03fb4c1ba70511fefd976cd21e4a15edca683ec0f2770a42a5296f1bfb04a1f",
+      "source_order": [
+        136,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n与平面向量一样，在空间，我们把具有大小和方向的量叫做空间向量（space vector），空间向量的大小叫做空间向量的长度或模（modulus）。空间向量用字母 $a^{①}$ ，b，c，…表示。空间中点的位移、物体运动的速度、物体受到的力等都可以用空间向量表示。\n\n与平面向量一样，空间向量也用有向线段表示，有向线段的长度表示空间向量的模．如图1.1-1，向量a的起点是A，终点是B，则向量a也可以记作 $\\overrightarrow{AB}$ ，其模记为 $|a|$ 或 $|\\overrightarrow{AB}|$ ．图1.1-2所示的正方体中，过同一个顶点O的三条棱上的三条有向线段表示的三个向量为 $\\overrightarrow{OA}$ ， $\\overrightarrow{OB}$ ， $\\overrightarrow{OC}$ ，它们是不共面的向量，即它们是不同在任何一个平面内的三个向量．\n\n与平面向量一样，我们规定，长度为0的向量叫做零向量（zero vector），记为0．当有向线段的起点A与终点B重合时， $\\overrightarrow{AB}=0$ ．模为1的向量叫做单位向量（unit vector）．与向量a长度相等而方向相反的向量，叫做a的相反向量，记为-a.\n\n如果表示若干空间向量的有向线段所在的直线互相平行或重合，那么这些向量叫做共线向量（collinear vectors）或平行向量（parallel vectors）。我们规定：零向量与任意向量平行，即对于任意向量 a，都有 0//a。\n\n\n①印刷用黑体 a，书写用 $\\vec{a}$ .\n\n![](attachments/76/76cea2048bd2f13e90a210e52e409b825a1826ceb53ef357fef74cddc25d51ab.jpg)  \n图1.1-1\n\n![](attachments/bb/bb25e6aac2e4eccf508f5f6fe5aa90bc148b7a5692f686036a1763b3ff728340.jpg)  \n图1.1-2\n\n\n空间向量是平面向量的推广，其表示方法以及一些相关概念与平面向量一致。\n\n方向相同且模相等的向量叫做相等向量（equal vectors）。因此，在空间，同向且等长的有向线段表示同一向量或相等向量。空间向量是自由的，所以对于空间中的任意两个非零向量，我们都可以通过平移使它们的起点重合。因为两条相交直线确定一个平面，所以起点重合的两个不共线向量可以确定一个平面，也就是说，任意两个空间向量都可以平移到同一个平面内，成为同一平面内的两个向量。如图1.1-3，已知空间向量 $a$ ， $b$ ，以任意点 $O$ 为起点，作向量 $\\overrightarrow{OA} = a$ ， $\\overrightarrow{OB} = b$ ，我们就可以把它们平移到同一个平面 $\\alpha$ 内。\n\n数学中，引进一种量后，一个很自然的问题就是要研究它们的运算。由于任意两个空间向量都可以通过平移转化为同一平面内的向量，这样任意两个空间向量的运算就可以转化为平面向量的运算。由此，我们把平面向量的线性运算推广到空间，定义空间向量的加法、减法（图1.1-4）以及数乘运算（图1.1-5）：\n\n![](attachments/a0/a046fa79ae26d2378a479ebc0d45cf857944fb74a5092433668a8276175668c5.jpg)  \n图1.1-3\n\n(1) $a + b = \\overrightarrow{OA} +\\overrightarrow{AB} = \\overrightarrow{OB};$\n\n(2) $a - b = \\overrightarrow{OA} -\\overrightarrow{OC} = \\overrightarrow{CA};$\n\n(3) 当 $\\lambda > 0$ 时， $\\lambda a = \\lambda \\overrightarrow{OA} = \\overrightarrow{PQ}$ ;\n\n当 $\\lambda < 0$ 时， $\\lambda a = \\lambda \\overrightarrow{OA} = \\overrightarrow{MN}$ ；\n\n当 $\\lambda=0$ 时， $\\lambda a=0$ .\n\n![](attachments/9b/9b0e7e5d75b3662381fec79ac2a2f16e7fa482ad651effa2bf87da58c41279ae.jpg)  \n图1.1-4\n\n![](attachments/12/127340af481bae59c1bd7bf0c2b9c57ada4c627d040fa77ae6847a49ca91086b.jpg)\n\n![](attachments/54/54f9e7c8660387678ae01efa67e9c335c34db65d843a1a1f4f6a810c34c56347.jpg)  \n图1.1-5\n\n想一想，向量线性运算的结果，与向量起点的选择有关系吗？\n\n与平面向量一样，空间向量的线性运算满足以下运算律（其中 $\\lambda, \\mu \\in \\mathbf{R}$ ）：\n\n交换律： $a+b=b+a$ ;\n\n结合律： $(a+b)+c=a+(b+c)$ ， $\\lambda(\\mu a)=(\\lambda\\mu)a$ ；\n\n分配律： $(\\lambda +\\mu)a = \\lambda a + \\mu a$ ， $\\lambda (a + b) = \\lambda a + \\lambda b.$\n\n你能证明这些运算律吗？证明结合律时，与证明平面向量的结合律有什么不同？\n\n探究\n\n如图 1.1-6，在平行六面体 $ABCD-A'B'C'D'$ 中，分别标出 $\\overrightarrow{AB}+\\overrightarrow{AD}+\\overrightarrow{AA'}$ ， $\\overrightarrow{AB}+\\overrightarrow{AA'}+\\overrightarrow{AD}$ 表示的向量。从中你能体会向量加法运算的交换律和结合律吗？一般地，三个不共面的向量的和与这三个向量有什么关系？\n\n![](attachments/cf/cf113904e11fc83295cef911edb0b76ce13be2bec9e882b83f03ebbc7a71e275.jpg)  \n图1.1-6\n\n\n可以发现， $\\overrightarrow{AB} + \\overrightarrow{AD} + \\overrightarrow{AA'} = \\overrightarrow{AB} + \\overrightarrow{AA'} + \\overrightarrow{AD} = \\overrightarrow{AC'}$ 。一般地，对于三个不共面的向量 $a, b, c$ ，以任意点 $O$ 为起点， $a, b, c$ 为邻边作平行六面体，则 $a, b, c$ 的和等于以 $O$ 为起点的平行六面体对角线所表示的向量。另外，利用向量加法的交换律和结合律，还可以得到：有限个向量求和，交换相加向量的顺序，其和不变。\n\n探究\n\n对任意两个空间向量 a 与 b，如果 $a=\\lambda b$ （ $\\lambda\\in R$ ），a 与 b 有什么位置关系？反过来，a 与 b 有什么位置关系时， $a=\\lambda b$ ？\n\n类似于平面向量共线的充要条件，对任意两个空间向量 $a$ ， $b(b\\neq 0)$ ， $a / / b$ 的充要条件是存在实数 $\\lambda$ ，使\n\n$$\n\\boldsymbol {a} = \\lambda \\boldsymbol {b}.\n$$\n\n如图 1.1-7，O 是直线 l 上一点，在直线 l 上取非零向量 a，则对于直线 l 上任意一点 P，由数乘向量的定义及向量共线的充要条件可知，存在实数 $\\lambda$ ，使得\n\n$$\n\\overrightarrow {O P} = \\lambda \\boldsymbol {a}.\n$$\n\n![](attachments/65/6553c218a91b9abc68778234c404ed0a3f1883d25474cfbc815cd4ad8b318db8.jpg)  \n图1.1-7\n\n我们把与向量 a 平行的非零向量称为直线 l 的方向向量（direction vector）。这样，直线 l 上任意一点都可以由直线 l 上的一点和它的方向向量表示，也就是说，直线可以由其上一点和它的方向向量确定。\n\n如图 1.1-8，如果表示向量 a 的有向线段 $\\overrightarrow{OA}$ 所在的直线 OA 与直线 l 平行或重合，那么称向量 a 平行于直线 l。如果直线 OA 平行于平面 $\\alpha$ 或在平面 $\\alpha$ 内，那么称向量 a 平行于平面 $\\alpha$ 。平行于同一个平面的向量，叫做共面向量 (coplanar vectors)。\n\n![](attachments/bf/bf201c009234828a8f2165d2927f24ee4483d27411d765a42175d48c59657438.jpg)\n\n我们知道，任意两个空间向量总是共面的，但三个空间向量既可能是共面的，也可能是不共面的。那么，什么情况下三个空间向量共面呢？\n\n图1.1-8\n\n探究\n\n对平面内任意两个不共线向量 $a, b$ ，由平面向量基本定理可知，这个平面内的任意一个向量 $p$ 可以写成 $p = xa + yb$ ，其中 $(x, y)$ 是唯一确定的有序实数对。对两个不共线的空间向量 $a, b$ ，如果 $p = xa + yb$ ，那么向量 $p$ 与向量 $a, b$ 有什么位置关系？反过来，向量 $p$ 与向量 $a, b$ 有什么位置关系时， $p = xa + yb$ ？\n\n可以发现，如果两个向量 $a$ ， $b$ 不共线，那么向量 $\\pmb{p}$ 与向量 $a$ ， $b$ 共面的充要条件是存在唯一的有序实数对 $(x, y)$ ，使\n\n$$\n\\boldsymbol {p} = x \\boldsymbol {a} + y \\boldsymbol {b}.\n$$",
+      "teaching_range": [
+        161,
+        4569
+      ],
+      "teaching_sha256": "495ffe30ecbb56b83408de39f6eb0faedda9a47fa393ce712361669b7eb430ea",
+      "title": "空间向量的概念与线性运算",
+      "unit": {
+        "destination": "Mathmap/知识点/空间向量的概念与线性运算.md",
+        "group": "rja-selective-1:atom-17b405f2f9726a60",
+        "id": "K33418901b92cdd",
+        "kind": "knowledge",
+        "knowledge_number": 343,
+        "learning_objective": "理解空间向量的概念与线性运算，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00135"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 2641,
+            "file": "原子层/情景引入/从空间位移抽象空间向量及其线性运算--0004-S.md",
+            "node_key": "atom-fe7731cef72822d2",
+            "sha256": "42cfc04cc40c726a16d96e8998240ded28a02c0855c852a7793276ea3b1b6f4a",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 673,
+            "file": "原子层/思考题/0001-T.md",
+            "node_key": "atom-17b405f2f9726a60",
+            "sha256": "1f9910f26bc2e5c423d755c3a0e6530d3ff3b2247ed3eb1e2d73a41ad93d784f",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1008,
+            "file": "原子层/思考题/0002-T.md",
+            "node_key": "atom-e043d00ed0e58775",
+            "sha256": "40a7f833c2481aaa4852c70a67cee3ee374a507e5fd6228244b70278bda65989",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 363,
+            "file": "原子层/思考题/0003-T.md",
+            "node_key": "atom-6866b8884a59c221",
+            "sha256": "f3bc6cf781e551b3090f6197983c613775d6ff4eccc666fd10ddfc7c10f8ecc0",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/情景引入/从空间位移抽象空间向量及其线性运算--0004-S.md",
+          "原子层/思考题/0001-T.md",
+          "原子层/思考题/0002-T.md",
+          "原子层/思考题/0003-T.md"
+        ],
+        "title": "空间向量的概念与线性运算"
+      }
+    },
+    "K41338d3b6879aa": {
+      "destination": "Mathmap/知识点/阅读与思考 向量概念的推广与应用.md",
+      "group": "rja-selective-1:atom-c2965f76ad2b020c",
+      "id": "K41338d3b6879aa",
+      "registered_sha256": "2361a8caace085dbc27cc68239328ff78950443afe9fb1fc7b2380d9ea89216b",
+      "sha256": "2361a8caace085dbc27cc68239328ff78950443afe9fb1fc7b2380d9ea89216b",
+      "source_order": [
+        1110,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n我们知道，在平面内取定单位正交基底建立坐标系后，任意一个平面向量，都可以用二元有序实数对 $(a_{1}, a_{2})$ 表示。平面向量又称为二维向量。给定空间一个单位正交基底，任意一个空间向量，都可用三元有序实数组 $(a_{1}, a_{2}, a_{3})$ 表示。空间向量又称为三维向量。二维向量、三维向量统称为几何向量。\n\n在实际问题中，经常会遇到一些需要用更多实数来表示的量。比如：期末进行了五门学科的考试，每个学生的成绩可用顺序排列的五科成绩来表示；在汽车生产线上，对装配好的汽车进行制动距离、最高车速、每100千米油耗、滑行距离、噪声、废气排放量等六项指标的测试，那么每辆新车质量可用六元有序实数组 $(a_{1}, a_{2}, a_{3}, a_{4}, a_{5}, a_{6})$ 表示。\n\n一般地，n 元有序实数组 $(a_{1}, a_{2}, \\cdots, a_{n})$ 称为 n 维向量，它是几何向量的推广。n 维向量的全体构成的集合，赋予相应的结构后，叫做 n 维向量空间。它的每一个元素可看成 n 维向量空间的一点。特别地，对 n 维向量空间赋予数量积运算，可以得到 n 维欧氏空间。\n\n类似二维向量，对于 $n$ 维向量，也可定义两个向量的加法运算、减法运算、数乘运算、两个向量的数量积、向量的长度（模）、两点间的“距离”等：\n\n设 $\\boldsymbol{a}=(a_{1}, a_{2}, \\cdots, a_{n})$ ， $\\boldsymbol{b}=(b_{1}, b_{2}, \\cdots, b_{n})$ ，则\n\n$$\n\\begin{array}{r l} \\boldsymbol {a} \\pm \\boldsymbol {b} & = (a _ {1}, a _ {2}, \\dots , a _ {n}) \\pm (b _ {1}, b _ {2}, \\dots , b _ {n}) \\\\ & = (a _ {1} \\pm b _ {1}, a _ {2} \\pm b _ {2}, \\dots , a _ {n} \\pm b _ {n}); \\end{array}\n$$\n\n$$\n\\lambda \\boldsymbol {a} = \\lambda \\left(a _ {1}, a _ {2}, \\dots , a _ {n}\\right) = \\left(\\lambda a _ {1}, \\lambda a _ {2}, \\dots , \\lambda a _ {n}\\right), \\lambda \\in \\mathbf {R};\n$$\n\n$$\n\\boldsymbol {a} \\cdot \\boldsymbol {b} = \\left(a _ {1}, a _ {2}, \\dots , a _ {n}\\right) \\cdot \\left(b _ {1}, b _ {2}, \\dots , b _ {n}\\right) = a _ {1} b _ {1} + a _ {2} b _ {2} + \\dots + a _ {n} b _ {n};\n$$\n\n$$\n| \\boldsymbol {a} | = \\sqrt {a _ {1} ^ {2} + a _ {2} ^ {2} + \\cdots + a _ {n} ^ {2}}.\n$$\n\nn 维向量空间中 $A(a_{1}, a_{2}, \\cdots, a_{n})$ ， $B(b_{1}, b_{2}, \\cdots, b_{n})$ 两点间的“距离”\n\n$$\nd _ {A B} = \\sqrt {\\left(b _ {1} - a _ {1}\\right) ^ {2} + \\left(b _ {2} - a _ {2}\\right) ^ {2} + \\cdots + \\left(b _ {n} - a _ {n}\\right) ^ {2}}.\n$$\n\n利用向量的运算可以解决许多实际问题.\n\n例如，为了研究某种商品的销售量是否随季节的变化出现规律性的变化，采集了5年内这种商品每月销售量的数据。每年此商品的销售量可用12个月的销售量所形成的12维向量表示。不妨设5年的销售向量分别为\n\n$$\n\\begin{array}{l} \\boldsymbol {a} = (a _ {1}, a _ {2}, \\dots , a _ {1 2}), \\\\ \\boldsymbol {b} = (b _ {1}, b _ {2}, \\dots , b _ {1 2}), \\\\ \\boldsymbol {c} = (c _ {1}, c _ {2}, \\dots , c _ {1 2}), \\\\ \\boldsymbol {d} = (d _ {1}, d _ {2}, \\dots , d _ {1 2}), \\\\ \\boldsymbol {e} = (e _ {1}, e _ {2}, \\dots , e _ {1 2}). \\end{array}\n$$\n\n计算这5年的月平均销售向量\n\n$$\n\\frac {1}{5} (\\boldsymbol {a} + \\boldsymbol {b} + \\boldsymbol {c} + \\boldsymbol {d} + \\boldsymbol {e}).\n$$\n\n观察这个向量的12个分量，就可看出这5年内月平均销售量是否与季节的变化有关.\n\n上面是一个应用向量的加法与数乘运算的例子，下面我们再来看用“距离”概念解决实际问题的例子.\n\n依据 “距离” 来分类是一种常用的分类方法。计算每个向量与标准点的距离，与哪个标准点的距离最近就归哪一类。请看下面的具体例子。\n\n翱翔校服有限公司根据以往制作校服的经验，得出适用于本地区高一新生的8种校服标准型号及相应的测量指标参数值，如表1所示.\n\n表1\n\n<table><tr><td>型号</td><td>身高/cm</td><td>胸围/cm</td><td>腰围/cm</td><td>肩宽/cm</td></tr><tr><td>XXS</td><td>150</td><td>76</td><td>62</td><td>34</td></tr><tr><td>XS</td><td>155</td><td>80</td><td>66</td><td>36</td></tr><tr><td>S</td><td>160</td><td>84</td><td>70</td><td>38</td></tr><tr><td>M</td><td>165</td><td>88</td><td>74</td><td>40</td></tr><tr><td>L</td><td>170</td><td>92</td><td>78</td><td>42</td></tr><tr><td>XL</td><td>175</td><td>96</td><td>82</td><td>44</td></tr><tr><td>XXL</td><td>180</td><td>100</td><td>86</td><td>46</td></tr><tr><td>XXXL</td><td>185</td><td>104</td><td>90</td><td>48</td></tr></table>\n\n为了给树人中学 1 000 名高一新生制作校服，翱翔公司测量了每名学生的身高、胸围、腰围、肩宽等，得到 1 000 组（每组 4 个）数据，如何根据这些数据得出 8 种标准型号的服装各应制作的套数呢？\n\n我们把测量得到的数据按身高、胸围、腰围、肩宽的顺序排列，则每名学生的身材可以用四维向量表示，并且可以把它看作四维向量空间中的一个点。这样，上面的问题用数学语言来描述，就是如何将1000个点分成8类。一种常用的分类方法是依据“距离”来分类。8种标准型号为8个标准点，用两点间距离的计算公式，计算每个学生的身材点与8个标准点的距离，与哪个标准点的距离最近就归入哪一类。例如，某同学身高为 $172\\mathrm{cm}$ ，胸围 $95\\mathrm{cm}$ ，腰围 $80\\mathrm{cm}$ ，肩宽 $43\\mathrm{cm}$ ，则该同学的身材点可以表示为 $P$ （172，95，80，43）。设8种标准型号分别为点 $A$ （150，76，62，34）， $B$ （155，80，66，36）， $C$ （160，84，70，38）， $D$ （165，88，74，40）， $E$ （170，92，78，42）， $F$ （175，96，82，44）， $G$ （180，100，86，46）， $H$ （185，104，90，48），分别计算点 $P$ 与点 $A$ ， $B$ ， $C$ ， $D$ ， $E$ ， $F$ ， $G$ ， $H$ 的距离，可得 $d_{PA} \\approx 35.4$ ， $d_{PB} \\approx 27.5$ ， $d_{PC} \\approx 19.7$ ， $d_{PD} \\approx 12.0$ ， $d_{PE} \\approx 4.2$ ， $d_{PF} \\approx 3.9$ ， $d_{PG} \\approx 11.6$ ， $d_{PH} \\approx 19.4$ 。因为 $d_{PF}$ 最小，所以该同学的身材点应归类为XL号。\n\n翱翔校服有限公司只要设计一个小程序，将测量所得的1000组数据输入计算机，就可以迅速计算出1000名学生属于每一类的点数，进而得到8种标准型号的服装各应制作的套数.\n\n从以上两个例子可以看出，由有序实数组构成的向量，比几何向量的应用更加广泛。在日常生活和科学研究中，有许多量都可由有序实数组构成的向量来表示，并可用向量理论研究这些量的性质。",
+      "teaching_range": [
+        173,
+        4294
+      ],
+      "teaching_sha256": "f66a7d4d181e20fd49d042513e2c86fb962e9b259189f835516c922f765061b2",
+      "title": "阅读与思考 向量概念的推广与应用",
+      "unit": {
+        "destination": "Mathmap/知识点/阅读与思考 向量概念的推广与应用.md",
+        "group": "rja-selective-1:atom-c2965f76ad2b020c",
+        "id": "K41338d3b6879aa",
+        "kind": "knowledge",
+        "knowledge_number": 348,
+        "learning_objective": "理解阅读与思考 向量概念的推广与应用，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-005"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 4098,
+            "file": "原子层/知识点/0003-K.md",
+            "node_key": "atom-c2965f76ad2b020c",
+            "sha256": "fefc35d7d809ab7b37c072e0e6619d647b911365c29a46b18aaf3f1ad47792b3",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0003-K.md"
+        ],
+        "title": "阅读与思考 向量概念的推广与应用"
+      }
+    },
+    "K46690f161784f9": {
+      "destination": "Mathmap/知识点/双曲线的顶点与实虚轴.md",
+      "group": "rja-selective-1:atom-e4bc83e7cd9d002a",
+      "id": "K46690f161784f9",
+      "registered_sha256": "496f794b7c363b1c2d57f54e64a377f308b61f1f7686499cc085d670e7e9a92f",
+      "sha256": "496f794b7c363b1c2d57f54e64a377f308b61f1f7686499cc085d670e7e9a92f",
+      "source_order": [
+        5570,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n类比求椭圆顶点的方法，在方程①中，令 $y = 0$ ，得 $x = \\pm a$ ，因此双曲线和 $x$ 轴有两个交点 $A_{1}(-a,0), A_{2}(a,0)$ 。因为 $x$ 轴是双曲线的对称轴，所以双曲线和它的对称轴有两个交点，它们叫做双曲线的顶点。\n\n令 x=0，得 $y^{2}=-b^{2}$ ，这个方程没有实数解，说明双曲线和 y 轴没有公共点，但我们也把 $B_{1}(0,-b)$ ， $B_{2}(0,b)$ 两点画在 y 轴上（图 3.2-8）.\n\n![](attachments/65/65f2409d18b857fa087b3b053da481f1dc41e3d93b9c353c22c9cdee20f07cbe.jpg)  \n图3.2-8\n\n线段 $A_{1}A_{2}$ 叫做双曲线的实轴，它的长等于 2a，a 叫做双曲线的\n\n实半轴长；线段 $B_{1}B_{2}$ 叫做双曲线的虚轴，它的长等于 $2b$ ， $b$ 叫做双曲线的虚半轴长",
+      "teaching_range": [
+        512,
+        977
+      ],
+      "teaching_sha256": "5cfee1eaa730e543443af465a1451fc08b5cbf4ff476f20d3ac4a682c0cd7802",
+      "title": "双曲线的顶点与实虚轴",
+      "unit": {
+        "destination": "Mathmap/知识点/双曲线的顶点与实虚轴.md",
+        "group": "rja-selective-1:atom-e4bc83e7cd9d002a",
+        "id": "K46690f161784f9",
+        "kind": "knowledge",
+        "knowledge_number": 372,
+        "learning_objective": "理解双曲线的顶点与实虚轴，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05528"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 475,
+            "file": "原子层/知识点/0036-K.md",
+            "node_key": "atom-e4bc83e7cd9d002a",
+            "sha256": "e53d70ad70d83c55e3114804a7e97566372e98b3672ef09693ce88dcbce60564",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0036-K.md",
+          "原子层/概念/顶点--f82c57.md"
+        ],
+        "title": "双曲线的顶点与实虚轴"
+      }
+    },
+    "K4f9ef16ec4a9b8": {
+      "destination": "Mathmap/知识点/椭圆的离心率.md",
+      "group": "rja-selective-1:atom-163938e08886edb9",
+      "id": "K4f9ef16ec4a9b8",
+      "registered_sha256": "866532aeaa9c656ee2586409eccb047b364e2caf3a07607284dd2773a52d33e8",
+      "sha256": "866532aeaa9c656ee2586409eccb047b364e2caf3a07607284dd2773a52d33e8",
+      "source_order": [
+        5063,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n思考\n\n观察图3.1-9，我们发现，不同形状的椭圆的扁平程度不同，相同形状的椭圆的扁平程度相同。扁平程度是椭圆的重要形状特征，你能用适当的量定量刻画椭圆的扁平程度吗？\n\n![](attachments/f0/f024c32fea323ba50d7d6f3754a53e7f1cf9333d59d2923e6efe8e54abdb8709.jpg)\n\n![](attachments/5a/5ac7aa984ba2eabac2e763f48e744aff4486b09d8ac7e064e57c63e61c88f036.jpg)  \n图3.1-9\n\n如图3.1-10，椭圆 $\\frac{x^2}{a^2} +\\frac{y^2}{b^2} = 1(a > b > 0)$ 的长半轴长为 $a$ ，半焦距为 $c$ .利用信息技术，保持长半轴长 $a$ 不变，改变椭圆的半焦距 $c$ ，可以发现， $c$ 越接近 $a$ ，椭圆越扁平．类似地，保持 $c$ 不变，改变 $a$ 的大小，则 $a$ 越接近 $c$ ，椭圆越扁平；而当 $a,c$ 扩大或缩小相同倍数时，椭圆的形状不变\n\n这样，利用 c 和 a 这两个量，可以刻画椭圆的扁平程度.\n\n![](attachments/2b/2bff9f0844513ead59a883316e978fe5ff0a8ebefc25e782c110ea595c10a3ca.jpg)  \n图3.1-10\n\n我们把椭圆的焦距与长轴长的比 $\\frac{c}{a}$ 称为椭圆的离心率①，用 $e$ 表示，即 $e = \\frac{c}{a}$ .\n\n因为 $a > c > 0$ ，所以 $0 < e < 1$ . $e$ 越接近1， $c$ 越接近 $a$ ， $b = \\sqrt{a^2 - c^2}$ 就越小，因此椭圆越扁平；反之， $e$ 越接近0， $c$ 越接近0， $b$ 越接近 $a$ ，这时椭圆就越接近于圆.\n\n\n你能运用三角函数的知识解释，为什么 $e = \\frac{c}{a}$ 越大，椭圆越扁平？ $e = \\frac{c}{a}$ 越小，椭圆越接近于圆吗？\n\n当且仅当 a=b 时，c=0，这时两个焦点重合，图形变为圆，它的方程为\n\n$$\nx ^ {2} + y ^ {2} = a ^ {2}.\n$$",
+      "teaching_range": [
+        143,
+        1153
+      ],
+      "teaching_sha256": "2724a183332249178ccc8ddaf40f0819ac2ce0605244c74819c1bc7436cd56ee",
+      "title": "椭圆的离心率",
+      "unit": {
+        "destination": "Mathmap/知识点/椭圆的离心率.md",
+        "group": "rja-selective-1:atom-163938e08886edb9",
+        "id": "K4f9ef16ec4a9b8",
+        "kind": "knowledge",
+        "knowledge_number": 368,
+        "learning_objective": "理解椭圆的离心率，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-04981"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1089,
+            "file": "原子层/思考题/0056-T.md",
+            "node_key": "atom-163938e08886edb9",
+            "sha256": "399d3dea63de7e5828f3e112ebec4985253e81070e98b8df1205b711b97e2167",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0056-T.md"
+        ],
+        "title": "椭圆的离心率"
+      }
+    },
+    "K51a6a160c7f83d": {
+      "destination": "Mathmap/知识点/抛物线的对称性.md",
+      "group": "rja-selective-1:atom-a2bd93e0f14347b3",
+      "id": "K51a6a160c7f83d",
+      "registered_sha256": "80baf62a2e4e88dcb6da6c223915bf7c84b57d0aa44a115f8d2459ca7c25d2e3",
+      "sha256": "80baf62a2e4e88dcb6da6c223915bf7c84b57d0aa44a115f8d2459ca7c25d2e3",
+      "source_order": [
+        5885,
+        51
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n根据抛物线的几何特征，如图3.3-2，我们取经过点 $F$ 且垂直于直线 $l$ 的直线为 $x$ 轴，垂足为 $K$ ，并使原点与线段 $KF$ 的中点重合，建立平面直角坐标系 $Oxy$ 。设 $\\left|KF\\right| = p(p > 0)$ ，那么焦点 $F$ 的坐标为 $\\left(\\frac{p}{2}, 0\\right)$ ，准线 $l$ 的方程为 $x = -\\frac{p}{2}$\n\n设 $M(x, y)$ 是抛物线上任意一点，点 $M$ 到准线 $l$ 的距离为 $d$ 。由抛物线的定义，130 第三章 圆锥曲线的方程\n\n![](attachments/93/93b2df921caec20978b9fbb948a823d00e5ba67736ebb7bd5956709c86394bb7.jpg)\n\n抛物线是点的集合\n\n$$\nP = \\{M | | M F | = d \\}.\n$$\n\n因为 $|MF| = \\sqrt{\\left(x - \\frac{p}{2}\\right)^2 + y^2}$ ， $d = \\left|x + \\frac{p}{2}\\right|$ ，\n\n所以\n\n$$\n\\sqrt {\\left(x - \\frac {p}{2}\\right) ^ {2} + y ^ {2}} = \\left| x + \\frac {p}{2} \\right|.\n$$\n\n将上式两边平方并化简，得\n\n![](attachments/b2/b2d84debcbd270f8b35b49c3a251ebc987ed0ba401ca2e0bc709abdf2887c0b0.jpg)  \n图3.3-2\n\n$$\ny ^ {2} = 2 p x (p > 0).\\tag{①}\n$$\n\n\n\n以 $-y$ 代 $y$ ，方程①不变，所以抛物线关于 $x$ 轴对称。我们把抛物线的对称轴叫做抛物线的轴。",
+      "teaching_range": [
+        689,
+        1543
+      ],
+      "teaching_sha256": "5e6a6525ed605180410fd1af62b2c5b01f9abf2de6c9878e0d1db4e211a7671d",
+      "title": "抛物线的对称性",
+      "unit": {
+        "destination": "Mathmap/知识点/抛物线的对称性.md",
+        "group": "rja-selective-1:atom-a2bd93e0f14347b3",
+        "id": "K51a6a160c7f83d",
+        "kind": "knowledge",
+        "knowledge_number": 378,
+        "learning_objective": "理解抛物线的对称性，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05994",
+          "semantic-05872"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 54,
+            "file": "原子层/知识点/0044-K.md",
+            "node_key": "atom-a2bd93e0f14347b3",
+            "sha256": "424b508e8005672a6a574df4e651ab2d21bf87f9efaa49107ba4c85beee35948",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 877,
+            "file": "原子层/思考题/0066-T.md",
+            "node_key": "atom-bee3b0b7363144e1",
+            "sha256": "8d758095e7f562d4a3db53cd9a1b45a4b15d290d660c7c6aa0d9ef511ce87868",
+            "start": 51
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0044-K.md",
+          "原子层/思考题/0066-T.md",
+          "原子层/概念/对称性--1cd396.md"
+        ],
+        "title": "抛物线的对称性"
+      }
+    },
+    "K5e3a20f35fccf0": {
+      "destination": "Mathmap/知识点/直线的点斜式与斜截式方程.md",
+      "group": "rja-selective-1:atom-e3398da054631ff7",
+      "id": "K5e3a20f35fccf0",
+      "registered_sha256": "2881d80983e64bb2eb7b9dd6172fc9cecdbdf06e822e61098d9d82661f63df93",
+      "sha256": "2881d80983e64bb2eb7b9dd6172fc9cecdbdf06e822e61098d9d82661f63df93",
+      "source_order": [
+        2609,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n如图2.2-1，直线 $l$ 经过点 $P_0(x_0, y_0)$ ，且斜率为 $k$ 。设 $P(x, y)$ 是直线 $l$ 上不同于点 $P_0$ 的任意一点，因为直线 $l$ 的斜率为 $k$ ，由斜率公式得\n\n$$\nk = \\frac {y - y _ {0}}{x - x _ {0}},\n$$\n\n![](attachments/a1/a1c611f938c625f0cce32b90631fff27616f191cb48de61171060b19de886f62.jpg)  \n图2.2-1\n\n即\n\n$$\ny - y _ {0} = k \\left(x - x _ {0}\\right).\n$$\n\n?\n\n由上述推导过程可知：\n\n（1）直线 $l$ 上每一个点的坐标 $(x, y)$ 都满足关系式 $y - y_0 = k(x - x_0)$ ；反过来，我们还可以验证\n\n点 $P_{0}$ 的坐标 $(x_0, y_0)$ 满足关系式 $y - y_0 = k(x - x_0)$ 吗？\n\n（2）坐标满足关系式 $y - y_0 = k(x - x_0)$ 的每一个点都在直线 $l$ 上.\n\n事实上，若点 $P_{1}(x_{1},y_{1})$ 的坐标 $x_{1}$ ， $y_{1}$ 满足关系式 $y - y_0 = k(x - x_0)$ ，则\n\n$$\ny _ {1} - y _ {0} = k \\left(x _ {1} - x _ {0}\\right).\n$$\n\n当 $x_{1}=x_{0}$ 时， $y_{1}=y_{0}$ ，这时点 $P_{1}$ 与 $P_{0}$ 重合，显然有点 $P_{1}$ 在直线 l 上；\n\n当 $x_{1} \\neq x_{0}$ 时，有 $k = \\frac{y_1 - y_0}{x_1 - x_0}$ ，这表明过点 $P_{1}, P_{0}$ 的直线 $l_{1}$ 的斜率为 $k$ 。因为直线 $l, l_{1}$ 的斜率都为 $k$ ，且都过\n\n\n建立直线的方程，就是利用确定直线位置的几何要素，建立直线上任意一点的横坐标 $x$ ，纵坐标 $y$ 所满足的关系式.\n\n点 $P_{0}$ ，所以它们重合．所以，点 $P_{1}$ 在直线 $l$ 上.\n\n由（1）（2）可得：坐标满足关系式 $y - y_0 = k(x - x_0)$ 的点一定在直线 $l$ 上；直线 $l$ 上任意一点的坐标一定满足关系式 $y - y_0 = k(x - x_0)$ 。我们把方程\n\n$$\ny - y _ {0} = k \\left(x - x _ {0}\\right)\n$$\n\n称为过点 $P_{0}(x_{0}, y_{0})$ ，斜率为 k 的直线 l 的方程.\n\n方程 $y - y_{0} = k(x - x_{0})$ 由直线上一个定点 $(x_{0}, y_{0})$ 及该直线的斜率 k 确定，我们把它叫做直线的点斜式方程，简称点斜式（point slope form）.\n\n思考\n\n（1）当直线 $l$ 的倾斜角为 $0^{\\circ}$ 时，直线 $l$ 的方程是什么？为什么？\n\n(2) 当直线 $l$ 的倾斜角为 $90^{\\circ}$ 时, 直线 $l$ 的方程如何表示? 为什么?\n\n当直线 $l$ 的倾斜角为 $0^{\\circ}$ 时（图2.2-2）， $\\tan 0^{\\circ} = 0$ ，即 $k = 0$ ，这时直线 $l$ 与 $x$ 轴平行或重合，直线 $l$ 的方程是\n\n$$\ny - y _ {0} = 0, \\text {即} y = y _ {0}.\n$$\n\n![](attachments/be/be690ebaa480df263ebd15e687bf6f0fdcfb5f2fc0b3e5718d9252b109593a98.jpg)  \n图2.2-2\n\n![](attachments/cb/cb93d633f6bd13d8b386fa1832bbbaed742311b33e1c7579b83c5529881ed8ed.jpg)  \n图2.2-3\n\n当直线 $l$ 的倾斜角为 $90^{\\circ}$ 时（图2.2-3），由于 $\\tan 90^{\\circ}$ 无意义，直线没有斜率，这时直线 $l$ 与 $y$ 轴平行或重合，它的方程不能用点斜式表示。又因为这时直线 $l$ 上每一点的横坐标都等于 $x_0$ ，所以它的方程是\n\n$$\nx - x _ {0} = 0, \\text {即} x = x _ {0}.\n$$",
+      "teaching_range": [
+        350,
+        2309
+      ],
+      "teaching_sha256": "9e52f5361c42948bee219e850e964c5a2507dbab2abb7aa551a09ff470afcfff",
+      "title": "直线的点斜式与斜截式方程",
+      "unit": {
+        "destination": "Mathmap/知识点/直线的点斜式与斜截式方程.md",
+        "group": "rja-selective-1:atom-e3398da054631ff7",
+        "id": "K5e3a20f35fccf0",
+        "kind": "knowledge",
+        "knowledge_number": 353,
+        "learning_objective": "理解直线的点斜式与斜截式方程，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02608"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1317,
+            "file": "原子层/情景引入/由过定点的斜率关系推导直线点斜式方程--0012-S.md",
+            "node_key": "atom-3a71847563e07939",
+            "sha256": "82404d69aae381af978e23788fc4b5917a76b48068c2cd34be5c39866d7a45cd",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 718,
+            "file": "原子层/思考题/0021-T.md",
+            "node_key": "atom-e3398da054631ff7",
+            "sha256": "efb55ab2da4a86913193e1e562b7b1aa79eca350dffe803b05e84072e19a228c",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/情景引入/由过定点的斜率关系推导直线点斜式方程--0012-S.md",
+          "原子层/思考题/0021-T.md"
+        ],
+        "title": "直线的点斜式与斜截式方程"
+      }
+    },
+    "K6199c33a93b13e": {
+      "destination": "Mathmap/知识点/双曲线的范围.md",
+      "group": "rja-selective-1:atom-ad3ac5265b035c3f",
+      "id": "K6199c33a93b13e",
+      "registered_sha256": "348fc8347abc2324c17851decdb03bff365e05eecc56666d3292c2334b15d7e6",
+      "sha256": "348fc8347abc2324c17851decdb03bff365e05eecc56666d3292c2334b15d7e6",
+      "source_order": [
+        5540,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n类比研究椭圆范围的方法，观察双曲线，我们发现双曲线上点的横坐标的范围是 $x \\leqslant -a$ ，或 $x \\geqslant a$ ，纵坐标的范围是 $y \\in \\mathbf{R}$ （图3.2-7）.\n\n下面利用双曲线的方程求出它的范围.\n\n由方程①可得\n\n![](attachments/77/77b21aa025ece0d038f9aece948e8d392943118d458c05e70af8819cb5c75d2d.jpg)\n\n$$\n\\frac {x ^ {2}}{a ^ {2}} = 1 + \\frac {y ^ {2}}{b ^ {2}} \\geqslant 1,\n$$\n\n于是，双曲线上点的坐标（ $x, y$ ）都适合不等式 $\\frac{x^2}{a^2} \\geqslant 1$ ， $y \\in \\mathbf{R}$ ，即\n\n图3.2-7\n\n$$\nx ^ {2} \\geqslant a ^ {2}, y \\in \\mathbf {R}.\n$$\n\n所以 $x \\leqslant -a$ ，或 $x \\geqslant a; y \\in \\mathbf{R}$ .\n\n这说明双曲线位于直线 x = -a 及其左侧和直线 x = a 及其右侧的区域.",
+      "teaching_range": [
+        500,
+        1072
+      ],
+      "teaching_sha256": "05119a4bf0793dc57ab848270e31df348007b8a3111ca99059e34048bba5e6bd",
+      "title": "双曲线的范围",
+      "unit": {
+        "destination": "Mathmap/知识点/双曲线的范围.md",
+        "group": "rja-selective-1:atom-ad3ac5265b035c3f",
+        "id": "K6199c33a93b13e",
+        "kind": "knowledge",
+        "knowledge_number": 370,
+        "learning_objective": "理解双曲线的范围，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05528"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 582,
+            "file": "原子层/知识点/0034-K.md",
+            "node_key": "atom-ad3ac5265b035c3f",
+            "sha256": "c3ded365b6b2c75e1eaf91651e18d44233e1ce2b4eda01b03f70d7482610b4f2",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0034-K.md"
+        ],
+        "title": "双曲线的范围"
+      }
+    },
+    "K63e9ae204c4548": {
+      "destination": "Mathmap/知识点/平面两点间的距离公式及其推导.md",
+      "group": "rja-selective-1:atom-ebe5a8c9239fe3f7",
+      "id": "K63e9ae204c4548",
+      "registered_sha256": "b96da3b70d34a392f928aaa2e0ee52142f55a0e1501a1662b888f92bdbc68c98",
+      "sha256": "b96da3b70d34a392f928aaa2e0ee52142f55a0e1501a1662b888f92bdbc68c98",
+      "source_order": [
+        3259,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n我们知道，在各种几何量中，直线段的长度是最基本的。因此，在解析几何中，最基本的公式自然是用平面内两点的坐标表示这两点间距离的公式。\n\n探究\n\n如图 2.3-2，已知平面内两点 $P_{1}(x_{1}, y_{1})$ ， $P_{2}(x_{2}, y_{2})$ ，如何求 $P_{1}$ ， $P_{2}$ 间的距离 $\\left|P_{1}P_{2}\\right|$ ?\n\n![](attachments/84/84c7feb73346bda62b1e2216b9774855d8a933c7798d21df6a5184b5e95201f0.jpg)  \n图2.3-2\n\n我们用平面向量的知识来解决．如图2.3-3，由点 $P_{1}(x_{1},y_{1})$ ， $P_{2}(x_{2},y_{2})$ ，得 $\\overrightarrow{P_1P_2} = (x_2 - x_1,y_2 - y_1)$ ．于是，\n\n$$\n\\left| \\overrightarrow {P _ {1} P _ {2}} \\right| = \\sqrt {\\left(x _ {2} - x _ {1}\\right) ^ {2} + \\left(y _ {2} - y _ {1}\\right) ^ {2}}.\n$$\n\n由此得到 $P_{1}(x_{1},y_{1})$ ， $P_{2}(x_{2},y_{2})$ 两点间的距离公式\n\n$$\n\\left| P _ {1} P _ {2} \\right| = \\sqrt {\\left(x _ {2} - x _ {1}\\right) ^ {2} + \\left(y _ {2} - y _ {1}\\right) ^ {2}}.\n$$\n\n特别地，原点 $O(0,0)$ 与任一点 $P(x,y)$ 间的距离\n\n![](attachments/c7/c735e772a34cf21b84c55f7618b97680bbb8870bae039467810965993eabf87b.jpg)  \n图2.3-3\n\n$$\n\\mid O P \\mid = \\sqrt {x ^ {2} + y ^ {2}}.\n$$",
+      "teaching_range": [
+        719,
+        1671
+      ],
+      "teaching_sha256": "49ab6ca467fd23ca34cf27b8088d5e1556f2c874b70a237f3aed5aff1baf1ae5",
+      "title": "平面两点间的距离公式及其推导",
+      "unit": {
+        "destination": "Mathmap/知识点/平面两点间的距离公式及其推导.md",
+        "group": "rja-selective-1:atom-ebe5a8c9239fe3f7",
+        "id": "K63e9ae204c4548",
+        "kind": "knowledge",
+        "knowledge_number": 358,
+        "learning_objective": "理解平面两点间的距离公式及其推导，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03258"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 65,
+            "file": "原子层/知识点/0015-K.md",
+            "node_key": "atom-db12afdd0e723f60",
+            "sha256": "d1b6750983245b93907568e4ed251c2d51123d73de4022aa796ac11369312f99",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 929,
+            "file": "原子层/思考题/0028-T.md",
+            "node_key": "atom-ebe5a8c9239fe3f7",
+            "sha256": "2df0596863212765840448181afe9b2a23f8988694fce8fc783214804a939186",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0015-K.md",
+          "原子层/思考题/0028-T.md"
+        ],
+        "title": "平面两点间的距离公式及其推导"
+      }
+    },
+    "K645a18fb0cc63d": {
+      "destination": "Mathmap/知识点/圆的标准方程及其推导.md",
+      "group": "rja-selective-1:atom-9f6f88b8cba1faac",
+      "id": "K645a18fb0cc63d",
+      "registered_sha256": "a078cc22f0f6297d1f92814f04d87e60bb16929618da408ab2d8f9ec3b904360",
+      "sha256": "a078cc22f0f6297d1f92814f04d87e60bb16929618da408ab2d8f9ec3b904360",
+      "source_order": [
+        3712,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n类似于直线方程的建立过程，为建立圆的方程，我们首先考虑确定一个圆的几何要素.\n\n思考\n\n在平面直角坐标系中，如何确定一个圆呢？\n\n我们知道，圆是平面上到定点的距离等于定长的点的集合。在平面直角坐标系中，如果一个圆的圆心坐标和半径确定了，圆就唯一确定了。由此，我们可以建立圆上点的坐标应满足的关系式，进而得到圆的方程。\n\n如图 2.4-1，在平面直角坐标系中， $\\odot A$ 的圆心 A 的坐标为 $(a, b)$ ，半径为 r，\n\n$M(x, y)$ 为圆上任意一点， $\\odot A$ 就是以下点的集合\n\n$$\nP = \\{M \\mid | M A | = r \\}.\n$$\n\n根据两点间的距离公式，点 M 的坐标 $(x, y)$ 满足的条件可以表示为\n\n$$\n\\sqrt {(x - a) ^ {2} + (y - b) ^ {2}} = r,\n$$\n\n![](attachments/c6/c62c442b95359b7081693d819a13a3f89484ddc40b6f4d605c51692b63c381ac.jpg)\n\n两边平方，得\n\n图2.4-1\n\n$$\n(x - a) ^ {2} + (y - b) ^ {2} = r ^ {2}.\\tag{1}\n$$\n\n由上述过程可知，若点 $M(x, y)$ 在 $\\odot A$ 上，点 M 的坐标就满足方程(1)；反过来，若点 M 的坐标 $(x, y)$ 满足方程(1)，就说明点 M 与圆心 A 间的距离为 r，点 M 就在 $\\odot A$ 上．这时，我们把方程(1)称为圆心为 $A(a, b)$ ，半径为 r 的圆的标准方程（standard equation of circle）.\n\n圆心在坐标原点，半径为 $r$ 的圆的标准方程是什么？",
+      "teaching_range": [
+        326,
+        1116
+      ],
+      "teaching_sha256": "5d5ddd972753bd6d18a05d6d307fc924bb5e3b3fe79e8be79c55dc8bd5e54852",
+      "title": "圆的标准方程及其推导",
+      "unit": {
+        "destination": "Mathmap/知识点/圆的标准方程及其推导.md",
+        "group": "rja-selective-1:atom-9f6f88b8cba1faac",
+        "id": "K645a18fb0cc63d",
+        "kind": "knowledge",
+        "knowledge_number": 363,
+        "learning_objective": "理解圆的标准方程及其推导，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03711"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 38,
+            "file": "原子层/知识点/0019-K.md",
+            "node_key": "atom-899274a90af1b085",
+            "sha256": "5c356806b084f94cb6795f4169a59250f819fe830892f91b76ba26235ba8d81f",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 760,
+            "file": "原子层/思考题/0038-T.md",
+            "node_key": "atom-9f6f88b8cba1faac",
+            "sha256": "36bc42f3ee54f62bceaf1f7d077c21e3f8a1246b1535e0388ec8e93d5361eef1",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0019-K.md",
+          "原子层/思考题/0038-T.md"
+        ],
+        "title": "圆的标准方程及其推导"
+      }
+    },
+    "K68464f7c7f8092": {
+      "destination": "Mathmap/知识点/空间向量基本定理及其证明.md",
+      "group": "rja-selective-1:atom-1dc735f67b361aad",
+      "id": "K68464f7c7f8092",
+      "registered_sha256": "8631b77458917241a4baba7ed0b3f5f58041d5721ba128cd6c8950a4651b4d2b",
+      "sha256": "8631b77458917241a4baba7ed0b3f5f58041d5721ba128cd6c8950a4651b4d2b",
+      "source_order": [
+        523,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n我们先从空间中三个不共面的向量两两垂直这一特殊情况开始讨论.\n\n如图 1.2-1，设 i, j, k 是空间中三个两两垂直的向量，且表示它们的有向线段有公共起点 O。对于任意一个空间向量 $p = \\overrightarrow{OP}$ ，设 $\\overrightarrow{OQ}$ 为 $\\overrightarrow{OP}$ 在 i，j 所确定的平面上的投影向量，则 $\\overrightarrow{OP} = \\overrightarrow{OQ} + \\overrightarrow{QP}$ 。又向量 $\\overrightarrow{QP}$ ，k 共线，因此存在唯一的实数 z，使得 $\\overrightarrow{QP} = zk$ ，从而\n\n$$\n\\overrightarrow {O P} = \\overrightarrow {O Q} + z k.\n$$\n\n而在 $i, j$ 所确定的平面上，由平面向量基本定理可知，存在唯一的有序实数对 $(x, y)$ ，使得\n\n![](attachments/64/643f1e989aa0869c64074cd62e925a931ae2366ab426b0affbc64073095beda6.jpg)  \n图1.2-1\n\n$$\n\\overrightarrow {O Q} = x \\mathbf {i} + y \\mathbf {j}.\n$$\n\n从而\n\n$$\n\\overrightarrow {O P} = \\overrightarrow {O Q} + z k = x i + y j + z k.\n$$\n\n因此，如果 i, j, k 是空间三个两两垂直的向量，那么对任意一个空间向量 p，存在唯一的有序实数组 $(x, y, z)$ ，使得\n\n$$\n\\boldsymbol {p} = x \\boldsymbol {i} + y \\boldsymbol {j} + z \\boldsymbol {k}.\n$$\n\n你能证明唯一性吗？\n\n我们称 $xi$ ， $yj$ ， $zk$ 分别为向量 $p$ 在 $i$ ， $j$ ， $k$ 上的分向量.\n\n探究\n\n在空间中，如果用任意三个不共面的向量 $a, b, c$ 代替两两垂直的向量 $i, j, k$ ，你能得出类似的结论吗？\n\n类似平面向量基本定理，我们有空间向量基本定理.\n\n定理 如果三个向量 $a, b, c$ 不共面，那么对任意一个空间向量 $p$ ，存在唯一的有序实数组 $(x, y, z)$ ，使得\n\n$$\n\\boldsymbol {p} = x \\boldsymbol {a} + y \\boldsymbol {b} + z \\boldsymbol {c}.\n$$\n\n\n请你自己给出空间向量基本定理的证明.\n\n(第3题)\n\n由此可知，如果三个向量 $a, b, c$ 不共面，那么所有空间向量组成的集合就是 $\\{p \\mid p = xa + yb + zc, x, y, z \\in \\mathbf{R}\\}$ 。这个集合可看作由向量 $a, b, c$ 生成的，我们把 $\\{a, b, c\\}$ 叫做空间的一个基底（base）， $a, b, c$ 都叫做基向量（base vectors）。空间任意三个不共面的向量都可以构成空间的一个基底。\n\n特别地，如果空间的一个基底中的三个基向量两两垂直，且长度都为1，那么这个基底叫做单位正交基底，常用 $\\{i, j, k\\}$ 表示．由空间向量基本定理可知，对空间中的任意向量 a，均可以分解为三个向量 xi，yj，zk，使 $a = xi + yj + zk$ ．像这样，把一个空间向量分解为三个两两垂直的向量，叫做把空间向量进行正交分解.\n\n由空间向量基本定理可知，如果把三个不共面的向量作为空间的一个基底，那么所有空间向量都可以用三个基向量表示出来。进一步地，所有空间向量间的运算都可以转化为基向量间的运算，这为解决问题带来了方便。",
+      "teaching_range": [
+        161,
+        1858
+      ],
+      "teaching_sha256": "4c7cc8cfd6836969a2868ce5e479142c918db5e7fecf297a025b73a87efbb7ff",
+      "title": "空间向量基本定理及其证明",
+      "unit": {
+        "destination": "Mathmap/知识点/空间向量基本定理及其证明.md",
+        "group": "rja-selective-1:atom-1dc735f67b361aad",
+        "id": "K68464f7c7f8092",
+        "kind": "knowledge",
+        "knowledge_number": 345,
+        "learning_objective": "理解空间向量基本定理及其证明，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-003"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 949,
+            "file": "原子层/知识点/0001-K.md",
+            "node_key": "atom-c56b022627687f67",
+            "sha256": "6f0666941c40724f7fbc549c13a9498f5e46c37d2a45025f578043f63d98540e",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 757,
+            "file": "原子层/思考题/0006-T.md",
+            "node_key": "atom-1dc735f67b361aad",
+            "sha256": "ba2b84f266574f763d24b735d8dc7a19c9bb7a3aa93d03c6cb058481f6cd1b10",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0001-K.md",
+          "原子层/思考题/0006-T.md"
+        ],
+        "title": "空间向量基本定理及其证明"
+      }
+    },
+    "K68b2da16e4f5f7": {
+      "destination": "Mathmap/知识点/空间直角坐标系与点的坐标.md",
+      "group": "rja-selective-1:atom-5adc5dc3a8bb26b3",
+      "id": "K68b2da16e4f5f7",
+      "registered_sha256": "e7030f3c36c4343a8b874d600fe46afc2cadcdb9c969120dd9dfb46ee280c8e3",
+      "sha256": "e7030f3c36c4343a8b874d600fe46afc2cadcdb9c969120dd9dfb46ee280c8e3",
+      "source_order": [
+        739,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n我们知道，平面直角坐标系由平面内两条互相垂直、原点重合的数轴组成。利用单位正交基底概念，我们还可以这样理解平面直角坐标系：如图1.3-1，在平面内选定一点 $O$ 和一个单位正交基底 $\\{i, j\\}$ ，以 $O$ 为原点，分别以 $i, j$ 的方向为正方向、以它们的长为单位长度建立两条数轴： $x$ 轴、 $y$ 轴，那么我们就建立了一个平面直角坐标系。\n\n![](attachments/16/160f70571c122418980e4ba40c31626d0726cfb81347c60fcc9db1260de6af29.jpg)  \n图1.3-1\n\n类似地，在空间选定一点 O 和一个单位正交基底 $\\{i, j, k\\}$ （图 1.3-2）。以点 O 为原点，分别以 i, j, k 的方向为正方向、以它们的长为单位长度建立三条数轴：x 轴、y 轴、z 轴，它们都叫做坐标轴。这时我们就建立了一个空间直角坐标系 Oxyz，O 叫做原点，i, j, k 都叫做坐标向量，通过每两条坐标轴的平面叫做坐标平面，分别称为 Oxy 平面，Oyz 平面，Ozx 平面，它们把空间分成八个部分。\n\n画空间直角坐标系 Oxyz 时，一般使 $\\angle xOy = 135^{\\circ}$ （或 $45^{\\circ}$ ）， $\\angle yOz = 90^{\\circ}$ .\n\n![](attachments/8d/8d23a87a749f623a95cd33101cf29c2ce14631e9bd0d82693604b551f472c37d.jpg)  \n图1.3-2\n\n在空间直角坐标系中，让右手拇指指向 x 轴的正方向，食指指向 $y$ 轴的正方向，如果中指指向 $z$ 轴的正方向，则称这个坐标系为右手直角坐标系。本书建立的坐标系都是右手直角坐标系。\n\n探究\n\n在平面直角坐标系中，每一个点和向量都可用一对有序实数（即它的坐标）表示．对空间直角坐标系中的每一个点和向量，是否也有类似的表示呢？\n\n在空间直角坐标系 Oxyz 中（图 1.3-3），i，j，k 为坐标向量，对空间任意一点 A，对应一个向量 $\\overrightarrow{OA}$ ，且点 A 的位置由向量 $\\overrightarrow{OA}$ 唯一确定，由空间向量基本定理，存在唯一的有序实数组 $(x, y, z)$ ，使\n\n$$\n\\overrightarrow {O A} = x \\mathbf {i} + y \\mathbf {j} + z \\mathbf {k}.\n$$\n\n在单位正交基底 $\\{i, j, k\\}$ 下与向量 $\\overrightarrow{OA}$ 对应的有序实数组 $(x, y, z)$ ，叫做点 A 在空间直角坐标系中的坐标，记作 $A(x, y, z)$ ，其中 x 叫做点 A 的横坐标，y 叫做点 A 的纵坐标，z 叫做点 A 的竖坐标.\n\n![](attachments/20/202f29dd9f53d90b8e3ab1d2f79e0265158f02a4c21b35539c47ab8c9edf5228.jpg)  \n图1.3-3\n\n![](attachments/92/921aedf218b7fa529e3d5f641b27c9cbe42fd2e2bc1a65133b1db26191a43907.jpg)  \n图1.3-4\n\n在空间直角坐标系 Oxyz 中，给定向量 a，作 $\\overrightarrow{OA}=a$ （图 1.3-4）。由空间向量基本定理，存在唯一的有序实数组 $(x, y, z)$ ，使\n\n$$\n\\boldsymbol {a} = x \\boldsymbol {i} + y \\boldsymbol {j} + z \\boldsymbol {k}.\n$$\n\n有序实数组 $(x, y, z)$ 叫做 a 在空间直角坐标系 Oxyz 中的坐标，上式可简记作\n\n\n符号 $(x, y, z)$ 具有双重意义，它既可以表示向量，也可以表示点，在表述时要注意区分.\n\n$$\n\\boldsymbol {a} = (x, y, z).\n$$\n\n这样，在空间直角坐标系中，空间中的点和向量都可以用三个有序实数表示.\n\n探究\n\n在空间直角坐标系 $Oxyz$ 中，对空间任意一点 $A$ ，或任意一个向量 $\\overrightarrow{OA}$ ，你能借助几何直观确定它们的坐标 $(x, y, z)$ 吗？\n\n事实上，如图1.3-5，过点 $A$ 分别作垂直于 $x$ 轴、 $y$ 轴和 $z$ 轴的平面，依次交 $x$ 轴、 $y$ 轴和 $z$ 轴于点 $B$ ， $C$ 和 $D$ 。可以证明 $\\overrightarrow{OA}$ 在 $x$ 轴、 $y$ 轴、 $z$ 轴上的投影向量分别为 $\\overrightarrow{OB}$ ， $\\overrightarrow{OC}$ ， $\\overrightarrow{OD}$ ，且 $\\overrightarrow{OA} = \\overrightarrow{OB} + \\overrightarrow{OC} + \\overrightarrow{OD}$ 。设点 $B$ ， $C$ 和 $D$ 在 $x$ 轴、 $y$ 轴和 $z$ 轴上的坐标分别是 $x$ ， $y$ 和 $z$ ，那么点 $A$ （向量 $\\overrightarrow{OA}$ ）的坐标为 $(x, y, z)$ 。\n\n你能给出证明吗？",
+      "teaching_range": [
+        161,
+        2516
+      ],
+      "teaching_sha256": "2f0aebcab89a15b2b9523f0921a5d3073651cfa00cfa0f640744733b6e521dc6",
+      "title": "空间直角坐标系与点的坐标",
+      "unit": {
+        "destination": "Mathmap/知识点/空间直角坐标系与点的坐标.md",
+        "group": "rja-selective-1:atom-5adc5dc3a8bb26b3",
+        "id": "K68b2da16e4f5f7",
+        "kind": "knowledge",
+        "knowledge_number": 346,
+        "learning_objective": "理解空间直角坐标系与点的坐标，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00738"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 856,
+            "file": "原子层/情景引入/由平面直角坐标系建立空间直角坐标系--0008-S.md",
+            "node_key": "atom-228c8c7f19de6c3c",
+            "sha256": "de931d48c8e89207ffad0c5f35a7dc19cf70e6df2a193837136c29d3576f58f4",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1070,
+            "file": "原子层/思考题/0007-T.md",
+            "node_key": "atom-5adc5dc3a8bb26b3",
+            "sha256": "b145f138b2d09cbd8f00bc8ea784a9c1d181cce31329cf8c50a16c527d18272b",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 538,
+            "file": "原子层/思考题/0008-T.md",
+            "node_key": "atom-a83fe5625cd3c491",
+            "sha256": "0162ec5ac14157283b256e80b7d0fc285b5b205e50026c7c82182ae0a99fcb46",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/情景引入/由平面直角坐标系建立空间直角坐标系--0008-S.md",
+          "原子层/思考题/0007-T.md",
+          "原子层/思考题/0008-T.md"
+        ],
+        "title": "空间直角坐标系与点的坐标"
+      }
+    },
+    "K6a74d0f16b2ed0": {
+      "destination": "Mathmap/知识点/抛物线的定义与标准方程.md",
+      "group": "rja-selective-1:atom-976fc78ad5f1153d",
+      "id": "K6a74d0f16b2ed0",
+      "registered_sha256": "fd733e32a48826518fe9887653e91c8f0dd6a4b8bb6c0bb4a36a79d743a0b90a",
+      "sha256": "fd733e32a48826518fe9887653e91c8f0dd6a4b8bb6c0bb4a36a79d743a0b90a",
+      "source_order": [
+        5874,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n探究\n\n利用信息技术作图．如图 3.3-1，F 是定点，l 是不经过点 F 的定直线，H 是直线 l 上任意一点，过点 H 作 $MH \\perp l$ ，线段 FH 的垂直平分线 m 交 MH 于点 M．拖动点 H，点 M 随之运动，你能发现点 M 满足的几何条件吗？它的轨迹是什么形状？\n\n![](attachments/ad/ad071658820e244076484f0d3eeaa1f6ba9ca5161f3f40dc24c4c5ab6ebf80d7.jpg)  \n图3.3-1\n\n可以发现，在点 M 随着点 H 运动的过程中，始终有 $\\left|MF\\right|=\\left|MH\\right|$ ，即点 M 与定点 F 的距离等于它到定直线 l 的距离，点 M 的轨迹形状与二次函数的图象相似.\n\n我们把平面内与一个定点 F 和一条定直线 l（l 不经过点 F）的距离相等的点的轨迹叫做抛物线（parabola）。点 F 叫做抛物线的焦点，直线 l 叫做抛物线的准线。\n\n思考\n\n比较椭圆、双曲线标准方程的建立过程，你认为如何建立坐标系，可能使所求抛物线的方程形式简单？\n\n根据抛物线的几何特征，如图3.3-2，我们取经过点 $F$ 且垂直于直线 $l$ 的直线为 $x$ 轴，垂足为 $K$ ，并使原点与线段 $KF$ 的中点重合，建立平面直角坐标系 $Oxy$ 。设 $\\left|KF\\right| = p(p > 0)$ ，那么焦点 $F$ 的坐标为 $\\left(\\frac{p}{2}, 0\\right)$ ，准线 $l$ 的方程为 $x = -\\frac{p}{2}$\n\n设 $M(x, y)$ 是抛物线上任意一点，点 $M$ 到准线 $l$ 的距离为 $d$ 。由抛物线的定义，130 第三章 圆锥曲线的方程\n\n![](attachments/93/93b2df921caec20978b9fbb948a823d00e5ba67736ebb7bd5956709c86394bb7.jpg)\n\n抛物线是点的集合\n\n$$\nP = \\{M | | M F | = d \\}.\n$$\n\n因为 $|MF| = \\sqrt{\\left(x - \\frac{p}{2}\\right)^2 + y^2}$ ， $d = \\left|x + \\frac{p}{2}\\right|$ ，\n\n所以\n\n$$\n\\sqrt {\\left(x - \\frac {p}{2}\\right) ^ {2} + y ^ {2}} = \\left| x + \\frac {p}{2} \\right|.\n$$\n\n将上式两边平方并化简，得\n\n![](attachments/b2/b2d84debcbd270f8b35b49c3a251ebc987ed0ba401ca2e0bc709abdf2887c0b0.jpg)  \n图3.3-2\n\n$$\ny ^ {2} = 2 p x (p > 0).\\tag{①}\n$$\n\n从上述过程可以看到，抛物线上任意一点的坐标（x，y）都是方程①的解，以方程①的解为坐标的点（x，y）与抛物线的焦点 $F\\left(\\frac{p}{2},0\\right)$ 的距离和它到准线 $x=-\\frac{p}{2}$ 的距离相等，即以方程①的解为坐标的点都在抛物线上．我们把方程①叫做抛物线的标准方程.它表示焦点在x轴正半轴上，焦点是 $F\\left(\\frac{p}{2},0\\right)$ ，准线是 $x=-\\frac{p}{2}$ 的抛物线.\n\n探究\n\n在建立椭圆、双曲线的标准方程时，选择不同的坐标系我们得到了不同形式的标准方程。抛物线的标准方程有哪些不同的形式？请探究之后填写下表。\n\n<table><tr><td>图形</td><td>标准方程</td><td>焦点坐标</td><td>准线方程</td></tr><tr><td><img src=\"attachments/cb/cb0103990c40c68d420d0e28c0778ec1273bfaca53f3d18ae635e7ace38d518c.jpg\"/></td><td> $y^{2}=2px (p>0)$ </td><td> $\\left(\\frac{p}{2}, 0\\right)$ </td><td> $x=-\\frac{p}{2}$ </td></tr><tr><td><img src=\"attachments/9c/9c48a2d49947f995c002d8d9b84d09214c15cc8bedf2e38d14575f6ca1b6edac.jpg\"/></td><td></td><td></td><td></td></tr><tr><td><img src=\"attachments/26/260dc66a288d0f95b008a5bb83f9ecad26e531177502b547820ee4717672e183.jpg\"/></td><td></td><td></td><td></td></tr><tr><td><img src=\"attachments/b3/b3335171e6fe7abf09acbe33aa0ceae405c85ba4194621f5b844750d7578edb7.jpg\"/></td><td></td><td></td><td></td></tr></table>",
+      "teaching_range": [
+        347,
+        2635
+      ],
+      "teaching_sha256": "33d580086530f1616248cdfa12a9d80f9a4607e5b9462d6a1317634df82741f0",
+      "title": "抛物线的定义与标准方程",
+      "unit": {
+        "destination": "Mathmap/知识点/抛物线的定义与标准方程.md",
+        "group": "rja-selective-1:atom-976fc78ad5f1153d",
+        "id": "K6a74d0f16b2ed0",
+        "kind": "knowledge",
+        "knowledge_number": 376,
+        "learning_objective": "理解抛物线的定义与标准方程，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05872"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 477,
+            "file": "原子层/思考题/0065-T.md",
+            "node_key": "atom-976fc78ad5f1153d",
+            "sha256": "c430064ec412de556330250bda48672fcb32aae995d6d16fbbb4d387bbe46ea6",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1107,
+            "file": "原子层/思考题/0066-T.md",
+            "node_key": "atom-bee3b0b7363144e1",
+            "sha256": "0a8840b86fcd7372433e1278243339286bcd989862b339bb26a91b805bdbf552",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 878,
+            "file": "原子层/思考题/0067-T.md",
+            "node_key": "atom-93c31b024d0c6d5f",
+            "sha256": "350bc8c97793b5429776954477bacaa5ae33951d925d598c6b3657c2f448939a",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0065-T.md",
+          "原子层/思考题/0066-T.md",
+          "原子层/思考题/0067-T.md"
+        ],
+        "title": "抛物线的定义与标准方程"
+      }
+    },
+    "K7dfe97bbf125df": {
+      "destination": "Mathmap/知识点/空间向量的数量积运算.md",
+      "group": "rja-selective-1:atom-ccb3c1504e327374",
+      "id": "K7dfe97bbf125df",
+      "registered_sha256": "d8671da6f9b522cdaa6443597683e4dfaba2194d42983a4f69f782541dab951d",
+      "sha256": "d8671da6f9b522cdaa6443597683e4dfaba2194d42983a4f69f782541dab951d",
+      "source_order": [
+        307,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n由于任意两个空间向量都可以通过平移转化为同一平面内的向量，因此，两个空间向量的夹角和数量积就可以像平面向量那样来定义.\n\n如图1.1-10，已知两个非零向量 $a, b$ ，在空间任取一点 $O$ ，作 $\\overrightarrow{OA} = a$ ， $\\overrightarrow{OB} = b$ ，则 $\\angle AOB$ 叫做向量 $a, b$ 的夹角，记作 $\\langle a, b \\rangle$\n\n![](attachments/98/98caaf88139050c0eb97c4de4af7f67454b156db1603afecef61403199e56647.jpg)  \n图1.1-10\n\n通常规定， $0 \\leqslant \\langle a, b \\rangle \\leqslant \\pi$ 。这样，两个向量的夹角是唯一确定的，且 $\\langle a, b \\rangle = \\langle b, a \\rangle$ .\n\n如果 $\\langle a, b \\rangle = \\frac{\\pi}{2}$ ，那么向量 $a, b$ 互相垂直，记作 $a \\perp b$ .\n\n已知两个非零向量 a, b，则 $\\left|a\\right|\\left|b\\right|\\cos\\langle a, b\\rangle$ 叫做 a, b 的数量积（inner product），记作 $a \\cdot b$ ．即\n\n$$\n\\boldsymbol {a} \\cdot \\boldsymbol {b} = | \\boldsymbol {a} | | \\boldsymbol {b} | \\cos \\langle \\boldsymbol {a}, \\boldsymbol {b} \\rangle .\n$$\n\n特别地，零向量与任意向量的数量积为 0.\n\n由向量的数量积定义，当 $a \\neq 0$ ， $b \\neq 0$ 时，可以得到：\n\n$$\n\\boldsymbol {a} \\perp \\boldsymbol {b} \\Leftrightarrow \\boldsymbol {a} \\cdot \\boldsymbol {b} = 0;\n$$\n\n$$\n\\boldsymbol {a} \\cdot \\boldsymbol {a} = | \\boldsymbol {a} | | \\boldsymbol {a} | \\cos \\langle \\boldsymbol {a}, \\boldsymbol {a} \\rangle = | \\boldsymbol {a} | ^ {2}.\n$$\n\n$a \\cdot a$ 也记作 $a^{2}$ .\n\n思考\n\n在平面向量的学习中，我们学习了向量的投影。类似地，在空间，向量 $a$ 向向量 $b$ 的投影有什么意义？向量 $a$ 向直线 $l$ 的投影呢？向量 $a$ 向平面 $\\beta$ 的投影呢？\n\n如图1.1-11(1)，在空间，向量 $a$ 向向量 $b$ 投影，由于它们是自由向量，因此可以先将它们平移到同一个平面 $\\alpha$ 内，进而利用平面上向量的投影，得到与向量 $b$ 共线的向量 $c$ ， $c = |a|\\cos \\langle a,b\\rangle \\frac{b}{|b|}$ ，向量 $c$ 称为向量 $a$ 在向量 $b$ 上的投影向量．类似地，可以将向量 $a$ 向直线 $l$ 投影（图1.1-11(2))。\n\n![](attachments/be/bead6ef829b68b46f65dde3e9eb1ad417ef1d3c3ba52218f501577f1bb35716f.jpg)  \n(1)\n\n![](attachments/14/149938769da07e3ce0f2f4ff04a3be546b908b2e81c42a5adff4cfc5b603af9e.jpg)  \n(2)  \n图1.1-11\n\n![](attachments/ce/ce5eb7c5b91a71341d3cb4e56bcb207aea4ec5ccbdc0879cfae7008fddb1476b.jpg)  \n(3)\n\n如图 1.1-11（3），向量 a 向平面 $\\beta$ 投影，就是分别由向量 a 的起点 A 和终点 B 作平面 $\\beta$ 的垂线，垂足分别为 $A'$ ， $B'$ ，得到向量 $\\overrightarrow{A'B'}$ ，向量 $\\overrightarrow{A'B'}$ 称为向量 a 在平面 $\\beta$ 上的投影向量。这时，向量 a， $\\overrightarrow{A'B'}$ 的夹角就是向量 a 所在直线与平面 $\\beta$ 所成的角。\n\n空间向量的数量积满足如下的运算律：\n\n$(\\lambda a) \\cdot b = \\lambda (a \\cdot b), \\lambda \\in \\mathbf{R};$\n\n$a \\cdot b = b \\cdot a$ （交换律）；\n\n$(a+b)\\cdot c=a\\cdot c+b\\cdot c$ （分配律）.\n\n思考\n\n1. 对于三个均不为 0 的数 $a, b, c$ ，若 $ab = ac$ ，则 $b = c$ 。对于向量 $a, b, c$ ，由 $a \\cdot b = a \\cdot c$ ，你能得到 $b = c$ 吗？如果不能，请举出反例。\n\n2. 对于三个均不为 0 的数 $a, b, c$ ，若 $ab = c$ ，则 $a = \\frac{c}{b}$ （或 $b = \\frac{c}{a}$ ）。对于向量 $a, b$ ，若 $a \\cdot b = k$ ，能不能写成 $a = \\frac{k}{b}$ （或 $b = \\frac{k}{a}$ ）的形式？\n\n3. 对于三个均不为 0 的数 $a, b, c$ ，有 $(ab)c = a(bc)$ 。对于向量 $a, b, c, (a \\cdot b)c = a(b \\cdot c)$ 成立吗？为什么？",
+      "teaching_range": [
+        155,
+        2740
+      ],
+      "teaching_sha256": "158769cf61c6ecac73719d9d05d2354f7e1ec8b963f750ce4f854461334005c7",
+      "title": "空间向量的数量积运算",
+      "unit": {
+        "destination": "Mathmap/知识点/空间向量的数量积运算.md",
+        "group": "rja-selective-1:atom-ccb3c1504e327374",
+        "id": "K7dfe97bbf125df",
+        "kind": "knowledge",
+        "knowledge_number": 344,
+        "learning_objective": "理解空间向量的数量积运算，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00306"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1177,
+            "file": "原子层/情景引入/类比平面向量定义空间向量的数量积--0005-S.md",
+            "node_key": "atom-3feebab87d271f49",
+            "sha256": "497dca003e859b76954a4cb5a0ad53a40a495911c2d4a30bd04e0d7702e08242",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1127,
+            "file": "原子层/思考题/0004-T.md",
+            "node_key": "atom-ccb3c1504e327374",
+            "sha256": "ee637a7237ef2121a3c4f967f88f52e1d2f235cff94a58327c6e28053b8abfe4",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 390,
+            "file": "原子层/思考题/0005-T.md",
+            "node_key": "atom-69d2694e648cb91d",
+            "sha256": "8f42ab6e1ec8402acbfa737977a24df36fbbb4216f1f018995eb0802c6f45f1c",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/情景引入/类比平面向量定义空间向量的数量积--0005-S.md",
+          "原子层/思考题/0004-T.md",
+          "原子层/思考题/0005-T.md"
+        ],
+        "title": "空间向量的数量积运算"
+      }
+    },
+    "K8898f79694e57e": {
+      "destination": "Mathmap/知识点/抛物线的顶点.md",
+      "group": "rja-selective-1:atom-0cd8cf8c377779c6",
+      "id": "K8898f79694e57e",
+      "registered_sha256": "3e208efcf100993d343f5a0121587bff43b82fe0acca06aec1a644d15d8f5f5c",
+      "sha256": "3e208efcf100993d343f5a0121587bff43b82fe0acca06aec1a644d15d8f5f5c",
+      "source_order": [
+        5885,
+        51
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n根据抛物线的几何特征，如图3.3-2，我们取经过点 $F$ 且垂直于直线 $l$ 的直线为 $x$ 轴，垂足为 $K$ ，并使原点与线段 $KF$ 的中点重合，建立平面直角坐标系 $Oxy$ 。设 $\\left|KF\\right| = p(p > 0)$ ，那么焦点 $F$ 的坐标为 $\\left(\\frac{p}{2}, 0\\right)$ ，准线 $l$ 的方程为 $x = -\\frac{p}{2}$\n\n设 $M(x, y)$ 是抛物线上任意一点，点 $M$ 到准线 $l$ 的距离为 $d$ 。由抛物线的定义，130 第三章 圆锥曲线的方程\n\n![](attachments/93/93b2df921caec20978b9fbb948a823d00e5ba67736ebb7bd5956709c86394bb7.jpg)\n\n抛物线是点的集合\n\n$$\nP = \\{M | | M F | = d \\}.\n$$\n\n因为 $|MF| = \\sqrt{\\left(x - \\frac{p}{2}\\right)^2 + y^2}$ ， $d = \\left|x + \\frac{p}{2}\\right|$ ，\n\n所以\n\n$$\n\\sqrt {\\left(x - \\frac {p}{2}\\right) ^ {2} + y ^ {2}} = \\left| x + \\frac {p}{2} \\right|.\n$$\n\n将上式两边平方并化简，得\n\n![](attachments/b2/b2d84debcbd270f8b35b49c3a251ebc987ed0ba401ca2e0bc709abdf2887c0b0.jpg)  \n图3.3-2\n\n$$\ny ^ {2} = 2 p x (p > 0).\\tag{①}\n$$\n\n\n\n抛物线和它的轴的交点叫做抛物线的顶点．在方程①中，当 y=0 时，x=0 ，因此抛物线的顶点就是原点.",
+      "teaching_range": [
+        686,
+        1537
+      ],
+      "teaching_sha256": "0c6bc982ddd3c4213781d360d652c43cb2b5cc77fa517c0b2a35f018b097765f",
+      "title": "抛物线的顶点",
+      "unit": {
+        "destination": "Mathmap/知识点/抛物线的顶点.md",
+        "group": "rja-selective-1:atom-0cd8cf8c377779c6",
+        "id": "K8898f79694e57e",
+        "kind": "knowledge",
+        "knowledge_number": 377,
+        "learning_objective": "理解抛物线的顶点，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05994",
+          "semantic-05872"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 51,
+            "file": "原子层/知识点/0045-K.md",
+            "node_key": "atom-0cd8cf8c377779c6",
+            "sha256": "36d91644021d0031dd9ee909750084459765ccd27c6b97d8e7a569e295e78503",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 877,
+            "file": "原子层/思考题/0066-T.md",
+            "node_key": "atom-bee3b0b7363144e1",
+            "sha256": "8d758095e7f562d4a3db53cd9a1b45a4b15d290d660c7c6aa0d9ef511ce87868",
+            "start": 51
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0045-K.md",
+          "原子层/思考题/0066-T.md",
+          "原子层/概念/顶点--e9bf77.md"
+        ],
+        "title": "抛物线的顶点"
+      }
+    },
+    "K8b32d5014e36ea": {
+      "destination": "Mathmap/知识点/直线的倾斜角与斜率.md",
+      "group": "rja-selective-1:atom-c990277d2fc0d2e8",
+      "id": "K8b32d5014e36ea",
+      "registered_sha256": "efdf2c797a3818f504dabb8db55310ca8b02455ad570b42facd9414fa328c0af",
+      "sha256": "efdf2c797a3818f504dabb8db55310ca8b02455ad570b42facd9414fa328c0af",
+      "source_order": [
+        2257,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n我们知道，点是构成直线的基本元素。在平面直角坐标系中，可以用坐标表示点，那么，如何用坐标表示直线呢？为了用代数方法研究直线的有关问题，本节我们首先在平面直角坐标系中探索确定直线位置的几何要素，然后用代数方法把这些几何要素表示出来。\n\n思考\n\n确定一条直线的几何要素是什么？对于平面直角坐标系中的一条直线 $l$ （图2.1-1），如何利用坐标系确定它的位置？\n\n![](attachments/fb/fb71d60e568afbec65ff85e44f7e8913d066c5de282b756609ae8c47d82db497.jpg)  \n图2.1-1\n\n我们知道，两点确定一条直线，一点和一个方向也可以确定一条直线．设 A，B 为直线上的两点，则 $\\overrightarrow{AB}$ 就是这条直线的方向向量．所以，两点确定一条直线可以归结为一\n\nP 可以作无数条直线 $l_{1}$ ， $l_{2}$ ， $l_{3}$ ，…，它们组成一个直线束（图 2.1-2），这些直线的区别是什么？\n\n在平面直角坐标系中，我们规定水平直线的方向向右，其他直线向上的方向为这条直线的方向。因此，这些直线的区别是它们的方向不同。如何表示这些直线的方向？\n\n我们看到，这些直线相对于 $x$ 轴的倾斜程度不同，也就是它们与 $x$ 轴所成的角不同。因此，我们可以利用这样\n\n![](attachments/31/314757dbfae429fdbfb8bbba59854b219a9716881d8d5d6b7825c3cb886d1981.jpg)  \n图2.1-2\n\n的角来表示这些直线的方向.\n\n当直线 $l$ 与 $x$ 轴相交时，我们以 $x$ 轴为基准， $x$ 轴正向与直线 $l$ 向上的方向之间所成的角 $\\alpha$ 叫做直线 $l$ 的倾斜角（angle of inclination）。图2.1-2中直线 $l_{1}$ 的倾斜角 $\\alpha_{1}$ 为锐角，直线 $l'$ 的倾斜角 $\\alpha'$ 为钝角。当直线 $l$ 与 $x$ 轴平行或重合时，我们规定它的倾斜角为 $0^{\\circ}$ 。因此，直线的倾斜角 $\\alpha$ 的取值范围为\n\n$$\n0 ^ {\\circ} \\leqslant \\alpha <   1 8 0 ^ {\\circ}.\n$$\n\n这样，在平面直角坐标系中，每一条直线都有一个确定的倾斜角，而且方向相同的直线，其倾斜程度相同，倾斜角相等；方向不同的直线，其倾斜程度不同，倾斜角不相等．因此，我们可以用倾斜角表示平面直角坐标系中一条直线的倾斜程度，也就表示了直线的方向.\n\n下面我们进一步研究刻画直线倾斜程度的方法.\n\n设 $P_{1}(x_{1},y_{1})$ ， $P_{2}(x_{2},y_{2})$ （其中 $x_{1}\\neq x_{2}$ ）是直线 $l$ 上的两点．由两点确定一条直线可知，直线 $l$ 由点 $P_{1}$ ， $P_{2}$ 唯一确定．所以，可以推断，直线 $l$ 的倾斜角一定与 $P_{1}$ ， $P_{2}$ 两点的坐标有内在联系.\n\n![](attachments/e0/e0b8d7d8d3336ae86ab68b2e194d3103047e77d5681041ced0560e2893772f32.jpg)\n\n探究\n\n在平面直角坐标系中，设直线 l 的倾斜角为 $\\alpha$ .\n\n(1) 已知直线 l 经过 $O(0, 0)$ ， $P(\\sqrt{3}, 1)$ ， $\\alpha$ 与 O，P 的坐标有什么关系？\n\n（2）类似地，如果直线 $l$ 经过 $P_{1}(-1, 1)$ ， $P_{2}(\\sqrt{2}, 0)$ ， $\\alpha$ 与 $P_{1}$ ， $P_{2}$ 的坐标又有什么关系？\n\n（3）一般地，如果直线 $l$ 经过两点 $P_{1}(x_{1},y_{1})$ ， $P_{2}(x_{2},y_{2})$ ， $x_{1}\\neq x_{2}$ ，那么 $\\alpha$ 与 $P_{1}$ ， $P_{2}$ 的坐标有怎样的关系？\n\n下面我们利用向量法探究上述问题.\n\n对于问题（1），如图2.1-3（1），向量 $\\overrightarrow{OP} = (\\sqrt{3}, 1)$ ，且直线 $OP$ 的倾斜角为 $\\alpha$ 。由正切函数的定义，有\n\n$$\n\\tan \\alpha = \\frac {1}{\\sqrt {3}} = \\frac {\\sqrt {3}}{3}.\n$$\n\n![](attachments/52/5231df262f6de076e25d203186c660292bdf3fa56c95807034f173c9f16023cd.jpg)  \n(1)\n\n![](attachments/87/87ecfdafba5a8d24fb14f7d153bf9adc335c324c9f6333d89c43fc92aae73528.jpg)  \n(2)  \n图2.1-3\n\n对于问题（2），如图2.1-3（2）， $\\overrightarrow{P_2P_1} = (-1 - \\sqrt{2}, 1 - 0) = (-1 - \\sqrt{2}, 1)$ 。平移向量 $\\overrightarrow{P_2P_1}$ 到 $\\overrightarrow{OP}$ ，则点 $P$ 的坐标为 $(-1 - \\sqrt{2}, 1)$ ，且直线 $OP$ 的倾斜角也是 $\\alpha$ 。由正切函数的定义，有\n\n$$\n\\tan \\alpha = \\frac {1}{- 1 - \\sqrt {2}} = 1 - \\sqrt {2}.\n$$\n\n一般地，如图2.1-4，当向量 $\\overrightarrow{P_1P_2}$ 的方向向上时， $\\overrightarrow{P_1P_2} = (x_2 - x_1, y_2 - y_1)$ 。平移向量 $\\overrightarrow{P_1P_2}$ 到 $\\overrightarrow{OP}$ ，则点 $P$ 的坐标为 $(x_2 - x_1, y_2 - y_1)$ ，且直线 $OP$ 的倾斜角也是 $\\alpha$ ，由正\n\n切函数的定义，有\n\n![](attachments/a5/a5d99ce43abc2bb2df30f89d53304c4314062562dd47e172428ddf0c4b02d769.jpg)\n\n$$\n\\tan \\alpha = \\frac {y _ {2} - y _ {1}}{x _ {2} - x _ {1}}.\n$$\n\n![](attachments/4e/4e8b963201b9204a4414ea9b062cabb2b693661bc8a2bada15b4f5ceb9dbc6ac.jpg)  \n图2.1-4\n\n同样，当向量 $\\overrightarrow{P_2P_1}$ 的方向向上时，如图2.1-5， $\\overrightarrow{P_2P_1} = (x_1 - x_2, y_1 - y_2)$ ，也有\n\n$$\n\\tan \\alpha = \\frac {y _ {1} - y _ {2}}{x _ {1} - x _ {2}} = \\frac {y _ {2} - y _ {1}}{x _ {2} - x _ {1}}.\n$$\n\n![](attachments/e1/e1812ab0153f17811086abb364d72354de3f776330b347ccacf4af71d9d9f5a9.jpg)\n\n图2.1-5  \n![](attachments/7a/7acaeca3f57b5656b430f912d89b1e785d18fdf1c66a07745d5339bacacb91ed.jpg)\n\n思考\n\n当直线 $P_{1}P_{2}$ 与 $x$ 轴平行或重合时，上述式子还成立吗？为什么？\n\n综上可知，直线 l 的倾斜角 $\\alpha$ 与直线 l 上的两点 $P_{1}(x_{1}, y_{1})$ ， $P_{2}(x_{2}, y_{2}) (x_{1} \\neq x_{2})$ 的坐标有如下关系：\n\n$$\n\\tan \\alpha = \\frac {y _ {2} - y _ {1}}{x _ {2} - x _ {1}}.\\tag{①}\n$$\n\n我们把一条直线的倾斜角 $\\alpha$ 的正切值叫做这条直线的斜率（slope）。斜率常用小写字母 $k$ 表示，即\n\n$$\n\\boxed {k = \\tan \\alpha .}\\tag{②}\n$$\n\n日常生活中常用“坡度”表示倾斜面的倾斜程度：坡度= $\\frac{铅直高度}{水平宽度}$ . 当直线的倾斜角为锐角时，直线的斜率与坡度是类似的.\n\n倾斜角是 $90^{\\circ}$ 的直线没有斜率，倾斜角不是 $90^{\\circ}$ 的直线都有斜率。例如，倾斜角 $\\alpha = 30^{\\circ}$ 时，这条直线的斜率\n\n$$\nk = \\tan 3 0 ^ {\\circ} = \\frac {\\sqrt {3}}{3};\n$$\n\n倾斜角 $\\alpha = 120^{\\circ}$ 时，这条直线的斜率\n\n当直线的倾斜角由 $0^{\\circ}$ 逐渐增大到 $180^{\\circ}$ 时，其斜率如何变化？为什么？\n\n$$\nk = \\tan 1 2 0 ^ {\\circ} = - \\tan 6 0 ^ {\\circ} = - \\sqrt {3}.\n$$\n\n由正切函数的单调性，倾斜角不同的直线，其斜率也不同。因此，我们可以用斜率表示倾斜角不等于 $90^{\\circ}$ 的直线相对于 $x$ 轴的倾斜程度，进而表示直线的方向。\n\n如果直线经过两点 $P_{1}(x_{1},y_{1})$ ， $P_{2}(x_{2},y_{2})$ （ $x_{1}\\neq x_{2}$ ），那么由①②可得如下的斜率公式：\n\n$$\nk = \\frac {y _ {2} - y _ {1}}{x _ {2} - x _ {1}}.\n$$\n\n我们发现，在平面直角坐标系中，倾斜角和斜率分别从形和数两个角度刻画了直线相对于 $x$ 轴的倾斜程度.\n\n思考\n\n（1）已知直线上的两点 $A(a_{1},a_{2})$ ， $B(b_{1},b_{2})$ ，运用上述公式计算直线 $AB$ 的斜率时，与 $A$ ， $B$ 两点的顺序有关吗？\n\n(2) 当直线平行于 $y$ 轴，或与 $y$ 轴重合时，上述公式还适用吗？为什么？\n\n我们知道，直线 $P_{1}P_{2}$ 上的向量 $\\overrightarrow{P_1P_2}$ 以及与它平行的非零向量都是直线的方向向量。直线 $P_{1}P_{2}$ 的方向向量 $\\overrightarrow{P_1P_2}$ 的坐标为\n\n$$\n\\left(x _ {2} - x _ {1}, y _ {2} - y _ {1}\\right).\n$$\n\n当直线 $P_{1}P_{2}$ 与 x 轴不垂直时， $x_{1}\\neq x_{2}$ . 此时向量 $\\frac{1}{x_{2}-x_{1}}\\overrightarrow{P_{1}P_{2}}$ 也是直线 $P_{1}P_{2}$ 的方向向量，且它的坐标为 $\\frac{1}{x_{2}-x_{1}}(x_{2}-x_{1}, y_{2}-y_{1})$ ，即 $(1, \\frac{y_{2}-y_{1}}{x_{2}-x_{1}})=(1, k)$ ，其中 k 是直线 $P_{1}P_{2}$ 的斜率. 因此，若直线 l 的斜率为 k，它的一个方向向量的坐标为 $(x, y)$ ，则 $k=\\frac{y}{x}$ .",
+      "teaching_range": [
+        152,
+        5160
+      ],
+      "teaching_sha256": "266dfdbdde76c02c71c35eb3d8c447e065e21d8ff00402cabd849d9496e9bb76",
+      "title": "直线的倾斜角与斜率",
+      "unit": {
+        "destination": "Mathmap/知识点/直线的倾斜角与斜率.md",
+        "group": "rja-selective-1:atom-c990277d2fc0d2e8",
+        "id": "K8b32d5014e36ea",
+        "kind": "knowledge",
+        "knowledge_number": 351,
+        "learning_objective": "理解直线的倾斜角与斜率，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-010",
+          "semantic-02260"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 115,
+            "file": "原子层/知识点/0008-K.md",
+            "node_key": "atom-286cbf4a87179a09",
+            "sha256": "f9121e03a8c26b5d2ccbfe1c92fc9f4433a4c98662d87b4e40ec06fd07bd0a10",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1400,
+            "file": "原子层/思考题/0016-T.md",
+            "node_key": "atom-c990277d2fc0d2e8",
+            "sha256": "503dc72fef0b0d4f302ce411885fa84b1545eeec551fd96517e14158f27bde02",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 2110,
+            "file": "原子层/思考题/0017-T.md",
+            "node_key": "atom-00ae58b284ea4677",
+            "sha256": "09d2094551de3f0710e0ae11b73aefcf1ed6051e9bb18c37776d4795a894c601",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1012,
+            "file": "原子层/思考题/0018-T.md",
+            "node_key": "atom-3b25d467ac0f7535",
+            "sha256": "5f476ac087795e271aff17a91e502c394c4d6bf316c813818967bc5a28b2d0e1",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 646,
+            "file": "原子层/思考题/0019-T.md",
+            "node_key": "atom-c4fa7a4b1ac2ff7e",
+            "sha256": "4204478a27674841bf400873757830a911d19ad013d4ae00e9ed463b6a2d7216",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0008-K.md",
+          "原子层/思考题/0016-T.md",
+          "原子层/思考题/0017-T.md",
+          "原子层/思考题/0018-T.md",
+          "原子层/思考题/0019-T.md"
+        ],
+        "title": "直线的倾斜角与斜率"
+      }
+    },
+    "K904efdcf559297": {
+      "destination": "Mathmap/知识点/空间直线与平面平行垂直的向量判定.md",
+      "group": "rja-selective-1:atom-07f2f0bea03209b6",
+      "id": "K904efdcf559297",
+      "registered_sha256": "dea64990a27b6ec859e574168b2c7098c1f378f0d49f68818ba475ca35d54b28",
+      "sha256": "dea64990a27b6ec859e574168b2c7098c1f378f0d49f68818ba475ca35d54b28",
+      "source_order": [
+        1182,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n1. 空间中点、直线和平面的向量表示\n\n我们知道，点、直线和平面是空间的基本图形，点、线段和平面图形等是组成空间几何体的基本元素。因此，为了用空间向量解决立体几何问题，首先要用向量表示空间中的点、直线和平面。\n\n思考\n\n如何用向量表示空间中的一个点？\n\n如图 1.4-1，在空间中，我们取一定点 O 作为基点，那么空间中任意一点 P 就可以用向量 $\\overrightarrow{OP}$ 来表示。我们把向量 $\\overrightarrow{OP}$ 称为点 P 的位置向量。\n\n![](attachments/94/9405812c0274b66f5de5eafacc0d2eed8afbadccb98a73bd010b8e64f4b0add1.jpg)  \n图1.4-1\n\n思考\n\n我们知道，空间中给定一个点 $A$ 和一个方向就能唯一确定一条直线 $l$ 。如何用向量表示直线 $l$ ?\n\n用向量表示直线 l，就是要利用点 A 和直线 l 的方向向量表示直线上的任意一点.\n\n如图 1.4-2, a 是直线 l 的方向向量，在直线 l 上取 $\\overrightarrow{AB}=a$ ，设 P 是直线 l 上的任意一点，由向量共线的条件可知，点 P 在直线 l 上的充要条件是存在实数 t，使得\n\n![](attachments/70/7020e69394ab709aeb9cccec2a4ca839b49511f996a245d9c47e5e12769b11f6.jpg)  \n图1.4-2\n\n$$\n\\overrightarrow {A P} = t \\boldsymbol {a}, \\text {即} \\overrightarrow {A P} = t \\overrightarrow {A B}.\n$$\n\n进一步地，如图1.4-3，取定空间中的任意一点 $O$ ，可以得到点 $P$ 在直线 $l$ 上的充要条件是存在实数 $t$ ，使\n\n$$\n\\overrightarrow {O P} = \\overrightarrow {O A} + t \\boldsymbol {a},\\tag{①}\n$$\n\n![](attachments/e4/e4d3580ceede2e7e639aee4dfa25b2e2f5a49dedd19df5707d5dc81ba441be59.jpg)\n\n将 $\\overrightarrow{AB} = a$ 代入①式，得\n\n$$\n\\overrightarrow {O P} = \\overrightarrow {O A} + t \\overrightarrow {A B}.\\tag{②}\n$$\n\n图1.4-3\n\n①式和②式都称为空间直线的向量表示式．由此可知，空间任意直线由直线上一点及直线的方向向量唯一确定.\n\n你能证明这个结论吗？\n\n思考\n\n一个定点和两个定方向能否确定一个平面？进一步地，一个定点和一个定方向能否确定一个平面？如果能确定，如何用向量表示这个平面？\n\n我们知道，平面 $\\alpha$ 可以由 $\\alpha$ 内两条相交直线确定．如图1.4-4，设两条直线相交于点 $O$ ，它们的方向向量分别为 $\\pmb{a}$ 和 $\\pmb{b}$ ， $P$ 为平面 $\\alpha$ 内任意一点，由平面向量基本定理可知，存在唯一的有序实数对 $(x,y)$ ，使得\n\n$$\n\\overrightarrow {O P} = x \\boldsymbol {a} + y \\boldsymbol {b}.\n$$\n\n这样，点 $O$ 与向量 $\\pmb{a}$ ， $\\pmb{b}$ 不仅可以确定平面 $\\alpha$ ，还可以具体表示出 $\\alpha$ 内的任意一点。这种表示在解决几何问题时有重要作用。\n\n![](attachments/f9/f9a8bc1cd5a946f5779f40af36c2eed6f046e3c443e32c7690c9cf9f2cccf105.jpg)  \n图1.4-4\n\n![](attachments/d3/d3d6372acfef22a558c3019a3a1ae99c27bf3908c1ab9a514a83f7887bfba0cc.jpg)  \n图1.4-5\n\n进一步地，如图 1.4-5，取定空间任意一点 O，可以得到，空间一点 P 位于平面 ABC 内的充要条件是存在实数 x，y，使\n\n$$\n\\overrightarrow {O P} = \\overrightarrow {O A} + x \\overrightarrow {A B} + y \\overrightarrow {A C}.\\tag{③}\n$$\n\n你能证明这个结论吗？\n\n我们把③式称为空间平面 $ABC$ 的向量表示式．由此可知，空间中任意平面由空间一点及两个不共线向量唯一确定.\n\n我们知道，给定空间一点 $A$ 和一条直线 $l$ ，则过点 $A$ 且垂直于直线 $l$ 的平面是唯一确定的．由此得到启发，我们可以利用点 A 和直线 l 的方向向量来确定平面.\n\n如图 1.4-6，直线 $l \\perp \\alpha$ 。取直线 l 的方向向量 a，我们称向量 a 为平面 $\\alpha$ 的法向量 (normal vector)。给定一个点 A 和一个向量 a，那么过点 A，且以向量 a 为法向量的平面完全确定，可以表示为集合 $\\{P | a \\cdot \\overrightarrow{AP} = 0\\}$ 。\n\n![](attachments/4e/4eb2e2b39bd99d745d4cfda792e80eba5e5b65921cdf11d8b5ff1703d331d886.jpg)  \n图1.4-6\n\n如果另有一条直线 $m \\perp \\alpha$ ，在直线 $m$ 上任取向量 $\\pmb{b}$ ， $\\pmb{b}$ 与 $\\pmb{a}$ 有什么关系？",
+      "teaching_range": [
+        173,
+        2685
+      ],
+      "teaching_sha256": "a1889ab5ec3b8ffc29b0412182ca006d09bb4f567e87d2659bbe617897aefb15",
+      "title": "空间直线与平面平行垂直的向量判定",
+      "unit": {
+        "destination": "Mathmap/知识点/空间直线与平面平行垂直的向量判定.md",
+        "group": "rja-selective-1:atom-07f2f0bea03209b6",
+        "id": "K904efdcf559297",
+        "kind": "knowledge",
+        "knowledge_number": 349,
+        "learning_objective": "理解空间直线与平面平行垂直的向量判定，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-01181"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 104,
+            "file": "原子层/知识点/0005-K.md",
+            "node_key": "atom-acc849a910c1290d",
+            "sha256": "c2f7f081281f0fe70282dc60cb265b93aba007a12948a4070ca639feaf98dab8",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 267,
+            "file": "原子层/思考题/0011-T.md",
+            "node_key": "atom-07f2f0bea03209b6",
+            "sha256": "ccf7eef1aed54a2803fb52f3116b23c55ecc6b051dc4950cbc08bd6679dbde69",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 923,
+            "file": "原子层/思考题/0012-T.md",
+            "node_key": "atom-6c82345d7b633bff",
+            "sha256": "5f30d2f3767552ed60e820bdb66a04a5914c8d22f2bae05f82075fb777440b37",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1393,
+            "file": "原子层/思考题/0013-T.md",
+            "node_key": "atom-f073d84a9f2e71f6",
+            "sha256": "dbda23a2cbf97cab96caccc2b81266ecd0dd9a49d0ad206f2ece9df1f6f5a55e",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0005-K.md",
+          "原子层/思考题/0011-T.md",
+          "原子层/思考题/0012-T.md",
+          "原子层/思考题/0013-T.md"
+        ],
+        "title": "空间直线与平面平行垂直的向量判定"
+      }
+    },
+    "K9d1542d43df92c": {
+      "destination": "Mathmap/知识点/阅读与思考 圆锥曲线的光学性质及其应用.md",
+      "group": "rja-selective-1:atom-659bcb7572552096",
+      "id": "K9d1542d43df92c",
+      "registered_sha256": "19bda9cb7421b8c8d808a40506e8d3e5840a1037ffd6556dfb039e6cd35a6eb8",
+      "sha256": "19bda9cb7421b8c8d808a40506e8d3e5840a1037ffd6556dfb039e6cd35a6eb8",
+      "source_order": [
+        6309,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n椭圆、双曲线、抛物线这些圆锥曲线都有焦点。焦点，顾名思义，就是光线的聚集点。这说明圆锥曲线与光线有紧密的联系，圆锥曲线具有丰富的光学性质。\n\n我们知道，当一束光线照到镜面时，光线会依一定的规律反射，即反射角等于入射角（图1）。当光照射到曲面时，特别是由圆锥曲线绕其对称轴旋转而成的曲面时，会有什么现象呢？\n\n![](attachments/d0/d06ea54294df87655d8faf12348ce7dfff0ded494c44a411d4d80fc23e6d5211.jpg)  \n图1\n\n我们看生活中的一个实例：一只很小的灯泡发出的\n\n光，会分散地射向各方，但把它装在圆柱形手电筒里，经过适当调节，就能射出一束比较强的平行光线，这是为什么呢？\n\n原来手电筒内，在小灯泡后面有一个反光镜，镜面的形状是一个由抛物线绕它的对称轴旋转所得到的曲面（图2），这种曲面叫做抛物面。抛物线有一条重要性质：从焦点发出的光线，经过抛物线上的一点反射后，反射光线平行于抛物线的轴。探照灯（图3）也是利用这个原理设计的。\n\n![](attachments/11/114a7e1903e2f5eedc135da0f5bd63510e3c063912dc8e4ce69b5c1585c4a17c.jpg)  \n图2\n\n![](attachments/d3/d3cc3c5411a3f59cf868f9fce9d6c1723838f5524a9d48ff36ba4ab622366234.jpg)  \n图3\n\n![](attachments/af/afa895ae0496d987464bcbe4ada5df7bde337002fa0162ee96ac43ad71766573.jpg)  \n图4\n\n应用抛物线的这个性质，也可以使一束平行于抛物线的轴的光线，经过抛物面的反射集中于它的焦点。人们应用这个原理，设计了一种加热水和食物的太阳灶（图4）。在这种太阳灶上装有一个旋转抛物面形的反光镜，当它的轴与太阳光线平行时，太阳光线经过反射后集中于焦点处，这一点的温度就会很高。\n\n椭圆和双曲线的光学性质与抛物线不同。从椭圆的一个焦点发出的光线，经过椭圆反射后，反射光线交于椭圆的另一个焦点上（图5）；从双曲线的一个焦点发出的光线，经过双曲线反射后，反射光线是散开的，它们就好像是从另一个焦点射出的一样（图6）．椭圆、双曲线的光学性质也被人们广泛地应用于各种设计中.\n\n![](attachments/f9/f96305ac99ea0b03e2a5a41758f9e6a7c5b2fdeb68ae5c80f7c8b65a35be796c.jpg)  \n图5\n\n![](attachments/e4/e4e6719c71b1f9258be7897d466c04c0a476e6a551a332305232f9ac9ede4938.jpg)  \n图6\n\n![](attachments/06/06308cf70addbcc2efa96136e5edd1dbef714eece8b0d3b4c4e0c958ca4707db.jpg)  \n图7\n\n如图7，胶片电影放映机的聚光灯有一个反射镜，它的形状是旋转椭圆面。为了使影片门（电影胶片通过的地方）处获得最强的光线，灯丝 $F_{2}$ 与影片门 $F_{1}$ 应位于椭圆的两个焦点处，这就是利用椭圆光学性质的一个实例。数字电影机采用数字光处理技术DLP的数字电影放映新模式，替代了传统胶片电影放映机胶片图像重现模式，实现了无胶片放映。",
+      "teaching_range": [
+        182,
+        1683
+      ],
+      "teaching_sha256": "6391c9c62624b01d3671afc176bd0262fe530dd42aa3e2e4093825860d071126",
+      "title": "阅读与思考 圆锥曲线的光学性质及其应用",
+      "unit": {
+        "destination": "Mathmap/知识点/阅读与思考 圆锥曲线的光学性质及其应用.md",
+        "group": "rja-selective-1:atom-659bcb7572552096",
+        "id": "K9d1542d43df92c",
+        "kind": "knowledge",
+        "knowledge_number": 381,
+        "learning_objective": "理解阅读与思考 圆锥曲线的光学性质及其应用，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-027"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1716,
+            "file": "原子层/知识点/0047-K.md",
+            "node_key": "atom-659bcb7572552096",
+            "sha256": "ec540a64ea143f64821609df194fa4cc26c9360e9368a207144cdd08128239fa",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0047-K.md",
+          "原子层/概念/圆锥曲线的光学性质.md"
+        ],
+        "title": "阅读与思考 圆锥曲线的光学性质及其应用"
+      }
+    },
+    "Ka05d4b1113897e": {
+      "destination": "Mathmap/知识点/双曲线的定义与标准方程.md",
+      "group": "rja-selective-1:atom-cca3c01df7054d87",
+      "id": "Ka05d4b1113897e",
+      "registered_sha256": "9e1d6184b95d839849665f1ffbc18803609bf3ded3c328064930aa730e511b40",
+      "sha256": "9e1d6184b95d839849665f1ffbc18803609bf3ded3c328064930aa730e511b40",
+      "source_order": [
+        5368,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n探究\n\n如图3.2-1，在直线 $l$ 上取两个定点 $A, B, P$ 是直线 $l$ 上的动点。在平面内，取定点 $F_{1}, F_{2}$ ，以点 $F_{1}$ 为圆心、线段 $PA$ 为半径作圆，再以 $F_{2}$ 为圆心、线段 $PB$ 为半径作圆。\n\n我们知道，当点 $P$ 在线段 $AB$ 上运动时，如果 $\\left| |PA| - |PB| \\right| \\leqslant \\left| F_1F_2 \\right| < |AB|$ ，那么两圆交点的轨迹是椭圆.\n\n![](attachments/34/345d09fe4e3fa12dd2eacbf953de01eac631753eaa91d03bacc27af6d4629004.jpg)  \n图3.2-1\n\n![](attachments/15/15b04ce709a71fc9e13ec191f5325156b2180acd181ba4e03a250ff9bafb3ca0.jpg)  \n图3.2-2\n\n如图3.2-2，在 $|AB| < |F_{1}F_{2}| \\leqslant |PA| + |PB|$ 的条件下，让点 $P$ 在线段 $AB$ 外运动，这时动点 $M$ 满足什么几何条件？两圆交点的轨迹是什么形状？\n\n我们发现，在 $|AB| < |F_1F_2| \\leqslant |PA| + |PB|$ 的条件下，点 $P$ 在线段 $AB$ 外运动时，当点 $M$ 靠近定点 $F_1$ 时， $|MF_2| - |MF_1| = |AB|$ ；当点 $M$ 靠近定点 $F_2$ 时， $|MF_1| - |MF_2| = |AB|$ 。总之，点 $M$ 与两个定点 $F_1$ ， $F_2$ 距离的差的绝对值 $|AB|$ 是一个常数 $(|AB| < |F_1F_2|)$ 。这时，两圆交点的轨迹是不同于椭圆的曲线，它分左右两支。\n\n118 第三章 圆锥曲线的方程\n\n![](attachments/13/13a5c3164bc794c19b360090a7b4b7f80556e6e2921d37bc6f5646ae74d203de.jpg)\n\n一般地，我们把平面内与两个定点 $F_{1}$ ， $F_{2}$ 的距离的差的绝对值等于非零常数（小于 $\\left|F_{1}F_{2}\\right|$ ）的点的轨迹叫做双曲线（hyperbola）。这两个定点叫做双曲线的焦点，两焦点间的距离叫做双曲线的焦距。\n\n探究\n\n类比求椭圆标准方程的过程，我们如何建立适当的坐标系，得出双曲线的方程？\n\n观察我们画出的双曲线，发现它也具有对称性，而且直线 $F_{1}F_{2}$ 是它的一条对称轴，所以我们取经过两焦点 $F_{1}$ 和 $F_{2}$ 的直线为x轴，线段 $F_{1}F_{2}$ 的垂直平分线为y轴，建立如图3.2-3所示的平面直角坐标系Oxy。设 $M(x,y)$ 是双曲线上任意一点，双曲线的焦距为 $2c(c>0)$ ，那么，焦点 $F_{1}$ ， $F_{2}$ 的坐标分别是 $(-c,0)$ ， $(c,0)$ ，又设 $||MF_{1}|-|MF_{2}||=2a$ （a为大于0的常数，a<c）。\n\n![](attachments/02/02d9b356e4f8fbb9ed413a6362d0c210af34b1bfa41e304067510049b524eaea.jpg)  \n图3.2-3\n\n由双曲线的定义，双曲线就是下列点的集合：\n\n$$\nP = \\{M | | M F _ {1} | - | M F _ {2} | | = 2 a, 0 <   2 a <   | F _ {1} F _ {2} | \\}.\n$$\n\n因为\n\n$$\n\\begin{array}{l} \\left| M F _ {1} \\right| = \\sqrt {(x + c) ^ {2} + y ^ {2}}, \\\\ \\left| M F _ {2} \\right| = \\sqrt {(x - c) ^ {2} + y ^ {2}}, \\end{array}\n$$\n\n所以\n\n$$\n\\sqrt {(x + c) ^ {2} + y ^ {2}} - \\sqrt {(x - c) ^ {2} + y ^ {2}} = \\pm 2 a.\\tag{①}\n$$\n\n类比椭圆标准方程的化简过程，化简①，得\n\n$$\n\\left(c ^ {2} - a ^ {2}\\right) x ^ {2} - a ^ {2} y ^ {2} = a ^ {2} \\left(c ^ {2} - a ^ {2}\\right),\n$$\n\n两边同除以 $a^2 (c^2 - a^2)$ ，得\n\n$$\n\\frac {x ^ {2}}{a ^ {2}} - \\frac {y ^ {2}}{c ^ {2} - a ^ {2}} = 1.\n$$\n\n\n由双曲线的定义知，2c>2a，即 c>a，所以 $c^{2}-a^{2}>0$ .\n\n你能在 $y$ 轴上找一点 $B$ ，使得 $\\vert OB\\vert = b$ 吗？\n\n类比椭圆标准方程的建立过程，令 $b^{2}=c^{2}-a^{2}$ ，其中 b>0，代入上式，得\n\n$$\n\\frac {x ^ {2}}{a ^ {2}} - \\frac {y ^ {2}}{b ^ {2}} = 1 (a > 0, b > 0).\\tag{②}\n$$\n\n从上述过程可以看到，双曲线上任意一点的坐标 $(x, y)$ 都是方程②的解；以方程②的解为坐标的点 $(x, y)$ 与双曲线的两个焦点 $F_{1}(-c, 0)$ ， $F_{2}(c, 0)$ 的距离之差的绝对值都为 $2a$ ，即以方程②的解为坐标的点都在双曲线上。我们称方程②是双曲线的方程，这个方程叫做双曲线的标准方程。它表示焦点在 $x$ 轴上，焦点分别是 $F_{1}(-c, 0)$ ， $F_{2}(c, 0)$ 的双曲线，这里 $c^{2}=a^{2}+b^{2}$ 。\n\n思考\n\n类比焦点在 $y$ 轴上的椭圆标准方程，焦点在 $y$ 轴上的双曲线的标准方程是什么？\n\n如图 3.2-4，双曲线的焦距为 2c，焦点分别是 $F_{1}(0, -c)$ ， $F_{2}(0, c)$ ，a, b 的意义同上，这时双曲线的方程是\n\n$$\n\\frac {y ^ {2}}{a ^ {2}} - \\frac {x ^ {2}}{b ^ {2}} = 1 (a > 0, b > 0),\n$$\n\n这个方程也是双曲线的标准方程.\n\n![](attachments/47/472f80f3bc251ed694766b3a98ed70dc1beb941e8daef6b37b25fea01a388dbd.jpg)",
+      "teaching_range": [
+        365,
+        3257
+      ],
+      "teaching_sha256": "88b6465ed2e6f413a28b6005f77d7df815341859be89e72586870b506282a5c4",
+      "title": "双曲线的定义与标准方程",
+      "unit": {
+        "destination": "Mathmap/知识点/双曲线的定义与标准方程.md",
+        "group": "rja-selective-1:atom-cca3c01df7054d87",
+        "id": "Ka05d4b1113897e",
+        "kind": "knowledge",
+        "knowledge_number": 369,
+        "learning_objective": "理解双曲线的定义与标准方程，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05364"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1166,
+            "file": "原子层/思考题/0058-T.md",
+            "node_key": "atom-cca3c01df7054d87",
+            "sha256": "c21959baa45703d1d51643ff2fef3342a51dffba54945395e7541fe7ffc0a2ae",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1521,
+            "file": "原子层/思考题/0059-T.md",
+            "node_key": "atom-ca9d42ad927e0e89",
+            "sha256": "06a406181cc52fd01f3d94e7667a77c233371540335f67be65170e17575b4865",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 347,
+            "file": "原子层/思考题/0060-T.md",
+            "node_key": "atom-acb7b004f5da24c8",
+            "sha256": "e53ae4e9aaabbde20a040767fb1b28ba68bf89a281ee5365463cd1433a78dc43",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0058-T.md",
+          "原子层/思考题/0059-T.md",
+          "原子层/思考题/0060-T.md"
+        ],
+        "title": "双曲线的定义与标准方程"
+      }
+    },
+    "Ka082493822490b": {
+      "destination": "Mathmap/知识点/探究与发现 方向向量与直线的参数方程.md",
+      "group": "rja-selective-1:atom-bc35e55d5e018a7c",
+      "id": "Ka082493822490b",
+      "registered_sha256": "acc778dac9cccdd04aa20bcab6935d827296ee5c91592c2fed45c75a76d913e2",
+      "sha256": "acc778dac9cccdd04aa20bcab6935d827296ee5c91592c2fed45c75a76d913e2",
+      "source_order": [
+        3097,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n除了直线的点斜式、斜截式、两点式、截距式、一般式方程，还有一种形式的直线方程与向量有紧密的联系，它由一个定点和这条直线的方向向量唯一确定，与直线的点斜式方程本质上是一致的.\n\n如图1，设直线 $l$ 经过点 $P_{0}(x_{0},y_{0})$ ， $\\pmb {v} = (m,$ $n)$ 是它的一个方向向量， $P(x,y)$ 是直线 $l$ 上的任意一点，则向量 $\\overrightarrow{P_0P}$ 与 $\\pmb{v}$ 共线．根据向量共线的充要条件，存在唯一的实数 $t$ ，使 $\\overrightarrow{P_0P} = tv$ ，即 $(x-$ $x_0,y - y_0) = t(m,n)$ ，所以\n\n![](attachments/78/78e8999b9321b6ac09d9dfe902b688c7a0a5f900b62dd595b4239580f87778e4.jpg)\n\n$$\n\\left\\{ \\begin{array}{l} x = x _ {0} + m t, \\\\ y = y _ {0} + n t. \\end{array} \\right.\\tag{①}\n$$\n\n图1\n\n在①中，实数 t 是对应点 P 的参变数，简称参数。由上可知，对于直线 l 上的任意一点 $P(x, y)$ ，存在唯一实数 t 使①成立；反之，对于参数 t 的每一个确定的值，由①可以确定直线 l 上的一个点 $P(x, y)$ 。我们把①称为直线的参数方程。\n\n从运动学角度看， $\\overrightarrow{P_0P} = tv (t > 0)$ 可以看成质点 $P$ 从点 $P_0$ 出发，以速度 $\\mathbf{v} = (m, n)$ 作匀速直线运动，经过时间 $t$ 后的位移，因此，质点 $P$ 的运动轨迹是射线 $P_0M$ 。类似地，你能刻画射线 $P_0N$ 吗？由以上讨论，你能说说方程①的运动学意义吗？\n\n如果直线 l 与坐标轴不垂直，那么 $mn \\neq 0$ ，由①可得\n\n$$\n\\frac {x - x _ {0}}{m} = t, \\frac {y - y _ {0}}{n} = t,\n$$\n\n消去参数 $t$ ，得\n\n$$\n\\frac {x - x _ {0}}{m} = \\frac {y - y _ {0}}{n},\n$$\n\n即\n\n$$\ny - y _ {0} = \\frac {n}{m} (x - x _ {0}),\n$$\n\n这样就得到直线 l 的点斜式方程.\n\n从另外一个角度思考，因为直线 $l$ 经过点 $P_{0}(x_{0},y_{0})$ ，且它的一个方向向量为 $\\pmb {v} = (m,n)$ ，所以直线 $l$ 的斜率 $k = \\frac{n}{m}$ ，所以直线 $l$ 的方程为\n\n$$\ny - y _ {0} = \\frac {n}{m} (x - x _ {0}).\n$$\n\n想一想，直线的参数方程 $\\left\\{ \\begin{array}{l}x = x_0 + mt,\\\\ y = y_0 + nt \\end{array} \\right.$ 中， $(m,n)$ 的几何意义是什么？",
+      "teaching_range": [
+        179,
+        1556
+      ],
+      "teaching_sha256": "1f49aa3b78b1be1c63811b8633bc804c6c13d37bab9a6c227484b5bdaa0c2d71",
+      "title": "探究与发现 方向向量与直线的参数方程",
+      "unit": {
+        "destination": "Mathmap/知识点/探究与发现 方向向量与直线的参数方程.md",
+        "group": "rja-selective-1:atom-bc35e55d5e018a7c",
+        "id": "Ka082493822490b",
+        "kind": "knowledge",
+        "knowledge_number": 356,
+        "learning_objective": "理解探究与发现 方向向量与直线的参数方程，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-012"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1388,
+            "file": "原子层/知识点/0012-K.md",
+            "node_key": "atom-bc35e55d5e018a7c",
+            "sha256": "8149e643f4c1d049c7cdcf96250f769a46badfe13911ed5e9e71c04b62ac2eb5",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0012-K.md",
+          "原子层/概念/方向向量与直线的参数方程.md"
+        ],
+        "title": "探究与发现 方向向量与直线的参数方程"
+      }
+    },
+    "Kacaa8f5ad0c14d": {
+      "destination": "Mathmap/知识点/圆的一般方程与成立条件.md",
+      "group": "rja-selective-1:atom-b2fcaaa8efc7693e",
+      "id": "Kacaa8f5ad0c14d",
+      "registered_sha256": "8479e8e5143b7b6c23c95c9d7f0b65bf1d5f9816672232931eb79f6beeebf325",
+      "sha256": "8479e8e5143b7b6c23c95c9d7f0b65bf1d5f9816672232931eb79f6beeebf325",
+      "source_order": [
+        3920,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n思考\n\n我们知道，方程 $(x - 1)^2 +(y + 2)^2 = 4$ 表示以（1，-2）为圆心，2为半径的圆．可以将此方程变形为 $x^{2} + y^{2} - 2x + 4y + 1 = 0.$\n\n一般地，圆的标准方程 $(x - a)^2 +(y - b)^2 = r^2$ 可以变形为\n\n$$\nx ^ {2} + y ^ {2} + D x + E y + F = 0\\tag{2}\n$$\n\n的形式．反过来，形如(2)的方程一定能通过恒等变形变为圆的标准方程吗？\n\n例如，对于方程 $x^{2} + y^{2} - 2x - 4y + 6 = 0$ ，对其进行配方，得 $(x - 1)^{2} + (y - 2)^{2} = -1$ 因为任意一个点的坐标（ $x$ ， $y$ ）都不满足这个方程，所以这个方程不表示任何图形．所以，形如(2)的方程不一定能通过恒等变形变为圆的标准方程．这表明，形如(2)的方程不一定是圆的方程.\n\n探究\n\n方程 $x^{2} + y^{2} + Dx + Ey + F = 0$ 中的 $D, E, F$ 满足什么条件时，这个方程表示圆？\n\n将方程(2)的左边配方，并把常数项移到右边，得\n\n$$\n\\left(x + \\frac {D}{2}\\right) ^ {2} + \\left(y + \\frac {E}{2}\\right) ^ {2} = \\frac {D ^ {2} + E ^ {2} - 4 F}{4}.\\tag{①}\n$$\n\n（1）当 $D^2 + E^2 - 4F > 0$ 时，比较方程①和圆的标准方程，可以看出方程(2)表示以 $\\left(-\\frac{D}{2}, -\\frac{E}{2}\\right)$ 为圆心， $\\frac{1}{2}\\sqrt{D^2 + E^2 - 4F}$ 为半径的圆；\n\n(2) 当 $D^{2} + E^{2} - 4F = 0$ 时，方程(2)只有实数解 $x = -\\frac{D}{2}$ ， $y = -\\frac{E}{2}$ ，它表示一个点 $\\left(-\\frac{D}{2}, -\\frac{E}{2}\\right)$ ;\n\n(3) 当 $D^{2} + E^{2} - 4F < 0$ 时，方程(2)没有实数解，它不表示任何图形.\n\n因此，当 $D^2 + E^2 - 4F > 0$ 时，方程(2)表示一个圆．我们把方程(2)叫做圆的一般方程（general equation of circle）.",
+      "teaching_range": [
+        365,
+        1457
+      ],
+      "teaching_sha256": "9944a4ae2bfc2964f8453d59a712dec47e8c8dadf73c9460a64fa68331bf8100",
+      "title": "圆的一般方程与成立条件",
+      "unit": {
+        "destination": "Mathmap/知识点/圆的一般方程与成立条件.md",
+        "group": "rja-selective-1:atom-b2fcaaa8efc7693e",
+        "id": "Kacaa8f5ad0c14d",
+        "kind": "knowledge",
+        "knowledge_number": 364,
+        "learning_objective": "理解圆的一般方程与成立条件，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03918"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 423,
+            "file": "原子层/思考题/0040-T.md",
+            "node_key": "atom-b2fcaaa8efc7693e",
+            "sha256": "2b5b4677114d81d945d205208629318603f12fa900ceedc0ac6d8999bc449ab8",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 643,
+            "file": "原子层/思考题/0041-T.md",
+            "node_key": "atom-e938e41928b94db3",
+            "sha256": "ae16d20ded22e1beb056acf906208b29fd1093a9b94185ad8e4fa61be8eb7023",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0040-T.md",
+          "原子层/思考题/0041-T.md"
+        ],
+        "title": "圆的一般方程与成立条件"
+      }
+    },
+    "Kad94972027692c": {
+      "destination": "Mathmap/知识点/抛物线的范围.md",
+      "group": "rja-selective-1:atom-ae615acf568f583f",
+      "id": "Kad94972027692c",
+      "registered_sha256": "9b8a3dc623692795907169f8f78683d70df66f5f2314e072f23459e92278e56e",
+      "sha256": "9b8a3dc623692795907169f8f78683d70df66f5f2314e072f23459e92278e56e",
+      "source_order": [
+        5885,
+        51
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n根据抛物线的几何特征，如图3.3-2，我们取经过点 $F$ 且垂直于直线 $l$ 的直线为 $x$ 轴，垂足为 $K$ ，并使原点与线段 $KF$ 的中点重合，建立平面直角坐标系 $Oxy$ 。设 $\\left|KF\\right| = p(p > 0)$ ，那么焦点 $F$ 的坐标为 $\\left(\\frac{p}{2}, 0\\right)$ ，准线 $l$ 的方程为 $x = -\\frac{p}{2}$\n\n设 $M(x, y)$ 是抛物线上任意一点，点 $M$ 到准线 $l$ 的距离为 $d$ 。由抛物线的定义，130 第三章 圆锥曲线的方程\n\n![](attachments/93/93b2df921caec20978b9fbb948a823d00e5ba67736ebb7bd5956709c86394bb7.jpg)\n\n抛物线是点的集合\n\n$$\nP = \\{M | | M F | = d \\}.\n$$\n\n因为 $|MF| = \\sqrt{\\left(x - \\frac{p}{2}\\right)^2 + y^2}$ ， $d = \\left|x + \\frac{p}{2}\\right|$ ，\n\n所以\n\n$$\n\\sqrt {\\left(x - \\frac {p}{2}\\right) ^ {2} + y ^ {2}} = \\left| x + \\frac {p}{2} \\right|.\n$$\n\n将上式两边平方并化简，得\n\n![](attachments/b2/b2d84debcbd270f8b35b49c3a251ebc987ed0ba401ca2e0bc709abdf2887c0b0.jpg)  \n图3.3-2\n\n$$\ny ^ {2} = 2 p x (p > 0).\\tag{①}\n$$\n\n\n\n因为 $p > 0$ ，由方程①可知，对于抛物线上的点 $M(x,y)$ ， $x\\geqslant 0$ ， $y\\in \\mathbf{R}$ ，当 $x > 0$ 时，抛物线在 $y$ 轴的右侧，开口方向与 $x$ 轴的正方向相同；当 $x$ 的值增大时， $\\left|y\\right|$ 的值也增大，这说明抛物线向右上方和右下方无限延伸.",
+      "teaching_range": [
+        686,
+        1660
+      ],
+      "teaching_sha256": "809b75c893d10b21a5658d1b445902b41bf5d119932763b7996cd1d42767837e",
+      "title": "抛物线的范围",
+      "unit": {
+        "destination": "Mathmap/知识点/抛物线的范围.md",
+        "group": "rja-selective-1:atom-ae615acf568f583f",
+        "id": "Kad94972027692c",
+        "kind": "knowledge",
+        "knowledge_number": 379,
+        "learning_objective": "理解抛物线的范围，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05994",
+          "semantic-05872"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 174,
+            "file": "原子层/知识点/0043-K.md",
+            "node_key": "atom-ae615acf568f583f",
+            "sha256": "04bff2b1cd120df785c39d6c5d03e4db7871a835d9fc1be626afda52332b3902",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 877,
+            "file": "原子层/思考题/0066-T.md",
+            "node_key": "atom-bee3b0b7363144e1",
+            "sha256": "8d758095e7f562d4a3db53cd9a1b45a4b15d290d660c7c6aa0d9ef511ce87868",
+            "start": 51
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0043-K.md",
+          "原子层/思考题/0066-T.md"
+        ],
+        "title": "抛物线的范围"
+      }
+    },
+    "Kaec6c226cf4c86": {
+      "destination": "Mathmap/知识点/点到直线距离公式的向量推导.md",
+      "group": "rja-selective-1:atom-c5b65d1d8b03dbd4",
+      "id": "Kaec6c226cf4c86",
+      "registered_sha256": "e3de171ee19892bfe33fe2feec19ad80130a514baaad293273f3c420018855df",
+      "sha256": "e3de171ee19892bfe33fe2feec19ad80130a514baaad293273f3c420018855df",
+      "source_order": [
+        3437,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n探究\n\n我们知道，向量是解决距离、角度问题的有力工具。能否用向量方法求点到直线的距离？\n\n如图 2.3-6，点 P 到直线 l 的距离，就是向量 $\\overrightarrow{PQ}$ 的模.\n\n设 $M(x, y)$ 是直线 l 上的任意一点，n 是与直线 l 的方向向量垂直的单位向量，则 $\\overrightarrow{PQ}$ 是 $\\overrightarrow{PM}$ 在 n 上的投影向量， $|\\overrightarrow{PQ}| = |\\overrightarrow{PM} \\cdot n|$ .\n\n![](attachments/af/affe240ec314f9fe0248d2cf5727fc45bb0383d10b05a0e9aee53393d7de75ac.jpg)  \n图2.3-6\n\n思考\n\n如何利用直线 $l$ 的方程得到与 $l$ 的方向向量垂直的单位向量 $\\pmb{n}$ ?\n\n设 $P_{1}(x_{1},y_{1})$ ， $P_{2}(x_{2},y_{2})$ 是直线 $l$ ： $Ax + By + C = 0$ 上的任意两点，则 $\\overrightarrow{P_1P_2} = (x_2 - x_1,y_2 - y_1)$ 是直线 $l$ 的方向向量．把 $Ax_{1} + By_{1} + C = 0$ ， $Ax_{2} + By_{2} + C = 0$ 两式相减，得 $A(x_{2} - x_{1}) + B(y_{2} - y_{1}) = 0$ ．由平面向量的数量积运算可知，向量（A，B）与向量（ $x_{2} - x_{1}$ ， $y_{2} - y_{1}$ ）垂直．向量 $\\frac{1}{\\sqrt{A^2 + B^2}} (A,B)$ 就是与直线 $l$ 的方向向量垂直的一个单位向量．我们取 $\\pmb {n} = \\frac{1}{\\sqrt{A^2 + B^2}} (A,B)$ ，从而\n\n$$\n\\begin{array}{r l} \\overrightarrow {P M} \\cdot \\boldsymbol {n} & = (x - x _ {0}, y - y _ {0}) \\cdot \\frac {1}{\\sqrt {A ^ {2} + B ^ {2}}} (A, B) \\\\ & = \\frac {1}{\\sqrt {A ^ {2} + B ^ {2}}} [ A (x - x _ {0}) + B (y - y _ {0}) ] \\\\ & = \\frac {1}{\\sqrt {A ^ {2} + B ^ {2}}} (A x + B y - A x _ {0} - B y _ {0}). \\end{array}\n$$\n\n因为点 $M(x, y)$ 在直线 $l$ 上，所以 $Ax + By + C = 0$ 。所以 $Ax + By = -C$ 。代入上式，得\n\n$$\n\\overrightarrow {P M} \\cdot \\boldsymbol {n} = \\frac {1}{\\sqrt {A ^ {2} + B ^ {2}}} (- A x _ {0} - B y _ {0} - C).\n$$\n\n因此\n\n$$\n| P Q | = | \\overrightarrow {P Q} | = | \\overrightarrow {P M} \\cdot \\boldsymbol {n} | = \\frac {\\mid A x _ {0} + B y _ {0} + C \\mid}{\\sqrt {A ^ {2} + B ^ {2}}}.\n$$",
+      "teaching_range": [
+        380,
+        1945
+      ],
+      "teaching_sha256": "8b7fde42fa4ce2e535abb964d56611e05d4b327e04437302b564605a6cf25503",
+      "title": "点到直线距离公式的向量推导",
+      "unit": {
+        "destination": "Mathmap/知识点/点到直线距离公式的向量推导.md",
+        "group": "rja-selective-1:atom-c5b65d1d8b03dbd4",
+        "id": "Kaec6c226cf4c86",
+        "kind": "knowledge",
+        "knowledge_number": 360,
+        "learning_objective": "理解点到直线距离公式的向量推导，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03384"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 397,
+            "file": "原子层/思考题/0034-T.md",
+            "node_key": "atom-c5b65d1d8b03dbd4",
+            "sha256": "e686de325cdff573ed0795748542cb8fdef25bd648d985fc0e1246c818a1b46f",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1176,
+            "file": "原子层/思考题/0035-T.md",
+            "node_key": "atom-227031243c77d3c8",
+            "sha256": "d1e907305ac45bd0a2c25be9ea5a333cc1daca07ca1b029e7b3ba0a0a15dc72d",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0034-T.md",
+          "原子层/思考题/0035-T.md"
+        ],
+        "title": "点到直线距离公式的向量推导"
+      }
+    },
+    "Kb34926afc59081": {
+      "destination": "Mathmap/知识点/椭圆的定义与标准方程.md",
+      "group": "rja-selective-1:atom-eb5297ed04f76d0d",
+      "id": "Kb34926afc59081",
+      "registered_sha256": "d34e7a821c18d0845307eaa710ad7d9e54ce0d1699fce314dd6d7bd1187dc562",
+      "sha256": "d34e7a821c18d0845307eaa710ad7d9e54ce0d1699fce314dd6d7bd1187dc562",
+      "source_order": [
+        4742,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n探究\n\n取一条定长的细绳，把它的两端都固定在图板的同一点，套上铅笔，拉紧绳子，移动笔尖，这时笔尖（动点）画出的轨迹是一个圆．如果把细绳的两端拉开一段距离，分别固定在图板的两点 $F_{1}$ ， $F_{2}$ （图3.1-1），套上铅笔，拉紧绳子，移动笔尖，画出的轨迹是什么曲线？\n\n![](attachments/26/26b20d6d051327ecbfe363e4929e9268451aad870f5724a6ae9258b7111cefa0.jpg)  \n图3.1-1\n\n在这一过程中，移动的笔尖（动点）满足的几何条件是什么？\n\n把细绳的两端拉开一段距离，笔尖移动的过程中，细绳的长度保持不变，即笔尖到两个定点的距离的和等于常数.\n\n我们把平面内与两个定点 $F_{1}$ ， $F_{2}$ 的距离的和等于常数（大于 $\\left|F_{1}F_{2}\\right|$ ）的点的轨迹叫做椭圆（ellipse）。这两个定点叫做椭圆的焦点（focus），两焦点间的距离叫做椭圆的焦距（focus distance），焦距的一半称为半焦距。\n\n由椭圆的定义可知，上述移动的笔尖（动点）画出的轨迹是椭圆.\n\n下面我们根据椭圆的几何特征，选择适当的坐标系，建立椭圆的方程.\n\n思考\n\n观察椭圆的形状，你认为怎样建立坐标系可能使所得的椭圆方程形式简单？\n\n观察我们画出的图形，可以发现椭圆具有对称性，而且过两个焦点的直线是它的对称轴，所以我们以经过椭圆两焦点 $F_{1}$ ， $F_{2}$ 的直线为 $x$ 轴，线段 $F_{1}F_{2}$ 的垂直平分线为 $y$ 轴，建立平面直角坐标系 $Oxy$ ，如图3.1-2所示.\n\n设 $M(x, y)$ 是椭圆上任意一点，椭圆的焦距为 $2c (c > 0)$ ，那么焦点 $F_{1}, F_{2}$ 的坐标分别为 $(-c, 0), (c, 0)$ 。根据椭圆的定义，设点 $M$ 与焦点 $F_{1}, F_{2}$ 的距离的和等于 $2a$ 。\n\n![](attachments/e1/e1307bb6514f2afd699fbf623dbc22e15def203a0a526f157f191775f716e0b8.jpg)  \n图3.1-2\n\n由椭圆的定义可知，椭圆可看作点集\n\n$$\nP = \\{M \\mid | M F _ {1} | + | M F _ {2} | = 2 a \\}.\n$$\n\n因为\n\n设为 2a 能为问题的研究带来方便.\n\n$$\n\\left| M F _ {1} \\right| = \\sqrt {(x + c) ^ {2} + y ^ {2}}, \\left| M F _ {2} \\right| = \\sqrt {(x - c) ^ {2} + y ^ {2}},\n$$\n\n所以\n\n$$\n\\sqrt {(x + c) ^ {2} + y ^ {2}} + \\sqrt {(x - c) ^ {2} + y ^ {2}} = 2 a.\\tag{①}\n$$\n\n为了化简方程①，我们将其左边的一个根式移到右边，得\n\n$$\n\\sqrt {(x + c) ^ {2} + y ^ {2}} = 2 a - \\sqrt {(x - c) ^ {2} + y ^ {2}}.\\tag{②}\n$$\n\n对方程②两边平方，得\n\n$$\n(x + c) ^ {2} + y ^ {2} = 4 a ^ {2} - 4 a \\sqrt {(x - c) ^ {2} + y ^ {2}} + (x - c) ^ {2} + y ^ {2}.\n$$\n\n整理，得\n\n$$\na ^ {2} - c x = a \\sqrt {(x - c) ^ {2} + y ^ {2}}.\\tag{③}\n$$\n\n对方程③两边平方，得\n\n$$\na ^ {4} - 2 a ^ {2} c x + c ^ {2} x ^ {2} = a ^ {2} x ^ {2} - 2 a ^ {2} c x + a ^ {2} c ^ {2} + a ^ {2} y ^ {2}.\n$$\n\n整理，得\n\n$$\n(a ^ {2} - c ^ {2}) x ^ {2} + a ^ {2} y ^ {2} = a ^ {2} (a ^ {2} - c ^ {2}).\\tag{④}\n$$\n\n将方程④两边同除以 $a^2 (a^2 - c^2)$ ，得\n\n$$\n\\frac {x ^ {2}}{a ^ {2}} + \\frac {y ^ {2}}{a ^ {2} - c ^ {2}} = 1.\\tag{⑤}\n$$\n\n由椭圆的定义可知， $2a>2c>0$ ，即a>c>0，所以 $a^{2}-c^{2}>0$ 。\n\n思考\n\n观察图3.1-3，你能从中找出表示 $a, c, \\sqrt{a^2 - c^2}$ 的线段吗？\n\n![](attachments/31/311c6022f8fab0e7091f265a8b37a39e23348b0cbc1cc34cfd3edeadc8a602c3.jpg)  \n图3.1-3\n\n由图3.1-3可知， $|PF_{1}| = |PF_{2}| = a$ ， $|OF_{1}| = |OF_{2}| = c$ ， $|PO| = \\sqrt{a^{2} - c^{2}}$ 。令 $b = |PO| = \\sqrt{a^{2} - c^{2}}$ ，那么方程⑤就是\n\n$$\n\\frac {x ^ {2}}{a ^ {2}} + \\frac {y ^ {2}}{b ^ {2}} = 1 (a > b > 0).\\tag{⑥}\n$$\n\n由于方程②③的两边都是非负实数，因此方程①到方程⑥的变形都是同解变形．这样，椭圆上任意一点的坐标 $(x,y)$ 都满足方程⑥；反之，以方程⑥的解为坐标的点 $(x,y)$ 与椭圆的两个焦点 $(c,0)$ ， $(-c,0)$ 的距离之和为2a，即以方程⑥的解为坐标的点都在椭圆上．我们称方程⑥是椭圆的方程，这个方程叫做椭圆的标准方程．它表示焦点在x轴上，两个焦点分别是 $F_{1}(-c,0)$ ， $F_{2}(c,0)$ 的椭圆，这里 $c^{2}=a^{2}-b^{2}$ .\n\n思考\n\n如图3.1-4，如果焦点 $F_{1}$ ， $F_{2}$ 在 $y$ 轴上，且 $F_{1}$ ， $F_{2}$ 的坐标分别为 $(0, - c)$ ， $(0, c)$ ， $a, b$ 的意义同上，那么椭圆的方程是什么？\n\n![](attachments/00/00a20b31e77861b63f62b95c77142617f620f902c34cb8b9c0701cb46347f583.jpg)  \n图3.1-4\n\n容易知道，此时椭圆的方程是\n\n$$\n\\frac {y ^ {2}}{a ^ {2}} + \\frac {x ^ {2}}{b ^ {2}} = 1 (a > b > 0),\n$$\n\n这个方程也是椭圆的标准方程.",
+      "teaching_range": [
+        317,
+        3265
+      ],
+      "teaching_sha256": "f15aa350b3ee8c13c8a9bae861ac285ec5951db01c6ed8213203f6d78a9e3745",
+      "title": "椭圆的定义与标准方程",
+      "unit": {
+        "destination": "Mathmap/知识点/椭圆的定义与标准方程.md",
+        "group": "rja-selective-1:atom-eb5297ed04f76d0d",
+        "id": "Kb34926afc59081",
+        "kind": "knowledge",
+        "knowledge_number": 366,
+        "learning_objective": "理解椭圆的定义与标准方程，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-04740"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 572,
+            "file": "原子层/思考题/0047-T.md",
+            "node_key": "atom-eb5297ed04f76d0d",
+            "sha256": "e84227cf28c557cd064f93a562e90e752566cde739ebecde2288d6a0de337453",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 1465,
+            "file": "原子层/思考题/0048-T.md",
+            "node_key": "atom-5a176d091ee07dfb",
+            "sha256": "145480b249059e388d943ea1fd94a68457f2aa153cf7547257f8f8552153130b",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 658,
+            "file": "原子层/思考题/0049-T.md",
+            "node_key": "atom-a34375f1c5f0ad2e",
+            "sha256": "6a687745256fd2c745985cb3cf9c19db2e04210c122f5dc240e948c5732c648f",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 359,
+            "file": "原子层/思考题/0050-T.md",
+            "node_key": "atom-d525e223eb5359fd",
+            "sha256": "ed1f9644a33e0d3d29b13efd94f6e7b2a11e6698e049e599723520b1312b303d",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0047-T.md",
+          "原子层/思考题/0048-T.md",
+          "原子层/思考题/0049-T.md",
+          "原子层/思考题/0050-T.md"
+        ],
+        "title": "椭圆的定义与标准方程"
+      }
+    },
+    "Kb7cbbb3109ef57": {
+      "destination": "Mathmap/知识点/双曲线的渐近线.md",
+      "group": "rja-selective-1:atom-43d99a13d178ab6e",
+      "id": "Kb7cbbb3109ef57",
+      "registered_sha256": "918c069387b01f57ce33e46fa2056570f3610d13603a81af1996fc00e6fcd5e1",
+      "sha256": "918c069387b01f57ce33e46fa2056570f3610d13603a81af1996fc00e6fcd5e1",
+      "source_order": [
+        5585,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第一册·人教A版数学\n\n探究\n\n利用信息技术画出双曲线 $\\frac{x^2}{9} -\\frac{y^2}{4} = 1$ 和两条直线 $\\frac{x}{3}\\pm \\frac{y}{2} = 0$ （图3.2-9）．在双曲线\n\n122 第三章 圆锥曲线的方程\n\n$\\frac{x^2}{9} - \\frac{y^2}{4} = 1$ 的右支上取一点 $M$ ，测量点 $M$ 的横坐标 $x_M$ 以及它到直线 $\\frac{x}{3} - \\frac{y}{2} = 0$ 的距离 $d$ 。沿曲线向右上方拖动点 $M$ ，观察 $x_M$ 与 $d$ 的大小关系，你发现了什么？\n\n![](attachments/23/2361e1e11fda7daf84cdef2e03e2c90102441aa8f3971ed0b3f8e2237e725a81.jpg)  \n图3.2-9\n\n可以发现，点 M 的横坐标 $x_{M}$ 越来越大，d 越来越小，但是 d 始终不等于 0.\n\n实际上，经过两点 $A_{1}$ ， $A_{2}$ 作 $y$ 轴的平行线 $x = \\pm 3$ ，经过两点 $B_{1}$ ， $B_{2}$ 作 $x$ 轴的平行线 $y = \\pm 2$ ，四条直线围成一个矩形（图3.2-9），矩形的两条对角线所在直线的方程是 $\\frac{x}{3} \\pm \\frac{y}{2} = 0$ 。可以发现，双曲线 $\\frac{x^2}{9} - \\frac{y^2}{4} = 1$ 的两支向外延伸时，与两条直线 $\\frac{x}{3} \\pm \\frac{y}{2} = 0$ 逐渐接近，但永远不相交。\n\n一般地，双曲线 $\\frac{x^2}{a^2} -\\frac{y^2}{b^2} = 1$ （ $a > 0$ ， $b > 0$ ）的两支向外延伸时，与两条直线 $\\frac{x}{a}\\pm \\frac{y}{b} = 0$ 逐渐接近，我们把这两条直线叫做双曲线的渐近线．实际上，双曲线与它的渐近线无限接近，但永远不相交.\n\n在双曲线方程 $\\frac{x^{2}}{a^{2}}-\\frac{y^{2}}{b^{2}}=1\\quad(a>0,\\quad b>0)$ 中，如果a=b，那么方程变为 $x^{2}-y^{2}=a^{2}$ ，此时双曲线的实轴和虚轴的长都等于2a。这时，四条直线 $x=\\pm a,\\quad y=\\pm a$ 围成正方形，渐近线方程为 $y=\\pm x$ ，它们互相垂直，并且平分双曲线的实轴和虚轴所成的角。实轴和虚轴等长的双曲线叫做等轴双曲线。",
+      "teaching_range": [
+        503,
+        1630
+      ],
+      "teaching_sha256": "5256c798cf5e3f002a1107f30c73537faf04c78853fa460b60afcd0de5f7b804",
+      "title": "双曲线的渐近线",
+      "unit": {
+        "destination": "Mathmap/知识点/双曲线的渐近线.md",
+        "group": "rja-selective-1:atom-43d99a13d178ab6e",
+        "id": "Kb7cbbb3109ef57",
+        "kind": "knowledge",
+        "knowledge_number": 373,
+        "learning_objective": "理解双曲线的渐近线，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-05528"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1137,
+            "file": "原子层/思考题/0063-T.md",
+            "node_key": "atom-43d99a13d178ab6e",
+            "sha256": "972eea9e78a48a29ee4e3ec049804c4c1897e77bf2ebee82860ec208cb6d6dcc",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0063-T.md"
+        ],
+        "title": "双曲线的渐近线"
+      }
+    },
+    "Kbaedeb3b898b6f": {
+      "destination": "Mathmap/知识点/双曲线渐近线方程的证明.md",
+      "group": "rja-selective-1:atom-683ce55c277e722a",
+      "id": "Kbaedeb3b898b6f",
+      "registered_sha256": "df380e26463ea32d9b730d05395c9a12e7a6558930f1a943db8bb66a51b0f1ce",
+      "sha256": "df380e26463ea32d9b730d05395c9a12e7a6558930f1a943db8bb66a51b0f1ce",
+      "source_order": [
+        5844,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n前面我们利用信息技术，直观地得到了直线 $y = \\pm \\frac{b}{a} x$ 是双曲线 $\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$ 的渐近线，下面我们给出证明.\n\n如图1，在第一象限内，双曲线 $\\frac{x^2}{a^2} -\\frac{y^2}{b^2} = 1(a > 0,b > 0)$ 的方程可写为 $y = \\frac{b}{a}\\sqrt{x^2 - a^2}$ （ $x > a$ ）．设 $M(x,y)$ 是其图象上的点， $N(x,Y)$ 是直线 $y =$\n\n$\\frac{b}{a} x$ 上的点，且与 $M(x,y)$ 有相同的横坐标，则 $Y = \\frac{b}{a} x$\n\n因为 $y = \\frac{b}{a}\\sqrt{x^2 - a^2} = \\frac{b}{a} x\\sqrt{1 - \\left(\\frac{a}{x}\\right)^2} < \\frac{b}{a} x = Y,$ 所以 $\\vert MN\\vert = Y - y = \\frac{b}{a}(x - \\sqrt{x^2 - a^2})$ $= \\frac{b}{a}\\cdot \\frac{(x - \\sqrt{x^2 - a^2})(x + \\sqrt{x^2 - a^2})}{x + \\sqrt{x^2 - a^2}}$\n\n![](attachments/e4/e4b08565997ab2b84f9bead7d862a2bf7b85e3a043b4b978dc8f5e97f048e070.jpg)  \n图1\n\n$$\n= \\frac {a b}{x + \\sqrt {x ^ {2} - a ^ {2}}}.\n$$\n\n设 $|MQ|$ 是点 $M$ 到直线 $y = \\frac{b}{a} x$ 的距离，则 $|MQ| < |MN|$ .\n\n当 $x$ 逐渐增大时， $|MN|$ 逐渐减小， $x$ 无限增大时， $|MN|$ 无限接近于0， $|MQ|$ 也无限接近于0。也就是说，双曲线在第一象限向右上方延伸时，是从射线 $ON$ （ $O$ 为原点）的下方逐渐接近于射线 $ON$ ，但与射线 $ON$ 永远不相交。\n\n根据双曲线的对称性，在其他象限内，也有类似的结论.\n\n另外，我们也可直接计算 $|MQ|$ ，证明当 $x$ 无限增大时， $|MQ|$ 无限接近于0.",
+      "teaching_range": [
+        158,
+        1209
+      ],
+      "teaching_sha256": "858a02cf50425f502292583a56a1425b41f11d5e9020a3bd6bb964dfc4f92bd9",
+      "title": "双曲线渐近线方程的证明",
+      "unit": {
+        "destination": "Mathmap/知识点/双曲线渐近线方程的证明.md",
+        "group": "rja-selective-1:atom-683ce55c277e722a",
+        "id": "Kbaedeb3b898b6f",
+        "kind": "knowledge",
+        "knowledge_number": 375,
+        "learning_objective": "理解双曲线渐近线方程的证明，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-024"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1062,
+            "file": "原子层/知识点/0039-K.md",
+            "node_key": "atom-683ce55c277e722a",
+            "sha256": "389bdad06e3040290715cec3c70b4a3fbc991f7ccc0b64cfac065f1dcd9af7ad",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0039-K.md"
+        ],
+        "title": "双曲线渐近线方程的证明"
+      }
+    },
+    "Kbb367792be4ab9": {
+      "destination": "Mathmap/知识点/阅读与思考 坐标法与数学机械化.md",
+      "group": "rja-selective-1:atom-2b2d8dbb9453c419",
+      "id": "Kbb367792be4ab9",
+      "registered_sha256": "d947fcc519369e2228655f35950d3873f90b94b6b162ab647fa5dcf4112d42b6",
+      "sha256": "d947fcc519369e2228655f35950d3873f90b94b6b162ab647fa5dcf4112d42b6",
+      "source_order": [
+        4112,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n笛卡儿开创了解析几何思想方法的先河。解析几何坐标法的形成、发展和完善，使几何问题的求解或求证能通过坐标转化为代数方程求解。同时坐标法使计算机应用到几何定理的证明中成为可能。\n\n明确提出机器可以成为推理工具的思想，要追溯到17世纪德国数学家莱布尼茨（Leibniz，1646—1716，微积分创始人之一）。他受笛卡儿思想的启发，认为笛卡儿创立的解析几何，目的是将几何推理转化为计算。遗憾的是，由于当时的条件限制，计算仅仅是手工操作（手摇计算机），无法进行大量复杂的计算，所以用机器实现几何定理证明的想法无法实现。\n\n20世纪以后，计算机迅速发展。计算机的发明使一些数学家又开始探讨几何定理证明机械化的可能性。1950年，波兰数学家塔斯基得到一个引人注目的结论：一切初等几何范畴中的命题都可以用机械方法判定。由于他的判定方法太复杂，在实践中没有太大的进展。1959年，美籍华裔数学家王浩（1921—1995）在这方面做出了鼓舞人心的工作，他在计算机上只用了9分钟就证明了《数学原理》（罗素和怀特海著）中的350多个命题，并第一次明确提出了“走向数学的机械化”的口号。\n\n20世纪70年代以后，我国著名数学家吴文俊在几何定理机器证明上作出了重大贡献，并创立了“吴方法”。吴文俊是我国最具国际影响的数学家之一。他在拓扑学、自动推理、机器证明、代数几何、中国数学史、对策论等研究领域均有杰出的贡献。曾获得首届国家最高科学技术奖（2000年）、首届国家自然科学一等奖（1956年）、首届求是杰出科学家奖（1994年）、邵逸夫数学奖（2006年）、国际自动推理最高奖——埃尔布朗自动推理杰出成就奖（1997年）等。“文华逾九章，拓扑公式彪史册。俊杰胜十书，机器证明誉寰球。”是对他一生工作的高度概括。\n\n![](attachments/d4/d417e39b801b308c311104d45de9f66e19ba257bc266b8f8b907e73d0c33489e.jpg)\n\n吴文俊机器证明的思想，主要是从笛卡儿的坐标法和中国古代解方程的计算方法而来的。他认为，欧氏几何体系的特点是纯粹在空间形式间推理，或说在图形之间，或者是把数量关系归之于空间形式，\n\n吴文俊（1919—2017），中国科学院院士，中国科学院数学与系统科学研究院研究员\n\n或者干脆排除数量关系。另一个体系刚好与之相反，是把空间形式转化成数量关系来处理。这种考虑方式就是中国的传统，早在11世纪左右就已产生，当时引进的概念叫天元、地元等，用现在的符号就相当于引进了 $x$ ， $y$ 等。用天元、地元表示某一个几何事实，那么几何对象之间的相互关系就表示成天元、地元之间的一种方程（即 $x$ ， $y$ 之间的一种方程），即17世纪解析几何的坐标法。\n\n吴文俊认为，欧氏几何体系是非机械化的，把空间形式数量化是机械化的。吴文俊说：“我从事几何定理证明时，首先取适当的坐标，于是几何定理的假设与终结通常都成为多项式方程，称之为假设方程与终结方程。满足定理假设的几何图象，就相当于假设方程组的一个解答或零点。要证明定理成立，就是要证明假设方程的零点也使终结多项式为零。”由于计算机的发展与众多数学家（特别是以吴文俊为首的一批中国数学家）的努力，在1976年与1977年之交，几何定理机器证明的梦想终于实现了。提出用计算机证明几何定理的“吴方法”，被认为是自动推理领域的先驱性工作。进入20世纪80年代以后，吴文俊和他的同行把几何定理机器证明的方法发展成为数学机械化方法。\n\n请你查阅有关资料，进一步了解吴文俊的事迹，了解我国数学家在数学机械化方面的卓越贡献。",
+      "teaching_range": [
+        170,
+        1702
+      ],
+      "teaching_sha256": "43ba2d8936774c07550d881c936860cec6eef05c44d1c74a901127fbbacd98fb",
+      "title": "阅读与思考 坐标法与数学机械化",
+      "unit": {
+        "destination": "Mathmap/知识点/阅读与思考 坐标法与数学机械化.md",
+        "group": "rja-selective-1:atom-2b2d8dbb9453c419",
+        "id": "Kbb367792be4ab9",
+        "kind": "knowledge",
+        "knowledge_number": 365,
+        "learning_objective": "理解阅读与思考 坐标法与数学机械化，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-016"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1543,
+            "file": "原子层/知识点/0021-K.md",
+            "node_key": "atom-2b2d8dbb9453c419",
+            "sha256": "81cc4f75fbd6017849656a1a375c54ffb9de035b4a5fd80bee36e5dc2d5db043",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0021-K.md"
+        ],
+        "title": "阅读与思考 坐标法与数学机械化"
+      }
+    },
+    "Kc95d5434066a27": {
+      "destination": "Mathmap/知识点/空间距离与夹角的向量计算.md",
+      "group": "rja-selective-1:atom-7252e4612b35ac21",
+      "id": "Kc95d5434066a27",
+      "registered_sha256": "1b9e447cdc21a7cd525137755ebc54f6c11c295054cc2979632ea12098a714c8",
+      "sha256": "1b9e447cdc21a7cd525137755ebc54f6c11c295054cc2979632ea12098a714c8",
+      "source_order": [
+        1536,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n我们知道，立体几何中的距离问题包括点到直线、点到平面、两条平行直线以及两个平行平面的距离问题等．如何用空间向量解决这些距离问题呢？\n\n下面我们先研究用向量方法求直线 l 外一点 P 到直线 l 的距离.\n\n探究\n\n已知直线 l 的单位方向向量为 u，A 是直线 l 上的定点，P 是直线 l 外一点．如何利用这些条件求点 P 到直线 l 的距离？\n\n如图 1.4-16，向量 $\\overrightarrow{AP}$ 在直线 l 上的投影向量为 $\\overrightarrow{AQ}$ ，则 $\\triangle APQ$ 是直角三角形。因为 A，P 都是定点，所以 $|\\overrightarrow{AP}|$ ， $\\overrightarrow{AP}$ 与 u 的夹角 $\\angle PAQ$ 都是确定的。于是可求 $|\\overrightarrow{AQ}|$ 。再利用勾股定理，可以求出点 P 到直线 l 的距离 PQ。\n\n![](attachments/f8/f8fac2587956fcb18fd1ccce582344bd0ef6d8fc88bfaccc408640469750be7b.jpg)\n\n设 $\\overrightarrow{AP}=a$ ，则向量 $\\overrightarrow{AP}$ 在直线 l 上的投影向量 $\\overrightarrow{AQ}=(a\\cdot u)u$ .\n\n图1.4-16\n\n在 Rt△APQ 中，由勾股定理，得\n\n$$\nP Q = \\sqrt {\\left| \\overrightarrow {A P} \\right| ^ {2} - \\left| \\overrightarrow {A Q} \\right| ^ {2}} = \\sqrt {\\boldsymbol {a} ^ {2} - (\\boldsymbol {a} \\cdot \\boldsymbol {u}) ^ {2}}.\n$$\n\n思考\n\n类比点到直线的距离的求法，如何求两条平行直线之间的距离？\n\n我们再来看平面 $\\alpha$ 外一点 P 到平面 $\\alpha$ 的距离问题.\n\n如图 1.4-17，已知平面 $\\alpha$ 的法向量为 n，A 是平面 $\\alpha$ 内的定点，P 是平面 $\\alpha$ 外一点。过点 P 作平面 $\\alpha$ 的垂线 l，交平面 $\\alpha$ 于点 Q，则 n 是直线 l 的方向向量，且点 P 到平面 $\\alpha$ 的距离就是 $\\overrightarrow{AP}$ 在直线 $l$ 上的投影向量 $\\overrightarrow{QP}$ 的长度．因此\n\n$$\nP Q = \\left| \\overrightarrow {A P} \\cdot \\frac {\\boldsymbol {n}}{| \\boldsymbol {n} |} \\right| = \\left| \\frac {\\overrightarrow {A P} \\cdot \\boldsymbol {n}}{| \\boldsymbol {n} |} \\right| = \\frac {| \\overrightarrow {A P} \\cdot \\boldsymbol {n} |}{| \\boldsymbol {n} |}.\n$$\n\n类似地，请同学们研究如何求两个平行平面的距离.\n\n![](attachments/2f/2fdf6119ef26a23fba6006d666366595416f0ce9278e7b403442417beda39433.jpg)",
+      "teaching_range": [
+        161,
+        1701
+      ],
+      "teaching_sha256": "7a7b828b4e651cfddbadefca0034501e0a7e089da6af00a1d0b41938baa8f8b8",
+      "title": "空间距离与夹角的向量计算",
+      "unit": {
+        "destination": "Mathmap/知识点/空间距离与夹角的向量计算.md",
+        "group": "rja-selective-1:atom-7252e4612b35ac21",
+        "id": "Kc95d5434066a27",
+        "kind": "knowledge",
+        "knowledge_number": 350,
+        "learning_objective": "理解空间距离与夹角的向量计算，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-01535"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 101,
+            "file": "原子层/知识点/0006-K.md",
+            "node_key": "atom-a85bf843a804fcd8",
+            "sha256": "f1ae1de093a87fb20503e33c4bde8791a9ee7f2a4476a97b2c2addfb7874af15",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 764,
+            "file": "原子层/思考题/0014-T.md",
+            "node_key": "atom-7252e4612b35ac21",
+            "sha256": "b83a16e3cc4923a861f6947eba8b5c6ddced1cbc75c74c28ca28960d7dfcece3",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 716,
+            "file": "原子层/思考题/0015-T.md",
+            "node_key": "atom-90c6626c082b3d29",
+            "sha256": "f50bfcc4cad66d6146b05241136a1b3e61df2e35e3bed4987c2ed9f182c0e657",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0006-K.md",
+          "原子层/思考题/0014-T.md",
+          "原子层/思考题/0015-T.md"
+        ],
+        "title": "空间距离与夹角的向量计算"
+      }
+    },
+    "Kf880b20b11f723": {
+      "destination": "Mathmap/知识点/两条直线平行与垂直的斜率判定.md",
+      "group": "rja-selective-1:atom-84109981eb7b1df4",
+      "id": "Kf880b20b11f723",
+      "registered_sha256": "d8f4797aab357a534feb9db17430749a34d16b69a704adc2733621cc39e787f7",
+      "sha256": "d8f4797aab357a534feb9db17430749a34d16b69a704adc2733621cc39e787f7",
+      "source_order": [
+        2440,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第一册·人教A版数学\n\n思考\n\n我们知道，平面中两条直线有两种位置关系：相交、平行．当两条直线 $l_{1}$ 与直线 $l_{2}$ 平行时，它们的斜率 $k_{1}$ 与 $k_{2}$ 满足什么关系？\n\n\n若没有特别说明，说“两条直线 $l_{1}, l_{2}$ ”时，指两条不重合的直线.\n\n如图2.1-7，若 $l_{1} / / l_{2}$ ，则 $l_{1}$ 与 $l_{2}$ 的倾斜角 $\\alpha_{1}$ 与 $\\alpha_{2}$ 相等，由 $\\alpha_{1} = \\alpha_{2}$ ，可得 $\\tan \\alpha_{1} = \\tan \\alpha_{2}$ ，即 $k_{1} = k_{2}$ 。因此，\n\n$$\nl _ {1} / / l _ {2}\n$$\n\n$$\nk _ {1} = k _ {2}\n$$\n\n反之，当 $k_{1}=k_{2}$ 时， $\\tan\\alpha_{1}=\\tan\\alpha_{2}$ ，由倾斜角的取值范围及正切函数的单调性可知， $\\alpha_{1}=\\alpha_{2}$ ，因此 $l_{1}//l_{2}$ .\n\n于是，对于斜率分别为 $k_{1}$ ， $k_{2}$ 的两条直线 $l_{1}$ ， $l_{2}$ ，有\n\n![](attachments/5c/5c15b4368287e14d384dc20fc31eec8d973007e3bc9adf1ff0d42d38f206481b.jpg)  \n图2.1-7\n\n$$\nl _ {1} / / l _ {2} \\Longleftrightarrow k _ {1} = k _ {2}.\n$$\n\n显然，当 $\\alpha_{1} = \\alpha_{2} = 90^{\\circ}$ 时，直线的斜率不存在，此时 $l_{1} / / l_{2}$\n\n若直线 $l_{1}$ ， $l_{2}$ 重合，此时仍然有 $k_{1}=k_{2}$ 。用斜率证明三点共线时，常常用到这个结论。",
+      "teaching_range": [
+        167,
+        1047
+      ],
+      "teaching_sha256": "29c2ccf46d7fbac938bbcdd6d7cee8311f38384a69aad9238cb96a2f6d33a3c6",
+      "title": "两条直线平行与垂直的斜率判定",
+      "unit": {
+        "destination": "Mathmap/知识点/两条直线平行与垂直的斜率判定.md",
+        "group": "rja-selective-1:atom-84109981eb7b1df4",
+        "id": "Kf880b20b11f723",
+        "kind": "knowledge",
+        "knowledge_number": 352,
+        "learning_objective": "理解两条直线平行与垂直的斜率判定，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02436"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 891,
+            "file": "原子层/思考题/0020-T.md",
+            "node_key": "atom-84109981eb7b1df4",
+            "sha256": "d9871f71af741ed9d2874cf32276236a63614fbdfc3908600f8d830895b6e429",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/思考题/0020-T.md"
+        ],
+        "title": "两条直线平行与垂直的斜率判定"
+      }
+    }
+  },
+  "raw_source": {
+    "file": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中选择性必修 第一册数学电子课本/book.toc-formatted.md",
+    "sha256": "e8c21de2432906c1368e6b7cf9495d7563471ff923f157f4a7161c4499ee0fba"
+  },
+  "registry_sha256": "f3e4180641f6fd9104c1c7af6da2fc3ea7f2512f9c9747059c1074e506f5af92",
+  "source_id": "rja-selective-1",
+  "source_record": "Mathmap/.mathmap-linker/sources/rja-selective-1.json",
+  "source_record_sha256": "0e2b33dc8d926d0a44b4a85371eb8aa65b53bd75d4e269907aa8cf9aed7da4da",
+  "version": 1
+}

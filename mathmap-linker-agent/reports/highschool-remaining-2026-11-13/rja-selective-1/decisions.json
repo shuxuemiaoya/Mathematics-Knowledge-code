@@ -1,0 +1,799 @@
+{
+  "_projections": [
+    {
+      "end": 877,
+      "key": "atom-bee3b0b7363144e1",
+      "kind": "knowledge",
+      "reason": "补齐该讲解引用的准确对象、公式或图表背景；是来源原文投影，不改原始主覆盖。",
+      "start": 51,
+      "target": "atom-ae615acf568f583f"
+    },
+    {
+      "end": 877,
+      "key": "atom-bee3b0b7363144e1",
+      "kind": "knowledge",
+      "reason": "补齐该讲解引用的准确对象、公式或图表背景；是来源原文投影，不改原始主覆盖。",
+      "start": 51,
+      "target": "atom-a2bd93e0f14347b3"
+    },
+    {
+      "end": 877,
+      "key": "atom-bee3b0b7363144e1",
+      "kind": "knowledge",
+      "reason": "补齐该讲解引用的准确对象、公式或图表背景；是来源原文投影，不改原始主覆盖。",
+      "start": 51,
+      "target": "atom-0cd8cf8c377779c6"
+    }
+  ],
+  "atom-00ae58b284ea4677": {
+    "group": "atom-c990277d2fc0d2e8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线的倾斜角与斜率"
+  },
+  "atom-023e239596a2b86d": {
+    "title": "思考-两条平行直线间的距离"
+  },
+  "atom-02484d77941df114": {
+    "kind": "guide",
+    "reason": "该短段仅回顾已有概念并引出后续研究；定义和推导归入对应完整教学单元。"
+  },
+  "atom-07f2f0bea03209b6": {
+    "group": "atom-07f2f0bea03209b6",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间直线与平面平行垂直的向量判定"
+  },
+  "atom-0bc1994f8db1b056": {
+    "kind": "guide",
+    "reason": "该短段仅回顾已有概念并引出后续研究；定义和推导归入对应完整教学单元。"
+  },
+  "atom-0cd8cf8c377779c6": {
+    "title": "抛物线的顶点"
+  },
+  "atom-0ed4a7f090469b66": {
+    "group": "atom-0ed4a7f090469b66",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线的两点式与截距式方程"
+  },
+  "atom-151e4f487dc82e50": {
+    "kind": "guide",
+    "reason": "该短段仅回顾已有概念并引出后续研究；定义和推导归入对应完整教学单元。"
+  },
+  "atom-163938e08886edb9": {
+    "group": "atom-163938e08886edb9",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的离心率"
+  },
+  "atom-17b405f2f9726a60": {
+    "group": "atom-17b405f2f9726a60",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间向量的概念与线性运算"
+  },
+  "atom-18b0e945dc2b8cbe": {
+    "answer_start": 188,
+    "other_answers": [
+      549
+    ]
+  },
+  "atom-1dc735f67b361aad": {
+    "group": "atom-1dc735f67b361aad",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间向量基本定理及其证明"
+  },
+  "atom-1ec974a399918e46": {
+    "title": "思考-两圆方程消元后判别式为零的含义"
+  },
+  "atom-227031243c77d3c8": {
+    "group": "atom-c5b65d1d8b03dbd4",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "点到直线距离公式的向量推导"
+  },
+  "atom-228c8c7f19de6c3c": {
+    "group": "atom-5adc5dc3a8bb26b3",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间直角坐标系与点的坐标"
+  },
+  "atom-241bcd1c57e6951a": {
+    "group": "atom-241bcd1c57e6951a",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "直线的一般式方程"
+  },
+  "atom-273d5edceb8fc05c": {
+    "title": "思考-点到直线距离公式两种推导的比较"
+  },
+  "atom-286cbf4a87179a09": {
+    "group": "atom-c990277d2fc0d2e8",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "直线的倾斜角与斜率"
+  },
+  "atom-2a72da09da115e2b": {
+    "title": "思考-用方程判断圆与圆的位置关系"
+  },
+  "atom-2dbd225811900c60": {
+    "title": "思考-抛物线几何性质的研究内容"
+  },
+  "atom-2e2ffecae98507f6": {
+    "title": "思考-双曲线几何性质的研究内容"
+  },
+  "atom-30e997e489a482ec": {
+    "group": "atom-30e997e489a482ec",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间向量运算的坐标表示"
+  },
+  "atom-314b5f8b5f5382d7": {
+    "group": "atom-241bcd1c57e6951a",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "直线的一般式方程"
+  },
+  "atom-32ffe5f66549ec53": {
+    "group": "atom-d3849ebfee93b2e6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的范围对称性与顶点"
+  },
+  "atom-37b5f4615a1038ff": {
+    "title": "思考-用方程判断直线与圆的位置关系"
+  },
+  "atom-38f9903dc6a3fb7c": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 807,
+        "group": "atom-38f9903dc6a3fb7c",
+        "kind": "guide",
+        "start": 0,
+        "title": "第一章 空间向量与立体几何 小结"
+      },
+      {
+        "end": 949,
+        "group": "rja-selective-1:atom-38f9903dc6a3fb7c:review-question:1",
+        "kind": "question",
+        "start": 807,
+        "title": "第一章 空间向量与立体几何 小结·回顾问题1"
+      },
+      {
+        "end": 1074,
+        "group": "rja-selective-1:atom-38f9903dc6a3fb7c:review-question:2",
+        "kind": "question",
+        "start": 949,
+        "title": "第一章 空间向量与立体几何 小结·回顾问题2"
+      },
+      {
+        "end": 1171,
+        "group": "rja-selective-1:atom-38f9903dc6a3fb7c:review-question:3",
+        "kind": "question",
+        "start": 1074,
+        "title": "第一章 空间向量与立体几何 小结·回顾问题3"
+      },
+      {
+        "end": 1220,
+        "group": "rja-selective-1:atom-38f9903dc6a3fb7c:review-question:4",
+        "kind": "question",
+        "start": 1171,
+        "title": "第一章 空间向量与立体几何 小结·回顾问题4"
+      },
+      {
+        "end": 1370,
+        "group": "rja-selective-1:atom-38f9903dc6a3fb7c:review-question:5",
+        "kind": "question",
+        "start": 1220,
+        "title": "第一章 空间向量与立体几何 小结·回顾问题5"
+      },
+      {
+        "end": 1490,
+        "group": "rja-selective-1:atom-38f9903dc6a3fb7c:review-question:6",
+        "kind": "question",
+        "start": 1370,
+        "title": "第一章 空间向量与立体几何 小结·回顾问题6"
+      },
+      {
+        "end": 1674,
+        "group": "rja-selective-1:atom-38f9903dc6a3fb7c:review-question:7",
+        "kind": "question",
+        "start": 1490,
+        "title": "第一章 空间向量与立体几何 小结·回顾问题7"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-3a71847563e07939": {
+    "group": "atom-e3398da054631ff7",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "直线的点斜式与斜截式方程"
+  },
+  "atom-3b25d467ac0f7535": {
+    "group": "atom-c990277d2fc0d2e8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线的倾斜角与斜率"
+  },
+  "atom-3d590c4bd81db37f": {
+    "title": "思考-由对称轴及过点条件确定抛物线"
+  },
+  "atom-3feebab87d271f49": {
+    "group": "atom-ccb3c1504e327374",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间向量的数量积运算"
+  },
+  "atom-43d99a13d178ab6e": {
+    "group": "atom-43d99a13d178ab6e",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "双曲线的渐近线"
+  },
+  "atom-48fc9752f5519087": {
+    "group": "atom-48fc9752f5519087",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "两条直线的交点坐标"
+  },
+  "atom-4a9823e1e234d02b": {
+    "title": "思考-圆的标准方程与一般方程的特点"
+  },
+  "atom-535a69e5f6b2a35b": {
+    "title": "思考-坐标法与向量法证明几何命题"
+  },
+  "atom-544a32784c18775b": {
+    "kind": "guide",
+    "title": "利用特殊点确定曲线位置"
+  },
+  "atom-59bfa177cf1bf95d": {
+    "title": "探究-直线一般式系数与坐标轴位置关系"
+  },
+  "atom-5a176d091ee07dfb": {
+    "group": "atom-eb5297ed04f76d0d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的定义与标准方程"
+  },
+  "atom-5a4a1d4389de1264": {
+    "title": "思考-通过拉伸圆得到椭圆"
+  },
+  "atom-5adc5dc3a8bb26b3": {
+    "group": "atom-5adc5dc3a8bb26b3",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间直角坐标系与点的坐标"
+  },
+  "atom-602204f156435d05": {
+    "title": "思考-选择坐标系对几何证明的影响"
+  },
+  "atom-63a2cc5b152a452b": {
+    "title": "抛物线的离心率"
+  },
+  "atom-683ce55c277e722a": {
+    "title": "双曲线渐近线方程的证明"
+  },
+  "atom-6866b8884a59c221": {
+    "group": "atom-17b405f2f9726a60",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间向量的概念与线性运算"
+  },
+  "atom-692cf3ccd1b87d06": {
+    "group": "atom-9fe040f3007be1ac",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "点到直线距离公式的代数推导"
+  },
+  "atom-69d2694e648cb91d": {
+    "group": "atom-ccb3c1504e327374",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间向量的数量积运算"
+  },
+  "atom-6b935093bfe47e4c": {
+    "kind": "guide",
+    "reason": "该短段仅回顾已有概念并引出后续研究；定义和推导归入对应完整教学单元。"
+  },
+  "atom-6c82345d7b633bff": {
+    "group": "atom-07f2f0bea03209b6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间直线与平面平行垂直的向量判定"
+  },
+  "atom-6da3fa25c49f460c": {
+    "title": "思考-双曲线离心率与渐近线斜率"
+  },
+  "atom-6e49cd523459f37a": {
+    "title": "思考-直线与圆位置关系两种解法的比较"
+  },
+  "atom-70b9a9819f885c00": {
+    "title": "双曲线的离心率"
+  },
+  "atom-7252e4612b35ac21": {
+    "group": "atom-7252e4612b35ac21",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间距离与夹角的向量计算"
+  },
+  "atom-725db9189ab4098d": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-779d6b73311ab0d6": {
+    "title": "思考-二次函数图像的焦点与准线"
+  },
+  "atom-7ffe1c139f70a790": {
+    "kind": "guide",
+    "title": "利用方程研究曲线范围"
+  },
+  "atom-8347a93d90636436": {
+    "answer_start": 268,
+    "other_answers": [
+      653
+    ]
+  },
+  "atom-84109981eb7b1df4": {
+    "group": "atom-84109981eb7b1df4",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "两条直线平行与垂直的斜率判定"
+  },
+  "atom-8708de0fde5f7ae0": {
+    "kind": "guide",
+    "reason": "该短段仅回顾已有概念并引出后续研究；定义和推导归入对应完整教学单元。"
+  },
+  "atom-899274a90af1b085": {
+    "group": "atom-9f6f88b8cba1faac",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "圆的标准方程及其推导"
+  },
+  "atom-90c6626c082b3d29": {
+    "group": "atom-7252e4612b35ac21",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间距离与夹角的向量计算"
+  },
+  "atom-93c31b024d0c6d5f": {
+    "group": "atom-976fc78ad5f1153d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "抛物线的定义与标准方程"
+  },
+  "atom-9627f3c6937b49d0": {
+    "kind": "guide",
+    "reason": "该短段仅回顾已有概念并引出后续研究；定义和推导归入对应完整教学单元。"
+  },
+  "atom-969c9b525d8327de": {
+    "group": "atom-d3849ebfee93b2e6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的范围对称性与顶点"
+  },
+  "atom-976fc78ad5f1153d": {
+    "group": "atom-976fc78ad5f1153d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "抛物线的定义与标准方程"
+  },
+  "atom-9ef4e7776399bfca": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-9f6f88b8cba1faac": {
+    "group": "atom-9f6f88b8cba1faac",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "圆的标准方程及其推导"
+  },
+  "atom-9fe040f3007be1ac": {
+    "group": "atom-9fe040f3007be1ac",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "点到直线距离公式的代数推导"
+  },
+  "atom-a2bd93e0f14347b3": {
+    "title": "抛物线的对称性"
+  },
+  "atom-a34375f1c5f0ad2e": {
+    "group": "atom-eb5297ed04f76d0d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的定义与标准方程"
+  },
+  "atom-a36f5c3b51238e82": {
+    "title": "思考-用坐标构造直角三角形求距离"
+  },
+  "atom-a7ccd73753853d9b": {
+    "title": "双曲线的对称性"
+  },
+  "atom-a83fe5625cd3c491": {
+    "group": "atom-5adc5dc3a8bb26b3",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间直角坐标系与点的坐标"
+  },
+  "atom-a85bf843a804fcd8": {
+    "group": "atom-7252e4612b35ac21",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间距离与夹角的向量计算"
+  },
+  "atom-acb7b004f5da24c8": {
+    "group": "atom-cca3c01df7054d87",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "双曲线的定义与标准方程"
+  },
+  "atom-acc849a910c1290d": {
+    "group": "atom-07f2f0bea03209b6",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间直线与平面平行垂直的向量判定"
+  },
+  "atom-ad3ac5265b035c3f": {
+    "title": "双曲线的范围"
+  },
+  "atom-ae615acf568f583f": {
+    "title": "抛物线的范围"
+  },
+  "atom-ae9f24a3c4f2f738": {
+    "answer_start": 292,
+    "other_answers": [
+      936
+    ]
+  },
+  "atom-b2fcaaa8efc7693e": {
+    "group": "atom-b2fcaaa8efc7693e",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "圆的一般方程与成立条件"
+  },
+  "atom-b5ff86961e280fd0": {
+    "title": "思考-斜率法与方程组法判断直线位置关系"
+  },
+  "atom-b83cc1c0a4cad29f": {
+    "group": "atom-d3849ebfee93b2e6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的范围对称性与顶点"
+  },
+  "atom-bd3a1d08b5960ca3": {
+    "title": "思考-从椭圆标准方程推导焦点准线距离比"
+  },
+  "atom-bebf5863d76a31f8": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-bee3b0b7363144e1": {
+    "group": "atom-976fc78ad5f1153d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "抛物线的定义与标准方程"
+  },
+  "atom-c31543a9d818d260": {
+    "title": "探究-点在圆内外的代数条件"
+  },
+  "atom-c4fa7a4b1ac2ff7e": {
+    "group": "atom-c990277d2fc0d2e8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "直线的倾斜角与斜率"
+  },
+  "atom-c56b022627687f67": {
+    "group": "atom-1dc735f67b361aad",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间向量基本定理及其证明"
+  },
+  "atom-c5b65d1d8b03dbd4": {
+    "group": "atom-c5b65d1d8b03dbd4",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "点到直线距离公式的向量推导"
+  },
+  "atom-c990277d2fc0d2e8": {
+    "group": "atom-c990277d2fc0d2e8",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "直线的倾斜角与斜率"
+  },
+  "atom-ca9d42ad927e0e89": {
+    "group": "atom-cca3c01df7054d87",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "双曲线的定义与标准方程"
+  },
+  "atom-cb2efc6c7ac9ef1d": {
+    "title": "思考-用一次函数解释斜截式方程"
+  },
+  "atom-cca3c01df7054d87": {
+    "group": "atom-cca3c01df7054d87",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "双曲线的定义与标准方程"
+  },
+  "atom-ccb3c1504e327374": {
+    "group": "atom-ccb3c1504e327374",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间向量的数量积运算"
+  },
+  "atom-cedc20afa34f5453": {
+    "kind": "guide",
+    "reason": "该短段仅回顾已有概念并引出后续研究；定义和推导归入对应完整教学单元。"
+  },
+  "atom-d3849ebfee93b2e6": {
+    "group": "atom-d3849ebfee93b2e6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的范围对称性与顶点"
+  },
+  "atom-d525e223eb5359fd": {
+    "group": "atom-eb5297ed04f76d0d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的定义与标准方程"
+  },
+  "atom-db12afdd0e723f60": {
+    "group": "atom-ebe5a8c9239fe3f7",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "平面两点间的距离公式及其推导"
+  },
+  "atom-derived-1a85766909ca76e4": {
+    "alias_to": "atom-e4bc83e7cd9d002a",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-2527423a67abebdd": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "两条平行直线间的距离"
+  },
+  "atom-derived-499dfdc7b89bc001": {
+    "alias_to": "atom-a7ccd73753853d9b",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-53125bc1ff5bd358": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "抛物线的离心率"
+  },
+  "atom-derived-731e0e8ba16e9f69": {
+    "alias_to": "atom-b6fc1f70536de097",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-74218e487b9bc97f": {
+    "alias_to": "atom-a2bd93e0f14347b3",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-75173cd34f8e4f9e": {
+    "alias_to": "atom-659bcb7572552096",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-a0d812c0f66d9e60": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "n维向量与向量空间"
+  },
+  "atom-derived-d0954b47db01b029": {
+    "alias_to": "atom-0cd8cf8c377779c6",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-d4af193ba730d5b6": {
+    "alias_to": "atom-bc35e55d5e018a7c",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-d7adca7a4a82aa57": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "双曲线的离心率"
+  },
+  "atom-e043d00ed0e58775": {
+    "group": "atom-17b405f2f9726a60",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间向量的概念与线性运算"
+  },
+  "atom-e2b2a2b0f01e4b62": {
+    "answer_start": 230,
+    "other_answers": [
+      811
+    ]
+  },
+  "atom-e3301f7bc024a880": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 672,
+        "group": "atom-e3301f7bc024a880",
+        "kind": "guide",
+        "start": 0,
+        "title": "第二章 直线和圆的方程 小结"
+      },
+      {
+        "end": 729,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:1",
+        "kind": "question",
+        "start": 672,
+        "title": "第二章 直线和圆的方程 小结·回顾问题1"
+      },
+      {
+        "end": 806,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:2",
+        "kind": "question",
+        "start": 729,
+        "title": "第二章 直线和圆的方程 小结·回顾问题2"
+      },
+      {
+        "end": 829,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:3",
+        "kind": "question",
+        "start": 806,
+        "title": "第二章 直线和圆的方程 小结·回顾问题3"
+      },
+      {
+        "end": 910,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:4",
+        "kind": "question",
+        "start": 829,
+        "title": "第二章 直线和圆的方程 小结·回顾问题4"
+      },
+      {
+        "end": 969,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:5",
+        "kind": "question",
+        "start": 910,
+        "title": "第二章 直线和圆的方程 小结·回顾问题5"
+      },
+      {
+        "end": 998,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:6",
+        "kind": "question",
+        "start": 969,
+        "title": "第二章 直线和圆的方程 小结·回顾问题6"
+      },
+      {
+        "end": 1089,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:7",
+        "kind": "question",
+        "start": 998,
+        "title": "第二章 直线和圆的方程 小结·回顾问题7"
+      },
+      {
+        "end": 1158,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:8",
+        "kind": "question",
+        "start": 1089,
+        "title": "第二章 直线和圆的方程 小结·回顾问题8"
+      },
+      {
+        "end": 1283,
+        "group": "rja-selective-1:atom-e3301f7bc024a880:review-question:9",
+        "kind": "question",
+        "start": 1158,
+        "title": "第二章 直线和圆的方程 小结·回顾问题9"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-e3398da054631ff7": {
+    "group": "atom-e3398da054631ff7",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "直线的点斜式与斜截式方程"
+  },
+  "atom-e4bc83e7cd9d002a": {
+    "title": "双曲线的顶点与实虚轴"
+  },
+  "atom-e938e41928b94db3": {
+    "group": "atom-b2fcaaa8efc7693e",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "圆的一般方程与成立条件"
+  },
+  "atom-e94a3fb8995063d0": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 1224,
+        "group": "atom-e94a3fb8995063d0",
+        "kind": "guide",
+        "start": 0,
+        "title": "第三章 圆锥曲线的方程 小结"
+      },
+      {
+        "end": 1250,
+        "group": "rja-selective-1:atom-e94a3fb8995063d0:review-question:1",
+        "kind": "question",
+        "start": 1224,
+        "title": "第三章 圆锥曲线的方程 小结·回顾问题1"
+      },
+      {
+        "end": 1328,
+        "group": "rja-selective-1:atom-e94a3fb8995063d0:review-question:2",
+        "kind": "question",
+        "start": 1250,
+        "title": "第三章 圆锥曲线的方程 小结·回顾问题2"
+      },
+      {
+        "end": 1372,
+        "group": "rja-selective-1:atom-e94a3fb8995063d0:review-question:3",
+        "kind": "question",
+        "start": 1328,
+        "title": "第三章 圆锥曲线的方程 小结·回顾问题3"
+      },
+      {
+        "end": 1411,
+        "group": "rja-selective-1:atom-e94a3fb8995063d0:review-question:4",
+        "kind": "question",
+        "start": 1372,
+        "title": "第三章 圆锥曲线的方程 小结·回顾问题4"
+      },
+      {
+        "end": 1450,
+        "group": "rja-selective-1:atom-e94a3fb8995063d0:review-question:5",
+        "kind": "question",
+        "start": 1411,
+        "title": "第三章 圆锥曲线的方程 小结·回顾问题5"
+      },
+      {
+        "end": 1480,
+        "group": "rja-selective-1:atom-e94a3fb8995063d0:review-question:6",
+        "kind": "question",
+        "start": 1450,
+        "title": "第三章 圆锥曲线的方程 小结·回顾问题6"
+      },
+      {
+        "end": 1511,
+        "group": "rja-selective-1:atom-e94a3fb8995063d0:review-question:7",
+        "kind": "question",
+        "start": 1480,
+        "title": "第三章 圆锥曲线的方程 小结·回顾问题7"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-eb5297ed04f76d0d": {
+    "group": "atom-eb5297ed04f76d0d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "椭圆的定义与标准方程"
+  },
+  "atom-ebe5a8c9239fe3f7": {
+    "group": "atom-ebe5a8c9239fe3f7",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "平面两点间的距离公式及其推导"
+  },
+  "atom-f073d84a9f2e71f6": {
+    "group": "atom-07f2f0bea03209b6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间直线与平面平行垂直的向量判定"
+  },
+  "atom-f57120f0d9cfc240": {
+    "group": "atom-30e997e489a482ec",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "空间向量运算的坐标表示"
+  },
+  "atom-f96388a7946e82f8": {
+    "title": "探究-动点连线斜率乘积与双曲线轨迹"
+  },
+  "atom-fe7731cef72822d2": {
+    "group": "atom-17b405f2f9726a60",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "空间向量的概念与线性运算"
+  }
+}

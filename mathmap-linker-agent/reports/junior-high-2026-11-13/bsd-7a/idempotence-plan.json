@@ -1,0 +1,51 @@
+{
+  "applied": false,
+  "atom_contract": "source-independent/v2",
+  "changes": [],
+  "conflicts": [],
+  "errors": [],
+  "mode": "dry-run",
+  "relocations": [],
+  "replayed_knowledge_refinement": false,
+  "source": "北师大版初中数学·七年级上册",
+  "source_id": "bsd-7a",
+  "summary": {
+    "assets": 524,
+    "atoms": {
+      "answer": 33,
+      "guide": 7,
+      "knowledge": 85,
+      "problem": 150,
+      "question": 443
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 63,
+    "embedded_motivation_sections": 85,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 240,
+    "organization_views": {
+      "按章节分类": 98,
+      "教材问题顺序": 84,
+      "知识串联": 70
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 748,
+    "source_files": 1402,
+    "source_heading_markers": 0,
+    "source_markdown": 869,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 1513,
+    "update": 0,
+    "verified_source_corrections": 0,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "warnings": [],
+  "withdrawals": []
+}

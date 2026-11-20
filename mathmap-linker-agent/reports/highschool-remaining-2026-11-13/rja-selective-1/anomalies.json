@@ -1,0 +1,631 @@
+[
+  {
+    "key": "atom-8e49583b422ee369",
+    "category": "exercise",
+    "title": "1.1.1 空间向量及其线性运算·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-7e379fdb29b13f4e",
+    "category": "exercise",
+    "title": "练习 1",
+    "length": 26,
+    "markers": [],
+    "body": "1. 举出一些表示三个不同在一个平面内的向量的实例."
+  },
+  {
+    "key": "atom-38d90f2dbb34bea3",
+    "category": "worked-example",
+    "title": "例 3 如图1.1-13",
+    "length": 971,
+    "markers": [
+      "例3 如图1.1-13， $m$ ， $n$ 是平面 $\\alpha$ 内的两条相交直线．如果 $l\\bot m$ ， $l\\bot n$ ，求证： $l\\bot \\alpha$",
+      "证明：",
+      "例3即为直线与平面垂直的判定定理的证明过程．尝试用综合几何方法证明这个定理，并比较两种方法，你能从中体会到向量方法的优越性吗？"
+    ],
+    "body": "例3 如图1.1-13， $m$ ， $n$ 是平面 $\\alpha$ 内的两条相交直线．如果 $l\\bot m$ ， $l\\bot n$ ，求证： $l\\bot \\alpha$\n\n分析：要证明 $l \\perp \\alpha$ ，就是要证明 $l$ 垂直于 $\\alpha$ 内的任意一条直线 $g$ （直线与平面垂直的定义）。如果我们能在 $g$ 和 $m, n$ 之间建立某种联系，并由 $l \\perp m, l \\perp n$ ，得到 $l \\perp g$ ，那么就能解决此问题。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_7773bee1a2a49c60d72ff5e52730128bec2bf2b45375b53311cdb9a8c4c4ff0b.jpg)  \n图1.1-13\n\n证明：在平面 $\\alpha$ 内作任意一条直线 $g$ ，分别在直线 $l$ ， $m$ ， $n$ ， $g$ 上取非零向量 $l$ ， $m$ ， $n$ ， $g$ 。\n\n因为直线 $m$ 与 $n$ 相交，所以向量 $\\pmb{m}$ ， $\\pmb{n}$ 不平行。由向量共面的充要条件可知，存在唯一的有序实数对 $(x, y)$ ，使\n\n$$\n\\mathbf {g} = x \\mathbf {m} + y \\mathbf {n}.\n$$\n\n将上式两边分别与向量 $l$ 作数量积运算，得\n\n$$\n\\boldsymbol {l} \\cdot \\boldsymbol {g} = x \\boldsymbol {l} \\cdot \\boldsymbol {m} + y \\boldsymbol {l} \\cdot \\boldsymbol {n}.\n$$\n\n因为 $l \\cdot m = 0$ , $l \\cdot n = 0$ （为什么？），所以 $l \\cdot g = 0$ .\n所以 $l \\perp g$ .\n\n例3即为直线与平面垂直的判定定理的证明过程．尝试用综合几何方法证明这个定理，并比较两种方法，你能从中体会到向量方法的优越性吗？\n\n这就证明了直线 $l$ 垂直于平面 $\\alpha$ 内的任意一条直线，所以 $l \\perp \\alpha$ ."
+  },
+  {
+    "key": "atom-2be1e692f6569a07",
+    "category": "exercise",
+    "title": "1.1.2 空间向量的数量积运算·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-627670974d2776f8",
+    "category": "exercise",
+    "title": "1.2 空间向量基本定理·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-c1336e5892b965cb",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 3821,
+    "markers": [
+      "例 2 如图 1.2-3，在平行六面体 ABCD-A₁B₁C₁D₁ 中，AB=4，AD=4，AA₁=5，∠DAB=60°，∠BAA₁=60°，∠DAA₁=60°，M，N 分别为 D₁C₁，C₁B₁ 的中点。求证 MN⊥AC₁。",
+      "证明：",
+      "例 3 如图 1.2-4，正方体 ABCD-A'B'C'D' 的棱长为 1, E, F, G 分别为 C'D', A'D', D'D 的中点."
+    ],
+    "body": "3. 如图，已知平行六面体 $OABC-O'A'B'C'$ ，点 $G$ 是侧面 $BB'C'C$ 的中心，且 $\\overrightarrow{OA} = a, \\overrightarrow{OC} = b, \\overrightarrow{OO'} = c$ .\n\n(1) $\\{a, b, c\\}$ 是否构成空间的一个基底?\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_a3ea998d7271b35e1f7e80bdf5378a1d98414e8ad6eb68696826f84d7e7cbbfa.jpg)\n\n（2）如果 $\\{a, b, c\\}$ 构成空间的一个基底，那么用它表示下列向量： $\\overrightarrow{OB'}$ ， $\\overrightarrow{BA'}$ ， $\\overrightarrow{CA'}$ ， $\\overrightarrow{OG'}$ 。\n\n例 2 如图 1.2-3，在平行六面体 ABCD-A₁B₁C₁D₁ 中，AB=4，AD=4，AA₁=5，∠DAB=60°，∠BAA₁=60°，∠DAA₁=60°，M，N 分别为 D₁C₁，C₁B₁ 的中点。求证 MN⊥AC₁。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_b0f0d78c42682bf3aabc120a194d8e68565f4a82b1a32ed7f1518f3272e5bda0.jpg)\n\n分析：要证 $MN \\perp AC_1$ ，只需证明 $\\overrightarrow{MN} \\cdot \\overrightarrow{AC_1} = 0$ 。由已知， $\\{\\overrightarrow{AB}, \\overrightarrow{AD}, \\overrightarrow{AA_1}\\}$ 可构成空间的一个基底。把 $\\overrightarrow{MN}$ 和 $\\overrightarrow{AC_1}$ 分别用基底表示，然后计算 $\\overrightarrow{MN} \\cdot \\overrightarrow{AC_1}$ 即可。\n\n图1.2-3\n\n证明：设 $\\overrightarrow{AB} = a$ ， $\\overrightarrow{AD} = b$ ， $\\overrightarrow{AA_1} = c$ ，这三个向量不共面， $\\{a,b,c\\}$ 构成空间的一个基底，我们用它们表示 $\\overrightarrow{MN},\\overrightarrow{AC_1}$ ，则\n\n$$\n\\begin{array}{l} \\overrightarrow {M N} = \\overrightarrow {M C _ {1}} + \\overrightarrow {C _ {1} N} = \\frac {1}{2} a - \\frac {1}{2} b, \\\\ \\overrightarrow {A C _ {1}} = \\overrightarrow {A B} + \\overrightarrow {B C} + \\overrightarrow {C C _ {1}} = a + b + c, \\end{array}\n$$\n\n所以\n\n$$\n\\begin{array}{r l} {\\overrightarrow {M N} \\cdot \\overrightarrow {A C _ {1}} = \\left(\\frac {1}{2} a - \\frac {1}{2} b\\right) \\cdot (a + b + c)} \\\\ & {= \\frac {1}{2} a \\cdot a + \\frac {1}{2} a \\cdot b + \\frac {1}{2} a \\cdot c - \\frac {1}{2} b \\cdot a - \\frac {1}{2} b \\cdot b - \\frac {1}{2} b \\cdot c} \\\\ & {= \\frac {1}{2} \\times 4 ^ {2} + \\frac {1}{2} \\times 4 ^ {2} \\times \\cos 6 0 ^ {\\circ} + \\frac {1}{2} \\times 4 \\times 5 \\times \\cos 6 0 ^ {\\circ} - \\frac {1}{2} \\times 4 ^ {2} \\times \\cos 6 0 ^ {\\circ} -} \\\\ & {\\quad \\frac {1}{2} \\times 4 ^ {2} - \\frac {1}{2} \\times 4 \\times 5 \\times \\cos 6 0 ^ {\\circ}} \\\\ & {= 0.} \\\\ {\\text {所以} M N \\perp A C _ {1}.} \\end{array}\n$$\n\n例 3 如图 1.2-4，正方体 ABCD-A'B'C'D' 的棱长为 1, E, F, G 分别为 C'D', A'D', D'D 的中点.\n\n(1) 求证: $EF \\parallel AC$ ;\n\n(2) 求 CE 与 AG 所成角的余弦值.\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_8a071a957283588481b35518b58010bf862b13280084721d108d939870785c9e.jpg)\n\n分析：（1）要证明 $EF \\parallel AC$ ，只需证明 $\\overrightarrow{EF}$ 与 $\\overrightarrow{AC}$ 共线。设 $\\overrightarrow{DA} = i$ ， $\\overrightarrow{DC} = j$ ， $\\overrightarrow{DD'} = k$ ，则 $\\{i, j, k\\}$ 构成空间的一个单位正交基底，把 $\\overrightarrow{EF}$ 和 $\\overrightarrow{AC}$ 分别用基向量表示，作相应的运算证明它们共线即可。（2）要求 $CE$ 与 $AG$ 所成角的余弦值，只需求 $\\overrightarrow{CE}$ ， $\\overrightarrow{AG}$ 所成角的余弦值即可。\n\n图1.2-4\n\n（1）证明：设 $\\overrightarrow{DA} = i$ ， $\\overrightarrow{DC} = j$ ， $\\overrightarrow{DD'} = k$ ，则 $\\{i,j,k\\}$ 构成空间的一个单位正交基底．所以\n\n$$\n\\overrightarrow {E F} = \\overrightarrow {D ^ {\\prime} F} - \\overrightarrow {D ^ {\\prime} E} = \\frac {1}{2} i - \\frac {1}{2} j = \\frac {1}{2} (i - j),\n$$\n\n$$\n\\overrightarrow {C A} = \\overrightarrow {D A} - \\overrightarrow {D C} = i - j.\n$$\n\n所以 $\\overrightarrow{EF} = \\frac{1}{2}\\overrightarrow{CA}$\n\n所以 $EF \\parallel AC$ .\n\n(2) 解：因为\n\n$$\n\\overrightarrow {C E} = \\overrightarrow {C C ^ {\\prime}} + \\overrightarrow {C ^ {\\prime} E} = - \\frac {1}{2} j + k,\n$$\n\n$$\n\\overrightarrow {A G} = \\overrightarrow {A D} + \\overrightarrow {D G} = - i + \\frac {1}{2} k,\n$$\n\n所以\n\n$$\n\\begin{array}{r l} \\cos \\langle \\overrightarrow {C E}, \\overrightarrow {A G} \\rangle & = \\frac {\\overrightarrow {C E} \\cdot \\overrightarrow {A G}}{| \\overrightarrow {C E} | | \\overrightarrow {A G} |} = \\frac {\\left(- \\frac {1}{2} j + k\\right) \\cdot \\left(- i + \\frac {1}{2} k\\right)}{\\frac {\\sqrt {5}}{2} \\times \\frac {\\sqrt {5}}{2}} \\\\ & = \\frac {2}{5}. \\end{array}\n$$\n\n所以 $CE$ 与 $AG$ 所成角的余弦值为 $\\frac{2}{5}$ ."
+  },
+  {
+    "key": "atom-6a520e1ea16a192a",
+    "category": "exercise",
+    "title": "1.2 空间向量基本定理·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d0bb4989ad304391",
+    "category": "exercise",
+    "title": "1.3.1 空间直角坐标系·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-4a28c80ded1e165c",
+    "category": "knowledge",
+    "title": "1.3.2 空间向量运算的坐标表示·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-93f02e5cac427914",
+    "category": "exercise",
+    "title": "1.3.2 空间向量运算的坐标表示·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-ff828511959be705",
+    "category": "exercise",
+    "title": "1.4.1 用空间向量研究直线、平面的位置关系·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-5f580a21b1db8eb5",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 4242,
+    "markers": [
+      "思考\n",
+      "例 2 证明 “平面与平面平行的判定定理”：若一个平面内的两条相交直线与另一个平面平行，则这两个平面平行.",
+      "证明：",
+      "例 3 如图 1.4-12，在长方体 $ABCD-A_{1}B_{1}C_{1}D_{1}$ 中，AB=4，BC=3， $CC_{1}=2$ 。线段 $B_{1}C$ 上是否存在点 P，使得 $A_{1}P \\parallel$ 平面 $ACD_{1}$ ?",
+      "解："
+    ],
+    "body": "3. 在长方体 $ABCD - A_{1}B_{1}C_{1}D_{1}$ 中， $AB = 4$ ， $BC = 3$ ， $CC_{1} = 2$ 。以 $D$ 为原点，以 $\\left\\{\\frac{1}{3}\\overrightarrow{DA}, \\frac{1}{4}\\overrightarrow{DC}, \\frac{1}{2}\\overrightarrow{DD_{1}}\\right\\}$ 为空间的一个单位正交基底，建立空间直角坐标系 $Oxyz$ ，求平面 $ACD_{1}$ 的一个法向量。\n\n\n我们知道，直线的方向向量和平面的法向量是确定空间中的直线和平面的关键量。那么是否能用这些向量来刻画空间直线、平面的平行、垂直关系呢？首先来看平行的问题。\n\n思考\n\n由直线与直线、直线与平面或平面与平面的平行关系，可以得到直线的方向向量、平面的法向量间的什么关系？\n\n如图1.4-8，设 $\\pmb{u}_{1}$ ， $\\pmb{u}_{2}$ 分别是直线 $l_{1}$ ， $l_{2}$ 的方向向量。由方向向量的定义可知，如果两条直线平行，那么它们的方向向量一定平行；反过来，如果两条直线的方向向量平行，那么这两条直线也平行。所以\n\n$$\nl _ {1} / / l _ {2} \\Leftrightarrow \\boldsymbol {u} _ {1} / / \\boldsymbol {u} _ {2} \\Leftrightarrow \\exists   \\lambda \\in \\mathbf {R}, \\text {使得}   \\boldsymbol {u} _ {1} = \\lambda \\boldsymbol {u} _ {2}.\n$$\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_30f483eaec1ab8474e8da324c5178c5aa1cc768b7b65f3e87dcef930a0c4717a.jpg)  \n图1.4-8\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_4fb8e2c0149718b85f301b3008c3d407db58883f272b67a5d18c818332b02a1f.jpg)  \n图1.4-9\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_a9829e64988c1dc7b128196c949c7378a8b5432abd31449ba060eb39a5f8a966.jpg)  \n图1.4-10\n\n类似地，如图1.4-9，设 $\\pmb{u}$ 是直线 $l$ 的方向向量， $\\pmb{n}$ 是平面 $\\alpha$ 的法向量， $l \\not\\subset \\alpha$ 则\n\n$$\nl / / \\alpha \\Leftrightarrow \\boldsymbol {u} \\perp \\boldsymbol {n} \\Leftrightarrow \\boldsymbol {u} \\cdot \\boldsymbol {n} = 0.\n$$\n\n如图1.4-10，设 $\\pmb{n}_{1}$ ， $\\pmb{n}_{2}$ 分别是平面 $\\alpha$ ， $\\beta$ 的法向量，则\n\n$$\n\\alpha / / \\beta \\Longleftrightarrow \\pmb {n} _ {1} / / \\pmb {n} _ {2} \\Longleftrightarrow \\exists   \\lambda \\in \\mathbf {R},    \\text {使得}   \\pmb {n} _ {1} = \\lambda \\pmb {n} _ {2}.\n$$\n\n例 2 证明 “平面与平面平行的判定定理”：若一个平面内的两条相交直线与另一个平面平行，则这两个平面平行.\n\n已知：如图1.4-11， $a\\subset \\beta$ ， $b\\subset \\beta$ ， $a\\cap b = P$ ， $a / / \\alpha$ ， $b / / \\alpha$\n\n求证： $\\alpha\\parallel\\beta.$\n\n分析：设平面 $\\alpha$ 的法向量为 $n$ ，直线 $a, b$ 的方向向量分别为 $u, v$ ，则由已知条件可得 $n \\cdot u = n \\cdot v = 0$ ，由此可以证明 $n$ 与平面 $\\beta$ 内的任意一个向量垂直，即 $n$ 也是 $\\beta$ 的法向量。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_f30e01d0cb196f3c8b162957195ca7969477a849cbc6bac49d08e35e31594df4.jpg)  \n图1.4-11\n\n证明：如图 1.4-11，取平面 $\\alpha$ 的法向量 n，直线 a，b 的方向向量 u，v.\n\n因为 $a / / \\alpha$ ， $b / / \\alpha$ ，所以 $\\pmb {n}\\cdot \\pmb {u} = 0$ ， $\\pmb {n}\\cdot \\pmb {v} = 0.$\n\n因为 $a \\subset \\beta, b \\subset \\beta, a \\cap b = P$\n\n所以对任意点 $Q \\in \\beta$ ，存在 x， $y \\in R$ ，使得 $\\overrightarrow{PQ} = x u + y v$ .\n\n从而 $n \\cdot \\overrightarrow{PQ} = n \\cdot (xu + yv) = xn \\cdot u + yn \\cdot v = 0.$\n\n所以，向量 n 也是平面 $\\beta$ 的法向量．故 $\\alpha //\\beta$ .\n\n例 3 如图 1.4-12，在长方体 $ABCD-A_{1}B_{1}C_{1}D_{1}$ 中，AB=4，BC=3， $CC_{1}=2$ 。线段 $B_{1}C$ 上是否存在点 P，使得 $A_{1}P \\parallel$ 平面 $ACD_{1}$ ?\n\n分析：根据条件建立适当的空间直角坐标系，那么问题中涉及的点、向量 $\\overrightarrow{B_1C}$ ， $\\overrightarrow{A_1P}$ ，以及平面 $ACD_1$ 的法向量 $\\pmb{n}$ 等都可以用坐标表示。如果点 $P$ 存在，那么就有 $\\pmb{n} \\cdot \\overrightarrow{A_1P} = 0$ ，由此通过向量的坐标运算可得结果。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_7b6a011be3502d18332abf73dbbde3fa9efd3f5fba43f2437542a3af530d4eb3.jpg)\n\n解：以 D 为原点，DA，DC， $DD_{1}$ 所在直线分别为 x 轴、y 轴、z 轴，建立如图 1.4-12 所示的空间直角坐标系．因为 A，C， $D_{1}$ 的坐标分别为 $(3,0,0)$ ， $(0,4,0)$ ， $(0,0,2)$ ，所以\n\n图1.4-12\n\n$$\n\\overrightarrow {A C} = (- 3, 4, 0), \\overrightarrow {A D _ {1}} = (- 3, 0, 2).\n$$\n\n设 $n = (x, y, z)$ 是平面 $ACD_{1}$ 的法向量，则 $n \\cdot \\overrightarrow{AC} = 0$ ， $n \\cdot \\overrightarrow{AD_{1}} = 0$ ，即\n\n$$\n\\left\\{ \\begin{array}{l} - 3 x + 4 y = 0, \\\\ - 3 x + 2 z = 0. \\end{array} \\right.\n$$\n\n所以\n\n$$\n\\left\\{ \\begin{array}{l} x = \\frac {2}{3} z, \\\\ y = \\frac {1}{2} z. \\end{array} \\right.\n$$\n\n取 z=6，则 x=4，y=3。所以， $n=(4,3,6)$ 是平面 $ACD_{1}$ 的一个法向量。\n\n由 $A_{1}, C, B_{1}$ 的坐标分别为 $(3, 0, 2), (0, 4, 0), (3, 4, 2)$ ，得 $\\overrightarrow{A_1B_1} = (0, 4, 0), \\overrightarrow{B_1C} = (-3, 0, -2)$ 。设点 $P$ 满足 $\\overrightarrow{B_1P} = \\lambda \\overrightarrow{B_1C} (0 \\leqslant \\lambda \\leqslant 1)$ ，则 $\\overrightarrow{B_1P} = (-3\\lambda, 0, -2\\lambda)$ ，所以 $\\overrightarrow{A_1P} = \\overrightarrow{A_1B_1} + \\overrightarrow{B_1P} = (-3\\lambda, 4, -2\\lambda)$ 。\n\n第一章 空间向量与立体几何\n\n令 $n \\cdot \\overrightarrow{A_{1}P}=0$ ，得 $-12\\lambda+12-12\\lambda=0$ ，解得 $\\lambda=\\frac{1}{2}$ ，此时 $A_{1}P \\not\\subset$ 平面 $ACD_{1}$ ，这样的点 P 存在。所以，当 $\\overrightarrow{B_{1}P}=\\frac{1}{2}\\overrightarrow{B_{1}C}$ ，即 P 为 $B_{1}C$ 的中点时， $A_{1}P \\parallel$ 平面 $ACD_{1}$ 。"
+  },
+  {
+    "key": "atom-a76ad7ce0a94f14d",
+    "category": "exercise",
+    "title": "1.4.1 用空间向量研究直线、平面的位置关系·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-5695e94f9f062651",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 3519,
+    "markers": [
+      "思考\n",
+      "例 4 如图 1.4-14，在平行六面体 ABCD-A₁B₁C₁D₁ 中，AB=AD=AA₁=1，∠A₁AB=∠A₁AD=∠BAD=60°，求证：直线 A₁C⊥平面 BDD₁B₁.",
+      "证明：",
+      "例5 证明“平面与平面垂直的判定定理”：若一个平面过另一个平面的垂线，则这两个平面垂直.",
+      "证明："
+    ],
+    "body": "3. 如图，在正方体 $ABCD - A_{1}B_{1}C_{1}D_{1}$ 中， $E$ ， $F$ 分别是面 $AB_{1}$ ，面 $A_{1}C_{1}$ 的中心。求证： $EF \\parallel$ 平面 $ACD_{1}$ 。\n\n\n思考\n\n类似空间中直线、平面平行的向量表示，在直线与直线、直线与平面、平面与平面的垂直关系中，直线的方向向量、平面的法向量之间有什么关系？\n\n一般地，直线与直线垂直，就是两直线的方向向量垂直；直线与平面垂直，就是直线的方向向量与平面的法向量平行；平面与平面垂直，就是两平面的法向量垂直.\n\n如图1.4-13(1)，设直线 $l_{1}$ ， $l_{2}$ 的方向向量分别为 $\\pmb{u}_1$ ， $\\pmb{u}_2$ ，则\n\n$$\nl _ {1} \\perp l _ {2} \\Leftrightarrow \\boldsymbol {u} _ {1} \\perp \\boldsymbol {u} _ {2} \\Leftrightarrow \\boldsymbol {u} _ {1} \\cdot \\boldsymbol {u} _ {2} = 0.\n$$\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_496bc03740e2e1b24d265f70a01a8f6374bf77daec12057711f55992189ec8e4.jpg)  \n(1)\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_965c95e5d43af002b654e06bf1448cfbc8dd6d63ac0fd0c237916b167b110928.jpg)  \n(2)\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_42631381040e64ae5cb2ce01e5a449b65c57353a5ef8adb466019453a270e814.jpg)  \n(3)  \n图1.4-13\n\n如图1.4-13(2)，设直线 $l$ 的方向向量为 $\\pmb{u}$ ，平面 $\\alpha$ 的法向量为 $\\pmb{n}$ ，则\n\n$l \\perp \\alpha \\Leftrightarrow u // n \\Leftrightarrow \\exists \\lambda \\in R, \\text{使得 } u = \\lambda n.$\n\n如图1.4-13(3)，设平面 $\\alpha$ ， $\\beta$ 的法向量分别为 $n_1$ ， $n_2$ ，则\n\n$$\n\\alpha \\perp \\beta \\Leftrightarrow \\boldsymbol {n} _ {1} \\perp \\boldsymbol {n} _ {2} \\Leftrightarrow \\boldsymbol {n} _ {1} \\cdot \\boldsymbol {n} _ {2} = 0.\n$$\n\n我们随时随地看到向量运算的作用，你同意“向量是躯体，运算是灵魂”“没有运算的向量只能起路标的作用”的说法吗？\n\n例 4 如图 1.4-14，在平行六面体 ABCD-A₁B₁C₁D₁ 中，AB=AD=AA₁=1，∠A₁AB=∠A₁AD=∠BAD=60°，求证：直线 A₁C⊥平面 BDD₁B₁.\n\n分析：根据条件，可以 $\\{\\overrightarrow{AB},\\overrightarrow{AD},\\overrightarrow{AA_1}\\}$ 为基底，并用基向量表示 $\\overrightarrow{A_1C}$ 和平面 $BDD_{1}B_{1}$ ，再通过向量运算证明 $\\overrightarrow{A_1C}$ 是平面 $BDD_{1}B_{1}$ 的法向量即可.\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_a851bc6ac35ba5e0af9a2c3ae82558e88f301463590ef99465f3c5886ff8f07a.jpg)  \n图1.4-14\n\n证明：设 $\\overrightarrow{AB} = a$ ， $\\overrightarrow{AD} = b$ ， $\\overrightarrow{AA_1} = c$ ，则 $\\{a,b,c\\}$ 为空间的一个基底，且\n\n$$\n\\overrightarrow {A _ {1} C} = a + b - c, \\overrightarrow {B D} = b - a, \\overrightarrow {B B _ {1}} = c.\n$$\n\n因为 $AB = AD = AA_{1} = 1$ ， $\\angle A_{1}AB = \\angle A_{1}AD = \\angle BAD = 60^{\\circ}$ ，所以\n\n$$\n\\boldsymbol {a} ^ {2} = \\boldsymbol {b} ^ {2} = \\boldsymbol {c} ^ {2} = 1, \\boldsymbol {a} \\cdot \\boldsymbol {b} = \\boldsymbol {b} \\cdot \\boldsymbol {c} = \\boldsymbol {c} \\cdot \\boldsymbol {a} = \\frac {1}{2}.\n$$\n\n在平面 $BDD_{1}B_{1}$ 上，取 $\\overrightarrow{BD}$ ， $\\overrightarrow{BB_{1}}$ 为基向量，则对于平面 $BDD_{1}B_{1}$ 上任意一点 $P$ ，存在唯一的有序实数对 $(\\lambda, \\mu)$ ，使得\n\n$$\n\\overrightarrow {B P} = \\lambda \\overrightarrow {B D} + \\mu \\overrightarrow {B B _ {1}}.\n$$\n\n所以，\n\n$$\n\\begin{array}{r l} \\overrightarrow {A _ {1} C} \\cdot \\overrightarrow {B P} & = \\lambda \\overrightarrow {A _ {1} C} \\cdot \\overrightarrow {B D} + \\mu \\overrightarrow {A _ {1} C} \\cdot \\overrightarrow {B B _ {1}} \\\\ & = \\lambda (\\boldsymbol {a} + \\boldsymbol {b} - \\boldsymbol {c}) \\cdot (\\boldsymbol {b} - \\boldsymbol {a}) + \\mu (\\boldsymbol {a} + \\boldsymbol {b} - \\boldsymbol {c}) \\cdot \\boldsymbol {c} = 0. \\end{array}\n$$\n\n所以 $\\overrightarrow{A_{1}C}$ 是平面 $BDD_{1}B_{1}$ 的法向量.\n\n所以 $A_{1}C \\perp$ 平面 $BDD_{1}B_{1}$ .\n\n例5 证明“平面与平面垂直的判定定理”：若一个平面过另一个平面的垂线，则这两个平面垂直.\n\n已知：如图1.4-15， $l\\perp \\alpha$ ， $l\\subset \\beta$\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_fcbebd9f9ca14a13a1f0ec42206cc07c29ce4ee22004856bb597e50eb0e17564.jpg)  \n图1.4-15\n\n求证： $\\alpha\\perp\\beta.$\n\n证明：取直线 l 的方向向量 u，平面 $\\beta$ 的法向量 n.\n\n因为 $l \\perp \\alpha$ ，所以 $\\pmb{u}$ 是平面 $\\alpha$ 的法向量.\n\n因为 $l \\subset \\beta$ ，而 n 是平面 $\\beta$ 的法向量，所以 $u \\perp n$ .\n\n所以 $\\alpha \\perp \\beta$"
+  },
+  {
+    "key": "atom-1a79761ade9cda99",
+    "category": "exercise",
+    "title": "1.4.1 用空间向量研究直线、平面的位置关系·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-02a19e124adf5b93",
+    "category": "exercise",
+    "title": "1.4.2 用空间向量研究距离、夹角问题·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-3564d2a50be9d3dc",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 5618,
+    "markers": [
+      "例7 如图1.4-19，在棱长为1的正四面体（四个面都是正三角形）ABCD中， $M$ ， $N$ 分别为 $BC$ ， $AD$ 的中点，求直线 $AM$ 和 $CN$ 夹角的余弦值.",
+      "解：",
+      "思考\n",
+      "例 8 如图 1.4-22，在直三棱柱 $ABC-A_{1}B_{1}C_{1}$ 中， $AC=CB=2,\\ AA_{1}=3,\\ \\angle ACB=90^{\\circ}, P$ 为 BC 的中点，点 Q，R 分别在棱 $AA_{1}, BB_{1}$ 上， $A_{1}Q=2AQ, BR=2RB_{1}$ . 求平面 PQR 与平面 $A_{1}B_{1}C_{1}$ 夹角的余弦值.",
+      "解："
+    ],
+    "body": "3. 如图，在棱长为1的正方体 $ABCD - A_{1}B_{1}C_{1}D_{1}$ 中，求平面 $A_{1}DB$ 与平面 $D_{1}CB_{1}$ 的距离.\n\n与距离类似，角度是立体几何中另一个重要的度量。下面我们用向量方法研究直线与直线所成的角、直线与平面所成的角以及平面与平面的夹角，先看下列问题。\n\n例7 如图1.4-19，在棱长为1的正四面体（四个面都是正三角形）ABCD中， $M$ ， $N$ 分别为 $BC$ ， $AD$ 的中点，求直线 $AM$ 和 $CN$ 夹角的余弦值.\n\n分析：求直线 $AM$ 和 $CN$ 夹角的余弦值，可以转化为求向量 $\\overrightarrow{MA}$ 与 $\\overrightarrow{CN}$ 夹角的余弦值．为此需要把向量 $\\overrightarrow{MA}$ ， $\\overrightarrow{CN}$ 用适当的基底表示出来，进而求得向量 $\\overrightarrow{MA}$ ， $\\overrightarrow{CN}$ 夹角的余弦值.\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_510d829ed766b0072f99faa1f173b8b5d122f5dd2edbd391f57508d99982e441.jpg)\n\n解：\n\n图1.4-19\n\n\n如图1.4-19，以 $\\{\\overrightarrow{CA},\\overrightarrow{CB},\\overrightarrow{CD}\\}$ 作为基底，则\n\n$$\n\\overrightarrow {M A} = \\overrightarrow {C A} - \\overrightarrow {C M} = \\overrightarrow {C A} - \\frac {1}{2} \\overrightarrow {C B}, \\quad \\overrightarrow {C N} = \\frac {1}{2} (\\overrightarrow {C A} + \\overrightarrow {C D}).\n$$\n\n设向量 $\\overrightarrow{CN}$ 与 $\\overrightarrow{MA}$ 的夹角为 $\\theta$ ，则直线 AM 和 CN 夹角的余弦值等于 $|\\cos \\theta|$ .\n\n$$\n\\begin{array}{r l} \\overrightarrow {C N} \\cdot \\overrightarrow {M A} & = \\frac {1}{2} (\\overrightarrow {C A} + \\overrightarrow {C D}) \\cdot (\\overrightarrow {C A} - \\frac {1}{2} \\overrightarrow {C B}) \\\\ & = \\frac {1}{2} \\overrightarrow {C A} ^ {2} - \\frac {1}{4} \\overrightarrow {C A} \\cdot \\overrightarrow {C B} + \\frac {1}{2} \\overrightarrow {C D} \\cdot \\overrightarrow {C A} - \\frac {1}{4} \\overrightarrow {C D} \\cdot \\overrightarrow {C B} \\\\ & = \\frac {1}{2} - \\frac {1}{8} + \\frac {1}{4} - \\frac {1}{8} = \\frac {1}{2}. \\end{array}\n$$\n\n又 $\\triangle ABC$ 和 $\\triangle ACD$ 均为等边三角形，所以 $|\\overrightarrow{MA}|=|\\overrightarrow{CN}|=\\frac{\\sqrt{3}}{2}$ .\n\n所以\n\n$$\n\\cos \\theta = \\frac {\\overrightarrow {C N} \\cdot \\overrightarrow {M A}}{| \\overrightarrow {C N} | | \\overrightarrow {M A} |} = \\frac {\\frac {1}{2}}{\\frac {\\sqrt {3}}{2} \\times \\frac {\\sqrt {3}}{2}} = \\frac {2}{3}.\n$$\n\n\n所以直线 AM 和 CN 夹角的余弦值为 $\\frac{2}{3}$ .\n\n思考\n\n以上我们用向量方法解决了异面直线 $AM$ 和 $CN$ 所成角的问题，你能用向量方法求直线 $AB$ 与平面 $BCD$ 所成的角吗？\n\n一般地，两条异面直线所成的角，可以转化为两条异面直线的方向向量的夹角来求\n\n得．也就是说，若异面直线 $l_{1}$ ， $l_{2}$ 所成的角为 $\\theta$ ，其方向向量分别是 u，v，则\n\n$$\n\\cos \\theta = | \\cos \\langle \\boldsymbol {u}, \\boldsymbol {v} \\rangle | = \\left| \\frac {\\boldsymbol {u} \\cdot \\boldsymbol {v}}{| \\boldsymbol {u} | | \\boldsymbol {v} |} \\right| = \\frac {| \\boldsymbol {u} \\cdot \\boldsymbol {v} |}{| \\boldsymbol {u} | | \\boldsymbol {v} |}.\n$$\n\n类似地，直线与平面所成的角，可以转化为直线的方向向量与平面的法向量的夹角。如图1.4-20，直线 $AB$ 与平面 $\\alpha$ 相交于点 $B$ ，设直线 $AB$ 与平面 $\\alpha$ 所成的角为 $\\theta$ ，直线 $AB$ 的方向向量为 $\\pmb{u}$ ，平面 $\\alpha$ 的法向量为 $\\pmb{n}$ ，则\n\n$$\n\\sin \\theta = | \\cos \\langle \\boldsymbol {u}, \\boldsymbol {n} \\rangle | = \\left| \\frac {\\boldsymbol {u} \\cdot \\boldsymbol {n}}{| \\boldsymbol {u} | | \\boldsymbol {n} |} \\right| = \\frac {| \\boldsymbol {u} \\cdot \\boldsymbol {n} |}{| \\boldsymbol {u} | | \\boldsymbol {n} |}.\n$$\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_ae57c8cd8214b82fb0b0e9fc9e095c8682f48838126d79b7799a58d397a093fd.jpg)  \n图1.4-20\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_0ef67916cd50dc7ffe677c885e8de5e22911bce9a71226ffccdebadd4bf4afe6.jpg)  \n图1.4-21\n\n如图 1.4-21，平面 $\\alpha$ 与平面 $\\beta$ 相交，形成四个二面角，我们把这四个二面角中不大于 $90^{\\circ}$ 的二面角称为平面 $\\alpha$ 与平面 $\\beta$ 的夹角.\n\n类似于两条异面直线所成的角，若平面 $\\alpha$ ， $\\beta$ 的法向量分别是 $n_{1}$ 和 $n_{2}$ ，则平面 $\\alpha$ 与平面 $\\beta$ 的夹角即向量 $n_{1}$ 和 $n_{2}$ 的夹角或其补角。设平面 $\\alpha$ 与平面 $\\beta$ 的夹角为 $\\theta$ ，则\n\n图1.4-21中有几个二面角？两个平面的夹角与这两个平面形成的二面角有什么关系？\n\n$$\n\\cos \\theta = | \\cos \\langle \\boldsymbol {n} _ {1}, \\boldsymbol {n} _ {2} \\rangle | = \\left| \\frac {\\boldsymbol {n} _ {1} \\cdot \\boldsymbol {n} _ {2}}{| \\boldsymbol {n} _ {1} | | \\boldsymbol {n} _ {2} |} \\right| = \\frac {| \\boldsymbol {n} _ {1} \\cdot \\boldsymbol {n} _ {2} |}{| \\boldsymbol {n} _ {1} | | \\boldsymbol {n} _ {2} |}.\n$$\n\n例 8 如图 1.4-22，在直三棱柱 $ABC-A_{1}B_{1}C_{1}$ 中， $AC=CB=2,\\ AA_{1}=3,\\ \\angle ACB=90^{\\circ}, P$ 为 BC 的中点，点 Q，R 分别在棱 $AA_{1}, BB_{1}$ 上， $A_{1}Q=2AQ, BR=2RB_{1}$ . 求平面 PQR 与平面 $A_{1}B_{1}C_{1}$ 夹角的余弦值.\n\n分析：因为平面 $PQR$ 与平面 $A_{1}B_{1}C_{1}$ 的夹角可以转化为平面 $PQR$ 与平面 $A_{1}B_{1}C_{1}$ 的法向量的夹角，所以只需要求出这两个平面的法向量的夹角即可.\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_6aefabfe8ab86584e682009c55ba9a5c39d89588432ab37da98949db15d40d2f.jpg)\n\n解：\n\n化为向量问题\n\n图1.4-22\n\n以 $C_1$ 为原点， $C_1A_1$ ， $C_1B_1$ ， $C_1C$ 所在直线为 $x$ 轴、 $y$ 轴、 $z$ 轴，建立如图1.4-22所示的空间直角坐标系。设平面 $A_1B_1C_1$ 的法向量为 $\\pmb{n}_1$ ，平面 $PQR$ 的法向量为 $\\pmb{n}_2$ ，则平面 $PQR$ 与平面 $A_1B_1C_1$ 的夹角就是 $\\pmb{n}_1$ 与 $\\pmb{n}_2$ 的夹角或其补角。\n\n\n因为 $C_1C \\perp$ 平面 $A_1B_1C_1$ ，所以平面 $A_1B_1C_1$ 的一个法向量为 $\\boldsymbol{n}_1 = (0, 0, 1)$ .\n\n根据所建立的空间直角坐标系，可知 $P(0,1,3)$ ， $Q(2,0,2)$ ， $R(0,2,1)$ 。所以 $\\overrightarrow{PQ} = (2, -1, -1)$ ， $\\overrightarrow{PR} = (0, 1, -2)$ 。设 $\\pmb{n}_2 = (x, y, z)$ ，则\n\n$$\n\\left\\{ \\begin{array}{l} \\boldsymbol {n} _ {2} \\cdot \\overrightarrow {P Q} = 0, \\\\ \\boldsymbol {n} _ {2} \\cdot \\overrightarrow {P R} = 0, \\end{array} \\right.\n$$\n\n所以\n\n$$\n\\left\\{ \\begin{array}{l} 2 x - y - z = 0, \\\\ y - 2 z = 0. \\end{array} \\right.\n$$\n\n所以\n\n$$\n\\left\\{ \\begin{array}{l} x = \\frac {3}{2} z, \\\\ y = 2 z. \\end{array} \\right.\n$$\n\n取 $n_2 = (3, 4, 2)$ ，则\n\n$$\n\\cos \\left\\langle \\boldsymbol {n} _ {1}, \\boldsymbol {n} _ {2} \\right\\rangle = \\frac {\\boldsymbol {n} _ {1} \\cdot \\boldsymbol {n} _ {2}}{\\left| \\boldsymbol {n} _ {1} \\right| \\left| \\boldsymbol {n} _ {2} \\right|} = \\frac {(0 , 0 , 1) \\cdot (3 , 4 , 2)}{1 \\times \\sqrt {2 9}} = \\frac {2 \\sqrt {2 9}}{2 9}.\n$$\n\n回到图形问题\n\n设平面 $PQR$ 与平面 $A_{1}B_{1}C_{1}$ 的夹角为 $\\theta$ ，则\n\n$$\n\\cos \\theta = | \\cos \\langle \\boldsymbol {n} _ {1}, \\boldsymbol {n} _ {2} \\rangle | = \\frac {2 \\sqrt {2 9}}{2 9}.\n$$\n\n即平面 PQR 与平面 $A_{1}B_{1}C_{1}$ 的夹角的余弦值为 $\\frac{2\\sqrt{29}}{29}$ ."
+  },
+  {
+    "key": "atom-0c534701e6a04afc",
+    "category": "exercise",
+    "title": "1.4.2 用空间向量研究距离、夹角问题·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-ec7c9a6c2f239d2d",
+    "category": "exercise",
+    "title": "练习 4",
+    "length": 4237,
+    "markers": [
+      "例 9 图 1.4-23 为某种礼物降落伞的示意图，其中有 8 根绳子和伞面连接，每根绳子和水平面的法向量的夹角均为 $30^{\\circ}$ 。已知礼物的质量为 1 kg，每根绳子的拉力大小相同。求降落伞在匀速下落的过程中每根绳子拉力的大小（重力加速度 g 取 $9.8 \\, m/s^{2}$ ，精确到 0.01 N）。",
+      "解：",
+      "例10 如图1.4-25，在四棱锥 $P - ABCD$ 中，底面ABCD是正方形，侧棱 $PD\\perp$ 底面ABCD， $PD = DC$ ， $E$ 是 $PC$ 的中点，作 $EF\\perp PB$ 交 $PB$ 于点 $F$",
+      "解："
+    ],
+    "body": "4. 如图， $\\triangle ABC$ 和 $\\triangle DBC$ 所在平面垂直，且 $AB = BC = BD$ ， $\\angle CBA = \\angle DBC = 120^{\\circ}$ 。求：\n\n(1) 直线 AD 与直线 BC 所成角的大小;\n\n(2) 直线 AD 与平面 BCD 所成角的大小;\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_afe72f9f2a922be118d2b8c8e50e9946ed5db74fbf0b9f618ad7fcfa055e8923.jpg)  \n(第4题)\n\n(3) 平面 ABD 和平面 BDC 的夹角的余弦值.\n\n例 9 图 1.4-23 为某种礼物降落伞的示意图，其中有 8 根绳子和伞面连接，每根绳子和水平面的法向量的夹角均为 $30^{\\circ}$ 。已知礼物的质量为 1 kg，每根绳子的拉力大小相同。求降落伞在匀速下落的过程中每根绳子拉力的大小（重力加速度 g 取 $9.8 \\, m/s^{2}$ ，精确到 0.01 N）。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_31ddace7ac3933a7e2c4c452c013cb4f94dac7024f7b5f67e0b5ef7da05bcd9d.jpg)\n\n分析：因为降落伞匀速下落，所以降落伞8根绳子拉力的合力的大小等于礼物重力的大小。8根绳子的拉力在水平面的法向量方向上的投影向量的和向量与礼物的重力是一对相反向量。\n\n图1.4-23\n\n解：如图1.4-24，设水平面的单位法向量为 $n$ ，其中一根绳子的拉力为 $\\pmb{F}$ 。因为 $\\langle n, F \\rangle = 30^{\\circ}$ ，所以 $\\pmb{F}$ 在 $\\pmb{n}$ 上的投影向量为 $\\left|\\frac{\\sqrt{3}}{2} F\\right| \\pmb{n}$ 。所以8根绳子拉力的合力\n\n$$\n\\pmb {F} _ {\\text {合}} = 8 \\times \\left| \\frac {\\sqrt {3}}{2} \\pmb {F} \\right| \\pmb {n} = 4 \\sqrt {3} | \\pmb {F} | \\pmb {n}.\n$$\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_f026057ff2cacfa69da957d50999f883340d4a96ad2fbc4a6d294c8c7cf7f98b.jpg)  \n图1.4-24\n\n又因为降落伞匀速下落，所以\n\n$$\n| \\pmb {F} _ {\\text {合}} | = | \\pmb {G} _ {\\text {礼物}} | = 1 \\times 9. 8 = 9. 8 (\\mathrm{N}).\n$$\n\n所以\n\n$$\n\\left| 4 \\sqrt {3} \\right| \\boldsymbol {F} | \\boldsymbol {n} | = 9. 8.\n$$\n\n所以\n\n$$\n| \\textbf {\\textit {F}} | = \\frac {9 . 8}{4 \\sqrt {3}} {\\approx} 1. 4 1 (\\mathrm{N}).\n$$\n\n例10 如图1.4-25，在四棱锥 $P - ABCD$ 中，底面ABCD是正方形，侧棱 $PD\\perp$ 底面ABCD， $PD = DC$ ， $E$ 是 $PC$ 的中点，作 $EF\\perp PB$ 交 $PB$ 于点 $F$\n\n(1) 求证: $PA \\parallel$ 平面 $EDB$ ;\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_59f5cb0a1241b0bd8ddf86499cd83d5505c1b9ab0a8255bb6c485ed4e6fae129.jpg)\n\n(2) 求证: $PB \\perp$ 平面 $EFD$ ;\n\n(3) 求平面 CPB 与平面 PBD 的夹角的大小.\n\n图1.4-25\n\n分析：本题涉及的问题包括：直线与平面平行和垂直的判定，计算两个平面的夹角。这些问题都可以利用向量方法解决。由于四棱锥的底面是正方形，而且一条侧棱垂直于底面，可以利用这些条件建立适当的空间直角坐标系，用向量及坐标表示问题中的几何元素，进而解决问题。\n\n解：以 $D$ 为原点， $DA$ ， $DC$ ， $DP$ 所在直线分别为 $x$ 轴、 $y$ 轴、 $z$ 轴，建立如图1.4-26所示的空间直角坐标系，设 $DC = 1$ .\n\n（1）证明：连接 $AC$ ，交 $BD$ 于点 $G$ ，连接 $EG$ .\n\n依题意得 $A(1,0,0)$ ， $P(0,0,1)$ ， $E\\left(0,\\frac{1}{2},\\frac{1}{2}\\right)$ .\n\n因为底面 ABCD 是正方形，所以点 G 是它的中心，故点 G 的坐标为 $\\left(\\frac{1}{2}, \\frac{1}{2}, 0\\right)$ ，且 $\\overrightarrow{PA} = (1, 0, -1)$ ， $\\overrightarrow{EG} = \\left(\\frac{1}{2}, 0, -\\frac{1}{2}\\right)$ .\n\n所以 $\\overrightarrow{PA}=2\\overrightarrow{EG}$ ，即 $PA\\parallel EG$ .\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_06b0225a3cee091f32c2e03ceab96a39980d90541c2995ac2f9726c2bbbbe062.jpg)  \n图1.4-26\n\n而 $EG \\subset$ 平面 $EDB$ ，且 $PA \\not\\subset$ 平面 $EDB$ ，因此 $PA \\parallel$ 平面 $EDB$ .\n\n(2) 证明：依题意得\n\n$$\nB (1, 1, 0), \\overrightarrow {P B} = (1, 1, - 1).\n$$\n\n又 $\\overrightarrow{DE} = \\left(0, \\frac{1}{2}, \\frac{1}{2}\\right)$ ，故\n\n$$\n\\overrightarrow {P B} \\cdot \\overrightarrow {D E} = 0 + \\frac {1}{2} - \\frac {1}{2} = 0.\n$$\n\n所以 $PB \\perp DE.$\n\n由已知 $EF \\perp PB$ ，且 $EF \\cap DE = E$ ，\n\n所以 $PB \\perp$ 平面 EFD.\n\n（3）解：已知 $PB \\perp EF$ ，由（2）可知 $PB \\perp DF$ ，故 $\\angle EFD$ 是平面 $CPB$ 与平面 $PBD$ 的夹角.\n\n设点 F 的坐标为 $(x, y, z)$ ，则 $\\overrightarrow{PF} = (x, y, z - 1)$ .\n\n因为 $\\overrightarrow{PF} = k\\overrightarrow{PB}$ ，所以\n\n$(x, y, z - 1) = k(1, 1, -1) = (k, k, -k)$ ，即 $x = k$ ， $y = k$ ， $z = 1 - k$ 。\n\n由（2）可知 $\\overrightarrow{PB} \\cdot \\overrightarrow{DF} = 0$ ，则\n\n$$\n(1, 1, - 1) \\cdot (k, k, 1 - k) = k + k - 1 + k = 3 k - 1 = 0.\n$$\n\n所以 $k=\\frac{1}{3}$ ，点 F 的坐标为 $\\left(\\frac{1}{3},\\frac{1}{3},\\frac{2}{3}\\right)$ .\n\n又点 $E$ 的坐标为 $\\left(0, \\frac{1}{2}, \\frac{1}{2}\\right)$ ，所以\n\n$$\n\\overrightarrow {F E} = \\left(- \\frac {1}{3}, \\frac {1}{6}, - \\frac {1}{6}\\right).\n$$\n\n所以 $\\cos \\angle EFD = \\frac{\\overrightarrow{FE} \\cdot \\overrightarrow{FD}}{|\\overrightarrow{FE}| |\\overrightarrow{FD}|} = \\frac{\\left(-\\frac{1}{3}, \\frac{1}{6}, -\\frac{1}{6}\\right) \\cdot \\left(-\\frac{1}{3}, -\\frac{1}{3}, -\\frac{2}{3}\\right)}{\\frac{\\sqrt{6}}{6} \\times \\frac{\\sqrt{6}}{3}} = \\frac{1}{2}$ .\n\n所以 $\\angle EFD = 60^{\\circ}$ ，即平面 $CPB$ 与平面 $PBD$ 的夹角大小为 $60^{\\circ}$\n\n通过本节的学习，你对立体几何中的向量法是否有了一定的认识？请结合例题就下面的框图谈谈体会.\n\n用空间向量表示立体图形中点、直线、平面等元素\n\n进行空间向量的运算，研究点、直线、平面之间的关系\n\n把运算结果“翻译”成相应的几何意义\n\n解决立体几何中的问题，可用三种方法：综合法、向量法、坐标法．你能说出它们各自的特点吗？\n\n综合法以逻辑推理作为工具解决问题；向量法利用向量的概念及其运算解决问题，如本节的例7、例9；坐标法利用数及其运算来解决问题，坐标法经常与向量法结合起来使用，如本节的例6，例8，例10。对于具体的问题，应根据它的条件和所求选择合适的方法。"
+  },
+  {
+    "key": "atom-a8ebbd448b2ca909",
+    "category": "exercise",
+    "title": "1.4.2 用空间向量研究距离、夹角问题·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-83ce60167444bbd2",
+    "category": "knowledge",
+    "title": "2.1.1 倾斜角与斜率·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d4d090448bbd1904",
+    "category": "exercise",
+    "title": "2.1.1 倾斜角与斜率·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-a1f4e59cf77f2e32",
+    "category": "exercise",
+    "title": "2.1.2 两条直线平行和垂直的判定·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-004a2fa2a148d951",
+    "category": "exercise",
+    "title": "2.2.1 直线的点斜式方程·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-60764d3ec7bea7b3",
+    "category": "knowledge",
+    "title": "2.2.2 直线的两点式方程·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-ccded763b61a2115",
+    "category": "exercise",
+    "title": "2.2.2 直线的两点式方程·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-a610dfc3238940d4",
+    "category": "exercise",
+    "title": "2.2.3 直线的一般式方程·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-5418ef7448d6630d",
+    "category": "exercise",
+    "title": "习题2.2 复习巩固 第7题",
+    "length": 38,
+    "markers": [],
+    "body": "7. 求经过点 $P(2,3)$ ，并且在两坐标轴上的截距相等的直线的方程."
+  },
+  {
+    "key": "atom-ba72bbd1c0e351ec",
+    "category": "knowledge",
+    "title": "2.3.1 两条直线的交点坐标·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-27f2c6a7593dd728",
+    "category": "exercise",
+    "title": "2.3.1 两条直线的交点坐标·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d036bcdba0aa12d4",
+    "category": "exercise",
+    "title": "2.3.2 两点间的距离公式·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-05c3458fddc26320",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 31,
+    "markers": [],
+    "body": "3. 用坐标法证明：直角三角形斜边的中点到三个顶点的距离相等."
+  },
+  {
+    "key": "atom-90467b44d5dadfe1",
+    "category": "knowledge",
+    "title": "2.3.3 点到直线的距离公式·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-08796da379559bdf",
+    "category": "exercise",
+    "title": "2.3.3 点到直线的距离公式·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-derived-2527423a67abebdd",
+    "category": "concept",
+    "title": "两条平行直线间的距离",
+    "length": 30,
+    "markers": [],
+    "body": "两条平行直线间的距离是指夹在这两条平行直线间的公垂线段的长."
+  },
+  {
+    "key": "atom-5a92d972a50fb073",
+    "category": "exercise",
+    "title": "2.3.4 两条平行直线间的距离·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-2be3cda0af6ce8f6",
+    "category": "exercise",
+    "title": "习题2.3 复习巩固 第6题",
+    "length": 44,
+    "markers": [],
+    "body": "6. 求点 $P(-5, 7)$ 到直线 $12x + 5y - 3 = 0$ 的距离."
+  },
+  {
+    "key": "atom-899274a90af1b085",
+    "category": "knowledge",
+    "title": "2.4.1 圆的标准方程·核心概念",
+    "length": 38,
+    "markers": [],
+    "body": "类似于直线方程的建立过程，为建立圆的方程，我们首先考虑确定一个圆的几何要素."
+  },
+  {
+    "key": "atom-476c957422affbe8",
+    "category": "exercise",
+    "title": "2.4.1 圆的标准方程·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d8dea1142d67dc6b",
+    "category": "knowledge",
+    "title": "2.4.2 圆的一般方程·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-4a9823e1e234d02b",
+    "category": "scenario",
+    "title": "2.4.2 圆的一般方程·思考",
+    "length": 24,
+    "markers": [
+      "思考\n"
+    ],
+    "body": "思考\n\n圆的标准方程与圆的一般方程各有什么特点？"
+  },
+  {
+    "key": "atom-e558c0d6db88556e",
+    "category": "exercise",
+    "title": "2.4.2 圆的一般方程·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-f07262eb55c008e6",
+    "category": "exercise",
+    "title": "2.5.1 直线与圆的位置关系·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-3ce81c46bcf2dc12",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 2692,
+    "markers": [
+      "例 3 图 2.5-3 是某圆拱形桥一孔圆拱的示意图．圆拱跨度 AB=20 m，拱高 OP=4 m，建造时每间隔 4 m 需要用一根支柱支撑，求支柱 $A_{2}P_{2}$ 的高度（精确到 0.01 m）.",
+      "解：",
+      "思考\n",
+      "例4一个小岛的周围有环岛暗礁，暗礁分布在以小岛中心为圆心，半径为 $20\\mathrm{km}$ 的圆形区域内．已知小岛中心位于轮船正西 $40~\\mathrm{km}$ 处，港口位于小岛中心正北 $30~\\mathrm{km}$ 处．如",
+      "解：",
+      "思考\n"
+    ],
+    "body": "3. 判断直线 $2x - y + 2 = 0$ 与圆 $(x - 1)^2 + (y - 2)^2 = 4$ 的位置关系；如果相交，求直线被圆截得的弦长.\n\n例 3 图 2.5-3 是某圆拱形桥一孔圆拱的示意图．圆拱跨度 AB=20 m，拱高 OP=4 m，建造时每间隔 4 m 需要用一根支柱支撑，求支柱 $A_{2}P_{2}$ 的高度（精确到 0.01 m）.\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_a429829ea91129d8e788fb1ced57aee093e4c1454ac10a96719b2f56d16728e9.jpg)  \n图2.5-3\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_8f8953e75a06fb191161cb673d12c14d42bba63519e57e2cc5b2099505fe1938.jpg)  \n图2.5-4\n\n分析：建立如图2.5-4所示的直角坐标系，要得到支柱 $A_{2}P_{2}$ 的高度，只需求出点 $P_{2}$ 的纵坐标.\n\n解：建立如图 2.5-4 所示的直角坐标系，使线段 AB 所在直线为 x 轴，O 为坐标原点，圆心在 y 轴上．由题意，点 P，B 的坐标分别为 $(0, 4)$ ， $(10, 0)$ ．设圆心坐标是 $(0, b)$ ，圆的半径是 r，那么圆的方程是\n\n$$\nx ^ {2} + (y - b) ^ {2} = r ^ {2}.\n$$\n\n点 $O$ 是圆拱所在圆的圆心吗？\n\n下面确定 b 和 r 的值.\n\n因为 P, B 两点都在圆上，所以它们的坐标 $(0, 4)$ ， $(10, 0)$ 都满足方程 $x^{2} + (y - b)^{2} = r^{2}$ 。于是，得到方程组\n\n$$\n\\left\\{ \\begin{array}{l} 0 ^ {2} + (4 - b) ^ {2} = r ^ {2}, \\\\ 1 0 ^ {2} + (0 - b) ^ {2} = r ^ {2}. \\end{array} \\right.\n$$\n\n解得\n\n$$\nb = - 1 0. 5, r ^ {2} = 1 4. 5 ^ {2}.\n$$\n\n所以，圆的方程是\n\n$$\nx ^ {2} + (y + 1 0. 5) ^ {2} = 1 4. 5 ^ {2}.\n$$\n\n把点 $P_{2}$ 的横坐标 $x = -2$ 代入圆的方程，得\n\n$$\n(- 2) ^ {2} + (y + 1 0. 5) ^ {2} = 1 4. 5 ^ {2},\n$$\n\n即 $y + 10.5 = \\sqrt{14.5^2 - (-2)^2}$ （ $P_2$ 的纵坐标 $y > 0$ ，平方根取正值）。所以\n\n$$\ny = \\sqrt {1 4 . 5 ^ {2} - (- 2) ^ {2}} - 1 0. 5 \\approx 1 4. 3 6 - 1 0. 5 = 3. 8 6 (\\mathrm{m}).\n$$\n\n答：支柱 $A_{2}P_{2}$ 的高度约为 3.86 m.\n\n思考\n\n如果不建立平面直角坐标系，你能解决这个问题吗？由此比较综合法和坐标法的特点.\n\n例4一个小岛的周围有环岛暗礁，暗礁分布在以小岛中心为圆心，半径为 $20\\mathrm{km}$ 的圆形区域内．已知小岛中心位于轮船正西 $40~\\mathrm{km}$ 处，港口位于小岛中心正北 $30~\\mathrm{km}$ 处．如\n\n果轮船沿直线返港，那么它是否会有触礁危险？\n\n分析：先画出示意图，了解小岛中心、轮船、港口的方位和距离。如图2.5-5，根据题意，建立适当的平面直角坐标系，求出暗礁所在区域的边缘圆的方程，以及轮船返港直线的方程，利用方程判断直线与圆的位置关系，进而确定轮船是否有触礁危险。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_f2740ce441c18dd2d5c586031f9609b5a926ed6506819a8c0751adede5f8d2ab.jpg)  \n图2.5-5\n\n解：以小岛的中心为原点 $O$ ，东西方向为 $x$ 轴，建立如图 2.5-5 所示的直角坐标系．为了运算的简便，我们取 10 km 为单位长度，则港口所在位置的坐标为 $(0, 3)$ ，轮船所在位置的坐标为 $(4, 0)$ .\n\n这样，受暗礁影响的圆形区域的边缘所对应的圆的方程为\n\n$$\nx ^ {2} + y ^ {2} = 4;\n$$\n\n轮船航线所在直线 $l$ 的方程为\n\n$\\frac{x}{4} + \\frac{y}{3} = 1$ ，即 $3x + 4y - 12 = 0$ .\n\n联立直线 l 与圆 O 的方程，得\n\n$$\n\\left\\{ \\begin{array}{l} 3 x + 4 y - 1 2 = 0, \\\\ x ^ {2} + y ^ {2} = 4. \\end{array} \\right.\n$$\n\n消去 $y$ ，得\n\n$$\n2 5 x ^ {2} - 7 2 x + 8 0 = 0.\n$$\n\n由 $\\Delta = (-72)^{2} - 4\\times 25\\times 80 <   0$ ，可知方程组无解.\n\n所以直线 l 与圆 O 相离，轮船沿直线返港不会有触礁危险.\n\n思考\n\n你还能用其他方法解决上述问题吗？\n\n用坐标法解决几何问题时，先用坐标和方程表示相应的几何元素：点、直线、圆，将几何问题转化为代数问题；然后通过代数运算解决代数问题；最后解释代数运算结果的几何含义，得到几何问题的结论．这就是用坐标法解决平面几何问题的“三步曲”：\n\n第一步：建立适当的平面直角坐标系，用坐标和方程表示问题中的几何要素，如点、直线、圆，把平面几何问题转化为代数问题；\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_ef53a2a06bd1ea491052c4cd3bd94f205e06546e46caaba550b45ebd00f5613b.jpg)\n\n第二步：通过代数运算，解决代数问题；\n\n第三步：把代数运算的结果“翻译”成几何结论.\n\n比较坐标法与向量法，它们在解决几何问题时，有什么异同点？"
+  },
+  {
+    "key": "atom-b02b78917959849e",
+    "category": "exercise",
+    "title": "2.5.1 直线与圆的位置关系·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-73e392540ee00d91",
+    "category": "exercise",
+    "title": "2.5.2 圆与圆的位置关系·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-cb2a89c9c6fe2dd3",
+    "category": "knowledge",
+    "title": "3.1.1 椭圆及其标准方程·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-37fcf4d6b4ae6f47",
+    "category": "exercise",
+    "title": "3.1.1 椭圆及其标准方程·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-6933a27540ee3425",
+    "category": "knowledge",
+    "title": "1. 范围",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-7ffe1c139f70a790",
+    "category": "knowledge",
+    "title": ". .",
+    "length": 37,
+    "markers": [],
+    "body": "用代数方法研究曲线的范围，就是利用方程确定曲线上点的横、纵坐标的取值范围."
+  },
+  {
+    "key": "atom-7a42821a3365b8db",
+    "category": "knowledge",
+    "title": "2. 对称性",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-544a32784c18775b",
+    "category": "knowledge",
+    "title": "3. 顶点",
+    "length": 24,
+    "markers": [],
+    "body": "研究曲线上某些特殊点的位置，可以确定曲线的位置."
+  },
+  {
+    "key": "atom-dffb55bcd16cf99c",
+    "category": "knowledge",
+    "title": "4. 离心率",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-c55992e6e2a5e43d",
+    "category": "exercise",
+    "title": "3.1.2 椭圆的简单几何性质·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-b62c2f2bd388b61c",
+    "category": "exercise",
+    "title": "练习 1",
+    "length": 29,
+    "markers": [],
+    "body": "1. 你能用圆规作出图中椭圆焦点的位置吗？你的依据是什么？"
+  },
+  {
+    "key": "atom-893a5881b025e4e5",
+    "category": "exercise",
+    "title": "练习 5",
+    "length": 3155,
+    "markers": [
+      "例 5 如图 3.1-11，一种电影放映灯的反射镜面是旋转椭圆面（椭圆绕其对称轴旋转一周形成的曲面）的一部分。过对称轴的截口 BAC 是椭圆的一部分，灯丝位于椭圆的一个焦点 $F_{1}$ 上，片门位于另一个焦点 $F_{2}$ 上。由椭圆一个焦点 $F_{1}$ 发出的光线，经过旋转椭圆面反射后集中到另一个焦点 $F_{2}$ 。已知 $BC \\perp F_{1}F_{2}$ ， $|F_{1}B| = 2.8 \\, cm$ ， $|F_{1}F_{2}| = 4.5 \\, cm$ 。试建立适当的平面直角坐标系，求截口 BAC 所在椭圆的方程（精确到 0.1 cm）。",
+      "解：",
+      "例6 动点 $M(x, y)$ 与定点 $F(4, 0)$ 的距离和 $M$ 到定直线 $l: x = \\frac{25}{4}$ 的距离的比是常数 $\\frac{4}{5}$ ，求动点 $M$ 的轨迹.",
+      "解：",
+      "例 7 如图 3.1-13，已知直线 l: $4x - 5y + m = 0$ 和椭圆 C: $\\frac{x^{2}}{25} + \\frac{y^{2}}{9} = 1$ . m 为何值时，直线 l 与椭圆 C: （1）有两个公共点？（2）有且只有一个公共点？（3）没有公共点？",
+      "解："
+    ],
+    "body": "5. 比较下列每组中椭圆的形状，哪一个更接近于圆？为什么？\n(1) $9x^{2} + y^{2} = 36$ 与 $\\frac{x^{2}}{16} + \\frac{y^{2}}{12} = 1$ ; (2) $x^{2} + 9y^{2} = 36$ 与 $\\frac{x^{2}}{6} + \\frac{y^{2}}{10} = 1$ .\n\n① 随着学习的深入你将体会到，虽然 $\\frac{b}{a}$ 也能刻画椭圆的扁平程度，但 $\\frac{c}{a}$ 中 $a$ ， $c$ 是确定圆锥曲线的基本量，不仅能有效刻画两个焦点离开中心的程度，而且还蕴含着圆锥曲线几何特征的统一性.\n\n112 第三章 圆锥曲线的方程\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_538c6dc2080f67a9178dd935996ccf73d82cf30e4ae77d7335d16cdba115da85.jpg)\n\n例 5 如图 3.1-11，一种电影放映灯的反射镜面是旋转椭圆面（椭圆绕其对称轴旋转一周形成的曲面）的一部分。过对称轴的截口 BAC 是椭圆的一部分，灯丝位于椭圆的一个焦点 $F_{1}$ 上，片门位于另一个焦点 $F_{2}$ 上。由椭圆一个焦点 $F_{1}$ 发出的光线，经过旋转椭圆面反射后集中到另一个焦点 $F_{2}$ 。已知 $BC \\perp F_{1}F_{2}$ ， $|F_{1}B| = 2.8 \\, cm$ ， $|F_{1}F_{2}| = 4.5 \\, cm$ 。试建立适当的平面直角坐标系，求截口 BAC 所在椭圆的方程（精确到 0.1 cm）。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_4d790359be7f9ec06c07bce2a6410ca1a44ed610373d974315a62b2ce81dd830.jpg)  \n图3.1-11\n\n解：建立如图 3.1-11 所示的平面直角坐标系，设所求椭圆方程为\n\n$$\n\\frac {x ^ {2}}{a ^ {2}} + \\frac {y ^ {2}}{b ^ {2}} = 1 (a > b > 0).\n$$\n\n在 $\\mathrm{Rt}\\triangle BF_1F_2$ 中，\n\n$$\n\\left| F _ {2} B \\right| = \\sqrt {\\left| F _ {1} B \\right| ^ {2} + \\left| F _ {1} F _ {2} \\right| ^ {2}} = \\sqrt {2 . 8 ^ {2} + 4 . 5 ^ {2}}.\n$$\n\n由椭圆的性质知， $|F_1B| + |F_2B| = 2a$ ，所以\n\n$$\na = \\frac {1}{2} (| F _ {1} B | + | F _ {2} B |) = \\frac {1}{2} (2. 8 + \\sqrt {2 . 8 ^ {2} + 4 . 5 ^ {2}}) \\approx 4. 1;\n$$\n\n$$\nb = \\sqrt {a ^ {2} - c ^ {2}} = \\sqrt {4 . 1 ^ {2} - 2 . 2 5 ^ {2}} \\approx 3. 4.\n$$\n\n所以，所求的椭圆方程为\n\n$$\n\\frac {x ^ {2}}{4 . 1 ^ {2}} + \\frac {y ^ {2}}{3 . 4 ^ {2}} = 1.\n$$\n\n例6 动点 $M(x, y)$ 与定点 $F(4, 0)$ 的距离和 $M$ 到定直线 $l: x = \\frac{25}{4}$ 的距离的比是常数 $\\frac{4}{5}$ ，求动点 $M$ 的轨迹.\n\n解：如图3.1-12，设 $d$ 是点 $M$ 到直线 $l: x = \\frac{25}{4}$ 的距离，根据题意，动点 $M$ 的轨迹就是集合\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_fdfbcefbe1ad22a3e6e14ba4d0ce475c94454be75006b8c34cb4e1b32060ab32.jpg)  \n图3.1-12\n\n$$\nP = \\left\\{M \\left| \\frac {| M F |}{d} = \\frac {4}{5} \\right. \\right\\}.\n$$\n\n由此得\n\n$$\n\\frac {\\sqrt {(x - 4) ^ {2} + y ^ {2}}}{\\left| \\frac {2 5}{4} - x \\right|} = \\frac {4}{5}.\n$$\n\n将上式两边平方，并化简，得\n\n$$\n9 x ^ {2} + 2 5 y ^ {2} = 2 2 5,\n$$\n\n即\n\n$$\n\\frac {x ^ {2}}{2 5} + \\frac {y ^ {2}}{9} = 1.\n$$\n\n所以，点 M 的轨迹是长轴、短轴长分别为 10，6 的椭圆.\n\n例 7 如图 3.1-13，已知直线 l: $4x - 5y + m = 0$ 和椭圆 C: $\\frac{x^{2}}{25} + \\frac{y^{2}}{9} = 1$ . m 为何值时，直线 l 与椭圆 C: （1）有两个公共点？（2）有且只有一个公共点？（3）没有公共点？\n\n分析：直线 $l$ 与椭圆 $C$ 的公共点的个数与方程组\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_0979002d6b259e8f5ad624c9bcfab2590a555018a2f491c3e4354ca9d4b31dbd.jpg)\n\n$$\n\\left\\{ \\begin{array}{l} 4 x - 5 y + m = 0, \\\\ \\frac {x ^ {2}}{2 5} + \\frac {y ^ {2}}{9} = 1 \\end{array} \\right.\n$$\n\n图3.1-13\n\n解的个数相对应．所以，我们可以通过判断上述方程组解的情况得到问题的解答.\n\n解：由方程组\n\n$$\n\\left\\{ \\begin{array}{l} 4 x - 5 y + m = 0, \\\\ \\frac {x ^ {2}}{2 5} + \\frac {y ^ {2}}{9} = 1 \\end{array} \\right.\n$$\n\n消去 $y$ ，得\n\n$$\n2 5 x ^ {2} + 8 m x + m ^ {2} - 2 2 5 = 0.\\tag{①}\n$$\n\n方程①的根的判别式\n\n$$\n\\Delta = 6 4 m ^ {2} - 4 \\times 2 5 \\times (m ^ {2} - 2 2 5) = 3 6 \\times (2 5 ^ {2} - m ^ {2}).\n$$\n\n由 $\\Delta > 0$ ，得 $-25 < m < 25$ 。此时方程①有两个不相等的实数根，直线 $l$ 与椭圆 $C$ 有两个不同的公共点。\n\n由 $\\Delta = 0$ ，得 $m_{1} = 25$ ， $m_{2} = -25$ .此时方程①有两个相等的实数根，直线 $l$ 与椭圆 $C$ 有且只有一个公共点.\n\n由 $\\Delta < 0$ ，得 $m < -25$ ，或 $m > 25$ 。此时方程①没有实数根，直线 $l$ 与椭圆 $C$ 没有公共点。"
+  },
+  {
+    "key": "atom-3aeeb34127931517",
+    "category": "exercise",
+    "title": "3.1.2 椭圆的简单几何性质·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-1626dfce2d3faa4a",
+    "category": "exercise",
+    "title": "3.2.1 双曲线及其标准方程·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-1dabeec2c6af2677",
+    "category": "knowledge",
+    "title": "3.2.2 双曲线的简单几何性质·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d64e59d5c2d65ef3",
+    "category": "knowledge",
+    "title": "4. 渐近线",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-8c5dc46d0460a6c1",
+    "category": "exercise",
+    "title": "3.2.2 双曲线的简单几何性质·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-5f5cad9503af0a1a",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 3376,
+    "markers": [
+      "例 4 双曲线型冷却塔的外形，是双曲线的一部分绕其虚轴旋转所成的曲面（图 3.2-10（1））。它的最小半径为 12 m，上口半径为 13 m，下口半径为 25 m，高为 55 m。试建立适当的坐标系，求出此双曲线的方程（精确到 1 m）。",
+      "解：",
+      "例 5 动点 $M(x, y)$ 与定点 $F(4, 0)$ 的距离和它到定直线 $l: x = \\frac{9}{4}$ 的距离的比是常数 $\\frac{4}{3}$ ，求动点 M 的轨迹.",
+      "解：",
+      "思考\n",
+      "例6 如图3.2-12，过双曲线 $\\frac{x^2}{3} -\\frac{y^2}{6} = 1$ 的右焦点 $F_{2}$ 倾斜角为 $30^{\\circ}$ 的直线交双曲线于 $A$ ， $B$ 两点，求 $|AB|$",
+      "解："
+    ],
+    "body": "3. 对称轴都在坐标轴上的等轴双曲线的一个焦点是 $F_{1}(-6,0)$ ，求双曲线的标准方程和渐近线方程。4. 双曲线的渐近线方程是 $v = +2x$ ，虚轴长为 4，求双曲线的标准方程。\n\n$$\ny = \\pm 2 x\n$$\n\n例 4 双曲线型冷却塔的外形，是双曲线的一部分绕其虚轴旋转所成的曲面（图 3.2-10（1））。它的最小半径为 12 m，上口半径为 13 m，下口半径为 25 m，高为 55 m。试建立适当的坐标系，求出此双曲线的方程（精确到 1 m）。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_f5e3105aabf084198df8d8c420882036e72ea74731bf959004453667e43b4287.jpg)\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_6250b2240d7ace2dd5764c084ee3ba469d4337f85b6ea04e46da5d81b035651e.jpg)  \n(1)\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_1f2690b85e14939fd97f8ace5c869287cec68997d31aed18afc68a5e8abe7063.jpg)  \n图3.2-10  \n(2)\n\n解：根据双曲线的对称性，在冷却塔的轴截面所在平面建立如图3.2-10（2）所示的直角坐标系 $Oxy$ ，使小圆的直径 $AA'$ 在 $x$ 轴上，圆心与原点重合。这时，上、下口的直\n124 第三章 圆锥曲线的方程\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_eee183c2d3d929185fdf66c84986730a63301a9fc9882d9aeeb4d3d57f1a2c63.jpg)\n\n径 $CC'$ ， $BB'$ 都平行于 x 轴，且 $\\left|CC'\\right|=13\\times2,\\left|BB'\\right|=25\\times2.$\n\n设双曲线的方程为 $\\frac{x^{2}}{a^{2}}-\\frac{y^{2}}{b^{2}}=1\\quad(a>0,\\quad b>0)$ ，点C的坐标为 $(13,\\quad y)$ ，则点B的坐标为 $(25,\\quad y-55)$ .\n\n因为直径 $AA'$ 是实轴，所以 a=12。又 B，C 两点都在双曲线上，所以\n\n$$\n\\left(\\frac {2 5 ^ {2}}{1 2 ^ {2}} - \\frac {(y - 5 5) ^ {2}}{b ^ {2}} = 1, \\right.\\tag{①}\n$$\n\n$$\n\\left\\lfloor \\frac {1 3 ^ {2}}{1 2 ^ {2}} - \\frac {y ^ {2}}{b ^ {2}} = 1. \\right.\\tag{②}\n$$\n\n由方程②，得 $y = \\frac{5b}{12}$ （负值舍去）。代入方程①，得\n\n$$\n\\frac {2 5 ^ {2}}{1 2 ^ {2}} - \\frac {\\left(\\frac {5 b}{1 2} - 5 5\\right) ^ {2}}{b ^ {2}} = 1.\n$$\n\n化简得\n\n$$\n1 9 b ^ {2} + 2 7 5 b - 1 8 1 5 0 = 0.\\tag{③}\n$$\n\n解方程③，得\n\n$$\nb \\approx 2 5 (\\text {负值舍去}).\n$$\n\n因此所求双曲线的方程为\n\n$$\n\\frac {x ^ {2}}{1 4 4} - \\frac {y ^ {2}}{6 2 5} = 1.\n$$\n\n例 5 动点 $M(x, y)$ 与定点 $F(4, 0)$ 的距离和它到定直线 $l: x = \\frac{9}{4}$ 的距离的比是常数 $\\frac{4}{3}$ ，求动点 M 的轨迹.\n\n解：设 $d$ 是点 $M$ 到直线 $l$ 的距离，根据题意，动点 $M$ 的轨迹就是点的集合\n\n$$\nP = \\left\\{M \\left| \\frac {| M F |}{d} = \\frac {4}{3} \\right. \\right\\},\n$$\n\n由此得\n\n$$\n\\frac {\\sqrt {(x - 4) ^ {2} + y ^ {2}}}{\\left| x - \\frac {9}{4} \\right|} = \\frac {4}{3}.\n$$\n\n将上式两边平方，并化简，得\n\n$$\n7 x ^ {2} - 9 y ^ {2} = 6 3,\n$$\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_3704eca244a03b3888e8bf6ffe1832d64e15ebca24210a8218aaef0f9266ccab.jpg)\n\n即\n\n$$\n\\frac {x ^ {2}}{9} - \\frac {y ^ {2}}{7} = 1.\n$$\n\n图3.2-11\n\n所以，点 M 的轨迹是焦点在 x 轴上，实轴长为 6、虚轴长为 $2\\sqrt{7}$ 的双曲线（图 3.2-11）.\n\n思考\n\n将例 5 与椭圆一节中的例 6 比较，你有什么发现？\n\n例6 如图3.2-12，过双曲线 $\\frac{x^2}{3} -\\frac{y^2}{6} = 1$ 的右焦点 $F_{2}$ 倾斜角为 $30^{\\circ}$ 的直线交双曲线于 $A$ ， $B$ 两点，求 $|AB|$\n\n解：由双曲线的标准方程可知，双曲线的焦点分别为 $F_{1}(-3,0)$ ， $F_{2}(3,0)$ .\n\n因为直线 AB 的倾斜角是 $30^{\\circ}$ ，且经过右焦点 $F_{2}$ ，所以直线 AB 的方程为\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_1a5ff383a6c650bc2d2708ee164db3e85367ef0ca7266cb12a5a8b99e30f77a3.jpg)  \n图3.2-12\n\n$$\ny = \\frac {\\sqrt {3}}{3} (x - 3).\\tag{①}\n$$\n\n由 $\\left\\{\\begin{aligned}y&=\\frac{\\sqrt{3}}{3}(x-3),\\\\ \\frac{x^{2}}{3}-\\frac{y^{2}}{6}&=1\\end{aligned}\\right.$ 消去 y，得\n\n$$\n5 x ^ {2} + 6 x - 2 7 = 0.\n$$\n\n解方程，得\n\n$$\nx _ {1} = - 3, x _ {2} = \\frac {9}{5}.\n$$\n\n将 $x_{1}$ ， $x_{2}$ 的值分别代入①，得\n\n$$\ny _ {1} = - 2 \\sqrt {3}, y _ {2} = - \\frac {2 \\sqrt {3}}{5}.\n$$\n\n于是， $A$ ， $B$ 两点的坐标分别为（ $-3$ ， $-2\\sqrt{3}$ ）， $\\left(\\frac{9}{5}, - \\frac{2\\sqrt{3}}{5}\\right)$\n\n所以\n\n$$\n\\begin{array}{r l} \\mid A B \\mid & = \\sqrt {(x _ {1} - x _ {2}) ^ {2} + (y _ {1} - y _ {2}) ^ {2}} \\\\ & = \\sqrt {\\left(- 3 - \\frac {9}{5}\\right) ^ {2} + \\left(- 2 \\sqrt {3} + \\frac {2 \\sqrt {3}}{5}\\right) ^ {2}} \\\\ & = \\frac {1 6 \\sqrt {3}}{5}. \\end{array}\n$$"
+  },
+  {
+    "key": "atom-21e94a2217a7cc36",
+    "category": "exercise",
+    "title": "3.2.2 双曲线的简单几何性质·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-01d7ef8662d99096",
+    "category": "knowledge",
+    "title": "3.3.1 抛物线及其标准方程·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-49701a6091911987",
+    "category": "exercise",
+    "title": "3.3.1 抛物线及其标准方程·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-27d0e0849ac6b043",
+    "category": "knowledge",
+    "title": "3.3.2 抛物线的简单几何性质·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-6aa105b312d6a9f7",
+    "category": "exercise",
+    "title": "3.3.2 抛物线的简单几何性质·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-c8156b16d67e7ab3",
+    "category": "exercise",
+    "title": "练习 4",
+    "length": 2246,
+    "markers": [
+      "例 5 经过抛物线焦点 F 的直线交抛物线于 A, B 两点，经过点 A 和抛物线顶点的直线交抛物线的准线于点 D，求证：直线 DB 平行于抛物线的对称轴.",
+      "证明：",
+      "例 6 如图 3.3-6，已知定点 $B(a, -h)$ ， $BC \\perp x$ 轴于点 C，M 是线段 OB 上任意一点， $MD \\perp x$ 轴于点 D， $ME \\perp BC$ 于点 E，OE 与 MD 相交于点 P，求点 P 的轨迹方程.",
+      "解：",
+      "例 6 中，设点 B 关于 y 轴的对称点为 A，则方程"
+    ],
+    "body": "4. 垂直于 $x$ 轴的直线交抛物线 $y^{2} = 4x$ 于 $A, B$ 两点，且 $|AB| = 4\\sqrt{3}$ ，求直线 $AB$ 的方程.\n\n例 5 经过抛物线焦点 F 的直线交抛物线于 A, B 两点，经过点 A 和抛物线顶点的直线交抛物线的准线于点 D，求证：直线 DB 平行于抛物线的对称轴.\n\n分析：我们用坐标法证明这个结论，即通过建立抛物线及直线的方程，运用方程研究直线 $DB$ 与抛物线对称轴之间的位置关系。建立如图3.3-5所示的直角坐标系，只要证明点 $D$ 的纵坐标与点 $B$ 的纵坐标相等即可。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_4c09aafd1c73b3d4e4ab8a9e4c3f44be972088b8ecbea3f611c0a31e73f3d339.jpg)\n\n证明：如图3.3-5，以抛物线的对称轴为 $x$ 轴，抛物线的顶点为原点，建立平面直角坐标系Oxy．设抛物线的方程为\n\n图3.3-5\n\n$$\ny ^ {2} = 2 p x (p > 0),\\tag{①}\n$$\n\n点 $A$ 的坐标为 $\\left(\\frac{y_0^2}{2p}, y_0\\right) (y_0 \\neq 0)$ ，则直线 $OA$ 的方程为\n\n$$\ny = \\frac {2 p}{y _ {0}} x,\\tag{②}\n$$\n\n抛物线的准线方程是 $x = -\\frac{p}{2}$ .\n\n③\n\n联立②③，可得点 D 的纵坐标为 $-\\frac{p^{2}}{y_{0}}$ .\n\n因为焦点 $F$ 的坐标是 $\\left(\\frac{p}{2}, 0\\right)$ ，当 $y_0^2 \\neq p^2$ 时，直线 $AF$ 的方程为\n\n$$\ny = \\frac {2 p y _ {0}}{y _ {0} ^ {2} - p ^ {2}} \\left(x - \\frac {p}{2}\\right).\\tag{④}\n$$\n\n联立①④，消去 $x$ ，可得 $y_0y^2 -(y_0^2 -p^2)y - y_0p^2 = 0$ ，即\n\n$$\n(y - y _ {0}) \\left(y _ {0} y + p ^ {2}\\right) = 0,\n$$\n\n可得点 B 的纵坐标为 $-\\frac{p^{2}}{y_{0}}$ ，与点 D 的纵坐标相等，于是 DB 平行于 x 轴.\n\n当 $y_{0}^{2}=p^{2}$ 时，易知结论成立.\n\n你还有其他证明方法吗？\n\n所以，直线 $DB$ 平行于抛物线的对称轴.\n\n例 6 如图 3.3-6，已知定点 $B(a, -h)$ ， $BC \\perp x$ 轴于点 C，M 是线段 OB 上任意一点， $MD \\perp x$ 轴于点 D， $ME \\perp BC$ 于点 E，OE 与 MD 相交于点 P，求点 P 的轨迹方程.\n解：设点 $P(x, y)$ ， $M(x, m)$ ，其中 $0 \\leqslant x \\leqslant a$ ，则点 E 的坐标为 $(a, m)$ .\n\n由题意，直线 $OB$ 的方程为\n\n$$\ny = - \\frac {h}{a} x.\\tag{①}\n$$\n\n因为点 $M$ 在 $OB$ 上，将点 $M$ 的坐标代入①，得\n\n$$\nm = - \\frac {h}{a} x,\\tag{②}\n$$\n\n所以点 P 的横坐标 x 满足②.\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_f0f611fc6e8115696ec6d346a7c791099f66c8afcbe2540cf261037cc02adc32.jpg)\n\n直线 $OE$ 的方程为\n\n$$\ny = \\frac {m}{a} x,\\tag{③}\n$$\n\n图3.3-6\n\n因为点 P 在 OE 上，所以点 P 的坐标 $(x, y)$ 满足③.\n\n将②代入③，消去 $m$ ，得\n\n$$\nx ^ {2} = - \\frac {a ^ {2}}{h} y (0 \\leqslant x \\leqslant a),\n$$\n\n即点 P 的轨迹方程.\n\n例 6 中，设点 B 关于 y 轴的对称点为 A，则方程\n\n$$\nx ^ {2} = - \\frac {a ^ {2}}{h} y (- a \\leqslant x \\leqslant a)\n$$\n\n对应的轨迹是常见的抛物拱 AOB（图 3.3-7）。抛物拱在现实中有许多原型，如桥拱（图 3.3-8）、卫星接收天线等，抛掷出的铅球在空中划过的轨迹也是抛物拱的一部分。\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_b953fb511b58fef14a487c106836e2daf78c8a6f6f5fca76f43ba788b2af902c.jpg)  \n图3.3-7\n\n![](高中/课本/【人教版】高中选择性必修%20第一册数学电子课本/资源/images/part001_1959ba2ca5d77d2c98ca7fb1fdb13a08c2f11c4ef556e83821be8404819930ef.jpg)  \n图3.3-8"
+  },
+  {
+    "key": "atom-397fbdbdb7b1eac0",
+    "category": "exercise",
+    "title": "3.3.2 抛物线的简单几何性质·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-bebf5863d76a31f8",
+    "category": "knowledge",
+    "title": "一、主题",
+    "length": 36,
+    "markers": [],
+    "body": "1. 解析几何形成与发展的过程;\n\n2. 解析几何对人类文明的主要贡献."
+  },
+  {
+    "key": "atom-90c63666fb01219b",
+    "category": "knowledge",
+    "title": "一、本章知识结构",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  }
+]

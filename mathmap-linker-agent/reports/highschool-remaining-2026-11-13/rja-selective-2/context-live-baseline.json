@@ -1,0 +1,2155 @@
+{
+  "archive_sha256": "b5e083077165bdb346496ae91f41d9caac894bf56a22089c18027a907f7823aa",
+  "artifact_sha256": "9ecf5e931b68950291b39dfe4c86d8d8f881f4d47f033e252eda908c641d8015",
+  "global_knowledge_files": {
+    "Mathmap/知识点/1的n次方根.md": "e1a4d8645a7babc741572195843c2b88cd7a7cdeebb06639e0056a7335dcc2fb",
+    "Mathmap/知识点/R软件中的统计量计算.md": "27559b3d384c50906605baf952d3468f8fa780e29cde17c435bf0076748ae4a8",
+    "Mathmap/知识点/R软件生成随机数.md": "9960e0c4ab64e2492d9f2a830a948ff2255c667557ab29635aed119b15890a6b",
+    "Mathmap/知识点/n次方根与根式--000132.md": "03e20226a93c44a595c3c272c9fb8c0051a5ca750b0bcd0c1eebb6b18b441aae",
+    "Mathmap/知识点/“边边角”（SSA）不一定全等的反例结论与图示.md": "ac252319cd339e4692e16a55b080b0c7de04d12d73cadf7ecade4d28e1d4407f",
+    "Mathmap/知识点/一元二次不等式的概念--000117.md": "9eff9143c90c76548052ecabd0f1b6f980243fd0035271a12ef83a67d4a735f9",
+    "Mathmap/知识点/一元线性回归参数的最小二乘估计.md": "0de72fd6b7c7f59abd06cff00098c1128dcf70d26f24cfdf1aa2bf695254ee22",
+    "Mathmap/知识点/一元线性回归模型与随机误差.md": "6a4bf4114769a7b0d617328484461b95f77feacd0faa53be817bb6aa06365ae6",
+    "Mathmap/知识点/三个内角分别相等的两个三角形不一定全等.md": "e0efab63c1cebcf611c0c806a1e84444ce4205cd8508ea25a4233b8b5a2cc629",
+    "Mathmap/知识点/三角学与天文学--000159.md": "335d730736996e3b1718fe76d009fbb290243b1951a8cce2d7978055946d0716",
+    "Mathmap/知识点/三角形三条中线交于一点（三角形的重心）.md": "c21fa24c0cb0258f8fec67146b45c266b4a4c0162d354b5f704b597297606e5a",
+    "Mathmap/知识点/三角形三条角平分线与三条高所在直线的共点性质.md": "8a3b7a7868abb41a0665a9a34ae7be4f68961fa03ddc713b7fd7a43c0f022fbf",
+    "Mathmap/知识点/三角形任意两边之和大于第三边.md": "2b90c83bb8e6d8937653d4e529a0ac3ff0009b47e6a87046cb171e88fc53a66d",
+    "Mathmap/知识点/三角形任意两边之差小于第三边.md": "55e8b2c5365a894143c886b26a88f2ee435c6ba4c6dbb44d93a0e7a056d10f18",
+    "Mathmap/知识点/三角形内角和定理的探索与验证.md": "5a26dcea1b67710e0de8770150b0901c93ffadd15aba58c42f9f9c592910d158",
+    "Mathmap/知识点/三角形按内角大小分类及直角三角形的表示.md": "8a772d1ab0ba2c606f3909f99db6c65c7646e307a31979e20274b44596dac4e6",
+    "Mathmap/知识点/三角形按边长分类：等腰三角形与等边三角形.md": "a8b0b0f79a12017519d18119434e35b1e454a2190698944e4c40dab6cb2bbe06",
+    "Mathmap/知识点/三角形的定义、基本元素与符号表示.md": "c94fd1839d294295d30c0365b4f529153fc034568b5678fd3bea288d3bedb1b4",
+    "Mathmap/知识点/三角形的稳定性.md": "13cdd3dd60109193b59275fbad0a6bbceb9bb5149234b09ec8aec0fecc2d6b39",
+    "Mathmap/知识点/三角形的高线、中线与角平分线的概念.md": "26d40c5195caa0792adfd8240a107560e02e4fc7f07f4c6697b48c89e760ffcc",
+    "Mathmap/知识点/三角恒等变换的基本思路与特点--000177.md": "934d3d6fd542dbfb7db7dee71b0ead81e56366b15af3523504c45c09d7a629a4",
+    "Mathmap/知识点/不同函数增长的差异--000146.md": "a21b4a0f5ba07774512f8e5c8d4b8c33fb1019437dd647e2651910ad3e88c08d",
+    "Mathmap/知识点/不等关系与实数大小比较的基本事实--000112.md": "18e3c057693f3c2034ddb99b4af108210f946e362b2113a0b515316cbbb0aa85",
+    "Mathmap/知识点/不等式的性质--000115.md": "8d4cdaae4c827c75a8f737c57c1ba90232540a6e62d574e8963053510b68b1b0",
+    "Mathmap/知识点/两个图形成轴对称的概念.md": "9fb5c16752ac25e3153fa6e9beb6bea300e17f822cba559880e8b1ddc11104a1",
+    "Mathmap/知识点/两数和的完全平方公式.md": "b88f0dd6b88629c04a564e343487d8c510f5c0e9c8f3d44afac8dcf0fe607565",
+    "Mathmap/知识点/两数差的完全平方公式.md": "cab9609c42a1698dc17404015fc18398e1c8d0f23ee985aea800eea3e36ffc21",
+    "Mathmap/知识点/两条平行直线间的距离.md": "69aed7223ac4b9f73d3648e91373ac81588409b50b7db824aa9286367c5e46fb",
+    "Mathmap/知识点/两条直线互相垂直、垂线与垂足的概念.md": "ae8637c746bca1d2fab8c39220ac56c9bd313afcd96362cc9fd20044be3f3e02",
+    "Mathmap/知识点/两条直线平行与垂直的斜率判定.md": "ee30bcb0471a2f72e578afc904adf8b3660f9be93145202f2ed14a8775e609b0",
+    "Mathmap/知识点/两条直线的交点坐标.md": "b1e05308dd76f24ca3c57671ba65c241ca5f9940b64dda69cacf7655d99c31c1",
+    "Mathmap/知识点/两角和与差的正切公式--000174.md": "5bb25adddd782b7a6380d11e610faad86b2924c268f9cb9943364afbed380a24",
+    "Mathmap/知识点/两角和的余弦公式与两角和、差的正弦公式--000173.md": "0958f02eec6599c39fed4ab8a4937798a4fe1ada710bfdb162d03e9eed30596a",
+    "Mathmap/知识点/两角差的余弦公式--000172.md": "c2ce195e50f3d360412bd987e0fd4a717899d954f2d15fa5ef1473f8dc716ef5",
+    "Mathmap/知识点/中国古代数列求和方法.md": "ffd1553fe5155a4cd34bcc43ae8b179fbd1f248fa8dfbc94db7f326e288d2c1f",
+    "Mathmap/知识点/中外历史上的方程求解--000150.md": "a3ddc1a18c8548fac3c765a3b56c4170d9c8dc9f9fb2fd2af481aba3e58d5b8e",
+    "Mathmap/知识点/事件发生的频率概念与计算.md": "78e79b53747ea4062407d7890a5c05fc4fa86aad599fb1db852d077d77558ab0",
+    "Mathmap/知识点/事件的相互独立性.md": "657966daa694a10f18212ba4816cee958c160555db551c421386d85abc56de3d",
+    "Mathmap/知识点/二倍角的正弦、余弦、正切公式--000175.md": "6b40236ddfa25c57928e4b4f931dd3cfd68a87466d8ac05d4d199d8515058d4a",
+    "Mathmap/知识点/二次函数的零点与一元二次不等式的解法--000118.md": "39ebff8a734acd25f3c0f4fe8b593de3e7daefda2eb58ccb94774d73912d713d",
+    "Mathmap/知识点/二项分布的均值与方差.md": "7ed2569d8225c57425d42f6a455aa6d01067d150c0ec027974de47255b26b726",
+    "Mathmap/知识点/二项分布的概率公式.md": "6a291487cd4e712b1ce31eb410477d21d354880348a0859c120686752a680422",
+    "Mathmap/知识点/二项式定理及其计数推导.md": "adf1b5aaf1c0cd5f326966c7b6790306b7a4973697466b9e1d32174e19cd16a7",
+    "Mathmap/知识点/二项式系数与杨辉三角.md": "166ea1129104bb2b71d2528f8082cecbe3ae4facece6b7af3b1086998cb0c440",
+    "Mathmap/知识点/二项式系数的增减性与最大值.md": "a230709b3709997a1cb9ef6c94e1ace5ce63412d340cf016deef049d602bb36c",
+    "Mathmap/知识点/二项式系数的对称性.md": "9a19246a099c316104e1536d5eef53f3ec88973863fe7bf31189b2a3194a5106",
+    "Mathmap/知识点/交流展示.md": "90b648fa3b8ab3cb2d83c770e9bed87b9ad7b7a6d4bb3d330e6402e34bcc006b",
+    "Mathmap/知识点/交集--000098.md": "ed12b4fa27b2799ff9b9d069992657ab6a7815979fad60443580ddf406a6d6ac",
+    "Mathmap/知识点/从归纳猜想到数学归纳法的递推机制.md": "0e9e9bce653b682843006ee143b51c874a05d17a853b2a7ca937d862a303c690",
+    "Mathmap/知识点/任意角与象限角--000152.md": "392f42b780c0ee13ef87f2984f65dccaa86cb298bd675cd47309f2a8e1ec7c7e",
+    "Mathmap/知识点/任意角的三角函数定义与定义域--000156.md": "7c825481678e4f99b0b4c226cbe7ac6af51fd5b2604c49420ba0c6b0a1db2d4c",
+    "Mathmap/知识点/伯努利试验与n重伯努利试验.md": "c29b120b5d03b07c530b23ba3a7085e98259124e0da96ebdc2f4d3935572217d",
+    "Mathmap/知识点/余弦函数的图象--000164.md": "87aa4ddccaddb53c92531a320367cb042f2b7c131cf3ae786a506e570c509534",
+    "Mathmap/知识点/余弦定理与正弦定理.md": "64b7b4435edb5381868717a895ba3170b9ec017a8572dd5830cc1d87b17bbbc0",
+    "Mathmap/知识点/信息技术应用：探究指数函数的性质--000138.md": "4098b07f9538164b95201b34d875cd5c92a26e32d855b158ab985dc307fc7dfc",
+    "Mathmap/知识点/倒序相加法与等差数列前 n 项和公式.md": "9dad916662246112289b5bb26dd4a807edf0b4cd51e9d8ecc9a80e04a26563c9",
+    "Mathmap/知识点/偶函数--000127.md": "9c9dd37911a84500ae830bda58c4b55f7285a7f3dbe9a0bbe48192a285168878",
+    "Mathmap/知识点/充分条件与必要条件--000102.md": "63c5f2155ca7bf9f0d45cf9d91d053b57b225773d7df76661dddab7087af1b65",
+    "Mathmap/知识点/充要条件--000105.md": "bf422fe5c746b5226378ec14a4403bb861b442c66765a8d061b14b554df7cb77",
+    "Mathmap/知识点/先验概率与后验概率的解释.md": "d77b26b6c88fe2a02a3d6829afdaf4094254115ddba72f07af83211fb93f04d2",
+    "Mathmap/知识点/全概率公式及其应用.md": "08e58061c9352de10d8b245ab3c0c6f93a22323ea9851397ce946505101b986b",
+    "Mathmap/知识点/全称量词与全称量词命题--000108.md": "0e5a9197cc4f86fc47fcc79d853d38706b76a38d154e68a837ec5e42b069e853",
+    "Mathmap/知识点/全称量词命题的否定--000110.md": "d3394ecd243a42c9e164ccb6699402e9e2026b917a58357fa3e6757e05e7a1d5",
+    "Mathmap/知识点/全等三角形判定条件一：“边边边”（SSS）.md": "818b7c26273fde4ce3b73f4766305374a74fa5eb27416c2e7ba894e0e9713555",
+    "Mathmap/知识点/全等三角形判定条件三：“角角边”（AAS）.md": "16398f02617c661e4d7e06b8e5233fbca00e882fe5d81307f70d68eb6e206c8a",
+    "Mathmap/知识点/全等三角形判定条件二：“角边角”（ASA）.md": "df4be1fa6527bb202ab483ea2b997fbc7d9135e9a4edf79f44687f3eff338756",
+    "Mathmap/知识点/全等三角形判定条件四：“边角边”（SAS）.md": "57fe28eba70613098a458e67f11fc6df5b90839819b07893fd4cee00c3bf0ee4",
+    "Mathmap/知识点/全等三角形的概念、性质与符号记法.md": "2f382fc7a6d591fac496373b36c564176c384d5de224870f1f7af2388312eae3",
+    "Mathmap/知识点/全集与补集--000099.md": "7d90db9aec65aedb19d95c2749b9466ebc229e1b624d0e365b500efb49e40881",
+    "Mathmap/知识点/内错角与同旁内角的概念.md": "2a46511185b64e0511232660f7598d9c3049549ea12bd8fdae2212fceb1183ad",
+    "Mathmap/知识点/几何命题与充分条件、必要条件--000107.md": "33e758b6aa8c063ef74eb96c6cea75eead3e252861392312abf482fb62fb4774",
+    "Mathmap/知识点/函数 y=Asin(ωx+φ) 及 y=Acos(ωx+φ) 的周期推导--000167.md": "25884f9b9aed3d95b909957b66b7b13c8824a4ecefb1434b621c197e44e4aac1",
+    "Mathmap/知识点/函数 y=Asin(ωx+φ) 的物理意义与简谐运动模型--000180.md": "ff8b58e931c754bcda7823a63d3091b4dab15279a5033f53ef6aaa42bd03c1f5",
+    "Mathmap/知识点/函数和与差的求导法则.md": "900d43966959c0a0f9b763d659da6eed749a790a8056fc13f12ee9d5697c9b11",
+    "Mathmap/知识点/函数极值的概念与导数判定.md": "745a82bf0370dae94ba2374600c90465931a0087c3df4bfa466ecfdc7acf3c67",
+    "Mathmap/知识点/函数概念的发展历程--000124.md": "d7941ed77b234b8345f726bae1c4ec54dc170ca1ee7bcb51d6e1deec7b662007",
+    "Mathmap/知识点/函数的三种表示法--000122.md": "e049053bee3b7f15d487c826db85a5f5b8540ba6694fc7bf89e4cb792a4c4138",
+    "Mathmap/知识点/函数的单调性--000125.md": "f0fd62f458a73bfc331370edc36856b26c1c3b3b7074fd12c87e1ac1a06f1df5",
+    "Mathmap/知识点/函数的最大（小）值--000126.md": "1bc5c1c62ac6eed0617ae7597580ec498fcccfac0cc73debabde7754720ea511",
+    "Mathmap/知识点/函数的构成要素与同一个函数的判定--000121.md": "87cdb487682b4b150284dac7c8a167b4b301324ccead832583186ae9562e4513",
+    "Mathmap/知识点/函数的概念--000119.md": "99f12f4bc018d4d502b9d5263605a97e838a521cdb0a782a819d069218c0fe19",
+    "Mathmap/知识点/函数的零点与方程的解--000147.md": "501541b2ed9cf472f2dcaa175d1e2e359f32e5ab8cc6926d414ea08105edc954",
+    "Mathmap/知识点/函数积与商的求导法则.md": "eebb8558b00539b739bdf0c1b69c69f51afb44e784fb7d24b08c6eb867bde82c",
+    "Mathmap/知识点/函数零点存在定理--000148.md": "e66bfa0a44ca48862df2475444529699c00bd0537c12ba58551e8f846a612b7b",
+    "Mathmap/知识点/分层随机抽样与总体均值估计.md": "2f09795d8184501576ed72bff1111caea86085591c2ca42ddc39b1e95b23bb9b",
+    "Mathmap/知识点/分数指数幂与有理数指数幂的运算性质--000133.md": "9a5eb738deec4f9df2cf328d19eb97d0d60b81273f2de0f450df13256b931901",
+    "Mathmap/知识点/分析速度随时间变化的图象（分段运动状态解读）.md": "ac8baa56fa3140473c1f73734e2caf0de073fd800e649b4469ce6c4a35a0c4a4",
+    "Mathmap/知识点/分步乘法计数原理.md": "551461ca9be2f8fcce493a3df7336dfbc36f6bc9eb587bb5603765cc9b330464",
+    "Mathmap/知识点/分段函数的概念--000123.md": "96fc4f2e4d96c3e8c5fe0336bf7ad0e94d6debbf5ec4845bf67adf8449565744",
+    "Mathmap/知识点/分类加法计数原理.md": "ecdb67d2863eda4a0ec00f79202c3b82c8fd9d3edf1f0cb0781ee83b2e977500",
+    "Mathmap/知识点/分类变量的概念与列联表.md": "3d8a0565137a97817c3fe898eae5a138c8259173ccbf2fc9791287faca809724",
+    "Mathmap/知识点/列举法--000092.md": "fe5c6d6ac822b82d62f4114345d807519d9de2263d5d65148c240d6cbe55ab42",
+    "Mathmap/知识点/判定定理与充分条件的关系--000103.md": "cd3d1c1074bcbd13f43daf680015efe34024a87f766679b0aafdd110f7fcb4cb",
+    "Mathmap/知识点/利用信息技术制作三角函数表--000176.md": "ec75bb08119caace3d1c78c9b24b839be3b2ce6193b470cf41f63e9d82e7613a",
+    "Mathmap/知识点/利用单位圆的性质研究正弦函数、余弦函数的性质--000169.md": "67acccb0224c5244f7c45cc5fbcd0139b8a25b8e0357ea7a1179e69598457b9c",
+    "Mathmap/知识点/利用单调性比较函数值与证明不等式.md": "1b280ce0767d8b6479d5573c69f3807dbdef65ba6cd5f3954ae3a048d1cb489e",
+    "Mathmap/知识点/利用完全平方公式进行数的简便计算.md": "824c9ab20695c3cb09c090fe69d672c03598499266aa7768a6b0dd137fa59152",
+    "Mathmap/知识点/利用等分扇形思想求解几何转盘概率.md": "97d37e0ff4d41a02b9015da2fee2ddf65ba55b0550e469d3177ac51190c7b6ee",
+    "Mathmap/知识点/利用诱导公式将任意角三角函数化归为锐角三角函数的方法--000161.md": "c807607ea1c60ce5c13622e67a4b4ac9fed34e240fe4e1efeda7b32249189358",
+    "Mathmap/知识点/匀速圆周运动的数学模型--000178.md": "a5216e46c2a683484f5297e0cd9d07d929d488f4d9b70ca5abeb9773e37075b1",
+    "Mathmap/知识点/区间的概念--000120.md": "042a147c0df09b578664da3fa942ab0226c84ad5277a8d1a0cfe6af48e0d8de2",
+    "Mathmap/知识点/单项式与单项式相乘的法则.md": "167ea161473601e1c8a067d85b62af840f7b02b408d7c60aa263567b38cb90f9",
+    "Mathmap/知识点/单项式与多项式相乘的法则.md": "2895434976b1ade1dd62bf41380b060b515d6df72234bd65bda3521bdcce5a37",
+    "Mathmap/知识点/单项式除以单项式的法则.md": "db6f98055f63a3310ce6b3955f1ea9995b4d7414ea3176e12faac2d78ddfe569",
+    "Mathmap/知识点/参数 φ、ω、A 对函数 y=Asin(ωx+φ) 图象的影响与图象变换--000179.md": "055d1b1a9448666aa78baf89cfdea3f8b1db4f4ac7d295b7f94f73e45d949b25",
+    "Mathmap/知识点/双曲线渐近线方程的证明.md": "6ece0bcfd0a0a22723cdd90fdcbdca1cc6368c2ca9e7f9435afc851b63222d1e",
+    "Mathmap/知识点/双曲线的定义与标准方程.md": "dd51aac7b95c87d0ddceacb24377abfcd45599021d4386d24846fa40f45f4faa",
+    "Mathmap/知识点/双曲线的对称性.md": "965272d48a9dc46aece68d466e5b7d15923889c989f9d00435e80ba878cce42c",
+    "Mathmap/知识点/双曲线的渐近线.md": "9948adc99a6994e1b9b7f23d7acb924046d90a8dc07b9aeb1985bcfd5e1bae3f",
+    "Mathmap/知识点/双曲线的离心率.md": "c6bafe5bf9c2165c21bc08d027987adc1519c1e4053f3efb0460f9306b889992",
+    "Mathmap/知识点/双曲线的范围.md": "114d1eb2e4c0304c445a60b655279ec534061207163c173da8ce16e389f83e49",
+    "Mathmap/知识点/双曲线的顶点与实虚轴.md": "1819e9f9d82222f36f596d549ab4af1fa75511be9fce63374415b44de15b2173",
+    "Mathmap/知识点/反函数的概念--000145.md": "384e9c179c47475a7db60b787cda888eb3e2c07b6261fa20e4821bd8d596caa2",
+    "Mathmap/知识点/变量、自变量、因变量与常量的概念.md": "a5490e74b1de3dc1e8a9461d85f73ec5fe6edfe61a00dbc7556dac4dc411f49a",
+    "Mathmap/知识点/变量的相关关系.md": "c2df4bda6bce2c69ff0b62573f9b471be7ab60753e83278c9d031e6e2f9342e4",
+    "Mathmap/知识点/古典概型与概率计算.md": "69f49456f67a37c12f4c4bd13f5c655f0c66ae2be687b937ac353c6bb66c3c44",
+    "Mathmap/知识点/各二项式系数的和.md": "91759308031a93baacfcd777c76cbccd3f5adc64ca633ad3453d9a7c2f6b5458",
+    "Mathmap/知识点/同一平面内两条直线的位置关系：相交线与平行线.md": "e192f8113419b51a6d01657c017c0d1b00cd088a4ea93f4f0083b501e3fe6629",
+    "Mathmap/知识点/同位角概念与平行线判定一（同位角相等，两直线平行）.md": "ab73aa1bd348e5f9131996e8f96a155d61f3fbe9fec528b6af2725133aff43ee",
+    "Mathmap/知识点/同底数幂的乘法法则.md": "e5379fcf2cc51f4bc062da9da6b13b6384578fca09c0cee3b5227727d9baa90e",
+    "Mathmap/知识点/同底数幂的除法法则.md": "34a6df654da5ef78aaa09fc518daaa0a0258fb84189d411b10d84921ef6632e0",
+    "Mathmap/知识点/同角三角函数的基本关系--000158.md": "77d0f532a83eed730e81284076155f04a6746b23ea3dc4f9121fbaed15ebf38a",
+    "Mathmap/知识点/同角（或等角）的补角与余角相等性质.md": "a5de078d657e07161c49156c905a5a683c1473e334b0cd792456c4099132f99d",
+    "Mathmap/知识点/向量的实际背景与概念.md": "47df1206734558f2219fc910416fff6c83236dcbb338f82e3bcf73838dfbf079",
+    "Mathmap/知识点/周期函数与最小正周期--000165.md": "ac0ec752b21f9516dcd94543f10c92523f34438004abadb5b714b260f1264049",
+    "Mathmap/知识点/周期运动与声音中的三角函数--000181.md": "71bf03e1b84d58224695115431bb1e3741443815ce5f504c70f90f18fef091ac",
+    "Mathmap/知识点/命题、条件与结论--000101.md": "239d9641c69a39e1b95baf01ed47744c0197c29cf869054237f969cac46697e8",
+    "Mathmap/知识点/回归预测与残差分析.md": "1eabb2d1b340bba240de423ed1986bafb9f29b6b7d66fe6190b89cc86dc7730c",
+    "Mathmap/知识点/圆柱、圆锥、圆台的表面积和体积.md": "267e0b14783cf97d5cf1d9054b46266613380d9f9a48ea7fbf149e089d2179e2",
+    "Mathmap/知识点/圆柱圆锥圆台与球的结构特征.md": "0fb57327b68a090f6a7ea51127c36352b959e9f10b2b3b1fc23c5bbe88d5a143",
+    "Mathmap/知识点/圆的一般方程与成立条件.md": "160f0fff4b7f78d2b5a5e0e20bb99c5f6eefa42b9fc322dcd206822c1171f2e4",
+    "Mathmap/知识点/圆的标准方程及其推导.md": "8c0a20090393bef7bf0a7284db22d1a8671df5aa0dd866df30b57ae41a2553a3",
+    "Mathmap/知识点/垂线的唯一性、垂线段最短与点到直线的距离.md": "7f7847994bb850e5f56785c75074f34c728e828af70d368e3c3b4e1b38b17f57",
+    "Mathmap/知识点/基本不等式--000116.md": "25a1b640aa91423ecaff313dc8f75a6ae7ed503ac88144e2375d75808ed80199",
+    "Mathmap/知识点/基本初等函数的导数公式及推导.md": "9775f76d0ad8f29a4bb42d18143e2a24da376327157088c71ba418b616cc6780",
+    "Mathmap/知识点/基本立体图形.md": "808f5b552ee72fc177f58a43000d288dc412b5a8513822e4919214fd44f6bd5b",
+    "Mathmap/知识点/复合函数与链式求导法则.md": "79d584102277a695e859aaf9a85257628b3352eded45c9ccc0b2f8cdc5e02f49",
+    "Mathmap/知识点/复数三角形式的乘除运算与几何意义.md": "57bfe3320834193e573523ce686371d2cfb69e03be7c1fc4c994ff069811f1a0",
+    "Mathmap/知识点/复数的三角表示式.md": "a1e6687ccba2cb146ea44edf4356c5f3acb9ce464f5105b0495373da58971597",
+    "Mathmap/知识点/复数的乘除运算.md": "bebcaed97810df3ff69650d7ba71f3f6f5667220820c732a71d05067c8af179a",
+    "Mathmap/知识点/复数的几何意义.md": "c854a2ae43489e2ea78681e5bafc16e3ab81e998eae5cba23de5357cc530a020",
+    "Mathmap/知识点/复数的加减运算与几何意义.md": "6e0dafe5e6c167a6e6c427683385783f1759c5b151d629c2f88cf1aa8244c9a3",
+    "Mathmap/知识点/复数的概念与数系扩充.md": "c6e12b840a13264cf35fc63525ed1ee0abe745d87d816f747f0be32bc2134b29",
+    "Mathmap/知识点/多项式与多项式相乘的法则.md": "c6d870dde6e391f970f956d1668c2bf3024bceae8bd9f3447fae789038510eca",
+    "Mathmap/知识点/多项式除以单项式的法则.md": "3cd58246567d72d026999bb4b65d7b0cf8f02987e1dc1494e399ae4cd359ca5f",
+    "Mathmap/知识点/奇函数--000128.md": "cf226e38d3e7b8c1106905ab5db759a40e04ccd1bbcbfd0f853e59de21a0a319",
+    "Mathmap/知识点/子集与Venn图--000094.md": "29aa28d1d5dbd8da15a2112dc66ebfbab8ffe66f8876d4b95a3761a0fef756b4",
+    "Mathmap/知识点/存在量词与存在量词命题--000109.md": "05b8631eb78938c4ae9fb1fcddb7fa846a4bb53a620172a5982192d375246e4f",
+    "Mathmap/知识点/存在量词命题的否定--000111.md": "049afedf7721e5665ec713813f7c7533f037397d537f7b4b9e866ece3e173ff7",
+    "Mathmap/知识点/完全平方公式概念命名与乘法公式定位.md": "b39f778c7aa00356dc730cff23115238b19cf86da9bfd276209d6cd3b7e8adb5",
+    "Mathmap/知识点/对数函数的图象和性质--000144.md": "5875c65669090ee6936cc4af20aec1988ef25ff1b037b60ebd15a1c364ae0fc4",
+    "Mathmap/知识点/对数函数的概念--000143.md": "7634588d0e8e7d54a3ee5756fc1422ad63dd43eeaa411a4eb9b0c6d1e8c00152",
+    "Mathmap/知识点/对数的发明历史--000142.md": "e93b219d76fb9b3817918d51fc3b4e152c97167bbae29626906a548a5c1cb88f",
+    "Mathmap/知识点/对数的换底公式--000141.md": "829c645eabc4031bd419c93a609b0c85d01d0f4980e52c7ad824d128ea1127a8",
+    "Mathmap/知识点/对数的概念--000139.md": "c8ab1e4e6270d81be2c5d41a181e51ee2be28e54db94efde3d2ed4ffdcb67fe1",
+    "Mathmap/知识点/对数的运算性质--000140.md": "1d27d2d52809eb803d1edc053f54cdf2c14cc73aa95599ee6608b7a2ead04bef",
+    "Mathmap/知识点/对顶角的概念与性质.md": "8d26ba4da46db4304d3c5b9ecde75d3f52baec886a2b1964373a3993d7fad59a",
+    "Mathmap/知识点/导函数的定义.md": "a8bb0ffbd35c3fb08201ed3e8b91d90bd99cffa26f0e2dc9c40a6cb2841fd2da",
+    "Mathmap/知识点/导数的几何意义与以直代曲.md": "be69bd78d943941f3e9323cbf2dafbc2739b42e76992d5eb8335886569f4fed6",
+    "Mathmap/知识点/导数符号与函数单调性.md": "2204576cef6025a2b3d6f9418207a12bb26a63f3cb5acc50dee864d2518c2ac6",
+    "Mathmap/知识点/小明的特殊化转化解法示范（旋转正方形重叠面积）.md": "f550bdb90c061ebee084fd00d039ed75026c8470c8515a0628dd7bcee452aac5",
+    "Mathmap/知识点/小明的轴对称最短路径转化模型示范（将军饮马模型）.md": "50c0bcaea71f6abf9d257d7ff0f58fe607e619490532754e367cd135ad3beb18",
+    "Mathmap/知识点/尺规作图：已知三角形三边作三角形.md": "32491874a85da7571ccfce20159f8d7d4b3249618d9b689b13e7454113c1c04d",
+    "Mathmap/知识点/尺规作图：已知三角形的两角及其夹边作三角形.md": "8d34cf2e81d37e558b5dd0f48d1f1d9f11e369c369e703a347552902bf6c0e57",
+    "Mathmap/知识点/尺规作图：已知三角形的两边及其夹角作三角形.md": "767300380db540ea10b81d2da960ca8ff73e345df032c559d024295fba99673f",
+    "Mathmap/知识点/尺规作图：过直线外一点作已知直线的平行线.md": "85740cc3c9360f914abdc1bca4cfffc4c20ad41012e3f5d2fe59344b24dfb542",
+    "Mathmap/知识点/幂函数的图象与性质--000131.md": "3f3e65bb3dd4cd843f08970d5c01ea7a2a6290f9a142c2e18a2720a46aa17a9b",
+    "Mathmap/知识点/幂函数的概念--000130.md": "5b4c521775782e3d0ee8c18a85f00624c8172d62e711a9e5cf90ba8e1835a0d5",
+    "Mathmap/知识点/幂的乘方法则.md": "7e70ff669b024774ca125f7214b5c4ed18101336fe270ad46d6c76754b0a5b8f",
+    "Mathmap/知识点/平均变化率与导数的定义.md": "85a3a95f0101a6e8ec1bc2bd665f789054fd9f733d88f0951b505ae74cc26956",
+    "Mathmap/知识点/平均速度、瞬时速度与极限逼近.md": "ce34f1a2cbab3b5762584352f4529ab6aca7e475e30d61558080d019551a7358",
+    "Mathmap/知识点/平方差公式及其特征.md": "52a90b36c767c39e098debabd737929609abe4ca7c0b5b9761aadd9cd81e3755",
+    "Mathmap/知识点/平方差公式的几何面积验证.md": "7be7a2827cfa70953683c0850f830d3f366aab44f6491b57bb0d16da3da3f7b8",
+    "Mathmap/知识点/平行线判定二与判定三（内错角相等与同旁内角互补）.md": "7bceeeca18f270540378659bf7b9b4c25fb5720665e48f2201455d3d5c1dadf5",
+    "Mathmap/知识点/平行线基本事实：过直线外一点作平行线的唯一性.md": "3d71bdcc5e47b33f676a4696e61ff0dbc93aec9508945be962dd3103cb0a3aeb",
+    "Mathmap/知识点/平行线的三条基本性质.md": "41d00004bc8b0ea574310a65a366dbf634e65d9d906ba92ce23c10b58c8c70cc",
+    "Mathmap/知识点/平行线的传递性.md": "9d170c1f60e9f5586830f082efac0664b1ce9b32c6af1128ec2632550f934376",
+    "Mathmap/知识点/平面与平面垂直的判定及性质.md": "61e010e8ec211232a3ea8c9a2093c1cacf18590cb2f827ded15f22f1cc74482d",
+    "Mathmap/知识点/平面与平面平行的判定及性质.md": "c0ab855a0d99ce5238105543053d5f0f73e8763dc618ba6b089544c15353917f",
+    "Mathmap/知识点/平面两点间的距离公式及其推导.md": "8e8ee027f694f5ed1b6d2b12c43e33e8289d64670deb18f41d4735247fffa5e6",
+    "Mathmap/知识点/平面向量加减运算的坐标表示.md": "52371bac125f23bc8b42885a9a655c29aadb70eb542440f35a6927002c4f72b9",
+    "Mathmap/知识点/平面向量基本定理及其证明.md": "c09cabee4accf261ab3a281e3c8938b40876ec7f065e769efb883fd2a540e360",
+    "Mathmap/知识点/平面向量数乘的坐标表示与共线判定.md": "eb835ae1582634d0fb35dbab0cac42263e373c69e7fb704dbcd30e5fd1ee784e",
+    "Mathmap/知识点/平面向量数量积的坐标表示.md": "897604e6f0a9995230502c8b5fad5444b22b68359bcc6245a8457f55a248491d",
+    "Mathmap/知识点/平面向量的减法与相反向量.md": "bb3e34adf6ab1b48a2eee84bfeadc651146841dcb619a5dcca2e21699f584e88",
+    "Mathmap/知识点/平面向量的加法与运算律.md": "e80c6ee1596d51b8c59962bfa40b36839454a128b40a5e0e5fb4814385ca069c",
+    "Mathmap/知识点/平面向量的数乘运算与共线条件.md": "752a490bb8f7cae68ac57be750464912a006988e0053ddc601ea919ed089f655",
+    "Mathmap/知识点/平面向量的数量积与性质.md": "a77a64a33bf57d6c005ec746f9681c7c1e3ccce6a3617443b905bfd19f2fae60",
+    "Mathmap/知识点/平面向量的正交分解与坐标表示.md": "58cad0ab87a88a5c470d767a8204701c795115c4c3e9f9009509bd23be9352df",
+    "Mathmap/知识点/平面的表示与基本性质.md": "9a643bbc78ed6dc0f7677d72eb1239ae1c8cee89abe335ab32b32d86c8ba90e0",
+    "Mathmap/知识点/并集--000097.md": "d53d31a77e084b232df383d6d4aa2be74e7f84cca39e52bc739ea518bd263352",
+    "Mathmap/知识点/建立函数模型解决实际问题的基本过程--000151.md": "ad7b7a3c8f56ba933a5be986cc6f9bc1a5a8a30a17242bdb54c5206c09277ff8",
+    "Mathmap/知识点/弧度制的概念--000154.md": "b272318fd1be60f92fc93e19ac55ede1af5871375125c1a0831b31e6b6b90c39",
+    "Mathmap/知识点/必然事件、不可能事件与随机事件.md": "0e6aa4310b363cadfef8eba9522c3319c6a6193269de0230527bf1481d0b4a81",
+    "Mathmap/知识点/必然事件、不可能事件与随机事件概率的取值范围.md": "bc536c131f2b9935a88257f9247415f7da5181fa2f142dad2c285dd76c589b4e",
+    "Mathmap/知识点/性质定理与必要条件的关系--000104.md": "a186e92056f511d54675362eb8f24cf55fb5790cd11c37b37adebef38e78eda0",
+    "Mathmap/知识点/总体离散程度的估计.md": "52eaeed1daf25ab2a8492cbf30c8c3d155aed620a30b85eee497d9e3c69391a1",
+    "Mathmap/知识点/总体集中趋势的估计.md": "f5545a86bfb2a1ed84a5f38c5bb64193a3f379b7d63b3b4cf5551595a6288741",
+    "Mathmap/知识点/抛物线的定义与标准方程.md": "3794ecca3ec2187df0a88b24afe3521dd3213c700737afa0a743363dc31e2e26",
+    "Mathmap/知识点/抛物线的对称性.md": "6611b7759c7e7f8fc78046e4d69addb92ecd8d48cfd38649e4782d7efcea52a9",
+    "Mathmap/知识点/抛物线的离心率.md": "2c106345617a4d11a700ec983bd93508048ba8a4e28340129ac224d59c987e9a",
+    "Mathmap/知识点/抛物线的范围.md": "aa4dd9f0d4d29d02b6c349d32a45a265bd3c25c2fc0d4ad7379fbb907328308a",
+    "Mathmap/知识点/抛物线的顶点.md": "e641f0fc5d815fab55cfc6447e69d88806e8b2d8aefc573016a1d269d16387c8",
+    "Mathmap/知识点/抛瓶盖试验揭示的频率稳定性.md": "e96fee9c42247d847c9f3365db06457799de140225ccb8c36403219665e7e5b5",
+    "Mathmap/知识点/抽样方法对样本空间与代表性的影响.md": "eeb279efa97c50d92504eceed5e563f67594725cd4ba50b649e8a4ee4873eb73",
+    "Mathmap/知识点/抽签法.md": "dabfdb7c4fbe45e3a809814c77896b0cc65092f128211f8fe7a36be93c71b895",
+    "Mathmap/知识点/指数函数的图象和性质--000137.md": "b38176494482cb59897c311fcbc3e85c165bcfd7793faad360277f6c79e26e68",
+    "Mathmap/知识点/指数函数的概念--000135.md": "769f8d99736fb66631b046e9e88155b571ff806a9c476d1513e5413e92dc699b",
+    "Mathmap/知识点/排列与组合的联系和区别.md": "c76fba327cb003d5c37d69da6f62f4210645b980be0a5a50ae1736b3e31d44cb",
+    "Mathmap/知识点/排列数公式及其推导.md": "c0d83fb65d4e46ab907c0627a91bcf668fe52ef735bb1d216e586a77fb13a1c1",
+    "Mathmap/知识点/排列数公式的阶乘表示.md": "6bc88dd55e9f8138b823c213ceef6867de556de4910f4dff1ea1995fdb1649d0",
+    "Mathmap/知识点/排列的概念与实际背景.md": "2066193963a24404c9d27f86d4085cd0a68fdaaa18b637366de16b699993c05d",
+    "Mathmap/知识点/探究与发现 二项分布的性质.md": "aa957af05b1c12349d8ef71c71cd35cb5c4eaef091a901d1fe69866584a12bdd",
+    "Mathmap/知识点/探究与发现 子集的个数有多少.md": "930eea1eab3c055f638e5e506c3183489c66000c2479075a1b06525b40975852",
+    "Mathmap/知识点/探究与发现 方向向量与直线的参数方程.md": "6f344dbf0e7adab6ae943215bd08a810a67f6f3bcbd046a506f81fbff5e9e95a",
+    "Mathmap/知识点/探究与发现 组合数的两个性质.md": "f47cb5ef890b38966023457c9a3fd00cba2e297745e7560ac966823811e1d0c6",
+    "Mathmap/知识点/描述法--000093.md": "163957b7a8841f872ae8eb6de8da36806b7de4bcfb00b3e1939a614e9b66fd3c",
+    "Mathmap/知识点/放射性物质的衰减与半衰期模型--000136.md": "fc6263bf835e0829c21755a72e028a1b167cb52d6a0735af27963b1c969c886d",
+    "Mathmap/知识点/数列的函数观点.md": "a5747f4bec77c9c2361ac35c002c03c27bae433fc925bf67b3268d10f66c78f6",
+    "Mathmap/知识点/数列的前 n 项和及其与通项的关系.md": "99633a0b0e8927e7d9c56b68ed12cef9af52c609b11e45a26220d2424ce726b5",
+    "Mathmap/知识点/数列的概念与有穷性.md": "af7d33ddb7c8d937263c8815bbc81ba5d51cead168d24052eef7ed6d08caf5cf",
+    "Mathmap/知识点/数列的表示与单调性.md": "5c7a0af0231fd9308de4d84a79535608efc7b02b56aa87ae5a1029013424b73e",
+    "Mathmap/知识点/数列的递推公式.md": "15cca91e52a6c9655b7088caccaded946cefd452a7b2dbf2984419b547a767a3",
+    "Mathmap/知识点/数列的通项公式.md": "bc23995872c7b479820938480052d31a5a551285bb9b72eb85b29759080473db",
+    "Mathmap/知识点/数学定义与充要条件的关系--000106.md": "95d45d22c936c668ecd0e2264496fef74df353c3c6beb91328de7a0b63293e25",
+    "Mathmap/知识点/数学归纳法的原理与步骤.md": "e47f0faa7c903bd903443e528c50d37a73844c1a38ad67fbae3c089d8f99d888",
+    "Mathmap/知识点/斐波那契数列及其应用.md": "23e515f3a149071549f03090a902417722efb5a85249d5400a12543d8fef0998",
+    "Mathmap/知识点/方差的平移与伸缩规律.md": "7a1c9ff566b7456b3920fef45a454ad26c2de4e5032d6a891588f6319910935d",
+    "Mathmap/知识点/无理数指数幂及其运算性质--000134.md": "df1694bebb52aef0059f6756f79bbc71de1a00859d4cdd9c74404ed9d6daa73d",
+    "Mathmap/知识点/曲线切线、割线斜率与瞬时变化率.md": "652ee9eefcb6e8fbfd64eba7723c8cb4fb0c6aaf429482135e76c4edb67f30db",
+    "Mathmap/知识点/有限样本空间与随机事件.md": "4914b909852023e76ef89cd1b1cabbc0f6fc51bb647071aa4a52e18111609e21",
+    "Mathmap/知识点/有限集合中元素的个数与容斥原理--000100.md": "072679872e52ed05243d50154df1df0176039274be9d19c05c6a897198c24201",
+    "Mathmap/知识点/条件概率的样本空间解释与性质.md": "f2435a73590369b65627b749b973d9fc955bd36565540220c3c5e32860e9504b",
+    "Mathmap/知识点/条件概率的概念与计算.md": "d6f4750b3b0fbaef5693b8f1290133a9808542d49524d6ed1cade66ca8e5c782",
+    "Mathmap/知识点/杨辉三角与 $(a+b)^n$ 展开系数规律.md": "6ce5cb958d6f942f5465595c470fc564f6b3fc8c0e0180f01967cb957ae23f7d",
+    "Mathmap/知识点/杨辉三角的历史与结构.md": "ab39cbf0a9240090832370f78ecc8ea886cf5752a25c268d282278a2ee7de99a",
+    "Mathmap/知识点/杨辉三角的应用.md": "d85a56e211e80e05e8fe3fcdd2b249930b8dfaa0eb796a004126b2fa20403e98",
+    "Mathmap/知识点/杨辉三角的性质.md": "1ae89cb4515a86b39eb8e93f98a1ccab6d73871ec47678b330c2315fea2347fa",
+    "Mathmap/知识点/极值点、驻点与不可导点的关系.md": "5fb3fc0b4815dcd147486e10f7b70d87c5620eac6dd8132d9ad655576f78483b",
+    "Mathmap/知识点/构造全等三角形测量不可直达距离的原理与模型（SAS 中心倍长模型）.md": "0aee7d35ccb5b88c3b8a75eccbb4ef2b868012e211bd9edda8a4d2a09100127a",
+    "Mathmap/知识点/柱体与锥体的体积推导.md": "65e265f1f06209f53fa4e4902f43ff5ad54ccf2a7d8bf344909d69c3ca267f09",
+    "Mathmap/知识点/样本相关系数的性质与解释.md": "0af34c7659a98052d2917b9da89b0e3c91c5e47d0de20a99469b33755d75e540",
+    "Mathmap/知识点/样本相关系数的构造与定义.md": "924906f8721acb39d2f1ad5653b3fe1fc1161fb4a8053521751e4712708d9cef",
+    "Mathmap/知识点/样本频率比较与独立性检验的差异.md": "d772b4c26a0cc51ccb0bb4178bc9260a0d6b22239e26e914206e6e86fc3abdb0",
+    "Mathmap/知识点/棱台.md": "3d9d478bb7e95c1176a6d2063610966d8e41d09f5eb638399536716960702386",
+    "Mathmap/知识点/棱柱、棱锥、棱台的体积.md": "7644403b3437b1db7964681d8e54a750e9022ea179a7d8f38559c2c16f37d8a8",
+    "Mathmap/知识点/棱柱的结构特征.md": "ec26b01657536c8aad51e4f53af638268357cd892ead078022278f48a14c32b5",
+    "Mathmap/知识点/棱锥.md": "4741c8a5e967ca1c3ebbec68638e8483ca6929ef873b10a5f873a2cdd965d157",
+    "Mathmap/知识点/椭圆的定义与标准方程.md": "aa9750e8cf23083e403115216682be1e22f00e9b7a1cffb5dbb9bedf0ad7ebc6",
+    "Mathmap/知识点/椭圆的离心率.md": "edf6fedaf51d9de9b3ce7305135123613f6a2883186628ccc0c0be00e9868606",
+    "Mathmap/知识点/椭圆的范围对称性与顶点.md": "b859f23a2e74cb71134b680b619712d6e22c544c0f78cf14bda66fca043b1131",
+    "Mathmap/知识点/概率的乘法公式.md": "34064d7fd0513667aa6abc054ad1da880e717216491a7722303eff8d992e61ef",
+    "Mathmap/知识点/概率的基本性质.md": "ed9292372ac1e0b3fce3f27f57290969fced908d20f6cdace8662836bc0ff7df",
+    "Mathmap/知识点/正切函数的周期性与奇偶性--000170.md": "c20a0cfabbf88323ea024bfd49096a1d7436df8205acbcc1d9629d74861f7334",
+    "Mathmap/知识点/正切函数的图象与单调性、值域--000171.md": "db37a6a490d695e05949dda1e5708b8cba3eba3086bcc264802bf00aa83e58ea",
+    "Mathmap/知识点/正弦函数、余弦函数的单调性--000168.md": "0e124a965e99bd7bf4c46782a2489b98c0aa7404e74424fa31b7645b09e50e15",
+    "Mathmap/知识点/正弦函数、余弦函数的奇偶性--000166.md": "d7b1564f24cf9120b28d59191622281bbbf3e0e811eadcefe0be093375333664",
+    "Mathmap/知识点/正弦函数的图象与五点法--000163.md": "57692b6131f8d13d72b29011a415cae6146542854975c65133add8d7e4a4f05b",
+    "Mathmap/知识点/正态分布与正态曲线.md": "7af48de46bb63b2b563f5740a3538e96542feb29eac10badf7a801e2114975ae",
+    "Mathmap/知识点/正态分布参数与标准差区间概率.md": "1d16f41523e8b93ef14cc6376aa221a8eb8ff29b3a3ba1da7e63def46591a587",
+    "Mathmap/知识点/正态曲线的基本性质.md": "9e834ab77f509131f045f39ef40f6d66decda3c57ae9c6db9e40efd0377c5b98",
+    "Mathmap/知识点/正相关与负相关的散点图特征.md": "5e2d54b873797456dd4f7727e2962ada5b579d22d87e6cd77c7f8462c38bcb19",
+    "Mathmap/知识点/海伦公式与秦九韶三斜求积.md": "a19d8264af17565cc8f5d2e52a880a51a151b3adcd692244e13738a1d1613e7a",
+    "Mathmap/知识点/点到直线距离公式的代数推导.md": "ea916e9d3a9603e6fab416ca218468188b892f3ec26bd8ef5ec79f9ce445d8e8",
+    "Mathmap/知识点/点到直线距离公式的向量推导.md": "7e10e448df222a7b1dc49d7e3aec03a6b3efde7122ec23985459710bc1fc85fb",
+    "Mathmap/知识点/牛顿法求方程的近似解.md": "276a0ee75de6843fb440326dcb1fdc6d0c9895a48c6feccd73c6c7001835ef52",
+    "Mathmap/知识点/特殊化策略方法总结：限制不确定因素考虑最特殊情形.md": "140f10266dd66f4a1cd2a1780b52e970ff13a2c6b904a8c4033163b83d77c0cc",
+    "Mathmap/知识点/特殊化策略的思想与适用特点.md": "a1c73e6d5e17039b9feeebb347229364332df1e41341ff91ebb64fa7ba099fc3",
+    "Mathmap/知识点/独立事件与条件概率.md": "db17b93a644b5dd426773e5438a814b12ea10516a49f72ec1c9cec21329204bf",
+    "Mathmap/知识点/独立性检验的思想与卡方统计量.md": "04d6654a5fbce019d0273b9ec484481549479f5b07b9e81e69542c70d168df1d",
+    "Mathmap/知识点/球的表面积与体积公式.md": "6c5ad18035a13c2285262a5b3778ddb72591bace5176125a05274c47efc92781",
+    "Mathmap/知识点/用GeoGebra计算二项分布概率.md": "899b137df42f1a210d4261b4e7cf5ec13eb5ee378b4797dbbbe3702fa7e24f10",
+    "Mathmap/知识点/用GeoGebra计算正态分布概率.md": "818478879eabddd644fc7e8e34c76380b040c56217a0909f5b09363aedda33a8",
+    "Mathmap/知识点/用GeoGebra计算超几何分布概率.md": "8c25f461cdde4b26bc63bb7c3c34c1f0f2a84f56862a51af39f561c08706ca13",
+    "Mathmap/知识点/用R软件sample函数进行随机抽样.md": "7959bfc3c166d2e425bf51c2da4feb2015dbb2dcc8ae9bdbed83a3aa09a26e63",
+    "Mathmap/知识点/用R软件生成随机数.md": "6e167266891d92f087ba5c7409d9ec0256cf64399e95ca2b29ef05d294517489",
+    "Mathmap/知识点/用二分法求方程近似解--000149.md": "a5e462625d0d2567262607c2fff1999302bcdf26b1d233ea2b0583776c4df991",
+    "Mathmap/知识点/用关系式表示变量之间的关系.md": "ae78f8011f8fd164a088f7651772faecdbb8dbb53ad41a8cd7a65374f5ee18d7",
+    "Mathmap/知识点/用向量法研究三角形的性质.md": "12b29d86e19f31905cc0edff43b392576d3d85259e4dd4dcac9d98b65468f5c7",
+    "Mathmap/知识点/用图形技术研究函数性质.md": "25f9ba558414737211ccddf7520c37a7161c068da6797f8e8eac7a2ecbf888ca",
+    "Mathmap/知识点/用图象直观表示变量之间的关系（图象法概述）.md": "7b3fb706eb3b2845b7d473409d3979ef97bf8dee42ab2bb9cd0c6f5f871aee0e",
+    "Mathmap/知识点/用汽车流量预测PM2.5浓度的统计建模.md": "7df9178d52f3f92e4ba729d50f0637bdcc1f0781353ca3920d10c6d40d23a1b4",
+    "Mathmap/知识点/用电子表格生成随机数.md": "f5732d5c78e1064723f076637ba916340dec40b791f5c9c16c5d506e582d3131",
+    "Mathmap/知识点/用科学记数法表示绝对值较小的数.md": "2bb411250d2a5e689a870158b3a490f992051d417631fd4d4a29ef833fa6b097",
+    "Mathmap/知识点/用表格表示变量之间的关系.md": "777c58c03a901fd265272f927b875276c7a86a3c0e611a3d6c8c17307d2c492e",
+    "Mathmap/知识点/用计算器生成随机数.md": "1e96cd0dc71cfd70a2a30aad90e755d9298181ee0a5d0fbbeb5bd2d564a31d9c",
+    "Mathmap/知识点/用计算机绘制函数图象--000129.md": "12e5640a09d51e3ebd6e641cd18de9f00e5da9a2a578504e0ad270602899cd22",
+    "Mathmap/知识点/电子表格中的统计量计算.md": "ff0a13d2da7a89b683de9e26b8af20d636b084a081d44fdc17c2bf5817d603a8",
+    "Mathmap/知识点/电子表格中的随机抽样.md": "bac16d6f59b3f0656a89dd246db54c8b04a8fe3d4c7500e2c6bed579852045ab",
+    "Mathmap/知识点/直线与平面垂直的判定及性质.md": "6ce2b112034491688af5cd283c53446356533b7c33cc44470ec664c4ea0a4a09",
+    "Mathmap/知识点/直线与平面平行的判定.md": "f7c3d3b20c911577a2f1ccb4c694f80d47de10dd71dfba5e6facbf158415effe",
+    "Mathmap/知识点/直线与平面平行的性质定理.md": "31ad98f181e1f85e707dd1ebad37fb057fe61167236b5077579962bc5e0c6821",
+    "Mathmap/知识点/直线的一般式方程.md": "2d5954ef00795f4074d4b2e770bc381dd0f36e0b36cf20d6cd67833e2c450671",
+    "Mathmap/知识点/直线的两点式与截距式方程.md": "7b75253b39fe5aff4149824dd6d04313269c4fe15ba7a3d20d4f755be741e57c",
+    "Mathmap/知识点/直线的倾斜角与斜率.md": "1a8154a6a6a3c951a868945ca67163e3e2685e7d3020e23be8c9cfdf2e2cadd4",
+    "Mathmap/知识点/直线的点斜式与斜截式方程.md": "25da448a5d1811f9db208371a447892e28d35fbb0c9b3c8977cd565b63b67ed3",
+    "Mathmap/知识点/直角三角形两锐角互余.md": "dad2352ce352877aa60b12c2435bad3aabbad1a15e33e574a658c82962a4862d",
+    "Mathmap/知识点/确定三角形全等所需条件数的初步探索（一、二个条件不足）.md": "bb2049a7807a6d429470f20369c042bcddb6a6fceb20a1633e3c9081f26140fd",
+    "Mathmap/知识点/祖暅原理.md": "81a225b52c06156ab6ca25881396b39af4e417030fe75b4dbae554d5efcc1551",
+    "Mathmap/知识点/离散型随机变量的均值.md": "4d0d78ce4a35bd291b93f91f5748d59414407735934deba16ddb6f764987943a",
+    "Mathmap/知识点/离散型随机变量的方差.md": "ce6906ba3f44adc0252c998a5b078597d58c8ed7053df007e8ac65c8996a4414",
+    "Mathmap/知识点/积的乘方法则.md": "b3a6cfc5588460cc76ce8b22a6a7d32cfb2ff4499544d1488f3dd16a568680a7",
+    "Mathmap/知识点/空间中平面与平面的位置关系.md": "672ada9aae1690b62183706018e022a7cd5799eb4774d45a8c8738124736f2b5",
+    "Mathmap/知识点/空间中直线与平面的位置关系.md": "8736fc8b6931c12d30a7bf5eb9ee6f8bf5f11064bb3299da1e772a4593455ca0",
+    "Mathmap/知识点/空间中直线与直线的位置关系.md": "39bb713ac6ba7d712bd8fb6ad6e4ffcadd49082529adc1ff3ba49b7dedaf4b47",
+    "Mathmap/知识点/空间向量基本定理及其证明.md": "ed23cfe456d915d2d0cc5e127f90f5a8efcfc89a77cc55ad476eab9959dc711d",
+    "Mathmap/知识点/空间向量的数量积运算.md": "c48b592f91528b2c2b57c7c58608329dcd8e3081fd481cdcbec79a3ed550ec2c",
+    "Mathmap/知识点/空间向量的概念与线性运算.md": "128e15ec595c978bcfbf63e60ccbcff04ac1e06f62a009d3ca20c2b25088c1f9",
+    "Mathmap/知识点/空间向量运算的坐标表示.md": "38e998cdd647d3c130d37c3ca95ca09169c0a0fd69472a5b343e8d4b015887a9",
+    "Mathmap/知识点/空间直线与平面平行垂直的向量判定.md": "1d00204e4a4cf2b9da2459dba4aa6acc1abba693d03424df9dfa1788f5a7ea9c",
+    "Mathmap/知识点/空间直线垂直与异面直线所成角.md": "2ba41187a7af77f9c5d114e6143e863eaa6f878fb5eeb9b847249439fb3c794e",
+    "Mathmap/知识点/空间直线的平行关系与等角定理.md": "4f1407304d027ee80aa0889632ad5bb538ddce56373887cadf4e07eb1aa965d2",
+    "Mathmap/知识点/空间直角坐标系与点的坐标.md": "3cf14117044de11910832f53d504c09734074d4fb3d095664b7064cc7592e149",
+    "Mathmap/知识点/空间距离与夹角的向量计算.md": "24869115801772b403c7f22666d60ebdd4eec501b5bf1f2bd612b59054b180a2",
+    "Mathmap/知识点/空集与子集的性质--000096.md": "c1e281df985a83fcb4c32c7687be707a4549ac1a73b6b26ab98536bdf491220e",
+    "Mathmap/知识点/立体图形的直观图与斜二测画法.md": "cde5bb7d2d9e7826e7648c2853e620a9b6a5ca7a77a28b3bc9ba255ee8b09d06",
+    "Mathmap/知识点/等可能事件的概率计算公式.md": "dad54d5e3afff99bdf7cf70738a44bacc6e1d7e956abf8c43d4a53d3fffcfe0c",
+    "Mathmap/知识点/等可能结果识别与双人游戏公平性判断（摸球模型）.md": "b6f9a64cebe9182cf727a12e84d530014b0f0c5d3c39a35cbd89722bbb19759c",
+    "Mathmap/知识点/等可能试验结果的概念与判断.md": "e7aff306d5c175ed14a8147acaa4f83088bec0a5115531c048e77f3d904a6ab4",
+    "Mathmap/知识点/等差中项.md": "be326f78b629af5bb305aa519b0a7ea2b1eb30272c94795fee8f9f07d2acf26c",
+    "Mathmap/知识点/等差数列与一次函数.md": "40437c5e47565d3b09415c3533184560d5945ac0ca923436a0babc1b3034e469",
+    "Mathmap/知识点/等差数列与公差.md": "0e3a84f77b6ae0d1f501128742a961b6906fdb9333aec510296651fba3b47eec",
+    "Mathmap/知识点/等差数列的通项公式.md": "6bf3e8872ad28a679439b43f44db9cdb9479ce4a7ac21d8af6e984d6069029cd",
+    "Mathmap/知识点/等式的基本性质--000114.md": "65e18608a5d8bbba942a30375b9400b0516f952e48c1e126c6161bb23b15df63",
+    "Mathmap/知识点/等比中项.md": "64eaf978eb018f110c6436eb6e59ba59e077a9455199020f8df4dcb32cf99c82",
+    "Mathmap/知识点/等比数列与公比.md": "1ccfe38ed33b40f6ab0ff0ee886e15412747a19d54e3f1e371c63d284190f91f",
+    "Mathmap/知识点/等比数列与指数函数.md": "90a76cb11f5af880c1a438bb2a9143ef0b7c9a4b65f89331ec7caf270583adb7",
+    "Mathmap/知识点/等比数列的通项公式.md": "3888073f75622c7c11e7d0e926c4f404474c55ad20e11aedee4b745a43547b66",
+    "Mathmap/知识点/等腰三角形的轴对称性、“三线合一”与两底角相等.md": "f2dc8e3d4e851dc9aedd118909d81122f92a2ff1437101662befcc54a722e4f9",
+    "Mathmap/知识点/简单随机抽样的概念与特征.md": "1c84ba7e378cf5d19f6b854e8a7a112d3f73498d26443f5d5a778673d6061179",
+    "Mathmap/知识点/线性相关与非线性相关.md": "f364d4a57323c37ca64c40683ffed178e57e56aa6971f172e2cf4c10160b3959",
+    "Mathmap/知识点/线段垂直平分线的性质.md": "50f0fb1373a146c08c53a15e7e2cd228e004d0f844d243c4f7bddeb6136628b2",
+    "Mathmap/知识点/线段的轴对称性与垂直平分线（中垂线）的定义.md": "4768771675dacc1fcf944e2c742d4dd1368286821f9c97d0df993565b3ec3ce7",
+    "Mathmap/知识点/组合数公式及其推导.md": "27e437f9f77b403e342a5f20fa3bbc2e48d441b6991ec62d7974fb0d36252a54",
+    "Mathmap/知识点/组合的概念.md": "b114311e90ce363fcfd039f7d1bc8524698057d5f96a939fb295fd3ea79f36b8",
+    "Mathmap/知识点/终边相同的角--000153.md": "4e1e4c5b82c148524a7a77a271c347673c5957e30eff1d0dc98616eb593aa3c1",
+    "Mathmap/知识点/补角与余角的概念.md": "24339c84f06dc12f1ca35fd9c52c73cad34f38754450e4715f45bdbe1498530b",
+    "Mathmap/知识点/角平分线的性质.md": "ed007e2b3196beb4bbad8e523b5cd6fa13a1c3fabcec9edc09774dd0e8ecec03",
+    "Mathmap/知识点/角度与弧度的换算--000155.md": "cd0d2d945f174eb44d9aa9d1cb5d35616ff0eca11d15ee6eac81ed3627dd3442",
+    "Mathmap/知识点/角的轴对称性与角平分线所在对称轴.md": "efa950ab2ce9a8e7766eb93cfa13aa97abf4267e2d29fc14f63ccabb06d27445",
+    "Mathmap/知识点/诱导公式一--000157.md": "f2e759ee0d20eb18894535e0502013a5227760322886a287fedf91f4e2880666",
+    "Mathmap/知识点/诱导公式二、三、四--000160.md": "9f8b062db3fcb2b2062de5bb00c4f092e9a7f06cd0119d756d615264d9112e0f",
+    "Mathmap/知识点/诱导公式五、六--000162.md": "019428e9153c4cdfa861cdfd008e13ae2b227bffae1dbad0011db9d62dfb7cf5",
+    "Mathmap/知识点/超几何分布的均值.md": "34da54af5888a83b577f8bb04326d1e583627083c4257730a0e6bd6152762e60",
+    "Mathmap/知识点/超几何分布的概念与分布列.md": "b41f01a77f32e48e907adf31bad134cf816859b7f2109e6263d8adeb8ac7ef34",
+    "Mathmap/知识点/转化策略的数学思想与定义.md": "244ca72802f0838db4f9b7c3fbb87549522c657fd00158168849042c6dd3eca2",
+    "Mathmap/知识点/转化策略的等价转化意义总结.md": "3cd8cad4008fedc4e197a23f39441f7398ae1f6d2b2d30a137842b6712dbf5cb",
+    "Mathmap/知识点/轴对称图形、对称轴与对应元素概念.md": "bf4532763a358045cc07c54b515d3420bfd2939a837783e8bcabf9b511a3710e",
+    "Mathmap/知识点/轴对称的基本性质.md": "62469e0926cffb687a397791d33062ef529fe52a8cdbf9f15bd50d666a08f74f",
+    "Mathmap/知识点/通过查询获得数据.md": "c90303a5df8f0891f37e844525904fc468ee40b80cf8b66f539d7ed0f241c47a",
+    "Mathmap/知识点/通过试验获取数据.md": "d11fdd8ccbdafbc4e2ae4cce032971a4b7ddca884483473efe1f3d3f75a06e94",
+    "Mathmap/知识点/通过调查获取数据.md": "b262f00c2ebd6a7ab284da6adb1a199ac56322c4238a55a3a26ec1c5c2606edd",
+    "Mathmap/知识点/重要不等式--000113.md": "1233e9f2f6da6b00d8f1d64dd4fe4b57fbf2c61e8790c8feea14ea74b11405c9",
+    "Mathmap/知识点/错位相减法与等比数列前 n 项和公式.md": "586e7270f329decc766ac7633905fcefacdc86595efa3aba180ef974d932e465",
+    "Mathmap/知识点/闭区间上函数的最大值与最小值.md": "06158368cf35fa36f47de7adaaca344bea324c2edae6539e33f7f313e9eba4d6",
+    "Mathmap/知识点/阅读·思考：埃拉托色尼利用平行线内错角测地球周长.md": "f29b72ac48eaba508c46e9cf4844d061aa67f6adf38595351f4a5180f0eae56d",
+    "Mathmap/知识点/阅读·思考：概率小史与“分赌注”起源问题.md": "abf7541790f23c3abd2ed2e525b4153b1e376013e43ac36edec448922c1ebe47",
+    "Mathmap/知识点/阅读·欣赏：人的正常体温随时间变化规律曲线.md": "0cbf631f7a44f235ee22347581f7ab5a29d68ff8b991513d1a80826b09255de7",
+    "Mathmap/知识点/阅读·欣赏：跪姿射击稳定性中的三个三角形模型.md": "5498e40025f74095b6a112a79237c71bcf7e0b863a975bb38d240477f8186984",
+    "Mathmap/知识点/阅读与思考 代数基本定理.md": "fe97256b4dee0125a01ac3ab8fd183d71d5062eb443b7c42061057849f3b13d1",
+    "Mathmap/知识点/阅读与思考 向量及向量符号的由来.md": "3813ac738295378fe8638da7ff385b0a76657b9c9b5ce7dcf0e3c2adeaeff129",
+    "Mathmap/知识点/阅读与思考 向量概念的推广与应用.md": "00cfe5fd03aabad6e6240a60e41829a72e8e0dfe9284b5c6c1fbf1279a27f916",
+    "Mathmap/知识点/阅读与思考 回归与相关.md": "5b18a5d3a212ec39da64af1900cfdd6eea99429ae7a7f64b24a0b8a2fa07add1",
+    "Mathmap/知识点/阅读与思考 圆锥曲线的光学性质及其应用.md": "d76ae61cd24c59aceeeb3718fb8421f4cd88c5adbcea6d4ff8d60afbeb9806b3",
+    "Mathmap/知识点/阅读与思考 坐标法与数学机械化.md": "bc502e7b2c3892a7c055691c404c244219aca3b6dee3edf28a8b7b69484bbf62",
+    "Mathmap/知识点/阅读与思考 大数据.md": "91c79f5de35aa3353a2b4e91acc0e21be19e6bfc0710a4c922983a72f87da88e",
+    "Mathmap/知识点/阅读与思考 孟德尔遗传规律.md": "faeb1f84404f4e289b51abd8799bf6f39788aba1903855e2d92638b0b67e9266",
+    "Mathmap/知识点/阅读与思考 欧几里得《原本》与公理化方法.md": "1c4a4be7df791c633fd07006f40824e38fed77c663f02bff8c22e70f17397ac5",
+    "Mathmap/知识点/阅读与思考 画法几何与蒙日.md": "ee1048eddb5fa2a96f9774e78e4d4b40154887b80b1dd1daac23324e09501757",
+    "Mathmap/知识点/阅读与思考 笛卡儿与解析几何.md": "b98b6b83647e774fc5a08e89f9f6cf8a1f88ad464ad0826d2742fd9a79dc4175",
+    "Mathmap/知识点/阅读与思考 贝叶斯公式与人工智能.md": "35aee065cfd2c39e7b1b740069a366917838342c71c42896f397b0c40ad92133",
+    "Mathmap/知识点/随机事件发生可能性的大小.md": "5ccca8a73e19c6b271fb6e435a52083cb340d533fee6c4b28fb82e9d386245d9",
+    "Mathmap/知识点/随机事件的关系与运算.md": "33f82164c669ac3828c963ecf63343c429f0a087a3f13cfa7f0652034605ecc5",
+    "Mathmap/知识点/随机变量与离散型分布列.md": "08043209b29be4694d3e6aae590f4cb1f40b19a0afc9307af036a53a07494c27",
+    "Mathmap/知识点/随机变量均值的线性运算法则.md": "054b4520d9c7b1cde4b7ed1f55e9de17095be4dc1298c38c0a4b935646dd65e2",
+    "Mathmap/知识点/随机变量均值的统计含义.md": "da63d1dcf8f23eca9d95ed80749ccc95ec1e8d36f0fb0309eb1aeb2bea27b354",
+    "Mathmap/知识点/随机数与伪随机数.md": "dc1dabaa6cab2678e01e060af89c25b635c8c22a600fb630006829676e7e5205",
+    "Mathmap/知识点/随机数法.md": "6bc8b32e8c6d0aca1cdb9c3cf272fe3f861a9a657bbb96648091b384da8c401f",
+    "Mathmap/知识点/集合的概念--000091.md": "e195ab7fb88238cc83d4af0100fe229e69a5f4c9fb9be0f50c2c240127974a60",
+    "Mathmap/知识点/集合相等与真子集--000095.md": "e771dfaa54bf0df035dc2eba0e1eb9415eecf5369855b8a03cb11048285ad18b",
+    "Mathmap/知识点/零指数幂与负整数指数幂规定及整数指数幂推广.md": "90ac9da02e4d69a4eb475c8a2ecf1f5a0ecc93abb40e417316babb33d385346c",
+    "Mathmap/知识点/频率分布直方图的绘制方法.md": "02426c617cbdce0af92d205ae5cdf3ccbcd3b8f7341422931b7c425c8b5e5350",
+    "Mathmap/知识点/频率的稳定性、概率的定义与用频率估计概率.md": "183f2a544b4cb2cb44038ea6f39d69c24b143f5877d47f70c106e4b7cffe658f",
+    "Mathmap/知识点/频率的稳定性与概率估计.md": "45ae4ede424dca4aff1b98a54ea76285903bdd1e27311362fc63d0f3751e71f7",
+    "Mathmap/知识点/高斯求和与等差数列的对称性.md": "8da132f25a210ae941c6aa1737adc3049ee25a553284564be455233aea5cd36e"
+  },
+  "kind": "knowledge-refinement-baseline",
+  "ledger_sha256": "7675675fb0896824ae0b56a6b61218e43027bd3f96f868d65d264d2bd334dcbb",
+  "origin_inventory_sha256": "e6b0d0315d7b7a52f96babf6516cda406dea5f8cc90500082b968358e915d343",
+  "output": "Mathmap",
+  "pages": {
+    "K0445abad601f8e": {
+      "destination": "Mathmap/知识点/用图形技术研究函数性质.md",
+      "group": "rja-selective-2:atom-9d96dbac466e6fc7",
+      "id": "K0445abad601f8e",
+      "registered_sha256": "25f9ba558414737211ccddf7520c37a7161c068da6797f8e8eac7a2ecbf888ca",
+      "sha256": "25f9ba558414737211ccddf7520c37a7161c068da6797f8e8eac7a2ecbf888ca",
+      "source_order": [
+        4445,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n1. 由函数 $f(x)$ 的解析式直接画出其图象；\n\n2. 移动光标，显示函数 $f(x)$ 图象上任一点的坐标；\n\n3. 由函数 $f(x)$ 的解析式及其图象求出其导函数 $f'(x)$ ，并画出其图象；\n\n4. 显示并求出经过函数 $f(x)$ 图象上某点切线的斜率和切线的方程；\n\n5. 求出并显示函数 $f(x)$ 的零点和极值点；\n\n6. 对函数 $f(x)$ 图象的局部进行放大和缩小；\n\n7. 求出函数 $f(x)$ 在定义域内某个闭区间上的最大值与最小值.\n\n图 1、图 2 展示了上述部分功能.\n\n![](attachments/7c/7ce5c4f33a82a1e9efefd40d0690041786f931cba673672406828e9e0f53b39d.jpg)  \n图1\n\n![](attachments/05/05a8ec0e8e1e482f13bce570a4042a326f6ea573f6dec00b82b57f1b764a88cf.jpg)  \n图2\n\n图形计算器和计算机软件提供的函数作图和分析功能，对我们把握函数的性质有重要的帮助：一方面，通过画出函数的图象，对图象进行观察和分析，并作出猜想和发现，从而探讨函数的性质；另一方面，用导数研究函数的性质后，可用图形技术进行直观验证，两者相辅相成。",
+      "teaching_range": [
+        337,
+        933
+      ],
+      "teaching_sha256": "a1454dcf89ac26b61edf6d09365f76317478d722d777b782cd1788d268b384da",
+      "title": "用图形技术研究函数性质",
+      "unit": {
+        "destination": "Mathmap/知识点/用图形技术研究函数性质.md",
+        "group": "rja-selective-2:atom-9d96dbac466e6fc7",
+        "id": "K0445abad601f8e",
+        "kind": "knowledge",
+        "knowledge_number": 418,
+        "learning_objective": "理解用图形技术研究函数性质，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-015"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 640,
+            "file": "原子层/知识点/0038-K.md",
+            "node_key": "atom-9d96dbac466e6fc7",
+            "sha256": "f9861c9202a1f17cbe711ce2c44e588eecb36bc6cf55c0a10e9f8a92b6f50b18",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0038-K.md"
+        ],
+        "title": "用图形技术研究函数性质"
+      }
+    },
+    "K0520150c1b281b": {
+      "destination": "Mathmap/知识点/平均速度、瞬时速度与极限逼近.md",
+      "group": "rja-selective-2:atom-868757da340e6aa4",
+      "id": "K0520150c1b281b",
+      "registered_sha256": "ce34f1a2cbab3b5762584352f4529ab6aca7e475e30d61558080d019551a7358",
+      "sha256": "ce34f1a2cbab3b5762584352f4529ab6aca7e475e30d61558080d019551a7358",
+      "source_order": [
+        2775,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n问题 1 跳水运动员的速度\n\n探究\n\n在一次跳水运动中，某运动员在运动过程中的重心相对于水面的高度 $h$ （单位：m）与起跳后的时间 $t$ （单位：s）存在函数关系\n\n$$\nh (t) = - 4. 9 t ^ {2} + 2. 8 t + 1 1.\n$$\n\n如何描述运动员从起跳到入水的过程中运动的快慢程度呢？\n\n直觉告诉我们，运动员从起跳到入水的过程中，在上升阶段运动得越来越慢，在下降阶段运动得越来越快。我们可以把整个运动时间段分成许多小段，用运动员在每段时间内的平均速度 $\\bar{v}$ 近似地描述他的运动状态。\n\n例如，在 $0 \\leqslant t \\leqslant 0.2$ 这段时间里，\n\n$$\n\\overline {{v}} = \\frac {h (0 . 2) - h (0)}{0 . 2 - 0} = 1. 8 2 (\\mathrm{m/s});\n$$\n\n在 $1 \\leqslant t \\leqslant 1.5$ 这段时间里，\n\n$$\n\\bar {v} = \\frac {h (1 . 5) - h (1)}{1 . 5 - 1} = - 9. 4 5 (\\mathrm{m/s}).\n$$\n\n一般地，在 $t_1 \\leqslant t \\leqslant t_2$ 这段时间里，\n\n$$\n\\bar {v} = \\frac {h (t _ {2}) - h (t _ {1})}{t _ {2} - t _ {1}} = - 4. 9 (t _ {1} + t _ {2}) + 2. 8.\n$$\n\n思考\n\n计算运动员在 $0 \\leqslant t \\leqslant \\frac{4}{7}$ 这段时间里的平均速度，你发现了什么？你认为用平均速度描述运动员的运动状态有什么问题吗？\n\n我们发现，运动员在 $0 \\leqslant t \\leqslant \\frac{4}{7}$ 这段时间里的平均速度为 0。显然，在这段时间内，运动员并不处于静止状态。因此，用平均速度不能准确反映运动员在这一时间段里的运动状态。\n\n为了精确刻画运动员的运动状态，需要引入瞬时速度的概念。我们把物体在某一时刻的速度称为瞬时速度（instantaneous velocity）。\n\n探究\n\n瞬时速度与平均速度有什么关系？你能利用这种关系求运动员在 $t = 1$ s时的瞬时速度吗？\n\n设运动员在 $t_{0}$ 时刻附近某一时间段内的平均速度是 $\\bar{v}$ ，可以想象，如果不断缩短这一时间段的长度，那么 $\\bar{v}$ 将越来越趋近于运动员在 $t_{0}$ 时刻的瞬时速度.\n\n\n为了求运动员在 t=1 时的瞬时速度，我们在 t=1 之后或之前，任意取一个时刻 $1+\\Delta t$ ， $\\Delta t$ 是时间改变量，可以是正值，也可以是负值，但不为 0。当 $\\Delta t>0$ 时， $1+\\Delta t$ 在 1 之后；当 $\\Delta t<0$ 时， $1+\\Delta t$ 在 1 之前。当 $\\Delta t>0$ 时，把运动员在时间段 $[1,1+\\Delta t]$ 内近似看成做匀速直线运动，计算时间段 $[1,1+\\Delta t]$ 内的平均速度 $\\bar{v}$ ，用平均速度 $\\bar{v}$ 近似表示运动员在 t=1 时的瞬时速度。当 $\\Delta t<0$ 时，在时间段 $[1+\\Delta t,1]$ 内可作类似处理。为了提高近似表示的精确度，我们不断缩短时间间隔，得到如下表格（表 5.1-1）。\n\n用运动变化的观点研究问题是微积分的重要思想.\n\n表5.1-1\n\n<table><tr><td colspan=\"2\">当 Δt&lt;0 时,在时间段 [1+Δt,1] 内</td><td colspan=\"2\">当 Δt&gt;0 时,在时间段 [1,1+Δt] 内</td></tr><tr><td>Δt</td><td> $\\bar{v}=\\frac{h(1)-h(1+\\Delta t)}{1-(1+\\Delta t)}$  $=\\frac{4.9(\\Delta t)^2+7\\Delta t}{-\\Delta t}$  $=-4.9\\Delta t-7$ </td><td>Δt</td><td> $\\bar{v}=\\frac{h(1+\\Delta t)-h(1)}{(1+\\Delta t)-1}$  $=\\frac{-4.9(\\Delta t)^2-7\\Delta t}{\\Delta t}$  $=-4.9\\Delta t-7$ </td></tr><tr><td>-0.01</td><td>-6.951</td><td>0.01</td><td>-7.049</td></tr><tr><td>-0.001</td><td>-6.995 1</td><td>0.001</td><td>-7.004 9</td></tr><tr><td>-0.000 1</td><td>-6.999 51</td><td>0.000 1</td><td>-7.000 49</td></tr><tr><td>-0.000 01</td><td>-6.999 951</td><td>0.000 01</td><td>-7.000 049</td></tr><tr><td>-0.000 001</td><td>-6.999 995 1</td><td>0.000 001</td><td>-7.000 004 9</td></tr><tr><td colspan=\"2\">......</td><td colspan=\"2\">......</td></tr></table>\n\n观察\n\n给出 $\\Delta t$ 更多的值，利用计算工具计算对应的平均速度 $\\overline{v}$ 的值。当 $\\Delta t$ 无限趋近于0时，平均速度 $\\overline{v}$ 有什么变化趋势？\n\n我们发现，当 $\\Delta t$ 无限趋近于0，即无论 $t$ 从小于1的一边，还是从大于1的一边无限趋近于1时，平均速度 $\\bar{v}$ 都无限趋近于-7.\n\n事实上，由 $\\bar{v} = \\frac{h(1 + \\Delta t) - h(1)}{(1 + \\Delta t) - 1} = -4.9\\Delta t - 7$ 可以发现，当 $\\Delta t$ 无限趋近于0时， $-4.9\\Delta t$ 也无限趋近于0，所以 $\\bar{v}$ 无限趋近于-7．这与前面得到的结论一致．数学中，我们把-7叫做“当 $\\Delta t$ 无限趋近于0时， $\\bar{v} = \\frac{h(1 + \\Delta t) - h(1)}{\\Delta t}$ 的极限”，记为\n\n$$\n\\lim _ {\\Delta t \\rightarrow 0} \\frac {h (1 + \\Delta t) - h (1)}{\\Delta t} = - 7.\n$$\n\n从物理的角度看，当时间间隔 $|\\Delta t|$ 无限趋近于0时，平均速度 $\\bar{v}$ 就无限趋近于 $t = 1$ 时的瞬时速度．因此，运动员在 $t = 1\\mathrm{s}$ 时的瞬时速度 $v(1) = -7\\mathrm{m / s}$\n\n思考\n\n(1) 求运动员在 $t=0.5\\ s$ 时的瞬时速度；\n\n(2) 如何求运动员从起跳到入水过程中在某一时刻 $t_{0}$ 的瞬时速度?",
+      "teaching_range": [
+        540,
+        3727
+      ],
+      "teaching_sha256": "30cece9f94cb1fccbac841d129f244b2eba0ec48e3e08fb01ef9102756989f0c",
+      "title": "平均速度、瞬时速度与极限逼近",
+      "unit": {
+        "destination": "Mathmap/知识点/平均速度、瞬时速度与极限逼近.md",
+        "group": "rja-selective-2:atom-868757da340e6aa4",
+        "id": "K0520150c1b281b",
+        "kind": "knowledge",
+        "knowledge_number": 403,
+        "learning_objective": "理解平均速度、瞬时速度与极限逼近，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02774"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 2987,
+            "file": "原子层/知识点/0023-K.md",
+            "node_key": "atom-868757da340e6aa4",
+            "sha256": "d754c6c5daac6a298e02a4b8e277ef23589f09c998abf16b8a6817847e2f75c0",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 158,
+            "file": "原子层/情景引入/从跳水运动的高度变化逼近瞬时速度--0022-S.md",
+            "node_key": "atom-ea44943b793c367b",
+            "sha256": "6806344610663aee3bc24214c8d7361a1be252ad19f8922ab793506033ab3f83",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0023-K.md",
+          "原子层/情景引入/从跳水运动的高度变化逼近瞬时速度--0022-S.md",
+          "原子层/概念/平均速度、瞬时速度与极限逼近.md"
+        ],
+        "title": "平均速度、瞬时速度与极限逼近"
+      }
+    },
+    "K09a8dec6f8b736": {
+      "destination": "Mathmap/知识点/导数的几何意义与以直代曲.md",
+      "group": "rja-selective-2:atom-26ef1e612eeb32c9",
+      "id": "K09a8dec6f8b736",
+      "registered_sha256": "be69bd78d943941f3e9323cbf2dafbc2739b42e76992d5eb8335886569f4fed6",
+      "sha256": "be69bd78d943941f3e9323cbf2dafbc2739b42e76992d5eb8335886569f4fed6",
+      "source_order": [
+        3062,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n容易发现，平均变化率\n\n$$\n\\frac {\\Delta y}{\\Delta x} = \\frac {f (x _ {0} + \\Delta x) - f (x _ {0})}{\\Delta x}\n$$\n\n表示割线 $P_{0}P$ 的斜率.\n\n如图 5.1-4，在曲线 $y = f(x)$ 上任取一点 $P(x, f(x))$ ，如果当点 $P(x, f(x))$ 沿着曲线 $y = f(x)$ 无限趋近于点 $P_{0}(x_{0}, f(x_{0}))$ 时，割线 $P_{0}P$ 无限趋近于一个确定的位置，这个确定位置的直线 $P_{0}T$ 称为曲线 $y = f(x)$ 在点 $P_{0}$ 处的切线（tangent line）.\n\n\n此处的切线定义与初中学过的圆的切线定义有什么不同？\n\n![](attachments/a2/a298d9cafc049c4748c9e76f3aa541dd5deb37f97f2533c9c1f9c99143e2ef58.jpg)  \n图5.1-4\n\n\n利用信息技术工具，演示图5.1-4中 $P_0P$ 的动态变化效果．做一做，看一看！\n\n与问题2中抛物线的割线和切线之间的关系类似，容易知道，割线 $P_0P$ 的斜率\n\n$$\nk = \\frac {f (x) - f (x _ {0})}{x - x _ {0}}.\n$$\n\n记 $\\Delta x = x - x_0$ ，当点 $P$ 沿着曲线 $y = f(x)$ 无限趋近于点 $P_{0}$ 时，即当 $\\Delta x\\to 0$ 时， $k$ 无限趋近于函数 $y = f(x)$ 在 $x = x_0$ 处的导数。因此，函数 $y = f(x)$ 在 $x = x_0$ 处的导数 $f'(x_0)$ 就是切线 $P_0T$ 的斜率 $k_0$ ，即\n\n$$\nk _ {0} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {f (x _ {0} + \\Delta x) - f (x _ {0})}{\\Delta x} = f ^ {\\prime} (x _ {0}).\n$$\n\n这就是导数的几何意义.\n\n继续观察图 5.1-4，可以发现点 $P_{0}$ 处的切线 $P_{0}T$ 比任何一条割线更贴近点 $P_{0}$ 附近的曲线。进一步地，利用信息技术工具将点 $P_{0}$ 附近的曲线不断放大（图 5.1-5），可以发现点 $P_{0}$ 附近的曲线越来越接近于直线。因此，在点 $P_{0}$ 附近，曲线 $y=f(x)$ 可以用点 $P_{0}$ 处的切线 $P_{0}T$ 近似代替。 $^{①}$\n\n![](attachments/d8/d80576a9033f195d60301a1aef4cd71dec010de1cc91e9de3c3b89e7c7d7d786.jpg)\n\n![](attachments/e8/e861231d6f3b9304d1b7e7206ea677e15830d8759453c39b29a79f806fe5dd6e.jpg)  \n图5.1-5\n\n![](attachments/a2/a254851590297517688f11ccd31419e1b3ebc02c092b62bfb6cad23e9d7e8520.jpg)\n\n\n①数学上常用简单的对象刻画复杂的对象。例如，用有理数3.1416近似代替无理数 $\\pi$ 。这里，我们用曲线上某点处的切线近似代替这一点附近的曲线，这是微积分中重要的思想方法——以直代曲。",
+      "teaching_range": [
+        358,
+        1897
+      ],
+      "teaching_sha256": "6843c324aacb6a7e8bb5393a7bd35a87163fa16db767c654542a81f3e9ee826a",
+      "title": "导数的几何意义与以直代曲",
+      "unit": {
+        "destination": "Mathmap/知识点/导数的几何意义与以直代曲.md",
+        "group": "rja-selective-2:atom-26ef1e612eeb32c9",
+        "id": "K09a8dec6f8b736",
+        "kind": "knowledge",
+        "knowledge_number": 406,
+        "learning_objective": "理解导数的几何意义与以直代曲，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02936"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1651,
+            "file": "原子层/知识点/0026-K.md",
+            "node_key": "atom-26ef1e612eeb32c9",
+            "sha256": "e0859a84d6444c45bb3d935d2eba15e932aa2f545da913dd27f69d65896636cc",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0026-K.md"
+        ],
+        "title": "导数的几何意义与以直代曲"
+      }
+    },
+    "K0be1f43435edf4": {
+      "destination": "Mathmap/知识点/数列的概念与有穷性.md",
+      "group": "rja-selective-2:atom-a242b4fe9fd53a98",
+      "id": "K0be1f43435edf4",
+      "registered_sha256": "af7d33ddb7c8d937263c8815bbc81ba5d51cead168d24052eef7ed6d08caf5cf",
+      "sha256": "af7d33ddb7c8d937263c8815bbc81ba5d51cead168d24052eef7ed6d08caf5cf",
+      "source_order": [
+        113,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n在现实生活和数学学习中，我们经常需要根据问题的意义，通过对一些数据按特定顺序排列的方法来刻画研究对象。例如：\n\n1. 王芳从 1 岁到 17 岁，每年生日那天测量身高。将这些身高数据（单位：cm）依次排成一列数：\n\n$$\n\\begin{array}{l} 7 5, 8 7, 9 6, 1 0 3, 1 1 0, 1 1 6, 1 2 0, 1 2 8, 1 3 8, \\\\ 1 4 5, 1 5 3, 1 5 8, 1 6 0, 1 6 2, 1 6 3, 1 6 5, 1 6 8. \\end{array}\\tag{①}\n$$\n\n![](attachments/be/be27d5137855dce6da16d11f765ccb3975e8cfad1d947ed36db7a8e98417fb25.jpg)\n\n记王芳第 i 岁时的身高为 $h_{i}$ ，那么 $h_{1}=75, h_{2}=87, \\cdots, h_{17}=168$ 。我们发现， $h_{i}$ 中的 i 反映了身高按岁数从 1 到 17 的顺序排列时的确定位置，即 $h_{1}=75$ 是排在第 1 位的数， $h_{2}=87$ 是排在第 2 位的数…… $h_{17}=168$ 是排在第 17 位的数，它们之间不能交换位置。所以，①是具有确定顺序的一列数。\n\n2. 在两河流域发掘的一块泥版（编号 K90，约产生于公元前 7 世纪）上，有一列依次表示 15 天中从第 1 天到第 15 天每天月亮可见部分的数 $^{①}$ ：\n\n5, 10, 20, 40, 80, 96, 112, 128,\n144, 160, 176, 192, 208, 224, 240. ②\n\n![](attachments/be/be9d405119b674b0a0705b005d9eaa6c3cb706e79fd04e225dff1e589b6055c7.jpg)\n\n记第 i 天月亮可见部分的数为 $s_{i}$ ，那么 $s_{1}=5,\\quad s_{2}=10,\\quad\\cdots,\\quad s_{15}=240$ 。这里， $s_{i}$ 中的 i 反映了月亮可见部分的数按日期从 1 到 15 的顺序排列时的确定位置，即 $s_{1}=5$ 是排在第 1 位的数， $s_{2}=10$ 是排在第 2 位的数…… $s_{15}=240$ 是排在第 15 位的数，它们之间不能交换位置。所以，②也是具有确定顺序的一列数。\n\n① 把满月分成 240 份，则从初一到十五每天月亮的可见部分可用一个代表份数的数来表示.\n\n3. $-\\frac{1}{2}$ 的 n 次幂按 1 次幂、2 次幂、3 次幂、4 次幂……依次排成一列数：\n\n$$\n- \\frac {1}{2}, \\frac {1}{4}, - \\frac {1}{8}, \\frac {1}{1 6}, \\dots .\\tag{③}\n$$\n\n思考\n\n你能仿照上面的叙述，说明③也是具有确定顺序的一列数吗？\n\n\n上述例子的共同特征是什么？\n\n一般地，我们把按照确定的顺序排列的一列数称为数列（sequence of number），数列中的每一个数叫做这个数列的项．数列的第一个位置上的数叫做这个数列的第1项，常用符号 $a_{1}$ 表示，第二个位置上的数叫做这个数列的第2项，用 $a_{2}$ 表示……第n个位置上的数叫做这个数列的第n项，用 $a_{n}$ 表示．其中第1项也叫做首项．①是按年龄从小到大的顺序排列的，②是按每月的日期从小到大的顺序排列的，③是按幂指数从小到大的顺序排列的，它们都是从第1项开始的.\n\n项数有限的数列叫做有穷数列，项数无限的数列叫做无穷数列.\n\n数列的一般形式是\n\n$$\na _ {1}, a _ {2}, \\dots , a _ {n}, \\dots ,\n$$\n\n简记为 $\\{a_{n}\\}$ .",
+      "teaching_range": [
+        349,
+        2034
+      ],
+      "teaching_sha256": "175107dd64c85f5617eed461e7fdc9ad43c4c581e7723b03abbc956a72cb9a87",
+      "title": "数列的概念与有穷性",
+      "unit": {
+        "destination": "Mathmap/知识点/数列的概念与有穷性.md",
+        "group": "rja-selective-2:atom-a242b4fe9fd53a98",
+        "id": "K0be1f43435edf4",
+        "kind": "knowledge",
+        "knowledge_number": 382,
+        "learning_objective": "理解数列的概念与有穷性，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-002"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 349,
+            "file": "原子层/知识点/0001-K.md",
+            "node_key": "atom-a242b4fe9fd53a98",
+            "sha256": "65d4c1db332418ba9add49fbe534d5c542be44046a7962fc09f280dfdf53d7ea",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 1362,
+            "file": "原子层/情景引入/从逐年身高数据认识数列的有序性--0003-S.md",
+            "node_key": "atom-eb2ed30ca6c84aaf",
+            "sha256": "a584cff3e06c09bdbbbaca60118ba892aba177915484f0256941a7eb888a2aa5",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0001-K.md",
+          "原子层/情景引入/从逐年身高数据认识数列的有序性--0003-S.md",
+          "原子层/概念/数列.md"
+        ],
+        "title": "数列的概念与有穷性"
+      }
+    },
+    "K0c462b6c3fe835": {
+      "destination": "Mathmap/知识点/等差数列与一次函数.md",
+      "group": "rja-selective-2:atom-b0d686185a56e628",
+      "id": "K0c462b6c3fe835",
+      "registered_sha256": "40437c5e47565d3b09415c3533184560d5945ac0ca923436a0babc1b3034e469",
+      "sha256": "40437c5e47565d3b09415c3533184560d5945ac0ca923436a0babc1b3034e469",
+      "source_order": [
+        620,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n由于 $a_{n}=a_{1}+(n-1)d=dn+(a_{1}-d)$ ，所以当 $d\\neq0$ 时，等差数列 $\\{a_{n}\\}$ 的第 n 项 $a_{n}$ 是一次函数 $f(x)=dx+(a_{1}-d)(x\\in\\mathbf{R})$ 当 x=n 时的函数值，即 $a_{n}=f(n)$ .\n\n在平面直角坐标系中画出函数 $f(x)=dx+(a_{1}-d)$ 的图象，就得到一条斜率为 d，截距为 $a_{1}-d$ 的直线。在这条直线上描出点 $(1, f(1)), (2, f(2)), \\cdots, (n, f(n)), \\cdots$ ，就得到了等差数列 $\\{a_{n}\\}$ 的图象。事实上，公差 $d \\neq 0$ 的等差数列 $\\{a_{n}\\}$ 的图象是点 $(n, a_{n})$ 组成的集合，这些点均匀分布在直线 $f(x)=dx+(a_{1}-d)$ 上。d > 0, $a_{1}-d > 0$ 的情形如图 4.2-1 所示。\n\n![](attachments/34/3456100520602c91336dcf10663dc810614322cb4e5c95bcddfd5b2c83cdbc65.jpg)  \n图4.2-1\n\n反之，任给一次函数 $f(x)=kx+b$ （k，b 为常数），则 $f(1)=k+b$ ， $f(2)=2k+b$ ，…， $f(n)=nk+b$ ，…构成一个等差数列 $\\{nk+b\\}$ ，其首项为 $(k+b)$ ，公差为 k.",
+      "teaching_range": [
+        859,
+        1542
+      ],
+      "teaching_sha256": "c92f670494c1173e212db556a2ec8e4b0c679d48660f2735a10c68834a187a66",
+      "title": "等差数列与一次函数",
+      "unit": {
+        "destination": "Mathmap/知识点/等差数列与一次函数.md",
+        "group": "rja-selective-2:atom-b0d686185a56e628",
+        "id": "K0c462b6c3fe835",
+        "kind": "knowledge",
+        "knowledge_number": 392,
+        "learning_objective": "理解等差数列与一次函数，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00504"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 693,
+            "file": "原子层/知识点/0011-K.md",
+            "node_key": "atom-b0d686185a56e628",
+            "sha256": "f583122f2954eb69dd324c6f55f57b237f82e04ec773b8dcc84d6fe7f06e41fc",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0011-K.md"
+        ],
+        "title": "等差数列与一次函数"
+      }
+    },
+    "K0f7ac47d6a025b": {
+      "destination": "Mathmap/知识点/基本初等函数的导数公式及推导.md",
+      "group": "rja-selective-2:atom-6810ec0469735f85",
+      "id": "K0f7ac47d6a025b",
+      "registered_sha256": "9775f76d0ad8f29a4bb42d18143e2a24da376327157088c71ba418b616cc6780",
+      "sha256": "9775f76d0ad8f29a4bb42d18143e2a24da376327157088c71ba418b616cc6780",
+      "source_order": [
+        3259,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第二册·人教A版数学\n\n1. 函数 $y = f(x) = c$ 的导数\n\n因为\n\n$$\n\\frac {\\Delta y}{\\Delta x} = \\frac {f (x + \\Delta x) - f (x)}{\\Delta x} = \\frac {c - c}{\\Delta x} = 0,\n$$\n\n所以\n\n$$\ny ^ {\\prime} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {\\Delta y}{\\Delta x} = \\lim _ {\\Delta x \\rightarrow 0} 0 = 0.\n$$\n\n![](attachments/1e/1e53a9a2eef23e647153cb2c7515d06de21d75ec2a212a99adda189a5ceab708.jpg)  \n图5.2-1\n\n若 y=c （图 5.2-1）表示位移关于时间的函数，则 $y' = 0$ 可以解释为某物体的瞬时速度始终为 0，即一直处于静止状态.\n\n2. 函数 $y = f(x) = x$ 的导数\n\n因为\n\n$$\n\\frac {\\Delta y}{\\Delta x} = \\frac {f (x + \\Delta x) - f (x)}{\\Delta x} = \\frac {(x + \\Delta x) - x}{\\Delta x} = 1,\n$$\n\n所以\n\n![](attachments/e8/e8b2f76ef0202bb4b4c9be5f99136cba09bbfa80cbaeb2e44d558429810fbdc7.jpg)\n\n$$\ny ^ {\\prime} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {\\Delta y}{\\Delta x} = \\lim _ {\\Delta x \\rightarrow 0} 1 = 1.\n$$\n\n若 y=x （图 5.2-2）表示位移关于时间的函数，则 $y'=1$ 可以解释为某物体做瞬时速度为 1 的匀速直线运动.\n\n图5.2-2\n\n第五章 一元函数的导数及其应用\n\n3. 函数 $y = f(x) = x^2$ 的导数\n\n因为\n\n$$\n\\begin{array}{r l} \\frac {\\Delta y}{\\Delta x} & = \\frac {f (x + \\Delta x) - f (x)}{\\Delta x} = \\frac {(x + \\Delta x) ^ {2} - x ^ {2}}{\\Delta x} \\\\ & = \\frac {x ^ {2} + 2 x \\cdot \\Delta x + (\\Delta x) ^ {2} - x ^ {2}}{\\Delta x} \\\\ & = 2 x + \\Delta x, \\end{array}\n$$\n\n所以\n\n$$\ny ^ {\\prime} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {\\Delta y}{\\Delta x} = \\lim _ {\\Delta x \\rightarrow 0} (2 x + \\Delta x) = 2 x.\n$$\n\n$y^{\\prime}=2x$ 表示函数 $y=x^{2}$ 的图象（图 5.2-3）上点 $(x,y)$ 处切线的斜率为 2x，说明随着 x 的变化，切线的斜率也在变化。另一方面，从导数作为函数在一点的瞬时变化率来看， $y^{\\prime}=2x$ 表明：当 x<0 时，随着 x 的增加， $|y^{\\prime}|$ 越来越小， $y=x^{2}$ 减少得越来越慢；当 x>0 时，随着 x 的增加， $|y^{\\prime}|$ 越来越大， $y=x^{2}$ 增加得越来越快。若 $y=x^{2}$ 表示位移关于时间的函数，则 $y^{\\prime}=2x$ 可以解释为某物体做变速运动，它在时刻 x 的瞬时速度为 2x。\n\n![](attachments/55/556c6c1a607a5afa9534b4e18ae8089932d991582fc14e67cf645d5ba37b8e86.jpg)  \n图5.2-3\n\n4. 函数 $y = f(x) = x^3$ 的导数\n\n因为\n\n$$\n\\begin{array}{r l} \\frac {\\Delta y}{\\Delta x} & = \\frac {f (x + \\Delta x) - f (x)}{\\Delta x} = \\frac {(x + \\Delta x) ^ {3} - x ^ {3}}{\\Delta x} \\\\ & = \\frac {x ^ {3} + 3 x ^ {2} \\cdot \\Delta x + 3 x \\cdot (\\Delta x) ^ {2} + (\\Delta x) ^ {3} - x ^ {3}}{\\Delta x} \\\\ & = 3 x ^ {2} + 3 x \\cdot \\Delta x + (\\Delta x) ^ {2}, \\end{array}\n$$\n\n所以\n\n$$\ny ^ {\\prime} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {\\Delta y}{\\Delta x} = \\lim _ {\\Delta x \\rightarrow 0} [ 3 x ^ {2} + 3 x \\cdot \\Delta x + (\\Delta x) ^ {2} ] = 3 x ^ {2}.\n$$\n\n$y^{\\prime}=3x^{2}$ 表示函数 $y=x^{3}$ 的图象（图 5.2-4）上点 $(x,y)$ 处切线的斜率为 $3x^{2}$ ，这说明随着 x 的变化，切线的斜率也在变化，且恒为非负数.\n\n![](attachments/11/1146a3cc55d03dedda81d895b0ec2d29e74ad541e83ac0a5d33e5334a339bc1c.jpg)  \n图5.2-4\n\n5. 函数 $y=f(x)=\\frac{1}{x}$ 的导数\n\n因为\n\n$$\n\\frac {\\Delta y}{\\Delta x} = \\frac {f (x + \\Delta x) - f (x)}{\\Delta x} = \\frac {\\frac {1}{x + \\Delta x} - \\frac {1}{x}}{\\Delta x}\n$$\n\n$$\n= \\frac {x - (x + \\Delta x)}{x (x + \\Delta x) \\Delta x} = - \\frac {1}{x ^ {2} + x \\cdot \\Delta x},\n$$\n\n所以\n\n$$\ny ^ {\\prime} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {\\Delta y}{\\Delta x} = \\lim _ {\\Delta x \\rightarrow 0} \\left(- \\frac {1}{x ^ {2} + x \\cdot \\Delta x}\\right) = - \\frac {1}{x ^ {2}}.\n$$\n\n探究\n\n画出函数 $y = \\frac{1}{x}$ 的图象。根据图象，描述它的变化情况，并求出曲线在点（1，1）处的切线方程。\n\n\n因为\n\n$$\n\\begin{array}{r l} \\frac {\\Delta y}{\\Delta x} & = \\frac {f (x + \\Delta x) - f (x)}{\\Delta x} = \\frac {\\sqrt {x + \\Delta x} - \\sqrt {x}}{\\Delta x} \\\\ & = \\frac {(\\sqrt {x + \\Delta x} - \\sqrt {x}) (\\sqrt {x + \\Delta x} + \\sqrt {x})}{\\Delta x (\\sqrt {x + \\Delta x} + \\sqrt {x})} \\\\ & = \\frac {1}{\\sqrt {x + \\Delta x} + \\sqrt {x}}, \\end{array}\n$$\n\n所以\n\n$$\ny ^ {\\prime} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {\\Delta y}{\\Delta x} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {1}{\\sqrt {x + \\Delta x} + \\sqrt {x}} = \\frac {1}{2 \\sqrt {x}}.\n$$\n\n前面我们根据导数的定义求出了一些常用函数的导数。一般地，有下面的基本初等函数的导数公式表（表5.2-1），这些公式可以直接使用。\n\n表5.2-1\n\n<div class=\"mineru-algorithm\" style=\"white-space: pre-wrap; font-family:monospace;\">\n基本初等函数的导数公式\n1. 若  $f(x)=c$  （c 为常数），则  $f'(x)=0$ ;\n2. 若  $f(x)=x^{\\alpha}$  ( $\\alpha\\in R$ ，且  $\\alpha\\neq0$ )，则  $f'(x)=\\alpha x^{\\alpha-1}$ ;\n3. 若  $f(x)=\\sin x$ ，则  $f'(x)=\\cos x$ ;\n4. 若  $f(x)=\\cos x$ ，则  $f'(x)=-\\sin x$ ;\n5. 若  $f(x)=a^{x}$  (a&gt;0，且  $a\\neq1$ )，则  $f'(x)=a^{x}\\ln a$ ;\n特别地，若  $f(x)=e^{x}$ ，则  $f'(x)=e^{x}$ ;\n6. 若  $f(x)=\\log_{a}x$  (a&gt;0，且  $a\\neq1$ )，则  $f'(x)=\\frac{1}{x\\ln a}$ ;\n特别地，若  $f(x)=\\ln x$ ，则  $f'(x)=\\frac{1}{x}$ .\n</div>",
+      "teaching_range": [
+        167,
+        4410
+      ],
+      "teaching_sha256": "ca4265dbe1e26eac86a967a7b34b5607105d93da75b849971ec83b2e2d823b62",
+      "title": "基本初等函数的导数公式及推导",
+      "unit": {
+        "destination": "Mathmap/知识点/基本初等函数的导数公式及推导.md",
+        "group": "rja-selective-2:atom-6810ec0469735f85",
+        "id": "K0f7ac47d6a025b",
+        "kind": "knowledge",
+        "knowledge_number": 408,
+        "learning_objective": "理解基本初等函数的导数公式及推导，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03255"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 4356,
+            "file": "原子层/知识点/0028-K.md",
+            "node_key": "atom-6810ec0469735f85",
+            "sha256": "0f1dd3d8b65a9247ff284e353d791681a162afcc339af56eff4a0ba7e40da39d",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0028-K.md"
+        ],
+        "title": "基本初等函数的导数公式及推导"
+      }
+    },
+    "K1ff535ebfcc3af": {
+      "destination": "Mathmap/知识点/中国古代数列求和方法.md",
+      "group": "rja-selective-2:atom-b00f3b06b3318ad1",
+      "id": "K1ff535ebfcc3af",
+      "registered_sha256": "ffd1553fe5155a4cd34bcc43ae8b179fbd1f248fa8dfbc94db7f326e288d2c1f",
+      "sha256": "ffd1553fe5155a4cd34bcc43ae8b179fbd1f248fa8dfbc94db7f326e288d2c1f",
+      "source_order": [
+        2135,
+        0
+      ],
+      "teaching_content": "## 高中选择性必修 第二册·人教A版数学\n\n刘徽是我国魏晋时期的数学家，他在为《九章算术》所做的注文中给出了等差数列的求和公式（2）。《九章算术》“盈不足”章的第19问是一个等差数列问题：“今有良马与驽马发长安至齐。齐去长安三千里（里是我国市制长度单位，1里=500m）。良马初日行一百九十三里，日增十三里。驽马初日行九十七里，日减半里。良马先至齐，复还迎驽马。问：几何日相逢及各行几何？”刘徽用“平行\n\n![](attachments/ad/ad3107d0bcdf57aaa91e3a4d3fe66a9a9b537c22ee15986a01c967c73aa6bf22.jpg)  \n刘徽\n\n数±中平里”来计算良马和驽马15日所行里数，其中“平行数”“以二马初日所行里乘十五日”得到，良马的“中平里”的计算公式是 $(1+14)\\times\\frac{14}{2}\\times13$ ，驽马的“中平里”的计算公式是 $(1+14)\\times\\frac{14}{2}\\times\\frac{1}{2}$ 。这样良马15日所行里数的和为 $S_{良}=193\\times15+(1+14)\\times\\frac{14}{2}\\times13$ ，这相当于使用了等差数列的求和公式（2）。刘徽是怎样发现这个公式的呢？史学家认为，他可能是在把良马15日内每日所行里数逐项相加的过程中发现的。具体如下：\n\n$$\n\\begin{array}{l} 1 9 3 + (1 9 3 + 1 3) + (1 9 3 + 1 3 \\times 2) + (1 9 3 + 1 3 \\times 3) + \\dots + (1 9 3 + 1 3 \\times 1 4) \\\\ = 1 9 3 \\times 1 5 + (1 + 2 + 3 + \\dots + 1 4) \\times 1 3 \\\\ = 2 8 9 5 + (1 + 1 4) \\times \\frac {1 4}{2} \\times 1 3. \\end{array}\n$$\n\n\n北宋的数学家沈括博学多才、善于观察。据说有一天，他走进一家酒馆，看见一层层垒起的酒坛，不禁想到：“怎么求这些酒坛的总数呢？”沈括“用刍童（长方台）法求之，常失于数少”。他想堆积的酒坛、棋子等虽然看起来像实体，但中间是有空隙的，应该把它们看成离散的量。经过反复尝试，沈括提出对于上底有 $ab$ 个，下底有 $cd$ 个，共 $n$ 层的堆积物（图1），可以用公式 $S = \\frac{n}{6} [(2b + d) \\cdot a + (b + 2d)c] + \\frac{n}{6}(c - a)$ 求出物体的总数。这就是所谓的“隙积术”，相当于求数列 $ab$ ， $(a + 1)(b + 1)$ ， $(a + 2)(b + 2)$ ，…， $(a + n - 1)(b + n - 1) = cd$ 的和。然而，“隙积术”的意义不仅在于提出了二阶等差数列的一个求和公式，而且在于发展了自《九章算术》以来对等差数列问题的研究，开创了我国“垛积术”的研究。\n\n![](attachments/68/681b22d0aefe578ad47eb7020d04ff898a5359a0a4d939d5a3a9990dabec3caf.jpg)  \n图1\n\n![](attachments/eb/eb71302d50fa3f66c202e1ee6f525d2c21e266f5764bcbd0130ff9a02c4cad59.jpg)  \n图2\n\n南宋的数学家杨辉“善于把已知形状、大小的几何图形的求面积、体积的连续量问题转化为求离散量的垛积问题”。例如，求图2“圭垛”中的格点个数总和，杨辉认为虽然圭垛的形状与三角形相似，但要用梯形的面积公式计算，即 $S_{7}=\\frac{(1+7)\\times7}{2}=28$ 。在他的专著《详解九章算法·商功》中，杨辉将堆垛与相应立体图形作类比，推导出了三角垛、方垛、刍甍垛、刍童垛等的公式。例如三\n\n角垛指的是顶层放1个，第二层放3个，第三层放6个……第n层放 $\\frac{1}{2}n(n+1)$ 个物体堆成的堆垛，类比图3中的立体图形，杨辉推出了它的求和公式 $S=1+3+6+\\cdots+\\frac{1}{2}n(n+1)=\\frac{1}{6}n(n+1)(n+2)$ .\n\n![](attachments/cd/cd892f07e393675b0154b1f8e1b1b09a77b96de60ec12255c16f9ec3646e966d.jpg)  \n图3",
+      "teaching_range": [
+        155,
+        2082
+      ],
+      "teaching_sha256": "8b11da509cb3497c7e30f01e0d135b5a091944d6554464a55ada1e8031a1937a",
+      "title": "中国古代数列求和方法",
+      "unit": {
+        "destination": "Mathmap/知识点/中国古代数列求和方法.md",
+        "group": "rja-selective-2:atom-b00f3b06b3318ad1",
+        "id": "K1ff535ebfcc3af",
+        "kind": "knowledge",
+        "knowledge_number": 400,
+        "learning_objective": "理解中国古代数列求和方法，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-006"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 2040,
+            "file": "原子层/知识点/0019-K.md",
+            "node_key": "atom-b00f3b06b3318ad1",
+            "sha256": "33fe9d75c0f8003410ce6c0b293710ff151419669ac107f9407b1b8ea4ebcf63",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0019-K.md"
+        ],
+        "title": "中国古代数列求和方法"
+      }
+    },
+    "K3bac05b7baa461": {
+      "destination": "Mathmap/知识点/复合函数与链式求导法则.md",
+      "group": "rja-selective-2:atom-02d4a754f7caedfd",
+      "id": "K3bac05b7baa461",
+      "registered_sha256": "79d584102277a695e859aaf9a85257628b3352eded45c9ccc0b2f8cdc5e02f49",
+      "sha256": "79d584102277a695e859aaf9a85257628b3352eded45c9ccc0b2f8cdc5e02f49",
+      "source_order": [
+        3569,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n若设 $u = 2x - 1\\left(x > \\frac{1}{2}\\right)$ ，则 $y = \\ln u$ 。从而 $y = \\ln (2x - 1)$ 可以看成是由 $y = \\ln u$ 和 $u = 2x - 1\\left(x > \\frac{1}{2}\\right)$ 经过“复合”得到的，即 $y$ 可以通过中间变量 $u$ 表示为自变量 $x$ 的函数。\n\n如果把 $y$ 与 $u$ 的关系记作 $y = f(u)$ ， $u$ 与 $x$ 的关系记作 $u = g(x)$ ，那么这个“复合”过程可表示为\n\n$$\ny = f (u) = f (g (x)) = \\ln (2 x - 1).\n$$\n\n一般地，对于两个函数 $y=f(u)$ 和 $u=g(x)$ ，如果通过中间变量 u，y 可以表示成 x 的函数，那么称这个函数为函数 $y=f(u)$ 和 $u=g(x)$ 的复合函数（composite function），记作 $y=f(g(x))$ .\n\n我们遇到的许多函数都可以看成是由两个函数经过“复合”得到的．例如，函数 $y=\\ln(2x-1)$ 由 $y=\\ln u$ 和 $u=2x-1\\left(x>\\frac{1}{2}\\right)$ 复合而成．又如，函数 $y=\\sin 2x$ 由 $y=\\sin u$ 和 u=2x 复合而成.\n\n如何求复合函数的导数呢？我们先来研究 $y=\\sin 2x$ 的导数.\n\n一个合理的猜想是，函数 $y = \\sin 2x$ 的导数一定与函数 $y = \\sin u, u = 2x$ 的导数有关。下面我们就来研究这种关系。\n\n以 $y_{x}^{\\prime}$ 表示 y 对 x 的导数， $y_{u}^{\\prime}$ 表示 y 对 u 的导数， $u_{x}^{\\prime}$ 表示 u 对 x 的导数。一方面，\n\n$$\n\\begin{array}{r l} y _ {x} ^ {\\prime} & = (\\sin 2 x) ^ {\\prime} = (2 \\sin x \\cos x) ^ {\\prime} \\\\ & = 2 [ (\\sin x) ^ {\\prime} \\cdot \\cos x + \\sin x \\cdot (\\cos x) ^ {\\prime} ] \\\\ & = 2 [ \\cos x \\cdot \\cos x + \\sin x \\cdot (- \\sin x) ] \\\\ & = 2 (\\cos^ {2} x - \\sin^ {2} x) \\\\ & = 2 \\cos 2 x. \\end{array}\n$$\n\n另一方面， $y_{u}^{\\prime} = (\\sin u)^{\\prime} = \\cos u$ ， $u_{x}^{\\prime} = (2x)^{\\prime} = 2.$\n\n可以发现， $y_{x}^{\\prime}=2\\cos 2x=\\cos u\\cdot2=y_{u}^{\\prime}\\cdot u_{x}^{\\prime}.$\n\n一般地，对于由函数 $y = f(u)$ 和 $u = g(x)$ 复合而成的函数 $y = f(g(x))$ ，它的导数与函数 $y = f(u)$ ， $u = g(x)$ 的导数间的关系为\n\n$$\n\\boxed {y _ {x} ^ {\\prime} = y _ {u} ^ {\\prime} \\cdot u _ {x} ^ {\\prime}.}\n$$\n\n即 y 对 x 的导数等于 y 对 u 的导数与 u 对 x 的导数的乘积.\n\n\n## 定义摘录（来源原文）\n\n一般地，对于两个函数 $y=f(u)$ 和 $u=g(x)$ ，如果通过中间变量 u，y 可以表示成 x 的函数，那么称这个函数为函数 $y=f(u)$ 和 $u=g(x)$ 的复合函数（composite function），记作 $y=f(g(x))$ .\n我们遇到的许多函数都可以看成是由两个函数经过“复合”得到的．\n如何求复合函数的导数呢？我们先来研究 $y=\\sin 2x$ 的导数.\n一个合理的猜想是，函数 $y = \\sin 2x$ 的导数一定与函数 $y = \\sin u, u = 2x$ 的导数有关。下面我们就来研究这种关系。\n以 $y_{x}^{\\prime}$ 表示 y 对 x 的导数， $y_{u}^{\\prime}$ 表示 y 对 u 的导数， $u_{x}^{\\prime}$ 表示 u 对 x 的导数。一方面，\n$$\n\\begin{array}{r l} y _ {x} ^ {\\prime} & = (\\sin 2 x) ^ {\\prime} = (2 \\sin x \\cos x) ^ {\\prime} \\\\ & = 2 [ (\\sin x) ^ {\\prime} \\cdot \\cos x + \\sin x \\cdot (\\cos x) ^ {\\prime} ] \\\\ & = 2 [ \\cos x \\cdot \\cos x + \\sin x \\cdot (- \\sin x) ] \\\\ & = 2 (\\cos^ {2} x - \\sin^ {2} x) \\\\ & = 2 \\cos 2 x. \\end{array}\n$$",
+      "teaching_range": [
+        355,
+        2590
+      ],
+      "teaching_sha256": "de36e2b2cdd4b5edb9ca60e9491867ebeb9b196ea3d667ba5711b7b7965495e8",
+      "title": "复合函数与链式求导法则",
+      "unit": {
+        "destination": "Mathmap/知识点/复合函数与链式求导法则.md",
+        "group": "rja-selective-2:atom-02d4a754f7caedfd",
+        "id": "K3bac05b7baa461",
+        "kind": "knowledge",
+        "knowledge_number": 411,
+        "learning_objective": "理解复合函数与链式求导法则，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03562"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1512,
+            "file": "原子层/知识点/0031-K.md",
+            "node_key": "atom-02d4a754f7caedfd",
+            "sha256": "54c7bef7672fed350dc5aa57990772b11192fdb1e23b732c147618462803d0a9",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 681,
+            "file": "原子层/概念/复合函数与链式求导法则.md",
+            "node_key": "atom-derived-728d14c33e86b576",
+            "sha256": "e960254101da47ab69ebca47c36eb414651c549c01f34049aefb1b2c1b796b8c",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0031-K.md",
+          "原子层/概念/复合函数与链式求导法则.md"
+        ],
+        "title": "复合函数与链式求导法则"
+      }
+    },
+    "K52bba45b8baf7c": {
+      "destination": "Mathmap/知识点/错位相减法与等比数列前 n 项和公式.md",
+      "group": "rja-selective-2:atom-2bebe6d717fda740",
+      "id": "K52bba45b8baf7c",
+      "registered_sha256": "586e7270f329decc766ac7633905fcefacdc86595efa3aba180ef974d932e465",
+      "sha256": "586e7270f329decc766ac7633905fcefacdc86595efa3aba180ef974d932e465",
+      "source_order": [
+        1707,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n设等比数列 $\\{a_{n}\\}$ 的首项为 $a_1$ ，公比为 $q$ ，则 $\\{a_{n}\\}$ 的前 $n$ 项和是\n\n$$\nS _ {n} = a _ {1} + a _ {2} + a _ {3} + \\dots + a _ {n}.\n$$\n\n根据等比数列的通项公式，上式可写成\n\n$$\nS _ {n} = a _ {1} + a _ {1} q + a _ {1} q ^ {2} + \\dots + a _ {1} q ^ {n - 1}.\\tag{①}\n$$\n\n我们发现，如果用公比 $q$ 乘①的两边，可得\n\n$$\nq S _ {n} = a _ {1} q + a _ {1} q ^ {2} + \\dots + a _ {1} q ^ {n - 1} + a _ {1} q ^ {n}.\\tag{②}\n$$\n\n①②两式的右边有很多相同的项，用①的两边分别减去②的两边，就可以消去这些相同的项，可得 $S_{n}-qS_{n}=a_{1}-a_{1}q^{n}$ ，即\n\n$$\n(1 - q) S _ {n} = a _ {1} (1 - q ^ {n}).\n$$\n\n因此，当 $q \\neq 1$ 时，我们就得到了等比数列的前 $n$ 项和公式\n\n$$\nS _ {n} = \\frac {a _ {1} (1 - q ^ {n})}{1 - q} (q \\neq 1).\\tag{1}\n$$\n\n当 $q = 1$ 时，等比数列的前 $n$ 项和 $S_{n}$ 等于多少？\n\n因为 $a_{n} = a_{1}q^{n - 1}$ ，所以公式（1）还可以写成\n\n$$\nS _ {n} = \\frac {a _ {1} - a _ {n} q}{1 - q} (q \\neq 1).\\tag{2}\n$$\n\n有了上述公式，就可以解决本小节开头提出的问题了.\n\n由 $a_1 = 1$ ， $q = 2$ ， $n = 64$ ，可得\n\n$$\nS _ {6 4} = \\frac {1 \\times (1 - 2 ^ {6 4})}{1 - 2} = 2 ^ {6 4} - 1.\n$$\n\n$2^{64}-1$ 这个数很大，超过了 $1.84\\times10^{19}$ 。如果一千颗麦粒的质量约为40 g，那么以上这些麦粒的总质量超过了7000亿吨，约是2016—2017年度世界小麦产量的981倍。因此，国王根本不可能实现他的诺言。",
+      "teaching_range": [
+        385,
+        1438
+      ],
+      "teaching_sha256": "d2978facbb6fb5f49fa4400c394c9ab69f1c2317833b0f56768736eb7db97c98",
+      "title": "错位相减法与等比数列前 n 项和公式",
+      "unit": {
+        "destination": "Mathmap/知识点/错位相减法与等比数列前 n 项和公式.md",
+        "group": "rja-selective-2:atom-2bebe6d717fda740",
+        "id": "K52bba45b8baf7c",
+        "kind": "knowledge",
+        "knowledge_number": 399,
+        "learning_objective": "理解错位相减法与等比数列前 n 项和公式，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-01696"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1029,
+            "file": "原子层/知识点/0018-K.md",
+            "node_key": "atom-2bebe6d717fda740",
+            "sha256": "3927311e04e933b546f70ec7c958dc9aaa5349557c9344534d489672fdd926bd",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0018-K.md"
+        ],
+        "title": "错位相减法与等比数列前 n 项和公式"
+      }
+    },
+    "K560e358131f611": {
+      "destination": "Mathmap/知识点/导函数的定义.md",
+      "group": "rja-selective-2:atom-aa888d6d4f813d31",
+      "id": "K560e358131f611",
+      "registered_sha256": "a8bb0ffbd35c3fb08201ed3e8b91d90bd99cffa26f0e2dc9c40a6cb2841fd2da",
+      "sha256": "a8bb0ffbd35c3fb08201ed3e8b91d90bd99cffa26f0e2dc9c40a6cb2841fd2da",
+      "source_order": [
+        3157,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n从求函数 $y=f(x)$ 在 $x=x_{0}$ 处导数的过程可以看到，当 $x=x_{0}$ 时， $f'(x_{0})$ 是一个唯一确定的数。这样，当 x 变化时， $y=f'(x)$ 就是 x 的函数，我们称它为 $y=f(x)$ 的导函数（derived function）（简称导数）。 $y=f(x)$ 的导函数有时也记作 $y'$ ，即\n\n$$\nf ^ {\\prime} (x) = y ^ {\\prime} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {f (x + \\Delta x) - f (x)}{\\Delta x}.\n$$",
+      "teaching_range": [
+        340,
+        657
+      ],
+      "teaching_sha256": "4ff6df3f33e32d9ec20043566540596c99ac12bca74b61ae910889c9556079b5",
+      "title": "导函数的定义",
+      "unit": {
+        "destination": "Mathmap/知识点/导函数的定义.md",
+        "group": "rja-selective-2:atom-aa888d6d4f813d31",
+        "id": "K560e358131f611",
+        "kind": "knowledge",
+        "knowledge_number": 407,
+        "learning_objective": "理解导函数的定义，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02936"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 293,
+            "file": "原子层/知识点/0027-K.md",
+            "node_key": "atom-aa888d6d4f813d31",
+            "sha256": "54071344feac7413720db5131146ace5bc22832bfb28e27535f09a0be2622004",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0027-K.md"
+        ],
+        "title": "导函数的定义"
+      }
+    },
+    "K57bbd8899b13f1": {
+      "destination": "Mathmap/知识点/导数符号与函数单调性.md",
+      "group": "rja-selective-2:atom-027c01fc6532bb7d",
+      "id": "K57bbd8899b13f1",
+      "registered_sha256": "2204576cef6025a2b3d6f9418207a12bb26a63f3cb5acc50dee864d2518c2ac6",
+      "sha256": "2204576cef6025a2b3d6f9418207a12bb26a63f3cb5acc50dee864d2518c2ac6",
+      "source_order": [
+        3787,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n我们先来研究前面学习过的跳水问题.\n\n思考\n\n图 5.3-1(1) 是某跳水运动员的重心相对于水面的高度 h 随时间 t 变化的函数 $h(t) = -4.9t^{2} + 2.8t + 11$ 的图象，图 5.3-1(2) 是跳水运动员的速度 v 随时间 t 变化的函数 $v(t) = h'(t) = -9.8t + 2.8$ 的图象。 $a = \\frac{2}{7}$ ，b 是函数 $h(t)$ 的零点。\n\n![](attachments/10/1053e4a21e1efd73b418fb57bc51938cf5620bb817b042fa3e69127f7337b808.jpg)  \n(1)\n\n![](attachments/b9/b9f4955c5c14e0db660a301b0758c11dbf4a3cb81a99362978a2731a63999dd8.jpg)  \n(2)  \n图5.3-1\n\n运动员从起跳到最高点，以及从最高点到入水这两段时间的运动状态有什么区别？如何从数学上刻画这种区别？\n\n观察图象可以发现：\n\n（1）从起跳到最高点，运动员的重心处于上升状态，离水面的高度 $h$ 随时间 $t$ 的增加第五章 一元函数的导数及其应用\n\n而增加，即 $h(t)$ 单调递增．相应地， $v(t)=h'(t)>0$ .\n\n（2）从最高点到入水，运动员的重心处于下降状态，离水面的高度 h 随时间 t 的增加而减小，即 $h(t)$ 单调递减．相应地， $v(t)=h'(t)<0$ .\n\n思考\n\n我们看到，函数 $h(t)$ 的单调性与 $h'(t)$ 的正负有内在联系。那么，我们能否由 $h'(t)$ 的正负来判断函数 $h(t)$ 的单调性呢？\n\n对于上述跳水问题，可以发现：\n\n当 $t \\in (0, a)$ 时， $h'(t) > 0$ ，函数 $h(t)$ 的图象是“上升”的，函数 $h(t)$ 在 $(0, a)$ 内单调递增；\n\n当 $t \\in (a, b)$ 时， $h'(t) < 0$ ，函数 $h(t)$ 的图象是“下降”的，函数 $h(t)$ 在 $(a, b)$ 内单调递减.\n\n这种情况是否具有一般性呢？\n\n观察\n\n观察下面一些函数的图象（图5.3-2），探讨函数的单调性与导数的正负的关系.\n\n![](attachments/55/552ce6e8b5f9b3c357e0d020fafe097ae502343a459fffafa24dc6f17fbc5025.jpg)  \n(1)\n\n![](attachments/f1/f1035470a7c998888355d47798b9c1e9c4cb8fc1b57cd843382570dbcb88de3e.jpg)  \n(2)  \n图5.3-2\n\n![](attachments/5f/5fe4e7c36f8c3a0e7ec9a4913ccf9a3107eefc8a45e9868b41097f7e78a20b2c.jpg)  \n(3)\n\n![](attachments/57/57af9a0a7b63cd312b17b7e008ea25b0e6527603f12d1f10100334129606571e.jpg)  \n(4)\n\n如图 5.3-3，导数 $f'(x_{0})$ 表示函数 $y=f(x)$ 的图象在点 $(x_{0}, f(x_{0}))$ 处的切线的斜率．可以发现：\n\n在 $x=x_{0}$ 处， $f'(x_{0})>0$ ，切线是“左下右上”的上升式，函数 $f(x)$ 的图象也是上升的，函数 $f(x)$ 在 $x=x_{0}$ 附近单调递增；\n\n在 $x=x_{1}$ 处， $f'(x_{1})<0$ ，切线是“左上右下”的下降式，函数 $f(x)$ 的图象也是下降的，函数 $f(x)$ 在 $x=x_{1}$ 附近单调递减.\n\n![](attachments/54/54b1bd814fddc4a16a89f958a632c622c7a3584727434214fd92367b2e8b7c63.jpg)  \n图5.3-3\n\n一般地，函数 $f(x)$ 的单调性与导函数 $f'(x)$ 的正负之间具有如下的关系：\n\n在某个区间 $(a, b)$ 内，如果 $f'(x) > 0$ ，那么函数 $y = f(x)$ 在区间 $(a, b)$ 内单调递增；\n\n在某个区间 $(a, b)$ 内，如果 $f'(x) < 0$ ，那么函数 $y = f(x)$ 在区间 $(a, b)$ 内单调递减.\n\n如果在某个区间上恒有 $f'(x) = 0$ ，那么函数 $f(x)$ 有什么特性？",
+      "teaching_range": [
+        686,
+        2694
+      ],
+      "teaching_sha256": "dd6835af5bf8d8ea827c47ff6478a33a009634966b00c86e7dbd2ffc42886816",
+      "title": "导数符号与函数单调性",
+      "unit": {
+        "destination": "Mathmap/知识点/导数符号与函数单调性.md",
+        "group": "rja-selective-2:atom-027c01fc6532bb7d",
+        "id": "K57bbd8899b13f1",
+        "kind": "knowledge",
+        "knowledge_number": 413,
+        "learning_objective": "理解导数符号与函数单调性，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03786"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1997,
+            "file": "原子层/知识点/0033-K.md",
+            "node_key": "atom-027c01fc6532bb7d",
+            "sha256": "3f51e214d36cc1baba33932f1224e39a46d01cc3d61909ad3e303579cae625b3",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 207,
+            "file": "原子层/情景引入/从跳水高度与速度图象判定函数单调性--0033-S.md",
+            "node_key": "atom-f96b0912280aa6f2",
+            "sha256": "3e076a2ea2120a727c4cfeefcb945a384adee74e6d8ecb54fa0d6150bf2d117f",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0033-K.md",
+          "原子层/情景引入/从跳水高度与速度图象判定函数单调性--0033-S.md",
+          "原子层/概念/导数符号与函数单调性.md"
+        ],
+        "title": "导数符号与函数单调性"
+      }
+    },
+    "K590465f340948b": {
+      "destination": "Mathmap/知识点/等比中项.md",
+      "group": "rja-selective-2:atom-1da4511c7c027d53",
+      "id": "K590465f340948b",
+      "registered_sha256": "64eaf978eb018f110c6436eb6e59ba59e077a9455199020f8df4dcb32cf99c82",
+      "sha256": "64eaf978eb018f110c6436eb6e59ba59e077a9455199020f8df4dcb32cf99c82",
+      "source_order": [
+        1337,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n与等差中项类似，如果在 $a$ 与 $b$ 中间插入一个数 $G$ ，使 $a, G, b$ 成等比数列，那么 $G$ 叫做 $a$ 与 $b$ 的等比中项（geometric mean）。此时， $G^2 = ab$ 。",
+      "teaching_range": [
+        641,
+        776
+      ],
+      "teaching_sha256": "1be9c17688aaa768bdfc05e554efd9c5d3029c4b3c5bf919c339feded2ce8cf1",
+      "title": "等比中项",
+      "unit": {
+        "destination": "Mathmap/知识点/等比中项.md",
+        "group": "rja-selective-2:atom-1da4511c7c027d53",
+        "id": "K590465f340948b",
+        "kind": "knowledge",
+        "knowledge_number": 396,
+        "learning_objective": "理解等比中项，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-01267"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 111,
+            "file": "原子层/知识点/0015-K.md",
+            "node_key": "atom-1da4511c7c027d53",
+            "sha256": "a7508b6ba5652011e4962c9a09335bf96e2b7f856f002188fa4737a2aac6a50f",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0015-K.md"
+        ],
+        "title": "等比中项"
+      }
+    },
+    "K59a5e7f0627fff": {
+      "destination": "Mathmap/知识点/极值点、驻点与不可导点的关系.md",
+      "group": "rja-selective-2:atom-0e94f8f91bcfecb2",
+      "id": "K59a5e7f0627fff",
+      "registered_sha256": "5fb3fc0b4815dcd147486e10f7b70d87c5620eac6dd8132d9ad655576f78483b",
+      "sha256": "5fb3fc0b4815dcd147486e10f7b70d87c5620eac6dd8132d9ad655576f78483b",
+      "source_order": [
+        4097,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n导数值为 0 的点不一定是函数的极值点．例如，对于函数 $f(x)=x^{3}$ ，我们有 $f'(x)=3x^{2}$ ．虽然 $f'(0)=0$ ，但由于无论 x>0，还是 x<0，恒有 $f'(x)>0$ ，即函数 $f(x)=x^{3}$ 是增函数，所以 0 不是函数 $f(x)=x^{3}$ 的极值点．一般地，函数 $y=f(x)$ 在一点处的导数值为 0 是函数 $y=f(x)$ 在这点取极值的必要条件，而非充分条件．\n\n一般地，可按如下方法求函数 $y = f(x)$ 的极值：\n\n解方程 $f'(x)=0$ ，当 $f'(x_{0})=0$ 时：\n\n（1）如果在 $x_{0}$ 附近的左侧 $f'(x)>0$ ，右侧 $f'(x)<0$ ，那么 $f(x_{0})$ 是极大值；\n\n(2) 如果在 $x_{0}$ 附近的左侧 $f'(x)<0$ ，右侧 $f'(x)>0$ ，那么 $f(x_{0})$ 是极小值.\n\n\n## 定义摘录（来源原文）\n\n导数值为 0 的点不一定是函数的极值点．\n一般地，可按如下方法求函数 $y = f(x)$ 的极值：\n解方程 $f'(x)=0$ ，当 $f'(x_{0})=0$ 时：\n（1）如果在 $x_{0}$ 附近的左侧 $f'(x)>0$ ，右侧 $f'(x)<0$ ，那么 $f(x_{0})$ 是极大值；\n(2) 如果在 $x_{0}$ 附近的左侧 $f'(x)<0$ ，右侧 $f'(x)>0$ ，那么 $f(x_{0})$ 是极小值.",
+      "teaching_range": [
+        716,
+        1393
+      ],
+      "teaching_sha256": "6743dcf45742d6335c0fc819354a7443190efe14d077dac37d9f144098a6349a",
+      "title": "极值点、驻点与不可导点的关系",
+      "unit": {
+        "destination": "Mathmap/知识点/极值点、驻点与不可导点的关系.md",
+        "group": "rja-selective-2:atom-0e94f8f91bcfecb2",
+        "id": "K59a5e7f0627fff",
+        "kind": "knowledge",
+        "knowledge_number": 416,
+        "learning_objective": "理解极值点、驻点与不可导点的关系，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-04024"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 418,
+            "file": "原子层/知识点/0036-K.md",
+            "node_key": "atom-0e94f8f91bcfecb2",
+            "sha256": "7e1e3948c46d920b45ceff32a37e722b10ee6051fcdfb9db637d1a2d5cd4f14c",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 217,
+            "file": "原子层/概念/极值点、驻点与不可导点的关系.md",
+            "node_key": "atom-derived-36093c7ee1f77538",
+            "sha256": "f8f8fc169e849e436d2f4a2411942871c5587c7513346cd0c5a1894fba293e6d",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0036-K.md",
+          "原子层/概念/极值点、驻点与不可导点的关系.md"
+        ],
+        "title": "极值点、驻点与不可导点的关系"
+      }
+    },
+    "K5d1cbd21bf37a5": {
+      "destination": "Mathmap/知识点/高斯求和与等差数列的对称性.md",
+      "group": "rja-selective-2:atom-7db03694bb5c3e9b",
+      "id": "K5d1cbd21bf37a5",
+      "registered_sha256": "8da132f25a210ae941c6aa1737adc3049ee25a553284564be455233aea5cd36e",
+      "sha256": "8da132f25a210ae941c6aa1737adc3049ee25a553284564be455233aea5cd36e",
+      "source_order": [
+        889,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n对于数列①，设 $a_{n} = n$ ，那么高斯的计算方法可以表示为\n\n$$\n(a _ {1} + a _ {1 0 0}) + (a _ {2} + a _ {9 9}) + \\dots + (a _ {5 0} + a _ {5 1}) = 1 0 1 \\times 5 0 = 5 0 5 0.\n$$\n\n可以发现，高斯在计算中利用了\n\n$$\na _ {1} + a _ {1 0 0} = a _ {2} + a _ {9 9} = \\dots = a _ {5 0} + a _ {5 1}\n$$\n\n?\n\n这一特殊关系，这就是上一小节例 5 中性质的应用，它使不同数的求和问题转化成了相同数（即 101）的求和，从而简\n\n你能用高斯的方法求 $1+2+\\cdots+100+101$ 吗?\n\n化了运算.\n\n将上述方法推广到一般，可以得到：\n\n当 $n$ 是偶数时，有\n\n$$\na _ {1} + a _ {n} = a _ {2} + a _ {n - 1} = \\dots = a _ {\\frac {n}{2}} + a _ {\\frac {n}{2} + 1},\n$$\n\n于是有\n\n$$\n\\begin{array}{r l} S _ {n} & = 1 + 2 + 3 + \\dots + n \\\\ & = (1 + n) + [ 2 + (n - 1) ] + \\dots + \\left[ \\frac {n}{2} + \\left(\\frac {n}{2} + 1\\right) \\right] \\\\ & = \\underbrace {(1 + n) + (1 + n) + \\cdots + (1 + n)} _ {\\frac {n}{2} \\text {个}} \\\\ & = \\frac {n (1 + n)}{2}. \\end{array}\n$$\n\n当 $n$ 为奇数时，有\n\n$$\n\\begin{array}{r l} & {S _ {n} = 1 + 2 + 3 + \\dots + n} \\\\ & {\\qquad = (1 + n) + [ 2 + (n - 1) ] + \\dots + \\Big [ \\Big (\\frac {n + 1}{2} - 1 \\Big) + \\Big (\\frac {n + 1}{2} + 1 \\Big) \\Big ] + \\frac {n + 1}{2}} \\\\ & {\\qquad = \\underbrace {(1 + n) + (1 + n) + \\cdots + (1 + n)} _ {\\frac {n - 1}{2} \\text {个}} + \\frac {n + 1}{2}} \\\\ & {\\qquad = \\frac {n - 1}{2} \\bullet (1 + n) + \\frac {n + 1}{2}} \\\\ & {\\qquad = \\frac {n (1 + n)}{2}.} \\end{array}\n$$\n\n所以，对任意正整数 $n$ ，都有\n\n$$\nS _ {n} = 1 + 2 + 3 + \\dots + n = \\frac {n (1 + n)}{2}.\n$$",
+      "teaching_range": [
+        694,
+        2050
+      ],
+      "teaching_sha256": "962aa6dda4e042006635a5e0abd47ba2ac16dcc63d5566fe4dd36f157ec68ff6",
+      "title": "高斯求和与等差数列的对称性",
+      "unit": {
+        "destination": "Mathmap/知识点/高斯求和与等差数列的对称性.md",
+        "group": "rja-selective-2:atom-7db03694bb5c3e9b",
+        "id": "K5d1cbd21bf37a5",
+        "kind": "knowledge",
+        "knowledge_number": 393,
+        "learning_objective": "理解高斯求和与等差数列的对称性，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00858"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1332,
+            "file": "原子层/知识点/0012-K.md",
+            "node_key": "atom-7db03694bb5c3e9b",
+            "sha256": "63d1f798e9271b52eaf56c856e9230dd2875927ba0084a0c81f1422872b566e9",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0012-K.md"
+        ],
+        "title": "高斯求和与等差数列的对称性"
+      }
+    },
+    "K6079161c47a619": {
+      "destination": "Mathmap/知识点/数列的通项公式.md",
+      "group": "rja-selective-2:atom-74715d9b04de445f",
+      "id": "K6079161c47a619",
+      "registered_sha256": "bc23995872c7b479820938480052d31a5a551285bb9b72eb85b29759080473db",
+      "sha256": "bc23995872c7b479820938480052d31a5a551285bb9b72eb85b29759080473db",
+      "source_order": [
+        113,
+        1174
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n3. $-\\frac{1}{2}$ 的 n 次幂按 1 次幂、2 次幂、3 次幂、4 次幂……依次排成一列数：\n\n$$\n- \\frac {1}{2}, \\frac {1}{4}, - \\frac {1}{8}, \\frac {1}{1 6}, \\dots .\\tag{③}\n$$\n\n思考\n\n你能仿照上面的叙述，说明③也是具有确定顺序的一列数吗？\n\n\n上述例子的共同特征是什么？\n\n如果数列 $\\{a_{n}\\}$ 的第 $n$ 项 $a_{n}$ 与它的序号 $n$ 之间的对应关系可以用一个式子来表示，那么这个式子叫做这个数列的通项公式．例如，数列③的通项公式为 $a_{n} = \\left(-\\frac{1}{2}\\right)^{n}$ ．显然，通项公式就是数列的函数解析式，根据通项公式可以写出数列的各项.",
+      "teaching_range": [
+        343,
+        741
+      ],
+      "teaching_sha256": "a5eaf81531f112aabf4510cf86fef6833c08ed9d3f2fe01f200726344d5bf55c",
+      "title": "数列的通项公式",
+      "unit": {
+        "destination": "Mathmap/知识点/数列的通项公式.md",
+        "group": "rja-selective-2:atom-74715d9b04de445f",
+        "id": "K6079161c47a619",
+        "kind": "knowledge",
+        "knowledge_number": 383,
+        "learning_objective": "理解数列的通项公式，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-002"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 168,
+            "file": "原子层/知识点/0004-K.md",
+            "node_key": "atom-74715d9b04de445f",
+            "sha256": "409b3454a48c2a6f9dc874ab88ffaf0d284f3ed9bead1a9b9965b5314ef5bce0",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 1362,
+            "file": "原子层/情景引入/从逐年身高数据认识数列的有序性--0003-S.md",
+            "node_key": "atom-eb2ed30ca6c84aaf",
+            "sha256": "b1e89a020ce359e1787289d5247ca47beb2770a75f7edfa43667e587c66ebd9c",
+            "start": 1174
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0004-K.md",
+          "原子层/情景引入/从逐年身高数据认识数列的有序性--0003-S.md"
+        ],
+        "title": "数列的通项公式"
+      }
+    },
+    "K7014b121f49147": {
+      "destination": "Mathmap/知识点/函数积与商的求导法则.md",
+      "group": "rja-selective-2:atom-c0623861f3177169",
+      "id": "K7014b121f49147",
+      "registered_sha256": "eebb8558b00539b739bdf0c1b69c69f51afb44e784fb7d24b08c6eb867bde82c",
+      "sha256": "eebb8558b00539b739bdf0c1b69c69f51afb44e784fb7d24b08c6eb867bde82c",
+      "source_order": [
+        3495,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n通过计算可知， $[f(x)g(x)]' = (x^3)' = 3x^2$ ， $f'(x)g'(x) = 2x \\cdot 1 = 2x$ ，因此 $[f(x)g(x)]' \\neq f'(x)g'(x)$ 。同样地， $\\left[\\frac{f(x)}{g(x)}\\right]'$ 与 $\\frac{f'(x)}{g'(x)}$ 也不相等。\n\n事实上，对于两个函数 $f(x)$ 和 $g(x)$ 的乘积（或商）的导数，我们有如下法则：\n\n$$\n[ f (x) g (x) ] ^ {\\prime} = f ^ {\\prime} (x) g (x) + f (x) g ^ {\\prime} (x);\n$$\n\n$$\n\\left[ \\frac {f (x)}{g (x)} \\right] ^ {\\prime} = \\frac {f ^ {\\prime} (x) g (x) - f (x) g ^ {\\prime} (x)}{\\left[ g (x) \\right] ^ {2}} \\quad (g (x) \\neq 0).\n$$\n\n由函数的乘积的导数法则可以得出\n\n$$\n\\left[ c f (x) \\right] ^ {\\prime} = c ^ {\\prime} f (x) + c f ^ {\\prime} (x) = c f ^ {\\prime} (x),\n$$\n\n也就是说，常数与函数的积的导数，等于常数与函数的导数的积，即\n\n$$\n[ c f (x) ] ^ {\\prime} = c f ^ {\\prime} (x).\n$$",
+      "teaching_range": [
+        546,
+        1245
+      ],
+      "teaching_sha256": "72604f49f8b9ad247dfd19dfb10dbf0a7dd91c4f8640e335202300b0d7186879",
+      "title": "函数积与商的求导法则",
+      "unit": {
+        "destination": "Mathmap/知识点/函数积与商的求导法则.md",
+        "group": "rja-selective-2:atom-c0623861f3177169",
+        "id": "K7014b121f49147",
+        "kind": "knowledge",
+        "knowledge_number": 410,
+        "learning_objective": "理解函数积与商的求导法则，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03444"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 675,
+            "file": "原子层/知识点/0030-K.md",
+            "node_key": "atom-c0623861f3177169",
+            "sha256": "b5571b1319684e7cd6bea3a1535d0066458491f7ed5155c11fc64f2435f0fe7f",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0030-K.md"
+        ],
+        "title": "函数积与商的求导法则"
+      }
+    },
+    "K742abdb5b33dca": {
+      "destination": "Mathmap/知识点/斐波那契数列及其应用.md",
+      "group": "rja-selective-2:atom-8604b8c2c333cd61",
+      "id": "K742abdb5b33dca",
+      "registered_sha256": "23e515f3a149071549f03090a902417722efb5a85249d5400a12543d8fef0998",
+      "sha256": "23e515f3a149071549f03090a902417722efb5a85249d5400a12543d8fef0998",
+      "source_order": [
+        461,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n1202 年，意大利数学家斐波那契（Leonardo Fibonacci，约 1170—约 1250）出版了他的《算盘书》（Liber Abaci）。他在书中收录了一些有意思的问题，其中有一个关于兔子繁殖的问题：\n\n如果 1 对兔子每月能生 1 对小兔子（一雄一雌），而每 1 对小兔子在它出生后的第 3 个月里，又能生 1 对小兔子，假定在不发生死亡的情况下，由 1 对初生的小兔子开始，50 个月后会有多少对兔子？\n\n在第 1 个月时，只有 1 对小兔子，过了 1 个月，那对兔子成熟了，在第 3 个月时便生下 1 对小兔子，这时有 2 对兔子。再过 1 个月，成熟的兔子再生 1 对小兔子，而另 1 对小兔子长大，有 3 对兔子。如此推算下去，我们可以得到一个表格：\n\n<table><tr><td>时间/月</td><td>初生兔子/对</td><td>成熟兔子/对</td><td>兔子总数/对</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>2</td><td>0</td><td>1</td><td>1</td></tr><tr><td>3</td><td>1</td><td>1</td><td>2</td></tr><tr><td>4</td><td>1</td><td>2</td><td>3</td></tr><tr><td>5</td><td>2</td><td>3</td><td>5</td></tr><tr><td>6</td><td>3</td><td>5</td><td>8</td></tr><tr><td>7</td><td>5</td><td>8</td><td>13</td></tr><tr><td>8</td><td>8</td><td>13</td><td>21</td></tr><tr><td>9</td><td>13</td><td>21</td><td>34</td></tr><tr><td>10</td><td>21</td><td>34</td><td>55</td></tr><tr><td>11</td><td>34</td><td>55</td><td>89</td></tr><tr><td>12</td><td>55</td><td>89</td><td>144</td></tr><tr><td>...</td><td>...</td><td>...</td><td>...</td></tr></table>\n\n由此可知，从第1个月开始，每月末的兔子总对数是\n\n1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, ….\n\n你发现这个数列的规律了吗？\n\n如果用 $F_{n}$ 表示第 $n$ 个月的兔子的总对数，可以看出，\n\n$$\nF _ {n} = F _ {n - 1} + F _ {n - 2} (n > 2).\n$$\n\n这是一个由递推公式给出的数列，称为斐波那契数列.\n\n斐波那契数列有很多有趣的性质.例如，斐波那契数列满足等式 $F_{1}^{2}+F_{2}^{2}+\\cdots+F_{n}^{2}=F_{n}F_{n+1}$ ，我们可以用图形（图1）来表示这个等式．图1中小正方形的边长分别为斐波那契数 $F_{1}=1$ ， $F_{2}=1$ ， $F_{3}=2$ ， $F_{4}=3$ ，…，面积分别为 $F_{1}^{2}$ ， $F_{2}^{2}$ ， $F_{3}^{2}$ ， $F_{4}^{2}$ ，…．前 $n(n=2,3,4,\\cdots)$ 个小正方形拼成的长方形的面积依次是两个斐波那\n\n![](attachments/51/51ee6cd1955b7b862994211e56a38e3addc243f616bf5405bfbd5ecf70191ab8.jpg)  \n图1\n\n契数的乘积 $F_{2}F_{3}$ ， $F_{3}F_{4}$ ， $F_{4}F_{5}$ ，…。如图1所示，从内到外依次连接通过小正方形的四分之一圆弧，就得到了一条被称为“斐波那契螺旋”的弧线。如果我们在图1上不断增加边长是斐波那契数的正方形，那么“斐波那契螺旋”也将不断向外延伸，而且它的形状将越来越接近“黄金比例螺旋”。\n\n更加有趣的是，人们在自然界中发现了许多斐波那契数列。例如，一棵树在第一年长出一条新枝，新枝成长一年后变为老枝，老枝每年都长出一条新枝。每一条树枝都按照这个规律成长，则每年的树枝总数正好构成了斐波那契数列。又如，图2中向日葵的管状小花排列成两组交错的螺旋，从内往外看，逆时针方向的螺旋有13条，顺时针方向的有21条，恰为斐波那契数列的相邻两项。菠萝和松球的鳞片的排列也呈现出类似的规律。\n\n![](attachments/5e/5e237c5abe964e320415fd2665851b96b19ad55ac6d291716ca50391a9a0b62e.jpg)  \n图2\n\n由于斐波那契数列的广泛应用性，美国成立了斐波那契协会，并于1963年创办《斐波那契季刊》，专门发表关于这个数列的研究论文.\n\n有兴趣的同学可以通过浏览互联网或查阅相关书籍搜集资料，进一步了解和研究斐波那契数列.",
+      "teaching_range": [
+        352,
+        2615
+      ],
+      "teaching_sha256": "17308f2e3fa03001c2477e0546f023755fc1acd45b592dcb6bef277820d5bd79",
+      "title": "斐波那契数列及其应用",
+      "unit": {
+        "destination": "Mathmap/知识点/斐波那契数列及其应用.md",
+        "group": "rja-selective-2:atom-8604b8c2c333cd61",
+        "id": "K742abdb5b33dca",
+        "kind": "knowledge",
+        "knowledge_number": 388,
+        "learning_objective": "理解斐波那契数列及其应用，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-003"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 2080,
+            "file": "原子层/知识点/0007-K.md",
+            "node_key": "atom-8604b8c2c333cd61",
+            "sha256": "47115914992ff4f06f9a98b8a5cafff672e3482211f5f86cf4196131718d0527",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 209,
+            "file": "原子层/情景引入/从兔子繁殖问题认识斐波那契数列--0007-S.md",
+            "node_key": "atom-c0bd372d5bd443cd",
+            "sha256": "f9e4032aa504840252bed83caa25b88f952513f325c1ca7920e1ec91b5f25f71",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0007-K.md",
+          "原子层/情景引入/从兔子繁殖问题认识斐波那契数列--0007-S.md",
+          "原子层/概念/斐波那契数列.md"
+        ],
+        "title": "斐波那契数列及其应用"
+      }
+    },
+    "K8c3281ee1e9de0": {
+      "destination": "Mathmap/知识点/数学归纳法的原理与步骤.md",
+      "group": "rja-selective-2:atom-a1c703f05de40295",
+      "id": "K8c3281ee1e9de0",
+      "registered_sha256": "e47f0faa7c903bd903443e528c50d37a73844c1a38ad67fbae3c089d8f99d888",
+      "sha256": "e47f0faa7c903bd903443e528c50d37a73844c1a38ad67fbae3c089d8f99d888",
+      "source_order": [
+        2244,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n一般地，证明一个与正整数 $n$ 有关的命题，可按下列步骤进行：\n\n（1）（归纳奠基）证明当 $n = n_0$ （ $n_0 \\in \\mathbf{N}^*$ ）时命题成立；\n\n（2）（归纳递推）以“当 $n = k$ （ $k \\in \\mathbf{N}^*$ ， $k \\geqslant n_0$ ）时命题成立”为条件，推出“当 $n = k + 1$ 时命题也成立”.\n\n只要完成这两个步骤，就可以断定命题对从 $n_0$ 开始的所有正整数 $n$ 都成立，这种证明方法称为数学归纳法（mathematical induction).\n\n思考\n\n数学归纳法中的两个步骤之间有什么关系？\n\n记 $P(n)$ 是一个关于正整数 $n$ 的命题．我们可以把用数学归纳法证明的形式改写如下：\n\n$$\nP (n _ {0})\n$$\n\n$$\nP (k) \\left(k \\in \\mathbf {N} ^ {*}, k \\geqslant n _ {0}\\right)\n$$\n\n结论： $P(n)$ 为真.\n\n$$\nP (k + 1)\n$$\n\n在数学归纳法的两步中，第一步验证（或证明）了当 $n = n_0$ 时结论成立，即命题 $P(n_0)$ 为真；第二步是证明一种递推关系，实际上是要证明一个新命题：\n\n若 $P(k)$ 为真，则 $P(k+1)$ 也为真.\n\n完成这两步，就有 $P(n_{0})$ 真， $P(n_{0}+1)$ 真…… $P(k)$ 真， $P(k+1)$ 真……．从而完成证明.",
+      "teaching_range": [
+        373,
+        1053
+      ],
+      "teaching_sha256": "9780142dac014908ed9e3b0b9baafcb5ad13fbb9a16647350626738cf029cf88",
+      "title": "数学归纳法的原理与步骤",
+      "unit": {
+        "destination": "Mathmap/知识点/数学归纳法的原理与步骤.md",
+        "group": "rja-selective-2:atom-a1c703f05de40295",
+        "id": "K8c3281ee1e9de0",
+        "kind": "knowledge",
+        "knowledge_number": 402,
+        "learning_objective": "理解数学归纳法的原理与步骤，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-007"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 656,
+            "file": "原子层/知识点/0021-K.md",
+            "node_key": "atom-a1c703f05de40295",
+            "sha256": "9c3616ca667b570bbe71b350aa7bd38a29b87614b12a70b21373d90b2ade7a36",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0021-K.md"
+        ],
+        "title": "数学归纳法的原理与步骤"
+      }
+    },
+    "K8d3dbd15916c78": {
+      "destination": "Mathmap/知识点/平均变化率与导数的定义.md",
+      "group": "rja-selective-2:atom-e03e14fd549e407a",
+      "id": "K8d3dbd15916c78",
+      "registered_sha256": "85a3a95f0101a6e8ec1bc2bd665f789054fd9f733d88f0951b505ae74cc26956",
+      "sha256": "85a3a95f0101a6e8ec1bc2bd665f789054fd9f733d88f0951b505ae74cc26956",
+      "source_order": [
+        2939,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n对于函数 $y = f(x)$ ，设自变量 $x$ 从 $x_0$ 变化到 $x_0 + \\Delta x$ ，相应地，函数值 $y$ 就从 $f(x_0)$ 变化到 $f(x_0 + \\Delta x)$ 。这时， $x$ 的变化量为 $\\Delta x$ ， $y$ 的变化量为\n\n$$\n\\Delta y = f (x _ {0} + \\Delta x) - f (x _ {0}).\n$$\n\n我们把比值 $\\frac{\\Delta y}{\\Delta x}$ ，即\n\n$$\n\\frac {\\Delta y}{\\Delta x} = \\frac {f (x _ {0} + \\Delta x) - f (x _ {0})}{\\Delta x}\n$$\n\n叫做函数 $y=f(x)$ 从 $x_{0}$ 到 $x_{0}+\\Delta x$ 的平均变化率.\n\n如果当 $\\Delta x\\to 0$ 时，平均变化率 $\\frac{\\Delta y}{\\Delta x}$ 无限趋近于一个确定的值，即 $\\frac{\\Delta y}{\\Delta x}$ 有极限，则称 $y = f(x)$ 在 $x = x_0$ 处可导，并把这个确定的值叫做 $y = f(x)$ 在 $x = x_0$ 处的导数（derivative）（也称为瞬时变化率），记作 $f^{\\prime}(x_{0})$ 或 $y^{\\prime}|_{x = x_{0}}$ ，即\n\n$$\nf ^ {\\prime} \\left(x _ {0}\\right) = \\lim _ {\\Delta x \\rightarrow 0} \\frac {\\Delta y}{\\Delta x} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {f \\left(x _ {0} + \\Delta x\\right) - f \\left(x _ {0}\\right)}{\\Delta x}.\n$$\n\n\n由导数的定义可知，问题1中运动员在 $t = 1$ 时的瞬时速度 $v(1)$ ，就是函数 $h(t) = -4.9t^2 + 2.8t + 11$ 在 $t = 1$ 处的导数 $h'(1)$ ；问题2中抛物线 $f(x) = x^2$ 在点 $P_0(1, 1)$ 处的切线 $P_0T$ 的斜率 $k_0$ ，就是函数 $f(x) = x^2$ 在 $x = 1$ 处的导数 $f'(1)$ 。实际上，导数可以描述任何运动变化事物的瞬时变化率，如效率、交变电流、比热容等。\n\n根据物体的路程关于时间的函数求速度与加速度和求已知曲线的切线这两类问题直接促使了导数的产生.",
+      "teaching_range": [
+        355,
+        1509
+      ],
+      "teaching_sha256": "6675b168620cb73b8e6e8e714cc6ebe0dc0ffb54eb5268d1d21d1b0ddcfb44c3",
+      "title": "平均变化率与导数的定义",
+      "unit": {
+        "destination": "Mathmap/知识点/平均变化率与导数的定义.md",
+        "group": "rja-selective-2:atom-e03e14fd549e407a",
+        "id": "K8d3dbd15916c78",
+        "kind": "knowledge",
+        "knowledge_number": 405,
+        "learning_objective": "理解平均变化率与导数的定义，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02936"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1130,
+            "file": "原子层/知识点/0025-K.md",
+            "node_key": "atom-e03e14fd549e407a",
+            "sha256": "8501f488722766778d1dfe1e26ca82400857adfab0262b6cf6ff92888d1f708b",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0025-K.md",
+          "原子层/概念/平均变化率与导数.md"
+        ],
+        "title": "平均变化率与导数的定义"
+      }
+    },
+    "K91152e5802173d": {
+      "destination": "Mathmap/知识点/函数极值的概念与导数判定.md",
+      "group": "rja-selective-2:atom-6ce4d304e6ee7b92",
+      "id": "K91152e5802173d",
+      "registered_sha256": "745a82bf0370dae94ba2374600c90465931a0087c3df4bfa466ecfdc7acf3c67",
+      "sha256": "745a82bf0370dae94ba2374600c90465931a0087c3df4bfa466ecfdc7acf3c67",
+      "source_order": [
+        4025,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n在用导数研究函数的单调性时，我们发现利用导数的正负可以判断函数的增减。如果函数在某些点处的导数为 0，那么在这些点处函数有什么性质呢？\n\n\n观察图5.3-9，我们发现，当 $t = a$ 时，跳水运动员距水面的高度最大。那么，函数 $h(t)$ 在此点处的导数是多少呢？此点附近的图象有什么特点？相应地，导数的正负性有什么变化规律？\n\n![](attachments/a0/a055dc8cb2497d52220306c19b121efb2e113c87595c66ff76e5f3e27b9d6874.jpg)  \n图5.3-9  \n图5.3-10\n\n放大 t=a 附近函数 $h(t)$ 的图象，如图 5.3-10。可以看出， $h'(a)=0$ ；在 t=a 的附近，当 t<a 时，函数 $h(t)$ 单调递增， $h'(t)>0$ ；当 t>a 时，函数 $h(t)$ 单调递减， $h'(t)<0$ 。这就是说，在 t=a 附近，函数值先增（当 t<a 时， $h'(t)>0$ ）后减（当 t>a 时， $h'(t)<0$ ）。这样，当 t 在 a 的附近从小到大经过 a 时， $h'(t)$ 先正后负，且 $h'(t)$ 连续变化，于是有 $h'(a)=0$ 。\n\n对于一般的函数 $y=f(x)$ ，是否也有同样的性质呢？\n\n探究\n\n如图5.3-11，函数 $y = f(x)$ 在 $x = a, b, c, d, e$ 等点处的函数值与这些点附近的函数值有什么关系？ $y = f(x)$ 在这些点处的导数值是多少？在这些点附近， $y = f(x)$ 的导数的正负性有什么规律？\n\n![](attachments/cf/cf7320ec4151b3d3744e6dd659bfea2f09ac25d9222e3d2ad483f0835b575d79.jpg)  \n图5.3-11\n\n以 $x = a$ ， $b$ 两点为例，可以发现，函数 $y = f(x)$ 在点 $x = a$ 处的函数值 $f(a)$ 比它在点 $x = a$ 附近其他点处的函数值都小， $f^{\\prime}(a) = 0$ ；而且在点 $x = a$ 附近的左侧 $f^{\\prime}(x) < 0$ ，90 第五章 一元函数的导数及其应用\n\n![](attachments/4e/4ee34ff9b499c2cec4fcbdabc79e744de523ffb45bda4651927ab6b26cf99d6d.jpg)\n\n右侧 $f'(x)>0$ 。类似地，函数 $y=f(x)$ 在点 x=b 处的函数值 $f(b)$ 比它在点 x=b 附近其他点处的函数值都大， $f'(b)=0$ ；而且在点 x=b 附近的左侧 $f'(x)>0$ ，右侧 $f'(x)<0$ 。\n\n我们把 $a$ 叫做函数 $y = f(x)$ 的极小值点， $f(a)$ 叫做函数 $y = f(x)$ 的极小值； $b$ 叫做函数 $y = f(x)$ 的极大值点， $f(b)$ 叫做函数 $y = f(x)$ 的极大值。极小值点、极大值点统称为极值点，极小值和极大值统称为极值（extremum）。\n\n极值反映了函数在某一点附近的大小情况，刻画了函数的局部性质.",
+      "teaching_range": [
+        710,
+        2128
+      ],
+      "teaching_sha256": "9d2a62921f68c83c6361f490ee4f8fb4329c3d27f357d74eb3dcf45b1559a8ee",
+      "title": "函数极值的概念与导数判定",
+      "unit": {
+        "destination": "Mathmap/知识点/函数极值的概念与导数判定.md",
+        "group": "rja-selective-2:atom-6ce4d304e6ee7b92",
+        "id": "K91152e5802173d",
+        "kind": "knowledge",
+        "knowledge_number": 415,
+        "learning_objective": "理解函数极值的概念与导数判定，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-04024"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 608,
+            "file": "原子层/知识点/0035-K.md",
+            "node_key": "atom-6ce4d304e6ee7b92",
+            "sha256": "68bfbf747b811f73517a6ec2c94c1b6bddbb69d03c9c3c7c4fc377885387f5ce",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 870,
+            "file": "原子层/情景引入/由跳水高度最大处认识导数与函数极值--0035-S.md",
+            "node_key": "atom-4701ddc15279a36d",
+            "sha256": "bc654607be3ebb3f44f72e365f0146fd6659ca75a3016ba6682acdbbc1199670",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0035-K.md",
+          "原子层/情景引入/由跳水高度最大处认识导数与函数极值--0035-S.md",
+          "原子层/概念/函数极值.md"
+        ],
+        "title": "函数极值的概念与导数判定"
+      }
+    },
+    "K9720b9518d6e06": {
+      "destination": "Mathmap/知识点/数列的前 n 项和及其与通项的关系.md",
+      "group": "rja-selective-2:atom-18b998bb69fb926b",
+      "id": "K9720b9518d6e06",
+      "registered_sha256": "99633a0b0e8927e7d9c56b68ed12cef9af52c609b11e45a26220d2424ce726b5",
+      "sha256": "99633a0b0e8927e7d9c56b68ed12cef9af52c609b11e45a26220d2424ce726b5",
+      "source_order": [
+        342,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n在对数列的研究中，求数列某些项的和是主要问题之一．我们把数列 $\\{a_{n}\\}$ 从第1项起到第 $n$ 项止的各项之和，称为数列 $\\{a_{n}\\}$ 的前 $n$ 项和，记作 $S_{n}$ ，即\n\n\n$$\nS _ {n} = a _ {1} + a _ {2} + \\dots + a _ {n}.\n$$\n\n如果数列 $\\{a_{n}\\}$ 的前 $n$ 项和 $S_{n}$ 与它的序号 $n$ 之间的对应关系可以用一个式子来表示，那么这个式子叫做这个数列的前 $n$ 项和公式.\n\n探索数列的求和公式，曾是古代算学家非常感兴趣的问题.\n\n显然 $S_{1}=a_{1}$ ，而 $S_{n-1}=a_{1}+a_{2}+\\cdots+a_{n-1}\\quad(n\\geqslant2)$ ，于是我们有\n\n$$\na _ {n} = \\left\\{ \\begin{array}{l l} S _ {1}, & n = 1, \\\\ S _ {n} - S _ {n - 1}, & n \\geqslant 2. \\end{array} \\right.\n$$\n\n思考\n\n已知数列 $\\{a_{n}\\}$ 的前 $n$ 项和公式为 $S_{n} = n^{2} + n$ ，你能求出 $\\{a_{n}\\}$ 的通项公式吗？\n\n因为\n\n$$\n\\begin{array}{r l} & a _ {1} = S _ {1} = 2, \\\\ & a _ {n} = S _ {n} - S _ {n - 1} \\\\ & \\qquad = n ^ {2} + n - [ (n - 1) ^ {2} + (n - 1) ] \\\\ & \\qquad = 2 n (n \\geqslant 2), \\end{array}\n$$\n\n并且当 n=1 时， $a_{1}=2\\times1=2$ 依然成立.\n\n所以 $\\{a_{n}\\}$ 的通项公式是 $a_{n}=2n$ .",
+      "teaching_range": [
+        373,
+        1229
+      ],
+      "teaching_sha256": "9c2e6c1186f8d4587ece99d58cab1c06641394bfdaa5f787fa110b9c4e1af27d",
+      "title": "数列的前 n 项和及其与通项的关系",
+      "unit": {
+        "destination": "Mathmap/知识点/数列的前 n 项和及其与通项的关系.md",
+        "group": "rja-selective-2:atom-18b998bb69fb926b",
+        "id": "K9720b9518d6e06",
+        "kind": "knowledge",
+        "knowledge_number": 387,
+        "learning_objective": "理解数列的前 n 项和及其与通项的关系，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-002"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 832,
+            "file": "原子层/知识点/0006-K.md",
+            "node_key": "atom-18b998bb69fb926b",
+            "sha256": "e7ff0c4378516500fa000311fb3ed5314ecd67bb87033734b7184d27b7ef1ecc",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0006-K.md",
+          "原子层/概念/数列的前 n 项和及其与通项的关系.md"
+        ],
+        "title": "数列的前 n 项和及其与通项的关系"
+      }
+    },
+    "Ka189a28a794706": {
+      "destination": "Mathmap/知识点/等比数列的通项公式.md",
+      "group": "rja-selective-2:atom-42b3ba85aa2aaed5",
+      "id": "Ka189a28a794706",
+      "registered_sha256": "3888073f75622c7c11e7d0e926c4f404474c55ad20e11aedee4b745a43547b66",
+      "sha256": "3888073f75622c7c11e7d0e926c4f404474c55ad20e11aedee4b745a43547b66",
+      "source_order": [
+        1342,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n设一个等比数列 $\\{a_{n}\\}$ 的首项为 $a_1$ ，公比为 $q$ ．根据等比数列的定义，可得\n\n$$\na _ {n + 1} = a _ {n} \\cdot q.\n$$\n\n所以\n\n$$\na _ {2} = a _ {1} q,\n$$\n\n$$\na _ {3} = a _ {2} q = (a _ {1} q) q = a _ {1} q ^ {2},\n$$\n\n$$\na _ {4} = a _ {3} q = \\left(a _ {1} q ^ {2}\\right) q = a _ {1} q ^ {3},\n$$\n\n由此可得\n\n$$\na _ {n} = a _ {1} q ^ {n - 1} (n \\geqslant 2).\n$$\n\n又 $a_1 = a_1q^0 = a_1q^{1 - 1}$ ，这就是说，当 $n = 1$ 时上式也成立.\n\n因此，首项为 $a_1$ ，公比为 $q$ 的等比数列 $\\{a_n\\}$ 的通项公式为\n\n$$\na _ {n} = a _ {1} q ^ {n - 1}.\n$$",
+      "teaching_range": [
+        656,
+        1145
+      ],
+      "teaching_sha256": "5370a745157ab46410abd66978e5394ced7b08ee63b1f3a053d3e1aa06ea93ae",
+      "title": "等比数列的通项公式",
+      "unit": {
+        "destination": "Mathmap/知识点/等比数列的通项公式.md",
+        "group": "rja-selective-2:atom-42b3ba85aa2aaed5",
+        "id": "Ka189a28a794706",
+        "kind": "knowledge",
+        "knowledge_number": 397,
+        "learning_objective": "理解等比数列的通项公式，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-01267"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 465,
+            "file": "原子层/知识点/0016-K.md",
+            "node_key": "atom-42b3ba85aa2aaed5",
+            "sha256": "bc74f9f442d31c8af867cf705cd9a1bbb710aae695250f3735a0277e2c231bcf",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0016-K.md",
+          "原子层/概念/等比数列的通项公式.md"
+        ],
+        "title": "等比数列的通项公式"
+      }
+    },
+    "Ka384aef544e8a1": {
+      "destination": "Mathmap/知识点/等比数列与公比.md",
+      "group": "rja-selective-2:atom-139a0662970ff50f",
+      "id": "Ka384aef544e8a1",
+      "registered_sha256": "1ccfe38ed33b40f6ab0ff0ee886e15412747a19d54e3f1e371c63d284190f91f",
+      "sha256": "1ccfe38ed33b40f6ab0ff0ee886e15412747a19d54e3f1e371c63d284190f91f",
+      "source_order": [
+        1335,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n一般地，如果一个数列从第2项起，每一项与它的前一项的比都等于同一个常数，那么这个数列叫做等比数列（geometric progression），这个常数叫做等比数列的公比（common ratio），公比通常用字母 $q$ 表示（显然 $q \\neq 0$ ）。例如，数列①～⑥的公比依次是9，100，5， $\\frac{1}{2}$ ，2， $1 + r$ 。",
+      "teaching_range": [
+        650,
+        855
+      ],
+      "teaching_sha256": "9fd697fb1a0405baa54421d8afd388d7e57a18e70d3c12dce72bf1e7cb6d6d6a",
+      "title": "等比数列与公比",
+      "unit": {
+        "destination": "Mathmap/知识点/等比数列与公比.md",
+        "group": "rja-selective-2:atom-139a0662970ff50f",
+        "id": "Ka384aef544e8a1",
+        "kind": "knowledge",
+        "knowledge_number": 395,
+        "learning_objective": "理解等比数列与公比，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-01267"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 181,
+            "file": "原子层/知识点/0014-K.md",
+            "node_key": "atom-139a0662970ff50f",
+            "sha256": "32a10f0fdfbdfbb0d5ab82a178a5d20b6ad1303595a096e82ec3f4bec749cc36",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0014-K.md"
+        ],
+        "title": "等比数列与公比"
+      }
+    },
+    "Kc1b9db52b67b15": {
+      "destination": "Mathmap/知识点/数列的递推公式.md",
+      "group": "rja-selective-2:atom-3ec1004b39149ed0",
+      "id": "Kc1b9db52b67b15",
+      "registered_sha256": "15cca91e52a6c9655b7088caccaded946cefd452a7b2dbf2984419b547a767a3",
+      "sha256": "15cca91e52a6c9655b7088caccaded946cefd452a7b2dbf2984419b547a767a3",
+      "source_order": [
+        310,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n像 $a_{n} = 3a_{n - 1}(n\\geqslant 2)$ 这样，如果一个数列的相邻两项\n\n或多项之间的关系可以用一个式子来表示，那么这个式子叫做这个数列的递推公式．知道了首项或前几项，以及递推公式，就能求出数列的每一项了.",
+      "teaching_range": [
+        343,
+        486
+      ],
+      "teaching_sha256": "7eb64ea17205ce591697b904fbbef20f6f91df23313315fe8da418cc1a665883",
+      "title": "数列的递推公式",
+      "unit": {
+        "destination": "Mathmap/知识点/数列的递推公式.md",
+        "group": "rja-selective-2:atom-3ec1004b39149ed0",
+        "id": "Kc1b9db52b67b15",
+        "kind": "knowledge",
+        "knowledge_number": 386,
+        "learning_objective": "理解数列的递推公式，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-002"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 119,
+            "file": "原子层/知识点/0005-K.md",
+            "node_key": "atom-3ec1004b39149ed0",
+            "sha256": "39f890e444cdfcd2ec619678ed2006d7e63f0616239b771175aa1ce71be3037c",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0005-K.md",
+          "原子层/概念/数列的递推公式.md"
+        ],
+        "title": "数列的递推公式"
+      }
+    },
+    "Kca2b023a1532d2": {
+      "destination": "Mathmap/知识点/倒序相加法与等差数列前 n 项和公式.md",
+      "group": "rja-selective-2:atom-5331dbb393ea4142",
+      "id": "Kca2b023a1532d2",
+      "registered_sha256": "9dad916662246112289b5bb26dd4a807edf0b4cd51e9d8ecc9a80e04a26563c9",
+      "sha256": "9dad916662246112289b5bb26dd4a807edf0b4cd51e9d8ecc9a80e04a26563c9",
+      "source_order": [
+        940,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n如果对公式 $S_{n}=1+2+3+\\cdots+n=\\frac{n(n+1)}{2}$ 作变形，可得\n\n$$\n2 S _ {n} = 2 (1 + 2 + 3 + \\dots + n) = n (n + 1),\n$$\n\n它相当于两个 $S_{n}$ 相加，而结果变成 n 个 $(n+1)$ 相加.\n\n受此启发，我们得到下面的方法：\n\n$$\nS _ {n} = 1 + \\quad 2 \\quad + \\quad 3 \\quad + \\dots + n,\n$$\n\n$$\nS _ {n} = n + (n - 1) + (n - 2) + \\dots + 1,\n$$\n\n将上述两式相加，可得\n\n$$\n\\begin{array}{r l} 2 S _ {n} & = (n + 1) + [ (n - 1) + 2 ] + [ (n - 2) + 3 ] + \\dots + (1 + n) \\\\ & = \\underbrace {(1 + n) + (1 + n) + \\cdots + (1 + n)} _ {n \\text {个}} \\\\ & = n (n + 1), \\end{array}\n$$\n\n所以\n\n$$\nS _ {n} = 1 + 2 + 3 + \\dots + n = \\frac {n (n + 1)}{2}.\n$$\n\n探究\n\n上述方法的妙处在哪里？这种方法能够推广到求等差数列 $\\{a_{n}\\}$ 的前 $n$ 项和吗？\n\n可以发现，上述方法的妙处在于将 $1+2+3+\\cdots+n$ “倒序”为 $n+(n-1)+(n-2)+\\cdots+1$ ，再将两式相加，得到 n 个相同的数（即 $n+1$ ）相加，从而把不同数的求和转化为 n 个相同的数求和.\n\n对于等差数列 $\\{a_{n}\\}$ ，因为 $a_{1}+a_{n}=a_{2}+a_{n-1}=\\cdots=a_{n}+a_{1}$ ，由上述方法得到启示，我们用两种方式表示 $S_{n}$ ：\n\n$$\nS _ {n} = a _ {1} + a _ {2} + \\dots + a _ {n},\\tag{②}\n$$\n\n$$\nS _ {n} = a _ {n} + a _ {n - 1} + \\dots + a _ {1}.\\tag{③}\n$$\n\n②+③，得\n\n$$\n\\begin{array}{r l} 2 S _ {n} & = (a _ {1} + a _ {n}) + (a _ {2} + a _ {n - 1}) + \\dots + (a _ {n} + a _ {1}) \\\\ & = \\underbrace {(a _ {1} + a _ {n}) + (a _ {1} + a _ {n}) + \\cdots + (a _ {1} + a _ {n})} _ {n \\text {个}} \\\\ & = n (a _ {1} + a _ {n}). \\end{array}\n$$\n\n由此得到等差数列 $\\{a_{n}\\}$ 的前 $n$ 项和公式\n\n\n$$\n\\boxed {S _ {n} = \\frac {n \\left(a _ {1} + a _ {n}\\right)}{2}.}\\tag{1}\n$$\n\n$$\n\\frac {a _ {1} + a _ {n}}{2} = \\frac {a _ {1} + a _ {2} + \\cdots + a _ {n}}{n},\n$$\n\n对于等差数列 $\\{a_{n}\\}$ ，利用公式（1），只要已知等差数列 $\\{a_{n}\\}$ 的首项 $a_{1}$ 和末项 $a_{n}$ ，就可以求得前 $n$ 项和 $S_{n}$ 。另外，如果已知首项 $a_{1}$ 和公差 $d$ ，那么这个等差数列就完全确定了，所以我们也可以用 $a_{1}$ 和 $d$ 来表示 $S_{n}$ 。\n\n把等差数列的通项公式 $a_{n} = a_{1} + (n - 1)d$ 代入公式(1)，可得\n\n$$\nS _ {n} = n a _ {1} + \\frac {n (n - 1)}{2} d.\\tag{2}\n$$\n\n所以 $\\frac{a_1 + a_n}{2}$ 就是等差数列 $\\{a_n\\}$ 前 $n$ 项的平均数．实际上，我们就是利用等差数列的这一重要特性来推导它的前 $n$ 项和的．你还能发现这一特性的一些应用吗？\n\n思考\n\n不从公式（1）出发，你能用其他方法得到公式（2）吗？",
+      "teaching_range": [
+        709,
+        2607
+      ],
+      "teaching_sha256": "a774a1a216b21738ace59ac6d637137ba4b14cc4e231b21effb31ff8fb4039df",
+      "title": "倒序相加法与等差数列前 n 项和公式",
+      "unit": {
+        "destination": "Mathmap/知识点/倒序相加法与等差数列前 n 项和公式.md",
+        "group": "rja-selective-2:atom-5331dbb393ea4142",
+        "id": "Kca2b023a1532d2",
+        "kind": "knowledge",
+        "knowledge_number": 394,
+        "learning_objective": "理解倒序相加法与等差数列前 n 项和公式，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00858"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1874,
+            "file": "原子层/知识点/0013-K.md",
+            "node_key": "atom-5331dbb393ea4142",
+            "sha256": "5616f07c22d7a8f05d70737bc3706a6dcf42b199ac7c196dc32ff5be463e6682",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0013-K.md"
+        ],
+        "title": "倒序相加法与等差数列前 n 项和公式"
+      }
+    },
+    "Kcbbd92ba09e53d": {
+      "destination": "Mathmap/知识点/等差中项.md",
+      "group": "rja-selective-2:atom-a3da38958ef52618",
+      "id": "Kcbbd92ba09e53d",
+      "registered_sha256": "be326f78b629af5bb305aa519b0a7ea2b1eb30272c94795fee8f9f07d2acf26c",
+      "sha256": "be326f78b629af5bb305aa519b0a7ea2b1eb30272c94795fee8f9f07d2acf26c",
+      "source_order": [
+        569,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n由三个数 $a, A, b$ 组成的等差数列可以看成是最简单的等差数列。这时， $A$ 叫做 $a$ 与 $b$ 的等差中项（arithmetic mean）。根据等差数列的定义可以知道， $2A = a + b$ 。\n\n在日常生活中，人们常常用到等差数列。例如，在给各种产品的尺寸划分级别时，当其中的最大尺寸与最小尺寸相差不大时，常按等差数列进行分级（如前面例子中的上衣尺码）。你能举出一些例子吗？",
+      "teaching_range": [
+        844,
+        1068
+      ],
+      "teaching_sha256": "a7d01438b4396979b935ff0818cda7895507b4434fbefbb6120c889f467275e3",
+      "title": "等差中项",
+      "unit": {
+        "destination": "Mathmap/知识点/等差中项.md",
+        "group": "rja-selective-2:atom-a3da38958ef52618",
+        "id": "Kcbbd92ba09e53d",
+        "kind": "knowledge",
+        "knowledge_number": 390,
+        "learning_objective": "理解等差中项，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00504"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 200,
+            "file": "原子层/知识点/0009-K.md",
+            "node_key": "atom-a3da38958ef52618",
+            "sha256": "176dc0cd55ac05baffac8682c89bfe568a4c8d60310a4a7825f432f6936610fb",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0009-K.md"
+        ],
+        "title": "等差中项"
+      }
+    },
+    "Kd3ae991988cf0a": {
+      "destination": "Mathmap/知识点/利用单调性比较函数值与证明不等式.md",
+      "group": "rja-selective-2:atom-b75607b5a56030e1",
+      "id": "Kd3ae991988cf0a",
+      "registered_sha256": "1b280ce0767d8b6479d5573c69f3807dbdef65ba6cd5f3954ae3a048d1cb489e",
+      "sha256": "1b280ce0767d8b6479d5573c69f3807dbdef65ba6cd5f3954ae3a048d1cb489e",
+      "source_order": [
+        3976,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n对数函数 $y = \\ln x$ 的导数为 $y' = \\frac{1}{x} > 0 (x \\in (0, +\\infty))$ ，所以 $y = \\ln x$ 在区间 $(0, +\\infty)$ 上单调递增。当 $x$ 越来越大时， $y' = \\frac{1}{x}$ 越来越小，所以函数 $y = \\ln x$ 递增得越来越慢，图象上升得越来越“平缓”（如图5.3-7（1））。\n\n![](attachments/dd/dddd72d9c808273e190a9885b7ed583f79419e66670c9ba3bae3ea9d2362b498.jpg)  \n(1)\n\n![](attachments/58/58d030a7311c334ef232d5bd6c93239a42c8dd8260b9409f486dc059d61989e3.jpg)  \n图5.3-7  \n(2)\n\n幂函数 $y=x^{3}$ 的导数为 $y'=3x^{2}>0\\quad(x\\in(0,+\\infty))$ ，所以 $y=x^{3}$ 在区间 $(0,+\\infty)$ 上单调递增。当 x 越来越大时， $y'=3x^{2}$ 越来越大，函数 $y=x^{3}$ 递增得越来越快，图象上升得越来越“陡峭”（如图 5.3-7（2））。\n\n一般地，如果一个函数在某一范围内导数的绝对值较大，那么函数在这个范围内变化得较快，这时函数的图象就比较“陡峭”（向上或向下）；反之，函数在这个范围内变化得较慢，函数的图象就比较“平缓”.",
+      "teaching_range": [
+        704,
+        1388
+      ],
+      "teaching_sha256": "8bd87e82403653f6705343c9a1c45b2fe47991b9d6388b8111f7fb60bbdad266",
+      "title": "利用单调性比较函数值与证明不等式",
+      "unit": {
+        "destination": "Mathmap/知识点/利用单调性比较函数值与证明不等式.md",
+        "group": "rja-selective-2:atom-b75607b5a56030e1",
+        "id": "Kd3ae991988cf0a",
+        "kind": "knowledge",
+        "knowledge_number": 414,
+        "learning_objective": "理解利用单调性比较函数值与证明不等式，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03786"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 728,
+            "file": "原子层/知识点/0034-K.md",
+            "node_key": "atom-b75607b5a56030e1",
+            "sha256": "87c33afca3c49b995f6723cb24d14df015f590eecc35f6aac98610012d0eee47",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0034-K.md",
+          "原子层/概念/利用单调性比较函数值与证明不等式.md"
+        ],
+        "title": "利用单调性比较函数值与证明不等式"
+      }
+    },
+    "Kd53c5f8868afe0": {
+      "destination": "Mathmap/知识点/闭区间上函数的最大值与最小值.md",
+      "group": "rja-selective-2:atom-84f613ba86569822",
+      "id": "Kd53c5f8868afe0",
+      "registered_sha256": "06158368cf35fa36f47de7adaaca344bea324c2edae6539e33f7f313e9eba4d6",
+      "sha256": "06158368cf35fa36f47de7adaaca344bea324c2edae6539e33f7f313e9eba4d6",
+      "source_order": [
+        4146,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n一般地，如果在区间 $[a, b]$ 上函数 $y = f(x)$ 的图象是一条连续不断的曲线，那么它必有最大值和最小值.\n\n结合图 5.3-14、图 5.3-15，以及函数极值中的例子，不难看出，只要把函数 $y = f(x)$ 的所有极值连同端点的函数值进行比较，就可以求出函数的最大值与最小值.",
+      "teaching_range": [
+        716,
+        890
+      ],
+      "teaching_sha256": "b80e12c78620ea3d6d7113ce9505b364561a8ac23af02cf1ee847a6db69d355b",
+      "title": "闭区间上函数的最大值与最小值",
+      "unit": {
+        "destination": "Mathmap/知识点/闭区间上函数的最大值与最小值.md",
+        "group": "rja-selective-2:atom-84f613ba86569822",
+        "id": "Kd53c5f8868afe0",
+        "kind": "knowledge",
+        "knowledge_number": 417,
+        "learning_objective": "理解闭区间上函数的最大值与最小值，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-04024"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 150,
+            "file": "原子层/知识点/0037-K.md",
+            "node_key": "atom-84f613ba86569822",
+            "sha256": "d36b08a78c01ceeda2d2df105ca6231c31f32be2a1d0d4fb5310fb672f80df6e",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0037-K.md",
+          "原子层/概念/闭区间上函数的最大值与最小值.md"
+        ],
+        "title": "闭区间上函数的最大值与最小值"
+      }
+    },
+    "Kd62f215f695297": {
+      "destination": "Mathmap/知识点/牛顿法求方程的近似解.md",
+      "group": "rja-selective-2:atom-576af2dd39a34cf2",
+      "id": "Kd62f215f695297",
+      "registered_sha256": "276a0ee75de6843fb440326dcb1fdc6d0c9895a48c6feccd73c6c7001835ef52",
+      "sha256": "276a0ee75de6843fb440326dcb1fdc6d0c9895a48c6feccd73c6c7001835ef52",
+      "source_order": [
+        3738,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n从函数的观点看，方程 $\\frac{1}{15} x^3 -\\frac{3}{5} x^2 +2x - \\frac{12}{5} = 0$ 的根就是函数 $f(x) = \\frac{1}{15} x^3 -$ $\\frac{3}{5} x^{2} + 2x - \\frac{12}{5}$ 的零点．从图形上看，一个函数的零点 $r$ 就是函数 $f(x)$ 的图象与 $x$ 轴的交点的横坐标（图1）．那么，如何求 $r$ 的值呢？\n\n如果可以找到一步一步逼近 r 的 $x_{0}, x_{1}, \\cdots, x_{n}$ ，使得当 n 很大时， $|x_{n}-r|$ 很小，那么，我们就可以把 $x_{n}$ 的值作为 r 的近似值，即把 $x_{n}$ 作为方程 $f(x)=0$ 的近似解.\n\n牛顿用 “作切线” 的方法找到了这一串 $x_{0}$ ， $x_{1}$ ，…， $x_{n}$ 。当然，要有一个起始点，比如，我们从 $x_{0}=6$ 开始。 $^{①}$\n\n如图1，在横坐标为 $x_0$ 的点处作 $f(x)$ 的切线，切线与 $x$ 轴交点的横坐标就是 $x_1$ ；用 $x_1$ 代替 $x_0$ 重复上面的过程得到 $x_2$ ；一直继续下去，得到 $x_0, x_1, \\cdots, x_n$ 。从图形上我们可以看到， $x_1$ 较 $x_0$ 接近 $r, x_2$ 较 $x_1$ 接近 $r$ ，等等。它们越来越逼近 $r$ 。接下来的任务是计算 $x_n$ 。我们知道， $f(x)$ 在点 $(x_0, f(x_0))$ 处切线的斜率是 $f'(x_0)$ ，因此切线方程为\n\n$$\ny - f \\left(x _ {0}\\right) = f ^ {\\prime} \\left(x _ {0}\\right) \\left(x - x _ {0}\\right).\n$$\n\n如果 $f^{\\prime}(x_0)\\neq 0$ ，那么切线与 $x$ 轴交点的横坐标是\n\n$$\nx _ {1} = x _ {0} - \\frac {f (x _ {0})}{f ^ {\\prime} (x _ {0})}.\n$$\n\n继续这个过程，就可以推导出如下求方程根的牛顿法公式：\n\n如果 $f^{\\prime}(x_{n - 1})\\neq 0$ ，那么\n\n$$\nx _ {n} = x _ {n - 1} - \\frac {f (x _ {n - 1})}{f ^ {\\prime} (x _ {n - 1})}. \\tag {②}\n$$\n\n对于一个给定的精确度，你能根据上述公式，求出方程 $\\frac{1}{15} x^3 -\\frac{3}{5} x^2 +2x - \\frac{12}{5} = 0$ 的近似解吗？\n\n进一步思考以下问题：\n\n1. 不同的初始值对求方程的近似解有影响吗？如果有，影响在什么地方？\n\n2. 你还知道其他求方程近似解的方法吗？你认为牛顿法的优点和缺点是什么？\n\n![](attachments/5d/5d84547159b0127e5d79f147f805461f5f8ea1cb5e950d0f9afa5c642c8e7b2c.jpg)  \n图1\n\n② 请同学们自己推导.\n\n\n① 起始点当然是越接近零点越好，我们可以事先对零点作一个估计。如果使用信息技术工具，这种估计是比较容易的。",
+      "teaching_range": [
+        334,
+        1791
+      ],
+      "teaching_sha256": "3437784c06e32d550af115b64a8c8eca1a6a1c33d44108183f12dd4523e3795e",
+      "title": "牛顿法求方程的近似解",
+      "unit": {
+        "destination": "Mathmap/知识点/牛顿法求方程的近似解.md",
+        "group": "rja-selective-2:atom-576af2dd39a34cf2",
+        "id": "Kd62f215f695297",
+        "kind": "knowledge",
+        "knowledge_number": 412,
+        "learning_objective": "理解牛顿法求方程的近似解，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-013"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1467,
+            "file": "原子层/知识点/0032-K.md",
+            "node_key": "atom-576af2dd39a34cf2",
+            "sha256": "a82726986f361427a74fc139ac878538c0f5098815211763c0141a551d8b0066",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0032-K.md"
+        ],
+        "title": "牛顿法求方程的近似解"
+      }
+    },
+    "Ke8dba1bf472c9d": {
+      "destination": "Mathmap/知识点/从归纳猜想到数学归纳法的递推机制.md",
+      "group": "rja-selective-2:atom-f3379cbc669484d1",
+      "id": "Ke8dba1bf472c9d",
+      "registered_sha256": "0e9e9bce653b682843006ee143b51c874a05d17a853b2a7ca937d862a303c690",
+      "sha256": "0e9e9bce653b682843006ee143b51c874a05d17a853b2a7ca937d862a303c690",
+      "source_order": [
+        2165,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n在数列的学习过程中，我们已经用归纳的方法得出了一些结论，例如等差数列 $\\{a_{n}\\}$ 的通项公式 $a_{n} = a_{1} + (n - 1)d$ 等，但并没有给出严格的数学证明。那么，对于这类与正整数 $n$ 有关的命题，我们怎样证明它对每一个正整数 $n$ 都成立呢？本节我们就来介绍一种重要的证明方法——数学归纳法。\n\n探究\n\n已知数列 $\\{a_{n}\\}$ 满足 $a_1 = 1$ ， $a_{n + 1} = \\frac{1}{2 - a_n}$ （ $n\\in \\mathbf{N}^*$ ），计算 $a_2, a_3, a_4$ ，猜想其通项公式，并证明你的猜想.\n\n计算可得 $a_2 = 1$ ， $a_3 = 1$ ， $a_4 = 1$ 。再结合 $a_1 = 1$ ，由此猜想： $a_{n} = 1$ （ $n\\in \\mathbf{N}^{*}$ ）.\n\n如何证明这个猜想呢？我们自然会想到从 $n = 5$ 开始一个个往下验证。一般来说，与正整数 $n$ 有关的命题，当 $n$ 比较小时可以逐个验证，但当 $n$ 较大时，验证起来会很麻烦。特别是证明 $n$ 取所有正整数都成立的命题时，逐一验证是不可能的。因此，我们需要另辟蹊径，寻求一种方法：\n\n通过有限个步骤的推理，证明 n 取所有正整数时命题都成立.\n\n我们先从多米诺骨牌游戏说起。码放骨牌时，要保证任意相邻的两块骨牌，若前一块骨牌倒下，则一定导致后一块骨牌倒下。这样，只要推倒第1块骨牌，就可导致第2块骨牌倒下；而第2块骨牌倒下，就可导致第3块骨牌倒下；……总之，不论有多少块骨牌，都能全部倒下。\n\n![](attachments/af/af93facc1e25eff694f74ae3ca3bc6243cd0c5fdf064c5abbb81bbb92f576a4c.jpg)\n\n思考\n\n在这个游戏中，能使所有多米诺骨牌全部倒下的条件是什么？\n\n可以看出，使所有骨牌都能倒下的条件有两个：\n\n(1) 第一块骨牌倒下;\n\n\\* 标有 \\* 的内容为选学内容，不作考试要求.\n\n（2）任意相邻的两块骨牌，前一块倒下一定导致后一块倒下.\n\n思考\n\n你认为条件(2)的作用是什么？如何用数学语言描述它？\n\n可以看出，条件(2)实际上是给出了一个递推关系：第 $k$ 块骨牌倒下 $\\Rightarrow$ 第 $k + 1$ 块骨牌倒下.\n\n这样，只要第1块骨牌倒下，其他所有的骨牌就能够相继倒下．事实上，无论有多少块骨牌，只要保证（1）（2）成立，那么所有的骨牌一定可以全部倒下.\n\n\n假设有无限多块多米诺骨牌，我们可以想象前一块推倒后一块的动作将永远进行下去.\n\n思考\n\n你认为证明前面的猜想“数列的通项公式是 $a_{n} = 1 (n \\in \\mathbf{N}^{*})$ ”与上述多米诺骨牌游戏有相似性吗？你能类比多米诺骨牌游戏解决这个问题吗？\n\n显然，如果能得到一个类似于“第 $k$ 块骨牌倒下 $\\Rightarrow$ 第 $k + 1$ 块骨牌倒下”的递推关系，那么猜想的正确性也就得到证明了．为此，我们先回顾一下猜想的获得过程：\n\n由 $a_{1}=1$ ，利用递推关系，推出 $a_{2}=1$ ;\n\n由 $a_{2}=1$ ，利用递推关系，推出 $a_{3}=1$ ;\n\n由 $a_{3}=1$ ，利用递推关系，推出 $a_{4}=1$ ;\n\n思考\n\n归纳上述过程的共性，你能得出推理的一般结构吗？\n\n我们发现，上述过程蕴含着一个与多米诺骨牌游戏的条件（2）类似的递推结构：\n\n以 $a_{k} = 1$ 成立为条件，推出 $a_{k + 1} = 1$ 也成立.它相当于命题：\n\n当 $n = k$ 时猜想成立，则 $n = k + 1$ 时猜想也成立.\n\n只要能够证明这个命题，我们就可以在 $a_1 = 1$ 的条件下，由这个命题得到：对任意正整数 $n$ ， $a_{n} = 1$ 成立.\n\n事实上，如果 $n = k$ 时猜想成立，即 $a_{k} = 1$ ，那么\n\n$$\na _ {k + 1} = \\frac {1}{2 - a _ {k}} = \\frac {1}{2 - 1} = 1,\n$$\n\n\n这里 k 是任意的，所有能使猜想成立的正整数都可以作为 k，并且这样的 k 也是存在的，因为数 “1” 就是一个例子.\n\n即当 $n = k + 1$ 时，猜想也成立.\n\n这样，对于猜想 “ $a_{n}=1$ ”，由 n=1 成立，就有 n=2 成立；由 n=2 成立，就有 n=3 成立；……．所以，对于任意正整数 n，猜想都成立，即数列 $\\{a_{n}\\}$ 的通项公式是 $a_{n}=1$ $(n\\in\\mathbf{N}^{*})$ .",
+      "teaching_range": [
+        388,
+        2428
+      ],
+      "teaching_sha256": "f0c70272af4feabe240dfc38abfda570728afbb088943261ae9ff7439bc8aa44",
+      "title": "从归纳猜想到数学归纳法的递推机制",
+      "unit": {
+        "destination": "Mathmap/知识点/从归纳猜想到数学归纳法的递推机制.md",
+        "group": "rja-selective-2:atom-f3379cbc669484d1",
+        "id": "Ke8dba1bf472c9d",
+        "kind": "knowledge",
+        "knowledge_number": 401,
+        "learning_objective": "理解从归纳猜想到数学归纳法的递推机制，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-007"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 1735,
+            "file": "原子层/知识点/0020-K.md",
+            "node_key": "atom-f3379cbc669484d1",
+            "sha256": "be41c056fb8ae77bfcb0f2a2bd9cd9692f0fff812a536109f2f1f409ff6c15e3",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 297,
+            "file": "原子层/情景引入/由归纳猜想的证明需求引出数学归纳法--0019-S.md",
+            "node_key": "atom-5068f5a7b7b077c5",
+            "sha256": "cade558f7352a84e9a3910443121ba52acc51428b62f50aa29f104c0baf64055",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0020-K.md",
+          "原子层/情景引入/由归纳猜想的证明需求引出数学归纳法--0019-S.md"
+        ],
+        "title": "从归纳猜想到数学归纳法的递推机制"
+      }
+    },
+    "Ke8f0bbfbeb2b64": {
+      "destination": "Mathmap/知识点/等差数列与公差.md",
+      "group": "rja-selective-2:atom-e65f13ed8750c754",
+      "id": "Ke8f0bbfbeb2b64",
+      "registered_sha256": "0e3a84f77b6ae0d1f501128742a961b6906fdb9333aec510296651fba3b47eec",
+      "sha256": "0e3a84f77b6ae0d1f501128742a961b6906fdb9333aec510296651fba3b47eec",
+      "source_order": [
+        505,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n\n## 定义摘录（来源原文）\n\n请看下面几个问题中的数列.\n\n1. 北京天坛圜丘坛的地面由石板铺成，最中间是圆形的天心石，围绕天心石的是9圈扇环形的石板，从内到外各圈的石板数依次为\n\n9, 18, 27, 36, 45, 54, 63, 72, 81. ①\n\n2. S, M, L, XL, XXL, XXXL 型号的女装上衣对应的尺码分别是\n38, 40, 42, 44, 46, 48. ②\n\n![](attachments/f9/f942d3ba5952fbe6deef1bba9f91e6d4c697d5335d0fe97cf0653f0885c168bd.jpg)\n\n3. 测量某地垂直地面方向上海拔 500 m 以下的大气温度，得到从距离地面 20 m 起每升高 100 m 处的大气温度（单位：℃）依次为\n\n$$\n2 5. 0, 2 4. 4, 2 3. 8, 2 3. 2, 2 2. 6.\\tag{③}\n$$\n\n4. 某人向银行贷款 $a$ 万元，贷款时间为 $n$ 年。如果个人贷款月利率为 $r$ ，那么按照等额本金方式还款，他从某月开始，每月应还本金 $b\\left(=\\frac{a}{12n}\\right)$ 万元，每月支付给银行的利息（单位：万元）依次为\n\n$$\na r, a r - b r, a r - 2 b r, a r - 3 b r, \\dots .\\tag{④}\n$$\n\n\n如果按月还款，等额本金还款方式的计算公式是\n\n每月归还本金 $=$ 贷款总额 $\\div$ 贷款期总月数，\n\n利息部分 $=$ （贷款总额一已归还本金累计额） $\\times$ 月利率.\n\n\n思考\n\n在代数的学习中，我们常常通过运算来发现规律。例如，在指数函数的学习中，我们通过运算发现了A，B两地旅游人数的变化规律。类似地，你能通过运算发现以上数列的取值规律吗？\n\n对于①，我们发现\n\n$$\n1 8 = 9 + 9, 2 7 = 1 8 + 9, \\dots , 8 1 = 7 2 + 9,\n$$\n\n\n换一种写法，就是\n\n$$\n1 8 - 9 = 9, 2 7 - 1 8 = 9, \\dots , 8 1 - 7 2 = 9.\n$$\n\n改变表达方式使数列的取值规律更突出了.\n\n如果用 $\\{a_{n}\\}$ 表示数列①，那么有\n\n$$\na _ {2} - a _ {1} = 9, a _ {3} - a _ {2} = 9, \\dots , a _ {9} - a _ {8} = 9.\n$$\n\n这表明，数列①有这样的取值规律：从第2项起，每一项与它的前一项的差都等于同一个常数．数列②～④也有这样的取值规律.\n\n一般地，如果一个数列从第2项起，每一项与它的前一项的差都等于同一个常数，那么这个数列就叫做等差数列（arithmetic progression），这个常数叫做等差数列的公差（common difference），公差通常用字母 $d$ 表示．例如，数列①的公差 $d = 9$",
+      "teaching_range": [
+        853,
+        2137
+      ],
+      "teaching_sha256": "5942f9d6d61862890aadbe6a7cf54ce6110a43cbedbb435780515b6e41cfbca4",
+      "title": "等差数列与公差",
+      "unit": {
+        "destination": "Mathmap/知识点/等差数列与公差.md",
+        "group": "rja-selective-2:atom-e65f13ed8750c754",
+        "id": "Ke8f0bbfbeb2b64",
+        "kind": "knowledge",
+        "knowledge_number": 389,
+        "learning_objective": "理解等差数列与公差，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00504"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 467,
+            "file": "原子层/知识点/0008-K.md",
+            "node_key": "atom-e65f13ed8750c754",
+            "sha256": "b680b79a926c60b3a33f1c947cc7acc688298911d57c3475a81820265bac5655",
+            "start": 0
+          },
+          {
+            "derived": true,
+            "end": 809,
+            "file": "原子层/情景引入/由圜丘坛石板数与服装尺码认识等差数列--0009-S.md",
+            "node_key": "atom-88f5d68f277c9ab1",
+            "sha256": "2864833d858dfbaba41e56fa72a6c2139f3c58f87e0e08d7fb96e34a87efeafe",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0008-K.md",
+          "原子层/情景引入/由圜丘坛石板数与服装尺码认识等差数列--0009-S.md"
+        ],
+        "title": "等差数列与公差"
+      }
+    },
+    "Ke93c0c204079d2": {
+      "destination": "Mathmap/知识点/函数和与差的求导法则.md",
+      "group": "rja-selective-2:atom-4639192144169644",
+      "id": "Ke93c0c204079d2",
+      "registered_sha256": "900d43966959c0a0f9b763d659da6eed749a790a8056fc13f12ee9d5697c9b11",
+      "sha256": "900d43966959c0a0f9b763d659da6eed749a790a8056fc13f12ee9d5697c9b11",
+      "source_order": [
+        3451,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n设 $y = f(x) + g(x) = x^2 + x$ ，因为\n\n$$\n\\begin{array}{r l} \\frac {\\Delta y}{\\Delta x} & = \\frac {(x + \\Delta x) ^ {2} + (x + \\Delta x) - (x ^ {2} + x)}{\\Delta x} \\\\ & = \\frac {(\\Delta x) ^ {2} + 2 x \\cdot \\Delta x + \\Delta x}{\\Delta x} \\\\ & = \\Delta x + 2 x + 1, \\end{array}\n$$\n\n所以\n\n$$\n[ f (x) + g (x) ] ^ {\\prime} = y ^ {\\prime} = \\lim _ {\\Delta x \\rightarrow 0} \\frac {\\Delta y}{\\Delta x} = \\lim _ {\\Delta x \\rightarrow 0} (\\Delta x + 2 x + 1) = 2 x + 1.\n$$\n\n而\n\n$$\nf ^ {\\prime} (x) = \\left(x ^ {2}\\right) ^ {\\prime} = 2 x, g ^ {\\prime} (x) = x ^ {\\prime} = 1,\n$$\n\n所以\n\n$$\n[ f (x) + g (x) ] ^ {\\prime} = f ^ {\\prime} (x) + g ^ {\\prime} (x).\n$$\n\n同样地，对于上述函数， $\\left[f(x)-g(x)\\right]'=f'(x)-g'(x)$ .\n\n一般地，对于两个函数 $f(x)$ 和 $g(x)$ 的和（或差）的导数，我们有如下法则：\n\n$$\n[ f (x) \\pm g (x) ] ^ {\\prime} = f ^ {\\prime} (x) \\pm g ^ {\\prime} (x).\n$$",
+      "teaching_range": [
+        546,
+        1390
+      ],
+      "teaching_sha256": "9b281a0d11a9133f340b28a3ffde849dcc40358e6f4b4c8cae011b32e436d40b",
+      "title": "函数和与差的求导法则",
+      "unit": {
+        "destination": "Mathmap/知识点/函数和与差的求导法则.md",
+        "group": "rja-selective-2:atom-4639192144169644",
+        "id": "Ke93c0c204079d2",
+        "kind": "knowledge",
+        "knowledge_number": 409,
+        "learning_objective": "理解函数和与差的求导法则，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-03444"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 820,
+            "file": "原子层/知识点/0029-K.md",
+            "node_key": "atom-4639192144169644",
+            "sha256": "5e7908160d4f23d91d7346ff256720f5f2c5dbfb9a9a0a092270ca2fe05e9012",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0029-K.md"
+        ],
+        "title": "函数和与差的求导法则"
+      }
+    },
+    "Kf46d529c4418a9": {
+      "destination": "Mathmap/知识点/曲线切线、割线斜率与瞬时变化率.md",
+      "group": "rja-selective-2:atom-1d714c149d766251",
+      "id": "Kf46d529c4418a9",
+      "registered_sha256": "652ee9eefcb6e8fbfd64eba7723c8cb4fb0c6aaf429482135e76c4edb67f30db",
+      "sha256": "652ee9eefcb6e8fbfd64eba7723c8cb4fb0c6aaf429482135e76c4edb67f30db",
+      "source_order": [
+        2871,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n与研究瞬时速度类似，为了研究抛物线 $f(x) = x^{2}$ 在点 $P_{0}(1,1)$ 处的切线，我们通常在点 $P_{0}(1,1)$ 的附近任取一点 $P(x,x^{2})$ ，考察抛物线 $f(x) = x^{2}$ 的割线 $P_{0}P$ 的变化情况.\n\n观察\n\n如图5.1-1，当点 $P(x, x^2)$ 沿着抛物线 $f(x) = x^2$ 趋近于点 $P_0(1, 1)$ 时，割线 $P_0P$ 有什么变化趋势？\n\n![](attachments/28/28ca8cd88b54c1c6700851268c022a7f3f686b940a72cbbda847a3c6d5eac242.jpg)  \n图5.1-1\n\n利用信息技术工具，演示图 5.1-1 中 $P_{0}P$ 的动态变化趋势.\n\n我们发现，当点 $P$ 无限趋近于点 $P_{0}$ 时，割线 $P_{0}P$ 无限趋近于一个确定的位置，这个确定位置的直线 $P_{0}T$ 称为抛物线 $f(x) = x^{2}$ 在点 $P_{0}(1,1)$ 处的切线.\n\n探究\n\n我们知道，斜率是确定直线的一个要素．如何求抛物线 $f(x) = x^{2}$ 在点 $P_{0}(1,1)$ 处的切线 $P_{0}T$ 的斜率 $k_{0}$ 呢？\n\n从上述切线的定义可见，抛物线 $f(x) = x^2$ 在点 $P_0(1, 1)$ 处的切线 $P_0T$ 的斜率与割线 $P_0P$ 的斜率有内在联系。记 $\\Delta x = x - 1$ ，① 则点 $P$ 的坐标是 $(1 + \\Delta x, (1 + \\Delta x)^2)$ 。于是，割线 $P_0P$ 的斜率\n\n① $\\Delta x$ 可以是正值，也可以是负值，但不为0.\n\n$$\nk = \\frac {f (x) - f (1)}{x - 1} = \\frac {(1 + \\Delta x) ^ {2} - 1}{(1 + \\Delta x) - 1} = \\Delta x + 2.\n$$\n\n我们可以用割线 $P_{0}P$ 的斜率 k 近似地表示切线 $P_{0}T$ 的斜率 $k_{0}$ ，并且可以通过不断缩短横坐标间隔 $\\left|\\Delta x\\right|$ 来提高近似表示的精确度，得到如下表格（表 5.1-2）.\n\n表5.1-2\n\n<table><tr><td colspan=\"2\"> $\\Delta x<0$ </td><td colspan=\"2\"> $\\Delta x>0$ </td></tr><tr><td> $\\Delta x$ </td><td> $k=\\Delta x+2$ </td><td> $\\Delta x$ </td><td> $k=\\Delta x+2$ </td></tr><tr><td>-0.01</td><td>1.99</td><td>0.01</td><td>2.01</td></tr><tr><td>-0.001</td><td>1.999</td><td>0.001</td><td>2.001</td></tr><tr><td>-0.000 1</td><td>1.999 9</td><td>0.000 1</td><td>2.000 1</td></tr><tr><td>-0.000 01</td><td>1.999 99</td><td>0.000 01</td><td>2.000 01</td></tr><tr><td>-0.000 001</td><td>1.999 999</td><td>0.000 001</td><td>2.000 001</td></tr><tr><td colspan=\"2\">......</td><td colspan=\"2\">......</td></tr></table>\n\n观察\n\n利用计算工具计算更多割线 $P_0P$ 的斜率 $k$ 的值，当 $\\Delta x$ 无限趋近于0时，割线 $P_0P$ 的斜率 $k$ 有什么变化趋势？\n\n我们发现，当 $\\Delta x$ 无限趋近于0时，即无论 $x$ 从小于1的一边，还是从大于1的一边无限趋近于1时，割线 $P_0P$ 的斜率 $k$ 都无限趋近于2.\n\n事实上，由 $k = \\frac{f(1 + \\Delta x) - f(1)}{\\Delta x} = \\Delta x + 2$ 可以直接看出，当 $\\Delta x$ 无限趋近于0时， $\\Delta x + 2$ 无限趋近于2. 我们把2叫做“当 $\\Delta x$ 无限趋近于0时， $k = \\frac{f(1 + \\Delta x) - f(1)}{\\Delta x}$ 的极限”，记为\n\n$$\n\\lim _ {\\Delta x \\rightarrow 0} \\frac {f (1 + \\Delta x) - f (1)}{\\Delta x} = 2.\n$$\n\n从几何图形上看，当横坐标间隔 $|\\Delta x|$ 无限变小时，点 $P$ 无限趋近于点 $P_{0}$ ，于是割线 $P_{0}P$ 无限趋近于点 $P_{0}$ 处的切线 $P_{0}T$ 。这时，割线 $P_{0}P$ 的斜率 $k$ 无限趋近于点 $P_{0}$ 处的切线 $P_{0}T$ 的斜率 $k_{0}$ 。因此，切线 $P_{0}T$ 的斜率 $k_{0} = 2$ 。\n\n思考\n\n观察问题 1 中的函数 $h(t) = -4.9t^{2} + 2.8t + 11$ 的图象(图 5.1-2)，平均速度\n\n$$\n\\bar {v} = \\frac {h (1 + \\Delta t) - h (1)}{(1 + \\Delta t) - 1}\n$$\n\n的几何意义是什么？瞬时速度 $v(1)$ 呢？\n\n![](attachments/78/787d326a463430d142c37f33054b0b77fa7bd7fe366d32d1e09e4ee367da7daf.jpg)  \n图5.1-2",
+      "teaching_range": [
+        543,
+        3120
+      ],
+      "teaching_sha256": "b40b08d57fff6dd9d78d78b62f550514b4f291d7c8cd36bd0e821655e8f8dba8",
+      "title": "曲线切线、割线斜率与瞬时变化率",
+      "unit": {
+        "destination": "Mathmap/知识点/曲线切线、割线斜率与瞬时变化率.md",
+        "group": "rja-selective-2:atom-1d714c149d766251",
+        "id": "Kf46d529c4418a9",
+        "kind": "knowledge",
+        "knowledge_number": 404,
+        "learning_objective": "理解曲线切线、割线斜率与瞬时变化率，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-02774"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 2621,
+            "file": "原子层/知识点/0024-K.md",
+            "node_key": "atom-1d714c149d766251",
+            "sha256": "ad1240e2ddaf7cfd7bea9d6810184af8f651f92615fa6bf8d8e1993fb403efd8",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0024-K.md",
+          "原子层/概念/曲线切线、割线斜率与瞬时变化率.md"
+        ],
+        "title": "曲线切线、割线斜率与瞬时变化率"
+      }
+    },
+    "Kf6f6674eabdb8f": {
+      "destination": "Mathmap/知识点/数列的表示与单调性.md",
+      "group": "rja-selective-2:atom-0e940dc6070bd7b5",
+      "id": "Kf6f6674eabdb8f",
+      "registered_sha256": "5c7a0af0231fd9308de4d84a79535608efc7b02b56aa87ae5a1029013424b73e",
+      "sha256": "5c7a0af0231fd9308de4d84a79535608efc7b02b56aa87ae5a1029013424b73e",
+      "source_order": [
+        183,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n与其他函数一样，数列也可以用表格和图象来表示．例如，数列①可以表示为表4.1-1.\n\n表4.1-1\n\n<table><tr><td>n</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr><tr><td>an</td><td>75</td><td>87</td><td>96</td><td>103</td><td>110</td><td>116</td><td>120</td><td>128</td><td>138</td><td>145</td><td>153</td><td>158</td><td>160</td><td>162</td><td>163</td><td>165</td><td>168</td></tr></table>\n\n它的图象如图 4.1-1 所示.\n\n![](attachments/42/42153c3810d892d13e428d8fe0ad08583dfe39a76c4a7c42f89e10b8748dbe0a.jpg)  \n图4.1-1\n\n从表 4.1-1 和图 4.1-1 中，你能发现数列①中的项随序号的变化呈现出的特点吗？\n\n与函数类似，我们可以定义数列的单调性。从第2项起，每一项都大于它的前一项的数列叫做递增数列；从第2项起，每一项都小于它的前一项的数列叫做递减数列。特别地，各项都相等的数列叫做常数列。",
+      "teaching_range": [
+        349,
+        1113
+      ],
+      "teaching_sha256": "d090ed74ba13d934d55f6816d9514035346c8d11abd5df722181293de5b6f433",
+      "title": "数列的表示与单调性",
+      "unit": {
+        "destination": "Mathmap/知识点/数列的表示与单调性.md",
+        "group": "rja-selective-2:atom-0e940dc6070bd7b5",
+        "id": "Kf6f6674eabdb8f",
+        "kind": "knowledge",
+        "knowledge_number": 385,
+        "learning_objective": "理解数列的表示与单调性，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-002"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 41,
+            "file": "原子层/情景引入/从数列表格与图象观察数列单调性--0005-S.md",
+            "node_key": "atom-3a3899b2166706c2",
+            "sha256": "67130670b464516393561966103c8be3a7aa1ee0a586c473cde622c39088eb11",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 731,
+            "file": "原子层/知识点/0003-K.md",
+            "node_key": "atom-0e940dc6070bd7b5",
+            "sha256": "f060a8c51d7a1264f66e577352de854b2a81f193c63c43480c7a360e00312dbe",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/情景引入/从数列表格与图象观察数列单调性--0005-S.md",
+          "原子层/知识点/0003-K.md"
+        ],
+        "title": "数列的表示与单调性"
+      }
+    },
+    "Kfb6154cd6eaa0e": {
+      "destination": "Mathmap/知识点/等比数列与指数函数.md",
+      "group": "rja-selective-2:atom-220b716da8287124",
+      "id": "Kfb6154cd6eaa0e",
+      "registered_sha256": "90a76cb11f5af880c1a438bb2a9143ef0b7c9a4b65f89331ec7caf270583adb7",
+      "sha256": "90a76cb11f5af880c1a438bb2a9143ef0b7c9a4b65f89331ec7caf270583adb7",
+      "source_order": [
+        1377,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n类似于等差数列与一次函数的关系，由 $a_{n} = \\frac{a_{1}}{q}\\cdot q^{n}$ 可知，当 $q > 0$ 且 $q\\neq 1$ 时，等比数列 $\\{a_n\\}$ 的第 $n$ 项 $a_{n}$ 是函数 $f(x) = \\frac{a_1}{q}\\cdot q^x (x\\in \\mathbf{R})$ 当 $x = n$ 时的函数值，即 $a_{n} = f(n)$ $a_1 > 0$ ， $q > 1$ 的情形如图4.3-1所示.\n\n\n![](attachments/f9/f9c7e1b3177d35ab9cac776a396e2a9c93f00caf2f93958de1cfc4e632d0a23c.jpg)  \n图4.3-1\n\n类比指数函数的性质，说说公比 q > 0 的等比数列的单调性.\n\n公比 $q > 0$ 且 $q \\neq 1$ 的等比数列 $\\{a_{n}\\}$ 的图象有什么特点？\n\n反之，任给函数 $f(x)=ka^{x}(k,a$ 为常数， $k\\neq0,a>0$ ，且 $a\\neq1)$ ，则 $f(1)=ka$ ， $f(2)=ka^{2},\\cdots,f(n)=ka^{n},\\cdots$ 构成一个等比数列 $\\{ka^{n}\\}$ ，其首项为 ka，公比为 a.\n\n下面，我们利用通项公式解决等比数列的一些问题.",
+      "teaching_range": [
+        656,
+        1276
+      ],
+      "teaching_sha256": "bca2c02e2f8a91f8f882f95a82c0b8a8c1fdb2802f537681cec3cdb7d37787f4",
+      "title": "等比数列与指数函数",
+      "unit": {
+        "destination": "Mathmap/知识点/等比数列与指数函数.md",
+        "group": "rja-selective-2:atom-220b716da8287124",
+        "id": "Kfb6154cd6eaa0e",
+        "kind": "knowledge",
+        "knowledge_number": 398,
+        "learning_objective": "理解等比数列与指数函数，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-01267"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 630,
+            "file": "原子层/知识点/0017-K.md",
+            "node_key": "atom-220b716da8287124",
+            "sha256": "968f2a953de1ff263a18126d065f4cc8575b466242dc27376abfada0e99d6438",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0017-K.md"
+        ],
+        "title": "等比数列与指数函数"
+      }
+    },
+    "Kfb76962848ff1a": {
+      "destination": "Mathmap/知识点/数列的函数观点.md",
+      "group": "rja-selective-2:atom-a7c5944f75fb63e5",
+      "id": "Kfb76962848ff1a",
+      "registered_sha256": "a5747f4bec77c9c2361ac35c002c03c27bae433fc925bf67b3268d10f66c78f6",
+      "sha256": "a5747f4bec77c9c2361ac35c002c03c27bae433fc925bf67b3268d10f66c78f6",
+      "source_order": [
+        165,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n由于数列 $\\{a_{n}\\}$ 中的每一项 $a_{n}$ 与它的序号 $n$ 有下面的对应关系：\n\n$$\n\\begin{array}{c c c c c c c} \\text {序号} & 1 & 2 & 3 & \\dots & n & \\dots \\\\ & \\downarrow & \\downarrow & \\downarrow & & \\downarrow \\\\ \\text {项} & a _ {1} & a _ {2} & a _ {3} & \\dots & a _ {n} & \\dots \\end{array}\n$$\n\n所以数列 $\\{a_{n}\\}$ 是从正整数集 $N^{*}$ （或它的有限子集 $\\{1,2,\\cdots,n\\}$ ）到实数集 R 的函数，其自变量是序号 n，对应的函数值是数列的第 n 项 $a_{n}$ ，记为 $a_{n}=f(n)$ 。也就是说，当自变量从 1 开始，按照从小到大的顺序依次取值时，对应的一列函数值 $f(1)$ ， $f(2)$ ， $\\cdots$ ， $f(n)$ ， $\\cdots$ 就是数列 $\\{a_{n}\\}$ 。另一方面，对于函数 $y=f(x)$ ，如果 $f(n)$ （ $n\\in N^{*}$ ）有意义，那么\n\n\n以前我们学过的函数的自变量通常是连续变化的，而数列是自变量为离散的数的函数.\n\n$$\nf (1), f (2), \\dots , f (n), \\dots\n$$\n\n构成了一个数列 $\\{f(n)\\}$ .",
+      "teaching_range": [
+        343,
+        1022
+      ],
+      "teaching_sha256": "8a118aa9412f8161d9ef7500e8bf2c9c2b1fe98574ae575d56c234a406e23bff",
+      "title": "数列的函数观点",
+      "unit": {
+        "destination": "Mathmap/知识点/数列的函数观点.md",
+        "group": "rja-selective-2:atom-a7c5944f75fb63e5",
+        "id": "Kfb76962848ff1a",
+        "kind": "knowledge",
+        "knowledge_number": 384,
+        "learning_objective": "理解数列的函数观点，掌握其对象、条件与推理结论。",
+        "owners": [
+          "node-toc-002"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 267,
+            "file": "原子层/情景引入/从序号与项的对应理解数列的函数观点--0004-S.md",
+            "node_key": "atom-3e518f796f6670b2",
+            "sha256": "4d823a5cc95bfe2ab124b8cd0e6968fdb5d55c28ca9aee46a3b5329547aaddbf",
+            "start": 0
+          },
+          {
+            "derived": false,
+            "end": 386,
+            "file": "原子层/知识点/0002-K.md",
+            "node_key": "atom-a7c5944f75fb63e5",
+            "sha256": "ac0eb66f9b6c073c483fb701549188287eeaa28ada3fa1385084bd85ba2cb466",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/情景引入/从序号与项的对应理解数列的函数观点--0004-S.md",
+          "原子层/知识点/0002-K.md"
+        ],
+        "title": "数列的函数观点"
+      }
+    },
+    "Kffcfd8222bd68e": {
+      "destination": "Mathmap/知识点/等差数列的通项公式.md",
+      "group": "rja-selective-2:atom-191a023e6c2e4ef0",
+      "id": "Kffcfd8222bd68e",
+      "registered_sha256": "6bf3e8872ad28a679439b43f44db9cdb9479ce4a7ac21d8af6e984d6069029cd",
+      "sha256": "6bf3e8872ad28a679439b43f44db9cdb9479ce4a7ac21d8af6e984d6069029cd",
+      "source_order": [
+        576,
+        0
+      ],
+      "teaching_content": "### 高中选择性必修 第二册·人教A版数学\n\n设一个等差数列 $\\{a_{n}\\}$ 的首项为 $a_1$ ，公差为 $d$ ．根据等差数列的定义，可得\n\n$$\na _ {n + 1} - a _ {n} = d,\n$$\n\n\n$a_{n + 1} - a_n = d$ 就是等差数列 $\\{a_{n}\\}$ 的递推公式.\n\n所以\n\n$$\na _ {2} - a _ {1} = d, a _ {3} - a _ {2} = d, a _ {4} - a _ {3} = d, \\dots .\n$$\n\n于是\n\n$$\na _ {2} = a _ {1} + d,\n$$\n\n$$\na _ {3} = a _ {2} + d = (a _ {1} + d) + d = a _ {1} + 2 d,\n$$\n\n$$\na _ {4} = a _ {3} + d = (a _ {1} + 2 d) + d = a _ {1} + 3 d,\n$$\n\n$$\na _ {n} = a _ {1} + (n - 1) d (n \\geqslant 2).\n$$\n\n当 $n = 1$ 时，上式为 $a_1 = a_1 + (1 - 1)d = a_1$ 。这就是说，上式当 $n = 1$ 时也成立。因此，首项为 $a_1$ ，公差为 $d$ 的等差数列 $\\{a_n\\}$ 的通项公式为\n\n$$\na _ {n} = a _ {1} + (n - 1) d.\n$$",
+      "teaching_range": [
+        859,
+        1482
+      ],
+      "teaching_sha256": "0b454ea72a8907694d33be281a7dcf9d0711a0b997e0fd027ce722c9cdf5cbbc",
+      "title": "等差数列的通项公式",
+      "unit": {
+        "destination": "Mathmap/知识点/等差数列的通项公式.md",
+        "group": "rja-selective-2:atom-191a023e6c2e4ef0",
+        "id": "Kffcfd8222bd68e",
+        "kind": "knowledge",
+        "knowledge_number": 391,
+        "learning_objective": "理解等差数列的通项公式，掌握其对象、条件与推理结论。",
+        "owners": [
+          "semantic-00504"
+        ],
+        "pieces": [
+          {
+            "derived": false,
+            "end": 599,
+            "file": "原子层/知识点/0010-K.md",
+            "node_key": "atom-191a023e6c2e4ef0",
+            "sha256": "ced1bd8de0569e66ca9c90264a6207517b6fcedcc0e0925d2c1ee5a4d241f171",
+            "start": 0
+          }
+        ],
+        "question": null,
+        "sources": [
+          "原子层/知识点/0010-K.md",
+          "原子层/概念/等差数列的通项公式.md"
+        ],
+        "title": "等差数列的通项公式"
+      }
+    }
+  },
+  "raw_source": {
+    "file": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中选择性必修 第二册数学电子课本/book.toc-formatted.md",
+    "sha256": "f3ef8b52cdf9bc32d40f26ed4c564a000fd03dcfce365a443245e0f1901a5fcc"
+  },
+  "registry_sha256": "afaf6000c4d19496abefe7d4160efb1ba6da576b684b1bef7291ad40bca77933",
+  "source_id": "rja-selective-2",
+  "source_record": "Mathmap/.mathmap-linker/sources/rja-selective-2.json",
+  "source_record_sha256": "d337abd421be1340349eead34fd8ad1aa3f92797ccf64cf1169d68544ca394d9",
+  "version": 1
+}

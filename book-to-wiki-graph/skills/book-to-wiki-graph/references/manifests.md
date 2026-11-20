@@ -42,6 +42,8 @@
     "confidence_threshold": 0.90,
     "short_atom_confidence_threshold": 0.95,
     "teaching_role_audit": "integrated",
+    "teaching_role_policy": "source-spans-v1",
+    "round1_metadata": "boundaries-and-roles",
     "relation_feedback_cycles": 2,
     "knowledge_boundary_authority": "llm-exclusive",
     "provisional_atom_policy": "coverage-context-only",
@@ -94,7 +96,7 @@
     "png_preview": "required-every-canvas",
     "png_width": 2400,
     "review": {
-      "mode": "llm-png-two-pass",
+      "mode": "projection-and-image-review",
       "scope": "every-canvas",
       "required_before_completion": true,
       "max_optimization_cycles": 2

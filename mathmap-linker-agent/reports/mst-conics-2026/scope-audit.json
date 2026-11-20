@@ -1,0 +1,11 @@
+{
+  "evidence": "RJ七上独立 Question Type Graph 重建流程的 graph_root 与删除路径一致，pipeline-state 与 final-audit 均于本次操作期间更新；本次所有正式写入均在 Mathmap 内，retirements 为空。未恢复或修改外部资料。",
+  "external_new_deletions": 813,
+  "external_pipeline_audit": "/Users/oven/Documents/ovenmathmap/.temp/2026版《初中必刷题》数学 RJ  7上-staging/final-audit-report.json",
+  "external_pipeline_profile": "/Users/oven/Documents/ovenmathmap/.temp/2026版《初中必刷题》数学 RJ  7上-staging/question-type-profile.json",
+  "external_prefixes": {
+    "初中/课堂同步/教辅/必刷题/2026版《初中必刷题》数学 RJ  7上": 813
+  },
+  "source_deletions": [],
+  "status": "source-scope-passed-with-external-alert"
+}

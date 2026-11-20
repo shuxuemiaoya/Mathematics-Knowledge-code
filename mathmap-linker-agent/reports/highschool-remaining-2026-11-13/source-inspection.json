@@ -1,0 +1,282 @@
+{
+  "rja-required-2": {
+    "name": "【人教版】高中必修 第二册数学电子课本",
+    "inventory_sha256": "f894cbfe9d48c27573bf45297993fc3b97c5749967be35396abeccfb8dabcfbf",
+    "files": 1643,
+    "graph_atoms": 868,
+    "graph_review": {
+      "status": "passed",
+      "reviewed_entire_book": true,
+      "toc_hierarchy": "passed",
+      "source_coverage": "passed",
+      "atom_link_free": "passed",
+      "method": "Category-aware joint atomization and pre-materialization relation closure"
+    },
+    "bound_final_sha256_matches": false,
+    "actual_final_status": "passed",
+    "actual_unresolved": 0,
+    "validation": {
+      "schema_version": 1,
+      "status": "passed",
+      "manifest": "/Users/oven/Documents/ovenmathmap/高中/课本2/【人教版】高中必修 第二册数学电子课本/book-graph.json",
+      "book_root": "/Users/oven/Documents/ovenmathmap/高中/课本2/【人教版】高中必修 第二册数学电子课本",
+      "errors": [],
+      "warnings": [
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-021"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-013"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-023"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-004"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-044"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-012"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-020"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-026"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-015"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-005"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-045"
+        }
+      ],
+      "counts": {
+        "nodes": 979,
+        "organizers": 111,
+        "atoms": 849,
+        "derived_atoms": 19,
+        "atom_categories": {
+          "knowledge": 90,
+          "worked-example": 84,
+          "exercise": 536,
+          "scenario": 139,
+          "concept": 19,
+          "formula": 0
+        },
+        "relations": 92,
+        "source_lines": 10425,
+        "covered_nonblank_lines": 5901
+      }
+    }
+  },
+  "rja-selective-1": {
+    "name": "【人教版】高中选择性必修 第一册数学电子课本",
+    "inventory_sha256": "46eafa1e167e41c496b88024beaeeb21403efe0673324a7e6e8f467ce73a0585",
+    "files": 1006,
+    "graph_atoms": 560,
+    "graph_review": {
+      "status": "passed",
+      "reviewed_entire_book": true,
+      "toc_hierarchy": "passed",
+      "source_coverage": "passed",
+      "atom_link_free": "passed",
+      "method": "Category-aware joint atomization and pre-materialization relation closure"
+    },
+    "bound_final_sha256_matches": false,
+    "actual_final_status": "review_required",
+    "actual_unresolved": 6,
+    "validation": {
+      "schema_version": 1,
+      "status": "passed",
+      "manifest": "/Users/oven/Documents/ovenmathmap/高中/课本2/【人教版】高中选择性必修 第一册数学电子课本/book-graph.json",
+      "book_root": "/Users/oven/Documents/ovenmathmap/高中/课本2/【人教版】高中选择性必修 第一册数学电子课本",
+      "errors": [],
+      "warnings": [
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-010"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-003"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-017"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-013"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-006"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-025"
+        }
+      ],
+      "counts": {
+        "nodes": 628,
+        "organizers": 68,
+        "atoms": 549,
+        "derived_atoms": 11,
+        "atom_categories": {
+          "knowledge": 52,
+          "worked-example": 48,
+          "exercise": 359,
+          "scenario": 90,
+          "concept": 11,
+          "formula": 0
+        },
+        "relations": 48,
+        "source_lines": 6520,
+        "covered_nonblank_lines": 3760
+      }
+    }
+  },
+  "rja-selective-2": {
+    "name": "【人教版】高中选择性必修 第二册数学电子课本",
+    "inventory_sha256": "e6b0d0315d7b7a52f96babf6516cda406dea5f8cc90500082b968358e915d343",
+    "files": 594,
+    "graph_atoms": 370,
+    "graph_review": {
+      "status": "passed",
+      "reviewed_entire_book": true,
+      "toc_hierarchy": "passed",
+      "source_coverage": "passed",
+      "atom_link_free": "passed",
+      "method": "Category-aware joint atomization and pre-materialization relation closure"
+    },
+    "bound_final_sha256_matches": false,
+    "actual_final_status": "passed",
+    "actual_unresolved": 0,
+    "validation": {
+      "schema_version": 1,
+      "status": "passed",
+      "manifest": "/Users/oven/Documents/ovenmathmap/高中/课本2/【人教版】高中选择性必修 第二册数学电子课本/book-graph.json",
+      "book_root": "/Users/oven/Documents/ovenmathmap/高中/课本2/【人教版】高中选择性必修 第二册数学电子课本",
+      "errors": [],
+      "warnings": [
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-005"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-011"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-002"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-007"
+        }
+      ],
+      "counts": {
+        "nodes": 407,
+        "organizers": 37,
+        "atoms": 344,
+        "derived_atoms": 26,
+        "atom_categories": {
+          "knowledge": 39,
+          "worked-example": 50,
+          "exercise": 212,
+          "scenario": 43,
+          "concept": 26,
+          "formula": 0
+        },
+        "relations": 107,
+        "source_lines": 4686,
+        "covered_nonblank_lines": 2722
+      }
+    }
+  },
+  "rja-selective-3": {
+    "name": "【人教版】高中选择性必修 第三册数学电子课本",
+    "inventory_sha256": "5690ba51243760ea16e798813f8195f7b1f58ea92e09f8bcd32282401054e0bd",
+    "files": 679,
+    "graph_atoms": 390,
+    "graph_review": {
+      "status": "passed",
+      "reviewed_entire_book": true,
+      "toc_hierarchy": "passed",
+      "source_coverage": "passed",
+      "atom_link_free": "passed",
+      "method": "Category-aware joint atomization and pre-materialization relation closure"
+    },
+    "bound_final_sha256_matches": false,
+    "actual_final_status": "passed",
+    "actual_unresolved": 0,
+    "validation": {
+      "schema_version": 1,
+      "status": "passed",
+      "manifest": "/Users/oven/Documents/ovenmathmap/高中/课本2/【人教版】高中选择性必修 第三册数学电子课本/book-graph.json",
+      "book_root": "/Users/oven/Documents/ovenmathmap/高中/课本2/【人教版】高中选择性必修 第三册数学电子课本",
+      "errors": [],
+      "warnings": [
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-002"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-013"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-004"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-006"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-011"
+        },
+        {
+          "code": "mixed-organizer-and-atom-children",
+          "node": "node-toc-017"
+        }
+      ],
+      "counts": {
+        "nodes": 448,
+        "organizers": 58,
+        "atoms": 385,
+        "derived_atoms": 5,
+        "atom_categories": {
+          "knowledge": 39,
+          "worked-example": 44,
+          "exercise": 223,
+          "scenario": 79,
+          "concept": 5,
+          "formula": 0
+        },
+        "relations": 54,
+        "source_lines": 5752,
+        "covered_nonblank_lines": 3269
+      }
+    }
+  }
+}

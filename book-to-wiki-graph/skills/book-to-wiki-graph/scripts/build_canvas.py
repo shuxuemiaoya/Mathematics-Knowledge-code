@@ -9,6 +9,7 @@ import json
 import math
 import os
 import re
+import shutil
 import tempfile
 import unicodedata
 import urllib.parse
@@ -69,6 +70,11 @@ NODE_MARGIN = 72
 
 def stable_id(kind: str, key: str) -> str:
     return hashlib.sha256(f"{kind}:{key}".encode("utf-8")).hexdigest()[:16]
+
+
+def has_teaching_content(nodes: Iterable[dict[str, Any]], featured: set[str]) -> bool:
+    return any(node.get("layer") == "atom" and
+               (node.get("category") == "knowledge" or node.get("key") in featured) for node in nodes)
 
 
 def sha256_file(path: Path) -> str:
@@ -132,6 +138,7 @@ def _index_canvas_entries(index: dict[str, Any]) -> list[dict[str, Any]]:
 def render_canvas_previews(
     payloads: dict[Path, dict[str, Any]], index: dict[str, Any],
     output_dir: Path, width: int = 2400, font: Path | None = None,
+    reused: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Render one PNG next to every generated Canvas and bind its digest.
 
@@ -140,7 +147,7 @@ def render_canvas_previews(
     """
     from preview_canvas import render
 
-    by_relative: dict[str, dict[str, Any]] = {}
+    by_relative = dict(reused or {})
     for canvas_path, payload in payloads.items():
         relative = canvas_path.relative_to(output_dir).as_posix()
         png_path = canvas_png_path(canvas_path)
@@ -154,6 +161,7 @@ def render_canvas_previews(
             temporary.unlink(missing_ok=True)
             raise
         by_relative[relative] = {
+            "canvas_sha256": sha256_file(canvas_path),
             "png_path": png_path.relative_to(output_dir).as_posix(),
             "png_sha256": sha256_file(png_path),
             "png_dimensions": [int(dimensions["width"]), int(dimensions["height"])],
@@ -520,7 +528,7 @@ class CanvasBundleBuilder:
             radius = 720 + ring * 620
             x, y = round(radius * math.cos(angle) - CHAPTER_WIDTH / 2), round(radius * math.sin(angle) - CHAPTER_HEIGHT / 2)
             ready_label = "" if self.semantic_ready else " · 关系待复核"
-            target = self.chapter_paths[key] if self.semantic_ready else self.note_target(key)
+            target = self.chapter_paths.get(key, self.note_target(key)) if self.semantic_ready else self.note_target(key)
             cards.append({
                 "id": stable_id("chapter", key), "type": "text",
                 "text": self.link_text(f"## ✦ {self.nodes[key]['title']}{ready_label}", target, canvas_path),
@@ -1024,12 +1032,17 @@ class CanvasBundleBuilder:
 
 def build_canvas_bundle(manifest_path: Path, output_dir: Path, book_root: Path, overwrite: bool = False, font: Path | None = None) -> dict[str, Any]:
     manifest_path, output_dir, book_root = (path.expanduser().resolve() for path in (manifest_path, output_dir, book_root))
+    input_sha256 = sha256_file(manifest_path)
     validation = validate_graph(manifest_path, book_root)
     if validation["status"] != "passed":
         raise ValueError("Book graph must pass before Canvas build: " + json.dumps(validation["errors"][:5], ensure_ascii=False))
     manifest = load_json(manifest_path)
+    featured = set((manifest.get("relation_review") or {}).get("featured_example_keys", []))
+    if not has_teaching_content(manifest["nodes"], featured):
+        return {"status": "skipped", "reason": "no-teaching-content", "canvases": 0}
     profile = load_json(Path(str(manifest["profile"])).expanduser().resolve())
-    canvas_mode = str(profile.get("canvas", {}).get("mode", "two-level-constellation"))
+    canvas_config = profile.get("canvas", {})
+    canvas_mode = str(canvas_config.get("mode", "two-level-constellation"))
     if canvas_mode == "three-level-constellation":
         # Imported lazily so the v2 compatibility builder remains directly
         # importable and existing reviewed bundles keep their exact contract.
@@ -1042,24 +1055,84 @@ def build_canvas_bundle(manifest_path: Path, output_dir: Path, book_root: Path, 
     payloads, index = builder.build()
     index_path = output_dir / "canvas-index.json"
     planned = [*payloads, *[canvas_png_path(path) for path in payloads], index_path]
+    if any(not path.resolve().is_relative_to(output_dir) for path in planned):
+        raise ValueError("Canvas output includes a path outside its output directory")
     if not overwrite:
         existing = [str(path) for path in planned if path.exists()]
         if existing:
             raise FileExistsError("Canvas bundle output exists; pass --overwrite explicitly: " + ", ".join(existing))
-    for path, payload in payloads.items():
-        atomic_json(path, payload, overwrite=True)
-    png_report = render_canvas_previews(
-        payloads, index, output_dir,
-        width=int(profile.get("canvas", {}).get("png_width", 2400)) if isinstance(profile.get("canvas"), dict) else 2400,
-        font=font,
-    )
-    atomic_json(index_path, index, overwrite=True)
+    from preview_canvas import discover_font
+
+    width = int(canvas_config.get("png_width", 2400))
+    font = discover_font(font)
+    render_inputs = {"width": width, "font_sha256": sha256_file(font),
+                     "renderer_sha256": sha256_file(Path(__file__).with_name("preview_canvas.py"))}
+    previous = load_json(index_path) if index_path.exists() else {}
+    old_entries = {entry["path"]: entry for entry in _index_canvas_entries(previous) if entry.get("path")}
+    snapshots = {path: sha256_file(path) if path.is_file() else None for path in planned}
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".canvas-build-", dir=output_dir.parent) as directory:
+        staging = Path(directory) / "bundle"
+        reuse = {}
+        render = {}
+        for path, payload in payloads.items():
+            relative = path.relative_to(output_dir)
+            staged_path = staging / relative
+            atomic_json(staged_path, payload, overwrite=True)
+            generated = sha256_file(staged_path)
+            old = old_entries.get(relative.as_posix(), {})
+            png_path = canvas_png_path(path)
+            if snapshots[path] not in {None, old.get("canvas_sha256"), generated}:
+                raise ValueError(f"Canvas has local or untracked changes: {path}. Build to a separate output directory.")
+            if snapshots[png_path] not in {None, old.get("png_sha256")}:
+                raise ValueError(f"PNG has local or untracked changes: {png_path}. Build to a separate output directory.")
+            if (old.get("canvas_sha256") == generated and snapshots[png_path]
+                    and previous.get("preview_inputs") == render_inputs):
+                reuse[relative.as_posix()] = {field: old[field] for field in
+                                             ("canvas_sha256", "png_path", "png_sha256", "png_dimensions")}
+            else:
+                render[staged_path] = payload
+        png_report = render_canvas_previews(render, index, staging, width=width, font=font, reused=reuse)
+        index["preview_inputs"] = render_inputs
+        atomic_json(staging / index_path.name, index, overwrite=True)
+        if sha256_file(manifest_path) != input_sha256 or index["manifest_sha256"] != input_sha256:
+            raise ValueError("Book graph changed during Canvas generation")
+        for path, snapshot in snapshots.items():
+            if (sha256_file(path) if path.is_file() else None) != snapshot:
+                raise ValueError(f"Canvas output changed during generation: {path}")
+        if not output_dir.exists():
+            os.replace(staging, output_dir)
+        else:
+            updated: list[tuple[Path, Path | None]] = []
+            try:
+                for path in planned:
+                    relative = path.relative_to(output_dir)
+                    candidate = staging / relative
+                    if not candidate.is_file() or sha256_file(candidate) == snapshots[path]:
+                        continue
+                    backup = None
+                    if snapshots[path]:
+                        backup = Path(directory) / "previous" / relative
+                        backup.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(path, backup)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(candidate, path)
+                    updated.append((path, backup))
+            except OSError:
+                for path, backup in reversed(updated):
+                    if backup is None:
+                        path.unlink()
+                    else:
+                        os.replace(backup, path)
+                raise
     report = {
         "status": "passed", "canvas_index": str(index_path), "canvases": len(payloads),
         "atlas": str(output_dir / index["atlas"]["path"]),
         "chapter_maps": sum(entry["status"] == "ready" for entry in index["chapter_maps"]),
         "relation_status": index["relation_status"],
         "png_previews": png_report,
+        "reused_previews": len(reuse),
+        "obsolete_canvas_paths": sorted(old_entries.keys() - {path.relative_to(output_dir).as_posix() for path in payloads}),
     }
     if "section_maps" in index:
         report["section_maps"] = sum(entry["status"] == "ready" for entry in index["section_maps"])

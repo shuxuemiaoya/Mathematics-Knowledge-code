@@ -1,0 +1,11 @@
+ M book-to-wiki-graph/skills/book-markdown-beautifier/scripts/beautify_book_markdown.py
+ M mathmap-linker-agent/AGENT.md
+ M mathmap-linker-agent/agents/mathmap-linker-agent.md
+ M mathmap-linker-agent/scripts/generate_organization_layer.py
+ M mathmap-linker-agent/scripts/import_book_graph.py
+ M mathmap-linker-agent/skills/mathmap-linker/SKILL.md
+ M mathmap-linker-agent/skills/mathmap-linker/references/reviewed-book-import.md
+ M mathmap-linker-agent/skills/mathmap-linker/references/six-folder-layout.md
+ M mathmap-linker-agent/tests/test_atom_contract_v2.py
+?? mathmap-linker-agent/reports/bsd-7b/
+?? mathmap-linker-agent/reports/highschool-remaining-2026-11-13/

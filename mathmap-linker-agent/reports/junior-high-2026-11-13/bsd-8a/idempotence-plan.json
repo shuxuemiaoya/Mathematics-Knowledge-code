@@ -1,0 +1,51 @@
+{
+  "applied": false,
+  "atom_contract": "source-independent/v2",
+  "changes": [],
+  "conflicts": [],
+  "errors": [],
+  "mode": "dry-run",
+  "relocations": [],
+  "replayed_knowledge_refinement": false,
+  "source": "北师大版初中数学·八年级上册",
+  "source_id": "bsd-8a",
+  "summary": {
+    "assets": 334,
+    "atoms": {
+      "answer": 40,
+      "guide": 8,
+      "knowledge": 89,
+      "problem": 145,
+      "question": 438
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 61,
+    "embedded_motivation_sections": 83,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 262,
+    "organization_views": {
+      "按章节分类": 103,
+      "教材问题顺序": 81,
+      "知识串联": 69
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 741,
+    "source_files": 1204,
+    "source_heading_markers": 0,
+    "source_markdown": 866,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 1324,
+    "update": 0,
+    "verified_source_corrections": 0,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "warnings": [],
+  "withdrawals": []
+}

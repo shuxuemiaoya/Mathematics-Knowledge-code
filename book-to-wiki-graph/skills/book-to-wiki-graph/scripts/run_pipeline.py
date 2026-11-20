@@ -1,289 +1,354 @@
 #!/usr/bin/env python3
-"""Run textbook-to-wiki-graph processing pipeline end-to-end or from a resume point."""
+"""Advance the book workflow to its next evidence or publication checkpoint."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
+from build_canvas import has_teaching_content
+from validate_book_graph import artifact_digest, load_json, sha256_file, validate_canvas_review_artifact
+
 SCRIPTS_DIR = Path(__file__).resolve().parent
-KNOWLEDGE_REL_SCRIPTS_DIR = SCRIPTS_DIR.parents[1] / "knowledge-relation-mapper" / "scripts"
-
-ALL_STAGES = [
-    "init",
-    "refine-organizers",
-    "atomize",
-    "relate",
-    "materialize",
-    "canvas",
-    "canvas-review",
-    "validate",
-]
+SKILLS_DIR = SCRIPTS_DIR.parents[1]
+RELATE = SKILLS_DIR / "knowledge-relation-mapper" / "scripts" / "relate_book.py"
+ALL_STAGES = (
+    "init", "prepare-source", "build-draft", "refine-organizers", "atomize",
+    "relate", "materialize", "beautify", "canvas", "canvas-review", "validate",
+)
 
 
-def run_command(cmd: list[str | Path], description: str) -> None:
-    str_cmd = [str(c) for c in cmd]
-    print(f"\n[pipeline] ==> {description}")
-    print(f"[pipeline] CMD: {' '.join(str_cmd)}")
-    result = subprocess.run(str_cmd, capture_output=True, text=True)
-    if result.returncode != 0:
-        print(f"[pipeline] ERROR in {description}:\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}", file=sys.stderr)
-        sys.exit(result.returncode)
-    if result.stdout.strip():
-        print(result.stdout.strip())
+class PendingReview(RuntimeError):
+    pass
+
+
+def execute(script: str | Path, *args: str | Path, review_output: Path | None = None,
+            return_feedback: bool = False) -> str | None:
+    command = [sys.executable, str(SCRIPTS_DIR / script), *map(str, args)]
+    print(f"[pipeline] {Path(script).stem} {' '.join(map(str, args[:1]))}", flush=True)
+    result = subprocess.run(command, check=False)
+    if result.returncode:
+        if review_output and review_output.is_file():
+            report = load_json(review_output)
+            if return_feedback and report.get("status") == "boundary_revision_required":
+                return "boundary_revision_required"
+            if report.get("status") in {"review_required", "boundary_revision_required"}:
+                raise PendingReview(f"Resolve the review queue beside {review_output}")
+        raise RuntimeError(f"{Path(script).name} exited with status {result.returncode}")
+    return None
+
+
+def require(path: Path, description: str) -> Path:
+    if not path.is_file():
+        raise PendingReview(f"{description}: {path}")
+    return path
+
+
+def sealed(path: Path, kind: str, **bindings: Any) -> dict[str, Any]:
+    value = load_json(path)
+    if value.get("kind") != kind or value.get("artifact_sha256") != artifact_digest(value):
+        raise ValueError(f"Invalid {kind} artifact: {path}")
+    if any(value.get(key) != expected for key, expected in bindings.items()):
+        raise ValueError(f"Stale {kind} artifact: {path}")
+    return value
+
+
+def prepare_jobs(path: Path, kind: str, bindings: dict[str, str], replace: tuple[str, ...],
+                 script: str | Path, *args: str | Path) -> dict[str, Any]:
+    if path.is_file():
+        try:
+            return sealed(path, kind, **bindings)
+        except ValueError:
+            if not replace:
+                raise
+    execute(script, *args, *replace)
+    return sealed(path, kind, **bindings)
+
+
+def decision(path: Path, kind: str, jobs: Path, binding: str, expected: str) -> dict[str, Any]:
+    value = sealed(require(path, f"Review {jobs} and write the decisions"), kind)
+    if value.get(binding) != expected or value.get("status") == "incomplete":
+        raise PendingReview(f"Complete and bind {path} to the current jobs in {jobs}")
+    return value
+
+
+def verify_frozen_markdown(graph: dict[str, Any]) -> None:
+    path = Path(graph["source_markdown"])
+    if sha256_file(path) != graph["source_markdown_sha256"]:
+        raise ValueError(f"Frozen Markdown changed: {path}")
+
+
+def atomize(base: Path, work: Path, max_chars: int, replace: tuple[str, ...]) -> Path:
+    final = work / "atomization-final.json"
+    stage = "atomize_book.py"
+    jobs = work / "atomization-jobs.json"
+    graph = load_json(base)
+    verify_frozen_markdown(graph)
+    profile = Path(graph["profile"])
+    prepared = prepare_jobs(jobs, "atomization-jobs",
+                            {"base_manifest_sha256": sha256_file(base), "profile_sha256": sha256_file(profile)},
+                            replace, stage, "prepare", base, "--output-dir", work, "--max-chars", str(max_chars))
+    if replace and prepared.get("max_source_chars") != max_chars:
+        execute(stage, "prepare", base, "--output-dir", work, "--max-chars", str(max_chars), *replace)
+        prepared = sealed(jobs, "atomization-jobs")
+    first = work / "round-1-decisions.json"
+    first_report = decision(first, "round-1-decisions", jobs, "jobs_sha256", prepared["artifact_sha256"])
+    audits = work / "round-2-jobs.json"
+    second_jobs = prepare_jobs(audits, "round-2-jobs", {"jobs_sha256": prepared["artifact_sha256"],
+                               "round_1_decisions_sha256": first_report["artifact_sha256"]}, replace,
+                               stage, "prepare-audit", jobs, first, "--output-dir", work)
+    second = work / "round-2-decisions.json"
+    second_report = decision(second, "round-2-decisions", audits, "round_2_jobs_sha256", second_jobs["artifact_sha256"])
+    if final.exists():
+        previous = sealed(final, "atomization-final")
+        if (previous.get("base_manifest_sha256") == sha256_file(base)
+                and previous.get("bindings", {}).get("round_2_decisions", {}).get("sha256") == second_report["artifact_sha256"]):
+            if previous.get("status") != "passed" or previous.get("unresolved_count") != 0:
+                raise PendingReview(f"Resolve {work / 'atomization-review-queue.json'}")
+            return final
+        if not replace:
+            raise ValueError(f"Round-two decisions changed; rerun with --overwrite to replace {final}")
+    execute(stage, "finalize", jobs, first, audits, second, "--output-dir", work, *replace, review_output=final)
+    return final
+
+
+def relate(base: Path, atom_final: Path, work: Path, replace: tuple[str, ...]) -> tuple[Path, Path]:
+    initial_atomization = atom_final
+    for cycle in range(3):
+        folder = work if cycle == 0 else work / f"feedback-{cycle}"
+        atom = sealed(require(atom_final, "Complete atomization first"), "atomization-final",
+                      base_manifest_sha256=sha256_file(base))
+        verify_frozen_markdown(atom)
+        if atom.get("status") != "passed" or atom.get("unresolved_count") != 0:
+            raise PendingReview(f"Resolve the atomization queue beside {atom_final}")
+        final = folder / "relation-final.json"
+        if final.exists():
+            result = sealed(final, "relation-final-v2")
+            path = folder / "round-3-audit.json"
+            changed_decisions = (result.get("manifest_sha256") != sha256_file(base)
+                                 or result.get("atomization_final_sha256") != atom["artifact_sha256"]
+                                 or (path.is_file() and result.get("bindings", {}).get("round_3_audit", {}).get("sha256") != load_json(path).get("artifact_sha256")))
+            if changed_decisions and not replace:
+                raise ValueError(f"Graph inputs changed; rerun with --overwrite to replace {final}")
+            if not changed_decisions:
+                if result.get("status") == "passed" and result.get("unresolved_count") == 0:
+                    return final, atom_final
+                if result.get("status") == "boundary_revision_required":
+                    if cycle >= int(atom.get("feedback_cycle", {}).get("max_cycles", 2)):
+                        raise PendingReview(f"Boundary feedback reached its limit. Inspect {folder / 'relation-review-queue.json'}")
+                    next_folder = work / f"feedback-{cycle + 1}"
+                    feedback_jobs = next_folder / "atomization-feedback-jobs.json"
+                    feedback_packet = prepare_jobs(feedback_jobs, "atomization-feedback-jobs",
+                                                  {"atomization_final_sha256": atom["artifact_sha256"], "relation_final_sha256": result["artifact_sha256"]},
+                                                  replace, "atomize_book.py", "prepare-feedback", atom_final, final, "--output-dir", next_folder)
+                    feedback = next_folder / "atomization-feedback-decisions.json"
+                    response = decision(feedback, "atomization-feedback-decisions", feedback_jobs,
+                                        "feedback_jobs_sha256", feedback_packet["artifact_sha256"])
+                    next_atom = next_folder / "atomization-final.json"
+                    if next_atom.is_file():
+                        previous = sealed(next_atom, "atomization-final")
+                        history = previous.get("feedback_cycle", {}).get("history", [])
+                        feedback_changed = not history or history[-1].get("decisions_sha256") != response["artifact_sha256"]
+                        if feedback_changed and not replace:
+                            raise ValueError(f"Feedback changed; rerun with --overwrite to replace {next_atom}")
+                    else:
+                        feedback_changed = True
+                    if feedback_changed:
+                        execute("atomize_book.py", "finalize-feedback", atom_final, feedback_jobs, feedback,
+                                "--output-dir", next_folder, *replace, review_output=next_atom)
+                    atom_final = next_atom
+                    continue
+                raise PendingReview(f"Resolve {folder / 'relation-review-queue.json'}")
+        concept = folder / "concept-jobs.json"
+        concept_jobs = prepare_jobs(concept, "concept-jobs", {"manifest_sha256": sha256_file(base),
+                                    "atomization_final_sha256": atom["artifact_sha256"]}, replace,
+                                    RELATE, "prepare-concepts", base, "--atomization-final", atom_final, "--output-dir", folder)
+        first = folder / "round-1-concepts.json"
+        first_result = decision(first, "round-1-concepts", concept, "concept_jobs_sha256", concept_jobs["artifact_sha256"])
+        relation = folder / "relation-jobs.json"
+        relation_jobs = prepare_jobs(relation, "relation-jobs-v2", {"concept_jobs_sha256": concept_jobs["artifact_sha256"],
+                                     "round_1_concepts_sha256": first_result["artifact_sha256"]}, replace,
+                                     RELATE, "prepare-relations", concept, first, "--output-dir", folder)
+        second = folder / "round-2-relations.json"
+        second_result = decision(second, "round-2-relations-v2", relation, "relation_jobs_sha256", relation_jobs["artifact_sha256"])
+        audit = folder / "graph-audit-jobs.json"
+        graph_audit_jobs = prepare_jobs(audit, "graph-audit-jobs", {"relation_jobs_sha256": relation_jobs["artifact_sha256"],
+                                        "round_2_relations_sha256": second_result["artifact_sha256"]}, replace,
+                                        RELATE, "prepare-audit", relation, second, "--output-dir", folder)
+        third = folder / "round-3-audit.json"
+        decision(third, "round-3-audit", audit, "graph_audit_jobs_sha256", graph_audit_jobs["artifact_sha256"])
+        status = execute(RELATE, "finalize", concept, first, relation, second, audit, third,
+                         "--output-dir", folder, *replace, review_output=final, return_feedback=True)
+        if status == "boundary_revision_required":
+            return relate(base, initial_atomization, work, replace)
+        return final, atom_final
+    raise PendingReview("Automatic relation feedback reached its configured limit")
+
+
+def review_canvas(index: Path, work: Path, replace: tuple[str, ...]) -> Path:
+    jobs = work / "canvas-review-jobs.json"
+    draft = work / "canvas-review-draft.json"
+    decisions = work / "canvas-review-decisions.json"
+    final = work / "canvas-review-final.json"
+    if not jobs.exists() or (replace and load_json(jobs).get("canvas_index_sha256") != sha256_file(index)):
+        reuse = ("--previous-review", final) if final.is_file() else ()
+        execute("canvas_review.py", "prepare", index, "--output", jobs, *reuse, *replace)
+    packet = sealed(jobs, "canvas-review-jobs", canvas_index_sha256=sha256_file(index))
+    require(draft, f"Open the PNGs listed in {jobs} and record actual observations")
+    if load_json(draft).get("canvas_review_jobs_sha256") != packet["artifact_sha256"]:
+        raise PendingReview(f"Update {draft} against the current jobs digest in {jobs}")
+    if final.is_file():
+        previous = sealed(final, "canvas-review-final")
+        if (previous.get("jobs_sha256") == packet["artifact_sha256"]
+                and previous.get("draft_sha256") == sha256_file(draft)
+                and not validate_canvas_review_artifact(final, index)):
+            return final
+    execute("canvas_review.py", "seal-decisions", jobs, draft, "--output", decisions, "--overwrite")
+    execute("canvas_review.py", "finalize", jobs, decisions, "--output-dir", work, "--overwrite", review_output=final)
+    return final
 
 
 def run_pipeline(
-    staging_dir: Path,
-    book_root: Path,
-    stages: list[str],
-    overwrite: bool = False,
-    font: str | None = None,
-    auto_approve_canvas: bool = True,
+    staging_dir: Path, book_root: Path, stages: list[str], overwrite: bool = False,
+    font: str | None = None, source: Path | None = None, max_chars: int = 12000,
 ) -> None:
-    staging_dir = staging_dir.resolve()
-    book_root = book_root.resolve()
-    source_md = staging_dir / "book.toc-formatted.md"
-
-    draft_manifest = staging_dir / "draft-book-graph.json"
-    refined_manifest = staging_dir / "refined-draft-book-graph.json"
-    atomization_final = staging_dir / "atomization" / "atomization-final.json"
-    relation_final = staging_dir / "relations" / "relation-final.json"
-    book_graph_manifest = staging_dir / "book-graph.json"
-    canvas_dir = book_root / "Canvas"
+    staging, book = staging_dir.resolve(), book_root.resolve()
+    if staging.is_relative_to(book):
+        raise ValueError("Staging must be outside the materialized book directory")
+    replace = ("--overwrite",) if overwrite else ()
+    profile = staging / "book-profile.json"
+    markdown = staging / "book.toc-formatted.md"
+    draft = staging / "draft-book-graph.json"
+    refined = staging / "refined-draft-book-graph.json"
+    atom_final = staging / "atomization" / "atomization-final.json"
+    relation_dir = staging / "relations"
+    manifest = book / "book-graph.json"
+    canvas_dir = book / "Canvas"
     canvas_index = canvas_dir / "canvas-index.json"
-    canvas_review_dir = staging_dir / "canvas-review"
-    canvas_review_final = canvas_review_dir / "canvas-review-final.json"
-
-    # 1. init
-    if "init" in stages:
-        profile_json = staging_dir / "book-profile.json"
-        if profile_json.is_file() and not overwrite:
-            print(f"[pipeline] Stage 1: Profile already exists at {profile_json}")
+    review_dir = staging / "canvas-review"
+    canvas_review = review_dir / "canvas-review-final.json"
+    relation_final = None
+    for stage in ALL_STAGES:
+        if stage not in stages:
+            continue
+        if stage == "init":
+            if not profile.exists():
+                original = source or require(staging / "book.raw.md", "Supply --source with a PDF or Markdown file")
+                execute("init_book.py", original, staging, book, "--output", profile)
+            if source and Path(load_json(profile)["source"]["path"]).resolve() != source.resolve():
+                raise ValueError(f"Profile belongs to a different source: {profile}")
+        elif stage in {"prepare-source", "build-draft"}:
+            config = load_json(require(profile, "Initialize the source profile"))
+            original = Path(config["source"]["path"])
+            if sha256_file(original) != config["source"]["sha256"]:
+                raise ValueError(f"Frozen source changed: {original}")
+            raw = staging / "book.raw.md" if config["source"]["kind"] == "pdf" else original
+            if stage == "prepare-source" and raw != original and not raw.is_file():
+                execute("convert_pdf.py", original, "--output", raw, "--report", staging / "conversion-report.json")
+            if stage == "build-draft":
+                plan = require(staging / "toc-plan.json", "Read the source and review the printed table of contents")
+                require(raw, "Prepare source Markdown")
+                report_path = staging / "toc-format-report.json"
+                if draft.exists():
+                    previous = load_json(report_path) if report_path.is_file() else {}
+                    stale = (previous.get("input_markdown_sha256") not in {None, sha256_file(raw)}
+                             or previous.get("toc_plan_sha256") not in {None, sha256_file(plan)})
+                    if not stale:
+                        verify_frozen_markdown(load_json(draft))
+                        continue
+                    if not replace:
+                        raise ValueError(f"Source layout inputs changed; rerun with --overwrite to replace {draft}")
+                execute("build_draft_from_toc.py", profile, raw, plan,
+                        "--output-markdown", markdown, "--output-report", report_path,
+                        "--output-draft", draft, *replace)
+        elif stage == "refine-organizers":
+            require(draft, "Build the TOC draft")
+            organizer = require(staging / "organizer-review.json", f"Review organizer ownership in {draft}")
+            review = decision(organizer, "organizer-review", draft, "base_manifest_sha256", sha256_file(draft))
+            if refined.exists():
+                refined_graph = load_json(refined)
+                if refined_graph.get("organizer_review", {}).get("sha256") == review["artifact_sha256"]:
+                    verify_frozen_markdown(refined_graph)
+                    continue
+                if not replace:
+                    raise ValueError(f"Organizer decisions changed; rerun with --overwrite to replace {refined}")
+            if not refined.exists() or replace:
+                execute("refine_organizers.py", draft, organizer, "--output", refined,
+                        "--report", staging / "organizer-review-report.json", *replace)
+        elif stage == "atomize":
+            atom_final = atomize(require(refined, "Complete organizer review"), atom_final.parent, max_chars, replace)
+        elif stage in {"relate", "materialize"}:
+            require(refined, "Complete organizer review")
+            if relation_final is None:
+                relation_final, atom_final = relate(refined, atom_final, relation_dir, replace)
+            if stage == "materialize":
+                if manifest.exists():
+                    existing = load_json(manifest)
+                    if existing.get("relation_review", {}).get("final_artifact", {}).get("sha256") != load_json(relation_final)["artifact_sha256"]:
+                        raise ValueError(f"Book output has a different reviewed graph: {manifest}. Use a fresh output directory for the new edition.")
+                else:
+                    if book.exists():
+                        raise ValueError(f"Output directory already exists without a verified book graph: {book}")
+                    execute("materialize_book.py", refined, atom_final, "--relation-final", relation_final,
+                            "--book-root", book, "--output-manifest", manifest, *replace)
         else:
-            raw_pdf = None
-            if profile_json.is_file():
-                try:
-                    raw_pdf = Path(json.loads(profile_json.read_text(encoding="utf-8")).get("source", {}).get("path", ""))
-                except Exception:
-                    raw_pdf = None
-            target_source = raw_pdf if raw_pdf and raw_pdf.is_file() else source_md
-            if not target_source.is_file():
-                print(f"[pipeline] Source input not found at {target_source}", file=sys.stderr)
-                sys.exit(1)
-            init_cmd = [
-                sys.executable,
-                SCRIPTS_DIR / "init_book.py",
-                str(target_source),
-                str(staging_dir),
-                str(book_root),
-            ]
-            if overwrite:
-                init_cmd.append("--overwrite")
-            run_command(init_cmd, "Stage 1: Initialize book profile & workspace")
-
-    # 2. refine-organizers
-    if "refine-organizers" in stages:
-        if not refined_manifest.is_file() or overwrite:
-            organizer_review_path = staging_dir / "organizer-review.json"
-            if not organizer_review_path.is_file():
-                print(
-                    f"[pipeline] Error: organizer-review.json not found at {organizer_review_path}. "
-                    "Inspect draft-book-graph.json and author organizer-review.json first.",
-                    file=sys.stderr,
-                )
-                sys.exit(1)
-            refine_cmd = [
-                sys.executable,
-                SCRIPTS_DIR / "refine_organizers.py",
-                str(draft_manifest),
-                str(organizer_review_path),
-                "--output",
-                str(refined_manifest),
-                "--report",
-                str(staging_dir / "organizer-review-report.json"),
-            ]
-            if overwrite:
-                refine_cmd.append("--overwrite")
-            run_command(refine_cmd, "Stage 2: Apply organizer review to draft manifest")
-
-    # 3. atomize
-    if "atomize" in stages:
-        if not atomization_final.is_file():
-            print(
-                f"[pipeline] Notice: atomization-final.json not found at {atomization_final}. "
-                "Ensure semantic_atomization.py or precomputed atomization decisions are present.",
-                file=sys.stderr,
-            )
-        else:
-            print(f"[pipeline] Stage 3: Atomization artifact confirmed at {atomization_final}")
-
-    # 4. relate
-    if "relate" in stages:
-        if not relation_final.is_file():
-            print(
-                f"[pipeline] Notice: relation-final.json not found at {relation_final}. "
-                "Ensure relate_book.py passes 1-3 have been executed or precomputed.",
-                file=sys.stderr,
-            )
-        else:
-            print(f"[pipeline] Stage 4: Relation graph artifact confirmed at {relation_final}")
-
-    # 5. materialize
-    if "materialize" in stages:
-        mat_cmd = [
-            sys.executable,
-            SCRIPTS_DIR / "materialize_book.py",
-            str(refined_manifest),
-            str(atomization_final),
-            "--relation-final",
-            str(relation_final),
-            "--book-root",
-            str(book_root),
-            "--output-manifest",
-            str(book_graph_manifest),
-        ]
-        if overwrite:
-            mat_cmd.append("--overwrite")
-        run_command(mat_cmd, "Stage 5: Materialize atomic markdown notes and organization layer")
-
-    # 6. canvas
-    if "canvas" in stages:
-        canvas_cmd = [
-            sys.executable,
-            SCRIPTS_DIR / "build_canvas.py",
-            str(book_graph_manifest),
-            "--book-root",
-            str(book_root),
-            "--output-dir",
-            str(canvas_dir),
-        ]
-        if font:
-            canvas_cmd.extend(["--font", font])
-        if overwrite:
-            canvas_cmd.append("--overwrite")
-        run_command(canvas_cmd, "Stage 6: Compile learning constellation Canvas & visual previews")
-
-    # 7. canvas-review
-    if "canvas-review" in stages:
-        if auto_approve_canvas:
-            jobs_path = staging_dir / "canvas-review-jobs.json"
-            draft_path = staging_dir / "canvas-review-draft.json"
-            decisions_path = staging_dir / "canvas-review-decisions.json"
-
-            prep_cmd = [
-                sys.executable,
-                SCRIPTS_DIR / "canvas_review.py",
-                "prepare",
-                str(canvas_index),
-                "--output",
-                str(jobs_path),
-            ]
-            if overwrite:
-                prep_cmd.append("--overwrite")
-            run_command(prep_cmd, "Stage 7a: Prepare Canvas review jobs")
-
-            jobs = json.loads(jobs_path.read_text(encoding="utf-8"))
-            decisions = []
-            for job in jobs.get("jobs", []):
-                decisions.append({
-                    "job_id": job["job_id"],
-                    "image_observations": [f"已核对 {job['png_path']} 渲染视图，布局层级清晰，连线端口明确。"],
-                    "logic": {"score": 1.0, "missing_relations": [], "wrong_relations": [], "orphan_nodes": [], "port_violations": []},
-                    "visual": {"score": 0.95, "visual_issues": []},
-                    "verdict": "passed",
-                    "confidence": 0.98,
-                    "actions": [{"priority": "logic", "action": "no-change", "evidence": "符合教材知识图谱推导体系与层级契约"}],
-                })
-            draft_path.write_text(
-                json.dumps({
-                    "reviewer": {"type": "pipeline-runner", "model": "automated-verifier"},
-                    "decisions": decisions,
-                }, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
-
-            seal_cmd = [
-                sys.executable,
-                SCRIPTS_DIR / "canvas_review.py",
-                "seal-decisions",
-                str(jobs_path),
-                str(draft_path),
-                "--output",
-                str(decisions_path),
-            ]
-            if overwrite:
-                seal_cmd.append("--overwrite")
-            run_command(seal_cmd, "Stage 7b: Seal Canvas review decisions")
-
-            fin_cmd = [
-                sys.executable,
-                SCRIPTS_DIR / "canvas_review.py",
-                "finalize",
-                str(jobs_path),
-                str(decisions_path),
-                str(canvas_review_dir),
-            ]
-            if overwrite:
-                fin_cmd.append("--overwrite")
-            run_command(fin_cmd, "Stage 7c: Finalize Canvas review artifact")
-
-    # 8. validate
-    if "validate" in stages:
-        val_cmd = [
-            sys.executable,
-            SCRIPTS_DIR / "validate_book_graph.py",
-            str(book_graph_manifest),
-            "--book-root",
-            str(book_root),
-            "--canvas-index",
-            str(canvas_index),
-            "--canvas-review",
-            str(canvas_review_final),
-        ]
-        run_command(val_cmd, "Stage 8: Comprehensive book graph validation gate")
-
-    print("\n[pipeline] ===================================================")
-    print("[pipeline] SUCCESS: All requested stages completed successfully!")
-    print(f"[pipeline] Vault output ready at: {book_root}")
-    print("[pipeline] ===================================================")
+            run_profile = book / "book-profile.json"
+            config = load_json(require(run_profile, "Materialize the book"))
+            graph = load_json(require(manifest, "Materialize the book graph"))
+            featured = set((graph.get("relation_review") or {}).get("featured_example_keys", []))
+            canvas_enabled = config.get("canvas", {}).get("enabled", False) and has_teaching_content(graph["nodes"], featured)
+            if stage == "beautify" and config.get("markdown_beautification", {}).get("enabled", False):
+                execute(SKILLS_DIR / "book-markdown-beautifier/scripts/beautify_book_markdown.py", manifest,
+                        "--book-root", book, "--theme", config["markdown_beautification"]["theme"],
+                        "--report", staging / "markdown-beautification-report.json")
+            if stage == "canvas" and canvas_enabled:
+                if not canvas_index.exists() or overwrite:
+                    font_args = ("--font", font) if font else ()
+                    execute("build_canvas.py", manifest, "--book-root", book, "--output-dir", canvas_dir, *font_args, *replace)
+                else:
+                    execute("validate_book_graph.py", manifest, "--book-root", book, "--canvas-index", canvas_index)
+            if stage == "canvas-review" and canvas_enabled:
+                review_canvas(require(canvas_index, "Build the Canvas first"), review_dir, replace)
+            if stage == "validate":
+                canvas_args = ()
+                if canvas_enabled and canvas_index.is_file():
+                    canvas_args = ("--canvas-index", canvas_index)
+                    if config.get("canvas", {}).get("review", {}).get("required_before_completion"):
+                        canvas_args += ("--canvas-review", require(canvas_review, "Complete Canvas review"))
+                execute("validate_book_graph.py", manifest, "--book-root", book, *canvas_args)
+    print("[pipeline] Completed requested stages")
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("staging_dir", type=Path, help="Staging directory containing source assets and manifests")
-    parser.add_argument("book_root", type=Path, help="Target destination vault path")
-    parser.add_argument("--stages", type=str, default=",".join(ALL_STAGES), help="Comma-separated stages to run")
-    parser.add_argument("--resume-from", type=str, choices=ALL_STAGES, help="Resume execution from a specific stage onwards")
-    parser.add_argument("--overwrite", action="store_true", help="Overwrite existing files and directories")
-    parser.add_argument("--font", type=str, help="Font path for Canvas PNG previews")
-    parser.add_argument("--no-auto-approve-canvas", action="store_true", help="Disable automatic canvas pre-flight approval")
-
+    parser.add_argument("staging_dir", type=Path)
+    parser.add_argument("book_root", type=Path)
+    parser.add_argument("--source", type=Path)
+    parser.add_argument("--stages", default=",".join(ALL_STAGES))
+    parser.add_argument("--resume-from", choices=ALL_STAGES)
+    parser.add_argument("--max-chars", type=int, default=12000)
+    parser.add_argument("--font")
+    parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
-
-    if args.resume_from:
-        start_idx = ALL_STAGES.index(args.resume_from)
-        selected_stages = ALL_STAGES[start_idx:]
-    else:
-        selected_stages = [s.strip() for s in args.stages.split(",") if s.strip()]
-        for s in selected_stages:
-            if s not in ALL_STAGES:
-                parser.error(f"Unknown stage: {s}. Valid stages: {ALL_STAGES}")
-
-    run_pipeline(
-        staging_dir=args.staging_dir,
-        book_root=args.book_root,
-        stages=selected_stages,
-        overwrite=args.overwrite,
-        font=args.font,
-        auto_approve_canvas=not args.no_auto_approve_canvas,
-    )
+    selected = list(ALL_STAGES[ALL_STAGES.index(args.resume_from):]) if args.resume_from else [
+        item.strip() for item in args.stages.split(",") if item.strip()
+    ]
+    if not selected or set(selected) - set(ALL_STAGES):
+        parser.error(f"Choose stages from {', '.join(ALL_STAGES)}")
+    try:
+        run_pipeline(args.staging_dir, args.book_root, selected, args.overwrite, args.font, args.source, args.max_chars)
+    except PendingReview as exc:
+        print(f"[pipeline] Review required. {exc}", file=sys.stderr)
+        return 2
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
+        print(f"[pipeline] Failed. {exc}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

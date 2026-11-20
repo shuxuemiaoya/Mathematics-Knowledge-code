@@ -45,6 +45,7 @@ class SemanticAtomizationTests(unittest.TestCase):
         # role-review test below exercises the new required v0.6 gate.
         profile["atomization"]["mode"] = "llm-two-pass"
         profile["atomization"].pop("teaching_role_audit", None)
+        profile["atomization"].pop("teaching_role_policy", None)
         profile["atomization"].pop("role_correction_confidence_threshold", None)
         profile["atomization"].pop("knowledge_unit_policy", None)
         profile["atomization"].pop("independent_reading_review", None)
@@ -184,19 +185,24 @@ class SemanticAtomizationTests(unittest.TestCase):
             root = Path(temporary)
             base = self.make_base(root)
             profile = json.loads(base["profile"].read_text(encoding="utf-8"))
-            profile["atomization"] = dict(semantic.DEFAULT_ATOMIZATION)
+            config = {**semantic.DEFAULT_ATOMIZATION, "teaching_role_policy": semantic.TEACHING_ROLE_POLICY}
+            profile["atomization"] = config
             base["profile"].write_text(json.dumps(profile, ensure_ascii=False), encoding="utf-8")
             self.attach_organizer_review(base)
             atoms = [
-                self.atom("k", [4, 9], "knowledge", "从观察到棱柱定义"),
-                self.atom("w", [10, 13], "worked-example", "棱柱判断例题"),
-                self.atom("e", [14, 16], "exercise", "棱柱练习"),
+                self.atom("k", [4, 9], "knowledge", "从观察到棱柱定义", role_spans=[
+                    {"role": "guided-question", "source_range": [4, 5]}, {"role": "exposition", "source_range": [6, 9]},
+                ]),
+                self.atom("w", [10, 13], "worked-example", "棱柱判断例题", role_spans=[
+                    {"role": "question", "source_range": [10, 10]}, {"role": "exposition", "source_range": [11, 13]},
+                ]),
+                self.atom("e", [14, 16], "exercise", "棱柱练习", role_spans=[{"role": "question", "source_range": [14, 16]}]),
             ]
             final = semantic.seal_artifact({
                 "schema_version": 2, "kind": "atomization-final", "status": "passed", "unresolved_count": 0,
                 "base_manifest": str(base["manifest"]), "base_manifest_sha256": semantic.sha256_file(base["manifest"]),
                 "source_markdown": str(base["source"]), "source_markdown_sha256": semantic.sha256_file(base["source"]),
-                "scope_root_keys": ["chapter"], "atomization": dict(semantic.DEFAULT_ATOMIZATION), "atoms": atoms,
+                "scope_root_keys": ["chapter"], "atomization": config, "atoms": atoms,
                 "knowledge_signatures": [{"atom_id": "k", "teaches": ["棱柱"], "assumes": [], "outputs": ["判断棱柱"]}],
                 "local_relations": [], "derived_card_candidates": [], "bindings": {}, "reviewer": {},
             })

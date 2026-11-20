@@ -14,6 +14,9 @@ from knowledge_number_ledger import LEDGER, validate_ledger
 from integrate_sources import MD_RE, HTML_RE, REFERENCE_RE, WIKI_RE, _markdown_destination, _prose_parts
 from mathmap_registry import sha256_bytes, sha256_text
 from source_inventory import local_path, inventory_digest
+from exercise_source import archived_graph
+from source_atom_boundaries import review_source_atoms
+import knowledge_contributions as contributions
 from atom_contract import (VERSION as ATOM_CONTRACT, LEGACY, ATOM_KINDS, NAMED_KINDS, EXERCISE_LEDGER,
     EXERCISE_ID, CLASSIFICATION_FIELDS, source_property, validate_content_title, validate_exercise_ledger)
 
@@ -56,6 +59,17 @@ def audit(vault, source_id, output='Mathmap', source=None):
     check(inventory==record['input_inventory'],'source_archive_hashes')
     check(inventory_digest(inventory)==state['sources'][source_id]['inventory_sha256'],'source_inventory_digest')
     md = {f:body(b.decode('utf-8-sig')) for f,b in original.items() if f.endswith('.md')}
+    source_atom_reuse = None
+    if record['review'].get('source_format') != 'exercise-tree':
+        try:
+            graph = archived_graph(record, original)
+            source_atom_reuse = review_source_atoms({n['key']: n for n in graph['nodes']}, record['review'], md, inventory)
+            if 'source_atom_reuse' in record:
+                check(record['source_atom_reuse'] == source_atom_reuse, 'source_atom_reuse_changed')
+                for issue in source_atom_reuse['errors']:
+                    check(False, 'source_atom_boundary_change', change=issue)
+        except (ValueError, KeyError, TypeError) as exc:
+            check(False, 'source_atom_reuse_invalid', detail=str(exc))
     check(set(md)==set(record['coverage']),'unaccounted_markdown')
     partitions = 0
     for f,item in record['coverage'].items():
@@ -67,6 +81,7 @@ def audit(vault, source_id, output='Mathmap', source=None):
         check(position==len(md[f]),'incomplete_body',path=f)
         check(sha256_text(md[f])==item['body_sha256'],'body_hash',path=f)
     ids, destinations = [], []
+    question_aliases = record.get('question_dedup', {}).get('aliases', {})
     answers_by_question = defaultdict(set)
     for unit in record['units'].values():
         if unit['kind'] == 'answer':
@@ -84,19 +99,34 @@ def audit(vault, source_id, output='Mathmap', source=None):
             introduced[edge['from']].add(target_unit['destination'])
     for group,unit in record['units'].items():
         ids.append(unit['id']);destinations.append(unit['destination'])
+        if unit.get('external'):
+            check(local_path(vault, unit['destination']).is_file(), 'external_knowledge_missing', group=group)
+            continue
         if unit['kind'] in POOLS:
             check(Path(unit['destination']).parent==Path(output)/POOLS[unit['kind']],'atom_not_flat',group=group)
         for part in unit['pieces']:
             check(sha256_text(md[part['file']][part['start']:part['end']])==part['sha256'],'unit_source_range',group=group)
-        if neutral and unit['kind'] in ATOM_KINDS:
+        migrated_exercise = unit['kind'] in {'question', 'answer'} and bool(record.get('exercise_identity_migration'))
+        if (neutral and unit['kind'] in ATOM_KINDS and not unit.get('knowledge_binding')) or migrated_exercise:
             page=local_path(vault,unit['destination'])
             if page.is_file():
                 from generate_organization_layer import note_properties
                 props=note_properties(page)
                 check(not any(source_property(k) for k in props),'atom_source_bound_property',group=group)
                 rendered=body(page.read_text())
-                check(record['source'] in rendered,'atom_missing_body_source',group=group)
+                if unit['kind'] in {"knowledge", "concept_formula"}:
+                    check(record['source'] in rendered,'atom_missing_body_source',group=group)
+                else:
+                    check(isinstance(props.get('来源'),list) and record['source'] in props['来源'],
+                          'atom_missing_source_property',group=group)
+                    check(not re.search(r'^>\s*来源：',rendered,re.M),'exercise_body_source_footer',group=group)
+                    if unit['kind']=='answer':
+                        check(bool(rendered) and rendered.startswith('> [!') and record['source'] in rendered.splitlines()[0]
+                              and all(l.startswith('>') for l in rendered.splitlines()),
+                              'answer_callout_format',group=group)
                 if unit['kind']=='problem':
+                    check(not re.search(r'^#\s+', rendered, re.M), 'problem_body_has_title_heading', group=group)
+                    check(record['source'] not in rendered, 'problem_body_has_source_heading', group=group)
                     values=props.get('引出知识点')
                     expected={f'[[{p}]]' for p in introduced[group]}
                     check(isinstance(values,list) and len(values)==len(expected)
@@ -116,17 +146,30 @@ def audit(vault, source_id, output='Mathmap', source=None):
                 else:
                     match=EXERCISE_ID.fullmatch(unit['id'])
                     check(bool(match) and match[1]==('Q' if unit['kind']=='question' else 'A')
-                          and match[2]==unit.get('subject_code'),'exercise_identifier_format',group=group)
+                          and match[2]==(unit.get('subject_code') or props.get('subject_code')),'exercise_identifier_format',group=group)
                     check(Path(unit['destination']).name==unit['id']+'.md','exercise_identifier_filename',group=group)
-                    check('title' not in props and not re.search(r'^# ',rendered,re.M)
-                          and '## 所属组织' not in rendered,'exercise_generated_title_or_organization',group=group)
+                    check('title' not in props and not re.search(r'^\s*(?:>\s*)*#{1,6}(?:\s|$)',rendered,re.M)
+                          and '## 所属组织' not in rendered and '## 相关知识点' not in rendered
+                          and '对应题目：' not in rendered,'exercise_generated_title_or_organization',group=group)
                     if unit['kind']=='question':
                         for field in CLASSIFICATION_FIELDS:
-                            check(isinstance(props.get(field),list) and props[field]==unit.get(field),
-                                  'question_missing_classification_dimension',group=group,field=field)
-                        check('## 相关知识点' in rendered,'question_missing_knowledge_section',group=group)
+                            membership = props.get(field)
+                            if neutral:
+                                check(isinstance(membership,list) and (set(unit.get(field, [])) <= set(membership)
+                                      if record.get('question_dedup') or unit.get('question_binding') else membership==unit.get(field)),
+                                      'question_missing_classification_dimension',group=group,field=field)
+                            else:
+                                check(isinstance(membership,list),'question_missing_classification_dimension',group=group,field=field)
+                        kp_links = props.get('相关知识点')
+                        check(isinstance(kp_links,list),'question_missing_knowledge_property',group=group)
+                        for kp_link in (kp_links if isinstance(kp_links,list) else []):
+                            m_wiki = WIKI_RE.fullmatch(kp_link) if isinstance(kp_link,str) else None
+                            target_rel = m_wiki[2].split('|')[0].partition('#')[0] if m_wiki else ''
+                            check(bool(target_rel) and local_path(vault,target_rel).is_file(),
+                                  'question_broken_knowledge_property_link',group=group,target=kp_link)
                         expected_answers=answers_by_question[group]
-                        check(isinstance(props.get('answer_ids'),list) and set(props['answer_ids'])==expected_answers,
+                        check(isinstance(props.get('answer_ids'),list) and (expected_answers <= set(props['answer_ids'])
+                              if record.get('question_dedup') or unit.get('question_binding') else set(props['answer_ids'])==expected_answers),
                               'question_answer_ids',group=group)
         if unit['kind']=='concept_formula' and record.get('concept_presentation')=='source-variants-in-body/v1':
             page=local_path(vault,unit['destination'])
@@ -142,14 +185,19 @@ def audit(vault, source_id, output='Mathmap', source=None):
             if question:
                 q=local_path(vault,question['destination']);a=local_path(vault,unit['destination'])
                 check(quote(os.path.relpath(a,q.parent),safe='/.-_#') in q.read_text(),'missing_question_answer_link',group=group)
-                check(quote(os.path.relpath(q,a.parent),safe='/.-_#') in a.read_text(),'missing_answer_question_link',group=group)
-                if neutral:
+                if not neutral and not migrated_exercise:
+                    check(quote(os.path.relpath(q,a.parent),safe='/.-_#') in a.read_text(),'missing_answer_question_link',group=group)
+                else:
+                    front=a.read_text().split('---',2)[1] if a.read_text().startswith('---') else ''
+                    check(re.search(rf'^question_id:\s*["\']?{re.escape(question["id"])}["\']?\s*$', front, re.M),
+                          'missing_answer_question_id', group=group)
+                if neutral or migrated_exercise:
                     embed='![]('+quote(os.path.relpath(a,q.parent),safe='/.-_#')+')'
-                    content=q.read_text()
-                    check(embed in content and content.index(embed)<content.find('## 相关知识点'),
-                          'answer_not_embedded_before_knowledge',group=group)
-    check(len(ids)==len(set(ids)),'duplicate_atom_id')
-    check(len(destinations)==len(set(destinations)),'duplicate_atom_path')
+                    content=body(q.read_text())
+                    check(embed in content,'answer_not_embedded_in_question',group=group)
+    unique_units = [u for u in record['units'].values() if not u.get('dedup_alias_of')]
+    check(len({u['id'] for u in unique_units})==len(unique_units),'duplicate_atom_id')
+    check(len({u['destination'] for u in unique_units})==len(unique_units),'duplicate_atom_path')
     knowledge = {u['id']:u for u in record['units'].values() if u['kind']=='knowledge'}
     ledger_file = target / LEDGER
     ledger = None
@@ -168,8 +216,11 @@ def audit(vault, source_id, output='Mathmap', source=None):
             continue
         entry=(ledger or {}).get('assignments',{}).get(kid,{})
         check(entry.get('status')=='active' and entry.get('number')==number, 'knowledge_number_registry_mismatch', id=kid)
-        expected_name=component(unit['title'])+('.md' if neutral else f'--{number:06d}.md')
-        check(Path(unit['destination']).name==expected_name, 'knowledge_numeric_filename', id=kid)
+        reviewed_path = record.get('title_updates', {}).get('units', {}).get(kid, {}).get('destination')
+        expected_name = (Path(reviewed_path).name if reviewed_path else
+                         component(unit['title'])+('.md' if neutral else f'--{number:06d}.md'))
+        if not unit.get('knowledge_binding'):
+            check(Path(unit['destination']).name==expected_name, 'knowledge_numeric_filename', id=kid)
         page=local_path(vault,unit['destination'])
         if page.is_file():
             text=page.read_text(encoding='utf-8-sig')
@@ -182,8 +233,17 @@ def audit(vault, source_id, output='Mathmap', source=None):
                 exercise_ledger=json.loads((target/EXERCISE_LEDGER).read_bytes())
                 validate_exercise_ledger(exercise_ledger)
                 for unit in exercises:
+                    if unit.get('question_binding'):
+                        binding = unit['question_binding']
+                        check(unit['kind']=='question' and binding.get('id')==unit['id']
+                              and binding.get('destination')==unit['destination'],
+                              'question_binding_identity',id=unit['id'])
+                        continue
                     entry=exercise_ledger['assignments'].get(unit['kind']+':'+unit['group'],{})
-                    check(entry.get('id')==unit['id'] and entry.get('status')=='active','exercise_number_registry_mismatch',id=unit['id'])
+                    alias = question_aliases.get(entry.get('id')) if unit['kind']=='question' else None
+                    check((entry.get('id')==unit['id'] and entry.get('status')=='active') or
+                          (alias==unit['id'] and entry.get('status')=='retired'),
+                          'exercise_number_registry_mismatch',id=unit['id'])
             except (OSError,ValueError,KeyError):
                 check(False,'exercise_number_ledger_invalid')
         for folder in ('按章节分类','按题型分类'):
@@ -196,14 +256,18 @@ def audit(vault, source_id, output='Mathmap', source=None):
             check(refinement['base_review_sha256']==sha256_bytes(json_bytes(record['review'])),'knowledge_refinement_base_review')
         pages=refinement.get('pages',{})
         check(set(pages)==set(knowledge),'knowledge_refinement_identity_coverage')
-        graph=json.loads(original['book-graph.json'].decode('utf-8-sig'))
+        graph=archived_graph(record, original)
         from refine_knowledge import teaching_span, teaching_issues
         for kid,page in pages.items():
             unit=knowledge.get(kid,{})
             check(page.get('id')==kid and page.get('destination')==unit.get('destination') and page.get('number')==unit.get('knowledge_number'),'knowledge_refinement_unit',id=kid)
             check(sha256_text(page.get('markdown',''))==page.get('sha256'),'knowledge_refinement_page_digest',id=kid)
             path=local_path(vault,page['destination'])
-            check(path.is_file() and sha256_bytes(path.read_bytes())==page.get('sha256'),'knowledge_refinement_page_changed',id=kid)
+            try:
+                raw=contributions.verified_base(vault,output,page['destination'],path.read_bytes())
+                check(sha256_bytes(raw)==page.get('sha256'),'knowledge_refinement_page_changed',id=kid)
+            except (ValueError,OSError) as exc:
+                check(False,'knowledge_refinement_page_changed',id=kid,detail=str(exc))
             check(bool(page.get('learning_objective')) and bool(page.get('components')),'knowledge_refinement_incomplete',id=kid)
             start,end=teaching_span(page.get('markdown',''))
             check(not teaching_issues(page.get('markdown','')[start:end]),'knowledge_refinement_fragment',id=kid)
@@ -280,6 +344,12 @@ def audit(vault, source_id, output='Mathmap', source=None):
         check(p.is_file() and sha256_bytes(p.read_bytes())==asset['sha256'],'asset_hash',path=path)
         check(p.stem==asset['sha256'] and p.parent.name==asset['sha256'][:2],'asset_hash_path',path=path)
         check(bool(asset['used_by']) and bool(asset['source_files']),'asset_without_provenance',path=path)
+    if record['review'].get('source_format') == 'exercise-tree':
+        from exercise_integration import audit_integration
+        try:
+            audit_integration(vault, output, record, original, check)
+        except (ValueError, KeyError, OSError, TypeError) as exc:
+            check(False, 'exercise_integration_invalid', detail=str(exc))
     unchanged=None
     if source:
         root=Path(source).resolve()
@@ -292,7 +362,8 @@ def audit(vault, source_id, output='Mathmap', source=None):
         'atoms':dict(Counter(u['kind'] for u in record['units'].values())),
         'classified_problems':len(classified),'thought_categories':len(categories),'thought_memberships':memberships,
         'problem_organization_status':organization.get('status'),
-        'assets':len(record['assets']),'source_unchanged':unchanged,'knowledge_components':verified_components,'errors':len(errors)},'errors':errors}
+        'assets':len(record['assets']),'source_unchanged':unchanged,'knowledge_components':verified_components,'errors':len(errors)},
+        'source_atom_reuse':source_atom_reuse,'errors':errors}
 
 
 def main():

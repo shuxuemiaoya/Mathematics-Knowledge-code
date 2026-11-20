@@ -995,6 +995,64 @@ def rewrite_assets(text: str, source: Path, note: Path, temporary: Path, copied:
     return HTML_IMAGE_RE.sub(lambda match: f"{match.group(1)}{target(match.group(2))}{match.group(3)}", text)
 
 
+def publish_book(temporary: Path, book_root: Path, outputs: dict[Path, dict[str, Any]],
+                 report: dict[str, Any], overwrite: bool) -> None:
+    backup = None
+    if book_root.exists():
+        if not overwrite:
+            raise FileExistsError(f"Book root appeared during materialization: {book_root}")
+        backup = Path(tempfile.mkdtemp(prefix=f".{book_root.name}.backup-", dir=book_root.parent))
+        report["previous_book_backup"] = str(backup)
+    side_files: dict[Path, Path] = {}
+    previous_files: dict[Path, Path | None] = {}
+    archived = False
+    swapped = False
+    try:
+        for path, payload in outputs.items():
+            if path.is_relative_to(book_root):
+                target = temporary / path.relative_to(book_root)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", prefix=f".{path.name}.", dir=path.parent, delete=False) as stream:
+                    side_files[path] = Path(stream.name)
+                    stream.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        if backup:
+            os.replace(book_root, backup)
+            archived = True
+        os.replace(temporary, book_root)
+        swapped = True
+        for path, candidate in side_files.items():
+            if path.exists():
+                if not overwrite:
+                    raise FileExistsError(f"Output appeared during materialization: {path}")
+                with tempfile.NamedTemporaryFile(prefix=f".{path.name}.backup-", dir=path.parent, delete=False) as stream:
+                    previous = Path(stream.name)
+                shutil.copy2(path, previous)
+            else:
+                previous = None
+            previous_files[path] = previous
+            os.replace(candidate, path)
+    except BaseException:
+        for path, previous in reversed(previous_files.items()):
+            if previous is None:
+                path.unlink(missing_ok=True)
+            else:
+                os.replace(previous, path)
+        if swapped:
+            os.replace(book_root, temporary)
+        if backup:
+            if archived:
+                os.replace(backup, book_root)
+            else:
+                backup.rmdir()
+        raise
+    finally:
+        for path in [*side_files.values(), *(path for path in previous_files.values() if path is not None)]:
+            path.unlink(missing_ok=True)
+
+
 def materialize(base_path: Path, final_path: Path, book_root: Path, output_manifest: Path, output_profile: Path | None = None, overwrite: bool = False, relation_final_path: Path | None = None) -> dict[str, Any]:
     base_path, final_path = base_path.expanduser().resolve(), final_path.expanduser().resolve()
     book_root, output_manifest = book_root.expanduser().resolve(), output_manifest.expanduser().resolve()
@@ -1042,11 +1100,17 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
     elif new_mode:
         raise MaterializationError("Category-aware graph mode requires --relation-final before materialization")
     source = Path(str(base.get("source_markdown", ""))).expanduser().resolve()
+    if any(path.is_relative_to(book_root) for path in (source, base_path, final_path)):
+        raise MaterializationError("Frozen inputs must sit outside the published book directory")
     if not source.is_file() or sha256_file(source) != final.get("source_markdown_sha256"):
         raise MaterializationError("Final atomization source is stale")
     base_profile = load_json(Path(str(base["profile"])).expanduser().resolve())
-    if objective_units(base_profile.get("atomization", {})) and not objective_units(final.get("atomization", {})):
+    base_atomization = base_profile.get("atomization", {})
+    if objective_units(base_atomization) and not objective_units(final.get("atomization", {})):
         raise MaterializationError("Final atomization dropped the required objective-and-context-closed policy")
+    required_role_policy = base_atomization.get("teaching_role_policy") if base_atomization.get("mode") == "llm-category-aware-graph" else None
+    if required_role_policy and final["atomization"].get("teaching_role_policy") != required_role_policy:
+        raise MaterializationError("Final atomization dropped the required teaching-role evidence policy")
     rendering_profile = base_profile.get("markdown_rendering")
     knowledge_policy = str(rendering_profile.get("knowledge_filename_policy", LEGACY_POLICY)) if isinstance(rendering_profile, dict) else LEGACY_POLICY
     inject_wikilinks = bool(rendering_profile.get("inject_concept_wikilinks", False)) if isinstance(rendering_profile, dict) else False
@@ -1158,79 +1222,73 @@ def materialize(base_path: Path, final_path: Path, book_root: Path, output_manif
             )
         if unresolved:
             raise MaterializationError(f"Unresolved assets: {sorted(set(unresolved))[:10]}")
-        if book_root.exists():
-            shutil.rmtree(book_root)
-        os.replace(temporary, book_root)
-    except Exception:
+        base_profile["paths"] = {**base_profile.get("paths", {}), "staging_root": str(output_manifest.parent), "book_root": str(book_root)}
+        base_profile["atomization"] = dict(final["atomization"])
+        base_profile["atom_categories"] = dict(CATEGORY_PATHS)
+        base_profile["atom_subcategory_paths"] = {
+            role: path for role, (path, _code) in SCENARIO_ROLE_PATHS.items()
+        }
+        if relation_final is not None:
+            base_profile["relation_analysis"] = dict(relation_final.get("relation_analysis", base_profile.get("relation_analysis", {})))
+        if new_mode:
+            base_profile["canvas"] = {
+                **dict(base_profile.get("canvas", {})),
+                "concept_nodes": "hidden", "formula_nodes": "hidden",
+                "isolation_policy": "semantic-or-labelled-membership",
+            }
+        # Preserve the child-heading directory contract while omitting the note's
+        # own duplicated heading.
+        base_profile["markdown_rendering"] = {
+            **MARKDOWN_RENDERING,
+            "knowledge_filename_policy": knowledge_policy,
+            "organizer_self_heading_policy": self_heading_policy,
+            "inject_concept_wikilinks": inject_wikilinks,
+        }
+        covered: list[tuple[int, int]] = []
+        for node in output_nodes:
+            covered.extend([tuple(node["source_range"])] if node["layer"] == "atom" and node.get("coverage_role", "primary") == "primary" else ([tuple(item) for item in node.get("heading_ranges", [])] if node["layer"] == "organizer" else []))
+        source_order = [str(node["key"]) for node in sorted((node for node in output_nodes if node["layer"] == "atom" and node.get("coverage_role", "primary") == "primary"), key=lambda item: (int(item["source_range"][0]), int(item["source_range"][1])))]
+        bindings = {name: dict(binding) for name, binding in final.get("bindings", {}).items() if isinstance(binding, dict)}
+        atomization_review = {
+            "status": "passed", "mode": str(final.get("atomization", {}).get("mode", "llm-two-pass")),
+            "final_artifact": {"path": str(final_path), "sha256": final["artifact_sha256"]},
+            "bindings": bindings, "reviewer": final.get("reviewer"), "unresolved_count": 0,
+        }
+        if isinstance(final.get("role_review"), dict):
+            atomization_review["role_review"] = dict(final["role_review"])
+        manifest = {
+            "schema_version": 1, "profile": str(output_profile), "source_sha256": base_profile.get("source", {}).get("sha256"),
+            "source_markdown": str(source), "source_markdown_sha256": sha256_file(source),
+            "review": {"status": "passed", "reviewed_entire_book": True, "toc_hierarchy": "passed", "source_coverage": "passed", "atom_link_free": "passed", "method": "Category-aware joint atomization and pre-materialization relation closure" if new_mode else ("Two-pass constrained semantic atomization plus teaching-role audit" if final.get("role_review") else "Two-pass constrained semantic atomization")},
+            "atomization_review": atomization_review,
+            "excluded_ranges": complement_ranges(len(lines), covered), "nodes": output_nodes, "source_order": source_order,
+            "derived_order": derived_order, "derived_indexes": index_specs,
+            "concepts": concepts, "formulas": formulas,
+            "atom_concept_links": [] if relation_final is None else relation_final.get("atom_concept_links", []),
+            "concept_relations": [] if relation_final is None else relation_final.get("concept_relations", []),
+            "relations": [] if relation_final is None else relation_final.get("relations", []),
+        }
+        if knowledge_policy == NAMED_POLICY:
+            manifest["knowledge_numbering"] = knowledge_numbering
+        if relation_final is not None:
+            featured = sorted(item["atom_key"] for item in relation_final.get("atom_roles", []) if item.get("role") == "bridge")
+            manifest["relation_review"] = {
+                "status": "passed", "mode": "llm-three-pass", "graph_model": "atom-concept-dual-layer",
+                "final_artifact": {"path": str(relation_final_path), "sha256": relation_final["artifact_sha256"]},
+                "bindings": relation_final.get("bindings", {}), "reviewer": relation_final.get("reviewer", {}),
+                "featured_example_keys": featured, "independent_atoms": relation_final.get("independent_atoms", []),
+                "boundary_feedback": [], "unresolved_count": 0,
+            }
+        if isinstance(base.get("organizer_review"), dict):
+            manifest["organizer_review"] = dict(base["organizer_review"])
+        counts = {"organizers": sum(node["layer"] == "organizer" for node in output_nodes), "atoms": len(source_order), "derived_atoms": len(derived_order), "atom_categories": {category: sum(node.get("category") == category for node in output_nodes) for category in CATEGORY_PATHS}, "assets": len(copied), "derived_indexes": len(index_specs)}
+        report = {"schema_version": 1, "status": "passed", "book_root": str(book_root), "manifest": str(output_manifest), "profile": str(output_profile), "source_markdown": str(source), "source_markdown_sha256": sha256_file(source), "atomization_final_sha256": artifact_digest(final), "root_key": root, "counts": counts, "unresolved_assets": []}
+        report_path = output_manifest.with_name("materialization-report.json")
+        publish_book(temporary, book_root, {output_profile: base_profile, output_manifest: manifest, report_path: report}, report, overwrite)
+        return report
+    finally:
         if temporary.exists():
             shutil.rmtree(temporary)
-        raise
-    base_profile["paths"] = {**base_profile.get("paths", {}), "staging_root": str(output_manifest.parent), "book_root": str(book_root)}
-    base_profile["atomization"] = dict(final["atomization"])
-    base_profile["atom_categories"] = dict(CATEGORY_PATHS)
-    base_profile["atom_subcategory_paths"] = {
-        role: path for role, (path, _code) in SCENARIO_ROLE_PATHS.items()
-    }
-    if relation_final is not None:
-        base_profile["relation_analysis"] = dict(relation_final.get("relation_analysis", base_profile.get("relation_analysis", {})))
-    if new_mode:
-        base_profile["canvas"] = {
-            **dict(base_profile.get("canvas", {})),
-            "concept_nodes": "hidden", "formula_nodes": "hidden",
-            "isolation_policy": "semantic-or-labelled-membership",
-        }
-    # Preserve the child-heading directory contract while omitting the note's
-    # own duplicated heading.
-    base_profile["markdown_rendering"] = {
-        **MARKDOWN_RENDERING,
-        "knowledge_filename_policy": knowledge_policy,
-        "organizer_self_heading_policy": self_heading_policy,
-        "inject_concept_wikilinks": inject_wikilinks,
-    }
-    output_profile.parent.mkdir(parents=True, exist_ok=True)
-    output_profile.write_text(json.dumps(base_profile, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    covered: list[tuple[int, int]] = []
-    for node in output_nodes:
-        covered.extend([tuple(node["source_range"])] if node["layer"] == "atom" and node.get("coverage_role", "primary") == "primary" else ([tuple(item) for item in node.get("heading_ranges", [])] if node["layer"] == "organizer" else []))
-    source_order = [str(node["key"]) for node in sorted((node for node in output_nodes if node["layer"] == "atom" and node.get("coverage_role", "primary") == "primary"), key=lambda item: (int(item["source_range"][0]), int(item["source_range"][1])))]
-    bindings = {name: dict(binding) for name, binding in final.get("bindings", {}).items() if isinstance(binding, dict)}
-    atomization_review = {
-        "status": "passed", "mode": str(final.get("atomization", {}).get("mode", "llm-two-pass")),
-        "final_artifact": {"path": str(final_path), "sha256": final["artifact_sha256"]},
-        "bindings": bindings, "reviewer": final.get("reviewer"), "unresolved_count": 0,
-    }
-    if isinstance(final.get("role_review"), dict):
-        atomization_review["role_review"] = dict(final["role_review"])
-    manifest = {
-        "schema_version": 1, "profile": str(output_profile), "source_sha256": base_profile.get("source", {}).get("sha256"),
-        "source_markdown": str(source), "source_markdown_sha256": sha256_file(source),
-        "review": {"status": "passed", "reviewed_entire_book": True, "toc_hierarchy": "passed", "source_coverage": "passed", "atom_link_free": "passed", "method": "Category-aware joint atomization and pre-materialization relation closure" if new_mode else ("Two-pass constrained semantic atomization plus teaching-role audit" if final.get("role_review") else "Two-pass constrained semantic atomization")},
-        "atomization_review": atomization_review,
-        "excluded_ranges": complement_ranges(len(lines), covered), "nodes": output_nodes, "source_order": source_order,
-        "derived_order": derived_order, "derived_indexes": index_specs,
-        "concepts": concepts, "formulas": formulas,
-        "atom_concept_links": [] if relation_final is None else relation_final.get("atom_concept_links", []),
-        "concept_relations": [] if relation_final is None else relation_final.get("concept_relations", []),
-        "relations": [] if relation_final is None else relation_final.get("relations", []),
-    }
-    if knowledge_policy == NAMED_POLICY:
-        manifest["knowledge_numbering"] = knowledge_numbering
-    if relation_final is not None:
-        featured = sorted(item["atom_key"] for item in relation_final.get("atom_roles", []) if item.get("role") == "bridge")
-        manifest["relation_review"] = {
-            "status": "passed", "mode": "llm-three-pass", "graph_model": "atom-concept-dual-layer",
-            "final_artifact": {"path": str(relation_final_path), "sha256": relation_final["artifact_sha256"]},
-            "bindings": relation_final.get("bindings", {}), "reviewer": relation_final.get("reviewer", {}),
-            "featured_example_keys": featured, "independent_atoms": relation_final.get("independent_atoms", []),
-            "boundary_feedback": [], "unresolved_count": 0,
-        }
-    if isinstance(base.get("organizer_review"), dict):
-        manifest["organizer_review"] = dict(base["organizer_review"])
-    output_manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    counts = {"organizers": sum(node["layer"] == "organizer" for node in output_nodes), "atoms": len(source_order), "derived_atoms": len(derived_order), "atom_categories": {category: sum(node.get("category") == category for node in output_nodes) for category in CATEGORY_PATHS}, "assets": len(copied), "derived_indexes": len(index_specs)}
-    report = {"schema_version": 1, "status": "passed", "book_root": str(book_root), "manifest": str(output_manifest), "profile": str(output_profile), "source_markdown": str(source), "source_markdown_sha256": sha256_file(source), "atomization_final_sha256": artifact_digest(final), "root_key": root, "counts": counts, "unresolved_assets": []}
-    output_manifest.with_name("materialization-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return report
 
 
 def main() -> int:

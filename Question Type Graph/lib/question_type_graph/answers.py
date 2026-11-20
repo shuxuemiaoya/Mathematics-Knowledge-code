@@ -53,6 +53,45 @@ def in_ignored_range(line: int, ranges: list[dict[str, Any]]) -> bool:
     return any(int(item["start_line"]) <= line <= int(item["end_line"]) for item in ranges)
 
 
+def extract_choice_answer(body: str) -> str | None:
+    """Extract a publisher-stated choice answer without guessing from prose."""
+    # 1. Direct authoritative answer header (e.g. 【答案】 C, 答案: B, 【正确答案】 AD, 【答案】 $C$)
+    m_ans = re.search(r"(?:【(?:正确答案|答案)】|答案\s*[:：]?)\s*\$?([A-F]{1,4})\$?(?:\b|[。\s\n$])", body)
+    if m_ans:
+        return m_ans.group(1).upper()
+
+    # 2. Conclusive choice phrase (故选 C, 选 D, 故选: $A$, B项正确)
+    m_conc = re.search(
+        r"(?:故选|因此选|故选[：:]|选[：:]|选(?!项))\s*[:：]?\s*\$?([A-D]+)\$?(?:\b|[。\s\n$])|(?:故|则)?\s*\$?([A-D])\$?\s*项正确",
+        body,
+    )
+    if m_conc:
+        return (m_conc.group(1) or m_conc.group(2)).upper()
+
+    # 3. Numbered option header on line (e.g. 1. D, 1. 【答案】 C)
+    lines = body.strip().splitlines()
+    for l in lines[:3]:
+        header = re.match(
+            r"^(?:#{1,6}\s*)?(?:第\s*)?【?\d+】?(?:题\s*[:：]?)?[\.、\s]*\$?([A-F]{1,4})\$?(?:\b|[。\s$])\s*(?:【?(?:解析|详解)】?)?\s*",
+            l.strip(),
+        )
+        if header:
+            return header.group(1).upper()
+
+    # 4. Trailing conclusion pattern
+    conclusion_pattern = re.compile(
+        r"(?:故\s*选|应\s*选|选(?!项)|选项(?:为|是|有)?|答案(?:为|是)?|也就是|即)\s*[：:]?\s*\$?([A-F]+)\$?(?:\b|[。\s$])|\b([A-F])\s*选项\b",
+        re.IGNORECASE,
+    )
+    matches = list(conclusion_pattern.finditer(body))
+    if matches:
+        val = matches[-1].group(1) or matches[-1].group(2)
+        if val:
+            return val.upper()
+
+    return None
+
+
 def parse_answer_blocks(path: Path, adapter: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     config = adapter.get("answers", {})
     context_rules = [
@@ -252,10 +291,16 @@ def parse_answer_blocks(path: Path, adapter: dict[str, Any]) -> tuple[list[dict[
             prev = deduped_by_key[key]
             prev_has_res = bool(re.search(r"【(?:解析|详解|分析|解答|解法)】|(?<!见)(?:解析|详解)\s*[：:]|故选", prev.get("body", "")))
             curr_has_res = bool(re.search(r"【(?:解析|详解|分析|解答|解法)】|(?<!见)(?:解析|详解)\s*[：:]|故选", ans.get("body", "")))
+            prev_has_choice = bool(extract_choice_answer(prev.get("body", "")))
+            curr_has_choice = bool(extract_choice_answer(ans.get("body", "")))
             if curr_has_res and not prev_has_res:
                 deduped_by_key[key] = ans
             elif prev_has_res and not curr_has_res:
                 pass
+            elif prev_has_choice and not curr_has_choice:
+                pass
+            elif curr_has_choice and not prev_has_choice:
+                deduped_by_key[key] = ans
             elif len(ans.get("body", "").strip()) >= len(prev.get("body", "").strip()):
                 deduped_by_key[key] = ans
         else:
@@ -577,45 +622,6 @@ def plan_matches(profile_path: Path, adapter_path: Path, content_manifest_path: 
     }
 
 
-def extract_choice_answer(body: str) -> str | None:
-    """Extract a publisher-stated choice answer without guessing from prose."""
-    # 1. Direct authoritative answer header (e.g. 【答案】 C, 答案: B, 【正确答案】 AD, 【答案】 $C$)
-    m_ans = re.search(r"(?:【(?:正确答案|答案)】|答案\s*[:：]?)\s*\$?([A-F]{1,4})\$?(?:\b|[。\s\n$])", body)
-    if m_ans:
-        return m_ans.group(1).upper()
-
-    # 2. Conclusive choice phrase (故选 C, 选 D, 故选: $A$, B项正确)
-    m_conc = re.search(
-        r"(?:故选|因此选|故选[：:]|选[：:]|选(?!项))\s*[:：]?\s*\$?([A-D]+)\$?(?:\b|[。\s\n$])|(?:故|则)?\s*\$?([A-D])\$?\s*项正确",
-        body,
-    )
-    if m_conc:
-        return (m_conc.group(1) or m_conc.group(2)).upper()
-
-    # 3. Numbered option header on line (e.g. 1. D, 1. 【答案】 C)
-    lines = body.strip().splitlines()
-    for l in lines[:3]:
-        header = re.match(
-            r"^(?:#{1,6}\s*)?(?:第\s*)?【?\d+】?(?:题\s*[:：]?)?[\.、\s]*\$?([A-F]{1,4})\$?(?:\b|[。\s$])\s*(?:【?(?:解析|详解)】?)?\s*",
-            l.strip(),
-        )
-        if header:
-            return header.group(1).upper()
-
-    # 4. Trailing conclusion pattern
-    conclusion_pattern = re.compile(
-        r"(?:故\s*选|应\s*选|选(?!项)|选项(?:为|是|有)?|答案(?:为|是)?|也就是|即)\s*[：:]?\s*\$?([A-F]+)\$?(?:\b|[。\s$])|\b([A-F])\s*选项\b",
-        re.IGNORECASE,
-    )
-    matches = list(conclusion_pattern.finditer(body))
-    if matches:
-        val = matches[-1].group(1) or matches[-1].group(2)
-        if val:
-            return val.upper()
-
-    return None
-
-
 def extract_nonchoice_answer_prefix(body: str) -> tuple[str | None, str]:
     """Split a publisher-stated short answer from the following analysis."""
     text = re.sub(r"^【?\d+】?[\.、\s]*", "", body.strip(), count=1)
@@ -771,7 +777,7 @@ def format_answer_callout_with_metadata(
     # Check 故选: A / 选 C / 项正确 (authoritative conclusion wins over damaged header)
     if not answer_value:
         m_choice = re.search(
-            r"(?:故选|因此选|故选[：:]|选[：:]|选(?!项))\s*[:：]?\s*\$?([A-D]+)\$?(?:\b|[。\s\n$])|(?:故|则)?\s*\$?([A-D])\$?\s*项正确",
+            r"(?:故选|因此选|故选[：:]|选[：:]|选(?!项)|故答案为|答案为|故答案是|答案是)\s*[:：]?\s*\$?([A-D]+)\$?(?:\b|[。\s\n$])|(?:故|则)?\s*\$?([A-D])\$?\s*项正确",
             resolution_body or source_body,
         )
         if m_choice:

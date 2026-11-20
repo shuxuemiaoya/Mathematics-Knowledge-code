@@ -1,0 +1,52 @@
+{
+  "source_id": "rja-required-2",
+  "source": "高中必修 第二册·人教A版数学",
+  "atom_contract": "source-independent/v2",
+  "mode": "dry-run",
+  "applied": false,
+  "replayed_knowledge_refinement": false,
+  "summary": {
+    "source_files": 1643,
+    "source_markdown": 984,
+    "source_atoms": 868,
+    "atoms": {
+      "guide": 69,
+      "knowledge": 74,
+      "question": 597,
+      "answer": 83,
+      "problem": 17,
+      "concept_formula": 5
+    },
+    "organization_views": {
+      "知识串联": 88,
+      "按章节分类": 97,
+      "教材问题顺序": 30
+    },
+    "thought_classification_pages": 0,
+    "classified_problems": 0,
+    "thought_memberships": 0,
+    "embedded_motivation_sections": 16,
+    "motivation_note_embeds": 25,
+    "problem_organization_status": "not-in-source",
+    "formula_summary_pages": 0,
+    "withdrawn_formula_summary_pages": 0,
+    "relocated_chapter_pages": 0,
+    "withdrawn_editorial_pages": 0,
+    "assets": 556,
+    "source_heading_markers": 60,
+    "definition_aliases": 15,
+    "unaccounted_markdown": 0,
+    "verified_source_corrections": 0,
+    "create": 0,
+    "update": 0,
+    "unchanged": 1628,
+    "audit_errors": 0,
+    "conflicts": 0
+  },
+  "errors": [],
+  "warnings": [],
+  "conflicts": [],
+  "changes": [],
+  "relocations": [],
+  "withdrawals": []
+}

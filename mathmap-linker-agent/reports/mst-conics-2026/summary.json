@@ -1,0 +1,21 @@
+{
+  "answers": 604,
+  "canvas_reimport_changes": 0,
+  "existing_knowledge_linked": 18,
+  "existing_source_zero_change_reimports": 8,
+  "knowledge_canvases": 65,
+  "new_knowledge": 137,
+  "preserved_preexisting_conflicts": 34,
+  "question_types": 211,
+  "questions": 604,
+  "reused_knowledge_treatments": 4,
+  "reviewed_candidates": 263,
+  "scope_audit": "source-scope-passed-with-external-alert",
+  "source_audit_errors": 0,
+  "source_id": "mst-conics-2026",
+  "source_reimport_changes": 0,
+  "source_unchanged": true,
+  "tests_passed": 153,
+  "type_mount_coverage": 1,
+  "visual_review": "Obsidian can find the new knowledge filename; the current client remained on an empty tab when opening. Fold/embed Markdown structure and links were audited, but visual rendering was not certified."
+}

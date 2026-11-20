@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
-from compact_layout import CARD_GAP, REGION_GAP, RIGHT_GAP, DOWN_GAP, group_box, leaf_box
+from compact_layout import CARD_GAP, REGION_GAP, RIGHT_GAP, DOWN_GAP, LayoutConflict, facing_ports, group_box, leaf_box
 
 from build_canvas import (
     ATOM_COLORS,
@@ -32,6 +32,7 @@ from build_canvas import (
     bounds_for,
     collision_free,
     descendants,
+    has_teaching_content,
     overlaps,
     rectangle,
     safe_filename,
@@ -43,6 +44,8 @@ PORTAL_WIDTH, PORTAL_HEIGHT = 300, 94
 MAP_HUB_WIDTH, MAP_HUB_HEIGHT = 390, 150
 REGION_MIN_WIDTH, REGION_MIN_HEIGHT = 760, 580
 SHORT_TITLE_LIMIT = 34
+LAYOUT_REVISION = "compact-v2"
+CHAPTER_CORE_PER_SECTION = 2
 
 def compact_title(value: str, limit: int = SHORT_TITLE_LIMIT) -> str:
     """Keep Canvas labels readable without changing source metadata."""
@@ -108,7 +111,55 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
         self.section_keys_by_chapter = {
             chapter: self.direct_sections(chapter) for chapter in self.chapter_keys
         }
+        self.section_atoms = {
+            (chapter, section): self.atoms_in_section(chapter, section)
+            for chapter, sections in self.section_keys_by_chapter.items() for section in sections
+        }
+        self.chapter_paths = {
+            chapter: path for chapter, path in self.chapter_paths.items()
+            if any(self.teaching_section(chapter, section) for section in self.section_keys_by_chapter[chapter])
+        }
         self.section_paths = self._section_paths()
+
+    def atoms_in_section(self, chapter: str, section: str) -> list[str]:
+        children = self.nodes[chapter].get("children", []) if section == "__chapter_intro__" else descendants(self.nodes, section)[1:]
+        return [str(key) for key in children if self.nodes[str(key)].get("layer") == "atom"]
+
+    def teaching_section(self, chapter: str, section: str) -> bool:
+        return has_teaching_content((self.nodes[key] for key in self.section_atoms[chapter, section]), self.featured_examples)
+
+    def chapter_core(self, chapter: str) -> set[str]:
+        by_section: dict[str, list[str]] = defaultdict(list)
+        context: set[str] = set()
+        for section in self.section_keys_by_chapter[chapter]:
+            for key in self.section_atoms[chapter, section]:
+                node = self.nodes[key]
+                if node.get("category") == "knowledge" or key in self.featured_examples:
+                    by_section[section].append(key)
+                elif node.get("scenario_role") in {"chapter-introduction", "knowledge-motivation"}:
+                    context.add(key)
+        region = {key: section for section, keys in by_section.items() for key in keys}
+        scores: Counter[str] = Counter()
+        selected: set[str] = set()
+        motivations: dict[str, list[str]] = defaultdict(list)
+        for relation in self.relations:
+            left, right = relation["from_key"], relation["to_key"]
+            if relation["tier"] != "backbone" or relation["type"] == "practices":
+                continue
+            if left in region and right in region:
+                scores.update((left, right))
+                if region[left] != region[right]:
+                    selected.update((left, right))
+            if relation["type"] == "motivates" and left in context and right in region:
+                motivations[right].append(left)
+        for keys in by_section.values():
+            preferred = sorted(keys, key=lambda key: (-scores[key], self.nodes[key]["category"] != "knowledge", self.source_starts[key], key))
+            if not selected.intersection(keys):
+                selected.update(preferred[:CHAPTER_CORE_PER_SECTION])
+            elif not any(self.nodes[key]["category"] == "knowledge" for key in selected.intersection(keys)):
+                selected.update([key for key in preferred if self.nodes[key]["category"] == "knowledge"][:1])
+        selected.update(min(sources, key=lambda key: (self.source_starts[key], key)) for target, sources in motivations.items() if target in selected)
+        return selected
 
     def _chapter_paths(self) -> dict[str, Path]:
         width = max(2, len(str(len(self.chapter_keys))))
@@ -133,6 +184,8 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
             sections = self.section_keys_by_chapter[chapter]
             section_width = max(2, len(str(len(sections))))
             for section_index, section in enumerate(sections, start=1):
+                if not self.teaching_section(chapter, section):
+                    continue
                 title = "章引入" if section == "__chapter_intro__" else str(self.nodes[section]["title"])
                 filename = f"{chapter_index:0{chapter_width}d}-{section_index:0{section_width}d}-{safe_filename(title, 'section')}-{stable_id('section-v3', f'{chapter}:{section}')[:6]}.canvas"
                 result[(chapter, section)] = self.output_dir / "sections" / filename
@@ -199,11 +252,13 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
         exercise_count: int,
     ) -> dict[str, Any]:
         title = "章引入" if section_key == "__chapter_intro__" else str(self.nodes[section_key]["title"])
-        target = self.section_paths[(chapter_key, section_key)]
+        owner = chapter_key if section_key == "__chapter_intro__" else section_key
+        target = self.section_paths.get((chapter_key, section_key), self.note_target(owner))
+        action = "放大" if target.suffix == ".canvas" else "原文"
         return {
             "id": stable_id("section-portal", f"{chapter_key}:{section_key}"),
             "type": "text",
-            "text": self.link_text(f"⌕ 放大 · {compact_title(title, 26)}", target, canvas_path) + f"\n\n{atom_count} 个展示原子 · {exercise_count} 题",
+            "text": self.link_text(f"⌕ {action} · {compact_title(title, 26)}", target, canvas_path) + f"\n\n{atom_count} 个展示原子 · {exercise_count} 题",
             "x": position[0], "y": position[1], "width": PORTAL_WIDTH, "height": PORTAL_HEIGHT,
             "color": ORGANIZER_COLOR,
         }
@@ -254,7 +309,7 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
         hub_keys: set[str],
         cards: list[dict[str, Any]],
         edges: list[dict[str, Any]],
-        include_practice: bool = False,
+        chapter_level: bool = False,
     ) -> tuple[int, int, int]:
         card_ids = {str(card["id"]) for card in cards}
         representatives = {key: self.representative_atom(key, visible) for key in self.concepts}
@@ -274,7 +329,7 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
                 concept_relation_count += 1
         atom_relation_count = 0
         for relation in self.relations:
-            if relation.get("type") == "practices" and not include_practice:
+            if relation.get("type") == "practices" or (chapter_level and relation.get("tier") != "backbone"):
                 continue
             left, right = str(relation.get("from_key")), str(relation.get("to_key"))
             if left not in visible or right not in visible:
@@ -300,18 +355,16 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
 
     def compact_map(
         self, canvas_path: Path, chapter_key: str, section_key: str | None, back_path: Path,
+        layout: bool = True,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         chapter_level = section_key is None
         root = chapter_key if chapter_level or section_key == "__chapter_intro__" else str(section_key)
         scope = chapter_key if chapter_level else f"{chapter_key}:{section_key}"
-        source_atoms = (
-            [str(key) for key in self.nodes[chapter_key].get("children", []) if self.nodes[str(key)].get("layer") == "atom"]
-            if section_key == "__chapter_intro__" else
-            [key for key in descendants(self.nodes, root)[1:] if self.nodes[key].get("layer") == "atom"]
-        )
-        source_atoms.sort(key=lambda key: (self.source_starts[key], key))
-        visible = [key for key in source_atoms if self.visible_atom(key)]
-        visible_set = set(visible)
+        source_atoms = ([key for section in self.section_keys_by_chapter[chapter_key] for key in self.section_atoms[chapter_key, section]]
+                        if chapter_level else self.section_atoms[chapter_key, section_key])
+        source_atoms = sorted(source_atoms, key=lambda key: (self.source_starts[key], key))
+        visible_set = self.chapter_core(chapter_key) if chapter_level else {key for key in source_atoms if self.visible_atom(key)}
+        visible = [key for key in source_atoms if key in visible_set]
         exercises = [key for key in source_atoms if self.nodes[key].get("category") == "exercise"]
         owner_by_exercise, by_owner = self.exercise_owners(chapter_key, exercises)
         cards = [self.atom_card(key, canvas_path, (0, 0)) for key in visible]
@@ -338,12 +391,12 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
             owners[card["id"]] = common
             order[card["id"]] = (min(self.source_starts[key] for key in grounded),concept)
         edges: list[dict[str, Any]] = []
-        atom_edges, concept_edges, concept_memberships = self.add_semantic_edges(scope,visible_set,hub_keys,cards,edges)
+        atom_edges, concept_edges, concept_memberships = self.add_semantic_edges(scope,visible_set,hub_keys,cards,edges,chapter_level)
         portals: dict[str,str] = {}
         if chapter_level:
             for section in self.section_keys_by_chapter[chapter_key]:
                 section_owner = chapter_key if section == "__chapter_intro__" else section
-                atoms = [key for key in visible if region_of[key] == section]
+                atoms = [key for key in self.section_atoms[chapter_key, section] if self.visible_atom(key)]
                 card = self.section_portal_card(chapter_key,section,canvas_path,(0,0),len(atoms),
                     sum(self.section_for(chapter_key,key) == section for key in exercises))
                 cards.append(card)
@@ -351,18 +404,29 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
                 order[card["id"]] = (self.source_starts[section_owner]-1,card["id"])
                 portals[section_owner] = card["id"]
 
-        # Practice anchors must be knowledge, even when the nearest source text
-        # is a reflection question. A proximity-only fallback states ownership,
-        # not an unreviewed practice relation.
+        def owner_portal(owner: str) -> str:
+            if owner not in portals:
+                portal_id = stable_id("organizer-entry", f"{scope}:{owner}")
+                cards.append({
+                    "id": portal_id, "type": "text",
+                    "text": self.link_text(f"§ {self.display_title(owner)}", self.note_target(owner), canvas_path),
+                    "x": 0, "y": 0, "width": 260, "height": 66,
+                })
+                owners[portal_id] = owner
+                order[portal_id] = (self.source_starts[owner]+0.5, portal_id)
+                portals[owner] = portal_id
+            return portals[owner]
+
         practice_edges = ownership_practice = 0
         if not chapter_level:
             support: dict[str,Counter[str]] = defaultdict(Counter)
             for relation in self.relations:
+                if relation["type"] != "practices":
+                    continue
                 left,right = str(relation["from_key"]),str(relation["to_key"])
                 for teaching,exercise in ((left,right),(right,left)):
                     if exercise in owner_by_exercise and teaching in visible_set and self.nodes[teaching]["category"] == "knowledge":
                         support[owner_by_exercise[exercise]][teaching] += 1
-            knowledge = [key for key in visible if self.nodes[key]["category"] == "knowledge"]
             for owner in sorted(by_owner,key=lambda key:(self.source_starts[key],key)):
                 card = self.exercise_entry_card(owner,len(by_owner[owner]),canvas_path,(0,0))
                 cards.append(card)
@@ -371,23 +435,13 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
                 candidates = support.get(owner,Counter())
                 if candidates:
                     anchor = min(candidates,key=lambda key:(-candidates[key],abs(self.source_starts[key]-self.source_starts[owner]),key))
-                    label = f"练习 · {len(by_owner[owner])}题"
+                    edge = self.exercise_edge(scope, owner, stable_id("card", anchor), card["id"], f"练习 · {len(by_owner[owner])}题", "primary")
                     practice_edges += 1
-                elif knowledge:
-                    anchor = min(knowledge,key=lambda key:(
-                        0 if str(self.nodes[key]["parent_key"]) == owner else 1,
-                        abs(self.source_starts[key]-self.source_starts[owner]),key))
-                    label = f"归属 · {len(by_owner[owner])}题"
-                    ownership_practice += 1
-                elif visible:
-                    anchor = min(visible,key=lambda key:(
-                        0 if str(self.nodes[key]["parent_key"]) == owner else 1,
-                        abs(self.source_starts[key]-self.source_starts[owner]),key))
-                    label = f"归属 · {len(by_owner[owner])}题"
-                    ownership_practice += 1
                 else:
-                    continue
-                edges.append(self.exercise_edge(scope,owner,stable_id("card",anchor),card["id"],label,"primary"))
+                    edge = self.exercise_edge(scope, owner, card["id"], owner_portal(owner), f"归属 · {len(by_owner[owner])}题", "primary")
+                    edge["color"] = SOURCE_ORDER_COLOR
+                    ownership_practice += 1
+                edges.append(edge)
 
         # Symmetric edges have no prerequisite direction. Orient their drawing
         # consistently by reading order without modifying authoritative JSON.
@@ -402,22 +456,14 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
             if node_id in incident:
                 continue
             owner = str(self.nodes[key]["parent_key"])
-            if owner not in portals:
-                portal_id = stable_id("organizer-entry",f"{scope}:{owner}")
-                cards.append({
-                    "id":portal_id,"type":"text",
-                    "text":self.link_text(f"§ {self.display_title(owner)}",self.note_target(owner),canvas_path),
-                    "x":0,"y":0,"width":260,"height":66,
-                })
-                owners[portal_id] = owner
-                order[portal_id] = (self.source_starts[owner]+0.5,portal_id)
-                portals[owner] = portal_id
             edges.append({
                 "id":stable_id("edge",f"{scope}:membership:{key}"),
-                "fromNode":node_id,"toNode":portals[owner],"fromSide":"bottom","toSide":"top",
+                "fromNode":node_id,"toNode":owner_portal(owner),"fromSide":"bottom","toSide":"top",
                 "label":"归属","color":SOURCE_ORDER_COLOR,"fromEnd":"none","toEnd":"arrow",
             })
             memberships += 1
+        if not layout:
+            return {"nodes": cards, "edges": edges}, {}
         cards_by_id = {str(card["id"]):card for card in cards}
         group_keys = {key for owner in owners.values() for key in ancestors(owner)}
         children: dict[str,list[str]] = defaultdict(list)
@@ -428,6 +474,8 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
         for card_id, owner in owners.items():
             direct_cards[owner].append(card_id)
         group_records = []
+        constrained = {edge["id"]: edge for edge in edges}
+        flexible = []
 
         def compose(key: str):
             items = [(self.source_starts[child],child,False) for child in children.get(key,[])]
@@ -438,7 +486,7 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
             title = self.display_title(key)
             if chapter_level and key in self.section_keys_by_chapter[chapter_key]:
                 title = f"{self.section_keys_by_chapter[chapter_key].index(key)+1:02d} · {title}"
-            box = group_box(key,title,boxes,edges,group_id)
+            box = group_box(key,title,boxes,list(constrained.values()),group_id)
             group_records.append({
                 "organizer_key":key,"node_id":group_id,
                 "parent_id":None if key == root else stable_id("organizer-group-v4",f"{scope}:{self.nodes[key]['parent_key']}"),
@@ -446,8 +494,25 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
             })
             return box
 
-        root_box = compose(root)
+        while True:
+            group_records.clear()
+            try:
+                root_box = compose(root)
+                break
+            except LayoutConflict as exc:
+                candidates = [constrained[key] for key in exc.edge_ids if key in constrained]
+                if not candidates:
+                    raise
+                edge = min(candidates, key=lambda item: (item["label"].startswith("主线"), item["color"] != SOURCE_ORDER_COLOR, item["id"]))
+                flexible.append(constrained.pop(edge["id"]))
         all_nodes = root_box.nodes
+        positioned = {node["id"]: node for node in all_nodes if node["type"] == "text"}
+        rerouted = []
+        for edge in flexible:
+            sides = facing_ports(positioned[edge["fromNode"]], positioned[edge["toNode"]])
+            if sides != (edge["fromSide"], edge["toSide"]):
+                edge["fromSide"], edge["toSide"] = sides
+            rerouted.append(edge["id"])
         # A quiet header preserves navigation without a hub-and-spoke fan.
         title = "章引入" if section_key == "__chapter_intro__" else str(self.nodes[root]["title"])
         header_y = -180
@@ -480,6 +545,7 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
         return {"nodes":all_nodes,"edges":edges}, {
             "counts":counts,"bounds":bounds_for(all_nodes),
             "visual_quality":visual_quality(all_nodes,edges),"organization_groups":group_records,
+            "flexible_routes": sorted(rerouted),
         }
 
     def chapter_canvas(self, canvas_path: Path, chapter_key: str, overview_path: Path):
@@ -496,16 +562,21 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
         chapter_entries: list[dict[str, Any]] = []
         section_entries: list[dict[str, Any]] = []
         for chapter in self.chapter_keys:
-            if not self.semantic_ready:
-                chapter_entries.append({"role": "chapter-knowledge-map", "root_key": chapter, "status": "relation-review-required", "path": None, "counts": None, "bounds": None, "visual_quality": None})
+            if chapter not in self.chapter_paths or not self.semantic_ready:
+                status = "markdown-only" if chapter not in self.chapter_paths else "relation-review-required"
+                chapter_entries.append({"role": "chapter-knowledge-map", "root_key": chapter, "status": status, "path": None, "counts": None, "bounds": None, "visual_quality": None})
                 for section in self.section_keys_by_chapter[chapter]:
-                    section_entries.append({"role": "section-detail-map", "chapter_key": chapter, "root_key": section, "status": "relation-review-required", "path": None, "counts": None, "bounds": None, "visual_quality": None})
+                    section_status = status if self.teaching_section(chapter, section) else "markdown-only"
+                    section_entries.append({"role": "section-detail-map", "chapter_key": chapter, "root_key": section, "status": section_status, "path": None, "counts": None, "bounds": None, "visual_quality": None})
                 continue
             chapter_path = self.chapter_paths[chapter]
             canvas, meta = self.chapter_canvas(chapter_path, chapter, overview_path)
             payloads[chapter_path] = canvas
             chapter_entries.append({"role": "chapter-knowledge-map", "root_key": chapter, "status": "ready", "path": chapter_path.relative_to(self.output_dir).as_posix(), **meta})
             for section in self.section_keys_by_chapter[chapter]:
+                if not self.teaching_section(chapter, section):
+                    section_entries.append({"role": "section-detail-map", "chapter_key": chapter, "root_key": section, "status": "markdown-only", "path": None, "counts": None, "bounds": None, "visual_quality": None})
+                    continue
                 section_path = self.section_paths[(chapter, section)]
                 section_canvas, section_meta = self.section_canvas(section_path, chapter, section, chapter_path)
                 payloads[section_path] = section_canvas
@@ -521,12 +592,12 @@ class CanvasBundleBuilderV3(CanvasBundleBuilder):
                 "zoom_levels": ["book-chapters", "chapter-core", "section-detail"],
                 "learning_direction": "edge-constrained-clusters",
                 "organization_encoding": "regions-and-organizer-groups",
-                "atom_visibility": "chapter-core-and-section-detail",
+                "atom_visibility": "chapter-backbone-and-section-detail",
                 "exercise_representation": "chapter-counts-section-primary-entries",
                 "concept_hub_visibility": "hidden" if self.canvas_config.get("concept_nodes") == "hidden" else "multi-atom-and-semantic-bridge-only",
                 "edge_noise_policy": "semantic-or-labelled-membership" if self.isolation_policy == "semantic-or-labelled-membership" else "one-primary-practice-edge-per-exercise-organizer",
                 "edge_ports": {"progression": "right-to-left", "inspiration": "right-to-top", "support-and-containment": "bottom-to-top"},
-                "revision": "compact-v1",
+                "revision": LAYOUT_REVISION,
                 "navigation": "unconnected-header-and-local-portals",
                 "direction_constraints": {"right_outgoing": "target.left>=source.right+gap", "bottom_outgoing": "target.top>=source.bottom+gap"},
                 "spacing": {"node_margin": CARD_GAP, "region_gap": REGION_GAP, "right_gap": RIGHT_GAP, "down_gap": DOWN_GAP},

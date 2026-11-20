@@ -11,6 +11,24 @@ EXERCISE_LEDGER = ".mathmap-linker/exercise-number-ledger.json"
 DEFAULT_SUBJECT = "070"  # User-assigned mathematics subject code.
 EXERCISE_ID = re.compile(r"^([QA])([0-9]{3})([0-9]{9})$")
 CLASSIFICATION_FIELDS = ("chapter_classifications", "question_type_classifications")
+CANVAS_LEVELS = ("一层", "二层", "三层")
+
+
+def chinese_numeral(n: int) -> str:
+    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+        raise ValueError("层级编号必须为正整数")
+    digits = "零一二三四五六七八九"
+    if n < 10:
+        return digits[n]
+    if n < 20:
+        return "十" + (digits[n % 10] if n % 10 else "")
+    if n < 100:
+        return digits[n // 10] + "十" + (digits[n % 10] if n % 10 else "")
+    return str(n)
+
+
+def canvas_level_name(level: int) -> str:
+    return chinese_numeral(level) + "层"
 
 
 def source_property(key):
@@ -86,3 +104,101 @@ def reserve_exercise_id(ledger, kind, identity, subject=DEFAULT_SUBJECT):
     ledger["assignments"][key] = {"id": identifier, "kind": kind, "subject_code": subject, "status": "active"}
     counters["next_" + kind] = number + 1
     return identifier
+
+
+def clean_question_stem(body_text: str) -> str:
+    """Strip generated headings, source footers and leaked section headings from a question stem."""
+    body_text = re.split(r"(?m)^## (?:相关知识点|本节相关知识（范围关联）|解析|所属组织|原文校核记录)\s*$", body_text)[0]
+    body_text = re.sub(r"(?m)^## 题目补充材料（来源原文）\s*$", "", body_text)
+    body_text = re.sub(r"(?m)^!\[\]\([^\n]*A\d{12}\.md\)\s*$", "", body_text)
+    body_text = re.sub(r"(?m)^>\s*来源：.*$", "", body_text)
+    body_text = re.split(r"(?m)^(?:群满或未通过：|## “理想树图书”专属|## 十二年学途，理想陪伴每一步)", body_text)[0]
+    lines = body_text.splitlines()
+    out = []
+    skip_nav = False
+    for line in lines:
+        s = line.strip()
+        m_num = re.match(r"^#+\s*(\d+[\.．、\[].*)$", s)
+        if m_num:
+            out.append(m_num.group(1))
+            skip_nav = False
+            continue
+        if re.match(r"^#{1,6}(?:\s+.*|\s*)$", s):
+            skip_nav = True
+            continue
+        if skip_nav:
+            if not s or re.match(r"^(?:错题本|视频微课|视频讲解|拍照批改|扫码批改|扫码查答案|(?:√\s*)?答案\s*[Pp]?\s*\d+|必[刷制题型\s]*|▶|[\-\*]\s+.*拓展.*|易错点.*)$", s):
+                continue
+            skip_nav = False
+        if re.match(r"^(?:错题本|视频微课|视频讲解|(?:√\s*)?答案\s*[Pp]?\s*\d+)$", s):
+            continue
+        out.append(line)
+    res = "\n".join(out).strip()
+    return re.sub(r"\n{3,}", "\n\n", res)
+
+
+def clean_answer_body(body_text: str, label: str) -> str:
+    """Wrap an answer atom in a single collapsible source callout without headings or trailing metadata."""
+    body_text = re.split(r"(?m)^## (?:所属组织|原文校核记录)\s*$", body_text)[0]
+    body_text = re.sub(r"(?m)^对应题目：.*$", "", body_text)
+    body_text = re.sub(r"(?m)^>\s*来源：.*$", "", body_text)
+    body_text = body_text.strip()
+    lines = body_text.splitlines()
+    if not lines:
+        return f"> [!faq]- {label}"
+    first_line = lines[0].strip()
+    m_callout = re.match(r"^>\s*\[!([a-zA-Z0-9_-]+)\]([+-]?)(?:[ \t]+.*)?$", first_line)
+    if m_callout:
+        callout_type = m_callout.group(1)
+        fold = m_callout.group(2) or "-"
+        rest_lines = lines[1:]
+    else:
+        callout_type = "faq"
+        fold = "-"
+        rest_lines = lines
+
+    cleaned_lines = [f"> [!{callout_type}]{fold} {label}"]
+    current_prefix = "> "
+    for line in rest_lines:
+        m_q = re.match(r"^(\s*(?:>\s*)+)(.*)$", line)
+        if m_q:
+            raw_prefix = m_q.group(1).lstrip()
+            content = m_q.group(2).strip()
+            if content:
+                depth = raw_prefix.count(">")
+                current_prefix = "> " * depth
+        else:
+            content = line.strip()
+        if re.match(r"^#{1,6}(?:\s+.*|\s*)$", content):
+            m_inline = re.match(r"^#+\s*(解析|归纳总结|规律方法|特别注意|思路导引|名师点拨)(?:\s+(.*))?$", content)
+            if m_inline and m_inline.group(2):
+                kw, rest = m_inline.group(1), m_inline.group(2)
+                if kw == "解析":
+                    cleaned_lines.append(f"{current_prefix}**【解析】** {rest}")
+                else:
+                    cleaned_lines.append(f"{current_prefix}**{kw}** {rest}")
+            elif m_inline and m_inline.group(1) in ("归纳总结", "规律方法", "特别注意", "思路导引", "名师点拨"):
+                cleaned_lines.append(f"{current_prefix}**{m_inline.group(1)}**")
+            continue
+        if content in ("刷基础", "刷提升", "刷易错", "刷素养", "刷能力", "刷难关", "刷速度", "刷真题", "刷综合", "错题本", "视频微课"):
+            continue
+        if not content:
+            cleaned_lines.append(raw_prefix.rstrip() if m_q else current_prefix.rstrip())
+        elif m_q:
+            cleaned_lines.append(line.lstrip())
+        else:
+            cleaned_lines.append(f"{current_prefix}{line.strip()}")
+    while len(cleaned_lines) > 1 and re.fullmatch(r"(?:>\s*)+", cleaned_lines[-1].strip()):
+        cleaned_lines.pop()
+    final_lines = []
+    empty_q_count = 0
+    for l in cleaned_lines:
+        if re.fullmatch(r"(?:>\s*)+", l.strip()):
+            empty_q_count += 1
+            if empty_q_count <= 1:
+                final_lines.append(l.rstrip())
+        else:
+            empty_q_count = 0
+            final_lines.append(l.rstrip())
+    return "\n".join(final_lines)
+

@@ -186,6 +186,8 @@ def broken_local_links(
 
 
 def question_requires_choice_answer(body: str) -> bool:
+    if re.search(r"[（\(]1[）\)]", body) and re.search(r"[（\(]2[）\)]", body):
+        return False
     options = re.findall(r"(?m)(?:^|\s)([A-F])[.．、]\s*", body)
     # Requiring the leading A/B pair avoids treating geometry prose such as
     # “点 A、B 和点 C、D” as a multiple-choice option list.

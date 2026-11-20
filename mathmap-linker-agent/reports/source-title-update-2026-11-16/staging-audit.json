@@ -1,0 +1,9 @@
+{
+  "existing_audit_findings": 2100,
+  "new_audit_errors": [],
+  "passed": true,
+  "renamed": 36,
+  "repeat_writes": 0,
+  "untouched_files": 14668,
+  "writes": 127
+}

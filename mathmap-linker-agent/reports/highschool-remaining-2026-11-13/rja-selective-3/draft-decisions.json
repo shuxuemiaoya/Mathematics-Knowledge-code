@@ -1,0 +1,5462 @@
+[
+  {
+    "alias_to": null,
+    "first": "本书根据《普通高中数学课程标准（2017年版）》编写，包括“计数原理”“随机变量及其分布”“成对数据的统计分析”三章内容.\n\n计数问题在日常生活、生产实践中大量存在，也是数学研究的重要问题之",
+    "key": "atom-56a830316f595acd",
+    "kind": "guide",
+    "last": "不但学到更多的数学知识，而且在数学能力、数学核心素养等方面都有较大的提高，并培养起更高的数学学习兴趣，形成对数学的更加全面的认识.",
+    "length": 831,
+    "marker": null,
+    "source_range": [
+      75,
+      86
+    ],
+    "title": "从计数原理到随机变量与成对数据分析"
+  },
+  {
+    "alias_to": null,
+    "first": "汽车号牌的序号一般是从26个英文字母、10个阿拉伯数字中选出若干个，并按适当顺序排列而成。随着人们生活水平的提高，家庭汽车拥有量迅速增长，汽车号牌序号需要扩容。那么，交通管理部门应如何确定序",
+    "key": "atom-eda581fdc488e9a6",
+    "kind": "guide",
+    "last": "5adea50b83312e421428e0141b4a3e0e74b57d9d54b290a87ed88707b7df.jpg)",
+    "length": 673,
+    "marker": null,
+    "source_range": [
+      130,
+      138
+    ],
+    "title": "从汽车号牌扩容问题认识计数原理"
+  },
+  {
+    "alias_to": null,
+    "first": "计数问题是我们从小就经常遇到的，通过列举一个一个地数是计数的基本方法。但当问题中的数量很大时，列举的方法效率不高。能否设计巧妙的“数法”，以提高效率呢？下面先分析一个简单的问题，并尝试从中得",
+    "key": "atom-a01a8baa80274749",
+    "kind": "guide",
+    "last": "中的数量很大时，列举的方法效率不高。能否设计巧妙的“数法”，以提高效率呢？下面先分析一个简单的问题，并尝试从中得出巧妙的计数方法。",
+    "length": 104,
+    "marker": null,
+    "source_range": [
+      140,
+      142
+    ],
+    "title": "从逐个列举走向分类与分步计数"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n用一个大写的英文字母或一个阿拉伯数字给教室里的一个座位编号，总共能编出多少种不同的号码？\n\n因为英文字母共有26个，阿拉伯数字共有10个，所以总共可以编出\n\n$$\n2 6 + 1 0",
+    "key": "atom-dbffef1dab4d51a7",
+    "kind": "knowledge",
+    "last": "\n\n因为英文字母共有26个，阿拉伯数字共有10个，所以总共可以编出\n\n$$\n2 6 + 1 0 = 3 6\n$$\n\n种不同的号码.",
+    "length": 113,
+    "marker": null,
+    "source_range": [
+      143,
+      154
+    ],
+    "title": "分类加法计数原理"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n你能说一说这个问题的特征吗？\n\n首先，这里要完成的事情是“给一个座位编号”；其次是“或”字的出现：一个座位编号用一个英文字母或一个阿拉伯数字表示。因为英文字母与阿拉伯数字互不相同，所",
+    "key": "atom-0aff70c8b8e8ebbb",
+    "kind": "knowledge",
+    "last": "案中有n种不同的方法，那么完成这件事共有\n\n\n①两类不同方案中的方法互不相同.\n\n$$\nN = m + n\n$$\n\n种不同的方法.",
+    "length": 374,
+    "marker": null,
+    "source_range": [
+      155,
+      184
+    ],
+    "title": "分类加法计数原理"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 在填写高考志愿表时，一名高中毕业生了解到，A，B两所大学各有一些自己感兴趣的强项专业，如表6.1-1.\n\n表6.1-1\n\n<table><tr><td>A 大学</td><td>B ",
+    "key": "atom-a2643ba4ebae70d9",
+    "kind": "question",
+    "last": "有一个强项专业是两所大学共有的，所以根据分类加法计数原理，这名同学可能的专业选择种数为\n\n$$\nN = 5 + 4 = 9.\n$$",
+    "length": 519,
+    "marker": null,
+    "source_range": [
+      185,
+      200
+    ],
+    "title": "例 1 在填写高考志愿表时"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n如果完成一件事有三类不同方案，在第1类方案中有 $m_{1}$ 种不同的方法，在第2类方案中有 $m_{2}$ 种不同的方法，在第3类方案中有 $m_{3}$ 种不同的方法，那么完成",
+    "key": "atom-7ec1e8dce17d5513",
+    "kind": "problem",
+    "last": "完成这件事共有多少种不同的方法？\n\n如果完成一件事有 $n$ 类不同方案，在每一类方案中都有若干种不同的方法，那么应当如何计数呢？",
+    "length": 158,
+    "marker": null,
+    "source_range": [
+      201,
+      206
+    ],
+    "title": "探究-分类加法计数原理向三类方案推广"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n用前 6 个大写英文字母和 1～9 这 9 个阿拉伯数字，以 $A_{1}$ ， $A_{2}$ ，…， $A_{9}$ ， $B_{1}$ ， $B_{2}$ ，…的方式给教室里的",
+    "key": "atom-ef6c2b2a1a6db569",
+    "kind": "knowledge",
+    "last": " 9 个数字中的任意一个组成一个号码，而且它们互不相同，因此共有\n\n$$\n6 \\times 9 = 5 4\n$$\n\n种不同的号码.",
+    "length": 574,
+    "marker": null,
+    "source_range": [
+      207,
+      227
+    ],
+    "title": "分步乘法计数原理"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n你能说一说这个问题的特征吗？\n\n上述问题要完成的一件事情仍然是“给一个座位编号”，其中最重要的特征是“和”字的出现：一个座位编号由一个英文字母和一个阿拉伯数字构成。因此得到一个座位号",
+    "key": "atom-bc0c08f17d810507",
+    "kind": "knowledge",
+    "last": "共有\n\n$$\nN = m \\times n\n$$\n\n①无论第1步采用哪种方法，与之对应的第2步都有相同的方法数.\n\n种不同的方法.",
+    "length": 287,
+    "marker": null,
+    "source_range": [
+      228,
+      245
+    ],
+    "title": "分步乘法计数原理"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 某班有男生 30 名、女生 24 名，从中任选男生和女生各 1 名代表班级参加比赛，共有多少种不同的选法？\n\n分析：要完成的一件事是“选男生和女生各1名”，可以分两个步骤：第1步，选",
+    "key": "atom-358703d03a79b80d",
+    "kind": "question",
+    "last": "有24种不同选法。根据分步乘法计数原理，共有不同选法的种数为\n\n$$\nN = 3 0 \\times 2 4 = 7 2 0.\n$$",
+    "length": 247,
+    "marker": null,
+    "source_range": [
+      246,
+      257
+    ],
+    "title": "例 2 某班有男生 30 名、女生 2"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n如果完成一件事需要三个步骤，做第1步有 $m_{1}$ 种不同的方法，做第2步有 $m_{2}$ 种不同的方法，做第3步有 $m_{3}$ 种不同的方法，那么完成这件事共有多少种不同",
+    "key": "atom-9435f79fea53a99e",
+    "kind": "problem",
+    "last": "法，那么完成这件事共有多少种不同的方法？\n\n如果完成一件事需要 $n$ 个步骤，做每一步都有若干种不同的方法，那么应当如何计数呢？",
+    "length": 144,
+    "marker": null,
+    "source_range": [
+      258,
+      263
+    ],
+    "title": "探究-分步乘法计数原理向三个步骤推广"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 书架的第1层放有4本不同的计算机书，第2层放有3本不同的文艺书，第3层放有2本不同的体育书.\n\n（1）从书架上任取 1 本书，有多少种不同取法？\n\n（2）从书架的第1层、第2层、第3层",
+    "key": "atom-62cff230a8023629",
+    "kind": "question",
+    "last": "书，有2种方法。根据分步乘法计数原理，不同取法的种数为\n\n$$\nN = 4 \\times 3 \\times 2 = 2 4.\n$$",
+    "length": 524,
+    "marker": null,
+    "source_range": [
+      264,
+      283
+    ],
+    "title": "例 3 书架的第1层放有4本不同的计算"
+  },
+  {
+    "alias_to": null,
+    "first": "（1）一项工作可以用2种方法完成，有5人只会用第1种方法完成，另有4人只会用第2种方法完成，从中选出1人来完成这项工作，不同选法的种数是\\_\\_\\_\\_；\n\n(2) 从 A 村去 B 村的道",
+    "key": "atom-80743c8d6c04323b",
+    "kind": "question",
+    "last": "道路有 3 条, 从 B 村去 C 村的道路有 2 条, 则从 A 村经 B 村去 C 村, 不同路线的条数是 \\_\\_\\_\\_.",
+    "length": 159,
+    "marker": null,
+    "source_range": [
+      284,
+      291
+    ],
+    "title": "分类加法计数原理与分步乘法计数原理·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 在例1中，若数学也是A大学的强项专业，则A大学有6个专业可以选择，B大学有4个专业可以选择，应用分类加法计数原理，得到这名同学可能的专业选择种数为 $6 + 4 = 10$ 。这种算法",
+    "key": "atom-3ae9964d6e2eb983",
+    "kind": "question",
+    "last": "B大学有4个专业可以选择，应用分类加法计数原理，得到这名同学可能的专业选择种数为 $6 + 4 = 10$ 。这种算法有什么问题？",
+    "length": 101,
+    "marker": null,
+    "source_range": [
+      292,
+      293
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 书架上层放有 6 本不同的数学书，下层放有 5 本不同的语文书.\n\n（1）从书架上任取1本书，有多少种不同的取法？\n\n（2）从书架上任取数学书和语文书各1本，有多少种不同的取法？",
+    "key": "atom-f28dd9f8fd3f15b5",
+    "kind": "question",
+    "last": "本不同的语文书.\n\n（1）从书架上任取1本书，有多少种不同的取法？\n\n（2）从书架上任取数学书和语文书各1本，有多少种不同的取法？",
+    "length": 92,
+    "marker": null,
+    "source_range": [
+      294,
+      299
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 现有高一年级的学生 3 名，高二年级的学生 5 名，高三年级的学生 4 名.\n\n（1）从三个年级的学生中任选1人参加接待外宾的活动，有多少种不同的选法？\n\n（2）从三个年级的学生中各选",
+    "key": "atom-3f2f92f7bbdc41b5",
+    "kind": "question",
+    "last": "5 3 6.\n$$\n\n这已经大于汉字国标码包含的汉字个数 6763. 因此要对这些汉字进行编码，每个汉字至少要用 2 个字节表示.",
+    "length": 1894,
+    "marker": null,
+    "source_range": [
+      300,
+      371
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-a2df5d3467db4e99",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      372,
+      373
+    ],
+    "title": "分类加法计数原理与分步乘法计数原理·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 某电话局管辖范围内的电话号码由8位数字组成，其中前4位的数字是不变的，后4位数字都是0～9中的一个数字，这个电话局不同的电话号码最多有多少个？",
+    "key": "atom-f5cb504febe6d6b7",
+    "kind": "question",
+    "last": "范围内的电话号码由8位数字组成，其中前4位的数字是不变的，后4位数字都是0～9中的一个数字，这个电话局不同的电话号码最多有多少个？",
+    "length": 74,
+    "marker": null,
+    "source_range": [
+      374,
+      375
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 从5名同学中选出正、副组长各1名，有多少种不同的选法？",
+    "key": "atom-32ae3eb944bb42a2",
+    "kind": "question",
+    "last": "2. 从5名同学中选出正、副组长各1名，有多少种不同的选法？",
+    "length": 30,
+    "marker": null,
+    "source_range": [
+      376,
+      377
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 从 1, 2, …, 19, 20 中任选一个数作被减数，再从 1, 2, …, 10 中任选一个数作减数，然后写成一个减法算式，共可得到多少个不同的算式？",
+    "key": "atom-df1a04801ca16497",
+    "kind": "question",
+    "last": ", 20 中任选一个数作被减数，再从 1, 2, …, 10 中任选一个数作减数，然后写成一个减法算式，共可得到多少个不同的算式？",
+    "length": 81,
+    "marker": null,
+    "source_range": [
+      378,
+      379
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 在 1, 2, …, 500 中, 被 5 除余 2 的数共有多少个?",
+    "key": "atom-dddd62c615ebabc4",
+    "kind": "question",
+    "last": "4. 在 1, 2, …, 500 中, 被 5 除余 2 的数共有多少个?",
+    "length": 38,
+    "marker": null,
+    "source_range": [
+      380,
+      381
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 由数字 1, 2, 3, 4, 5 可以组成多少个三位数（各位上的数字可以重复）?\n\n第六章 计数原理\n\n\n例7 计算机编程人员在编写好程序以后需要对程序进行测试。程序员需要知道到底有",
+    "key": "atom-a8d0f632a7fcd843",
+    "kind": "question",
+    "last": "步的方法数相乘，得到总数。\n\n思考\n\n乘法运算是特定条件下加法运算的简化，分步乘法计数原理和分类加法计数原理也有这种类似的关系吗？",
+    "length": 3076,
+    "marker": null,
+    "source_range": [
+      382,
+      513
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-87d8af6e6f82291e",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      514,
+      515
+    ],
+    "title": "分类加法计数原理与分步乘法计数原理·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 乘积 $(a_{1} + a_{2} + a_{3})(b_{1} + b_{2} + b_{3})(c_{1} + c_{2} + c_{3} + c_{4} + c_{5})$ 展",
+    "key": "atom-fd0eb17f7ecdb2c1",
+    "kind": "question",
+    "last": " b_{2} + b_{3})(c_{1} + c_{2} + c_{3} + c_{4} + c_{5})$ 展开后共有多少项？",
+    "length": 103,
+    "marker": null,
+    "source_range": [
+      516,
+      517
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 在所有的两位数中，个位数字小于十位数字的有多少个？",
+    "key": "atom-2de5444c273901b2",
+    "kind": "question",
+    "last": "2. 在所有的两位数中，个位数字小于十位数字的有多少个？",
+    "length": 28,
+    "marker": null,
+    "source_range": [
+      518,
+      519
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 某商场有 6 个门，如果某人从其中的任意一个门进入商场，并且要求从其他的门出去，那么共有多少种不同的进出商场的方式？",
+    "key": "atom-f85a6b6c5c104049",
+    "kind": "question",
+    "last": "3. 某商场有 6 个门，如果某人从其中的任意一个门进入商场，并且要求从其他的门出去，那么共有多少种不同的进出商场的方式？",
+    "length": 61,
+    "marker": null,
+    "source_range": [
+      520,
+      521
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 任意画一条直线，在直线上任取 $n$ 个分点.\n\n（1）从这 $n$ 个分点中任取2个点形成一条线段，可得到多少条线段？\n\n（2）从这 $n$ 个分点中任取2个点形成两条有向线段，可得",
+    "key": "atom-009d4901bfeda0a0",
+    "kind": "question",
+    "last": "分点中任取2个点形成一条线段，可得到多少条线段？\n\n（2）从这 $n$ 个分点中任取2个点形成两条有向线段，可得到多少条有向线段？",
+    "length": 104,
+    "marker": null,
+    "source_range": [
+      522,
+      527
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_06dca864ea5573382628d788c7a85571d4af31203c",
+    "key": "atom-4c71299e206e0be5",
+    "kind": "question",
+    "last": ")\n\n\n1. 一个商店销售某种型号的电视机，其中本地的产品有4种，外地的产品有7种。要买1台这种型号的电视机，有多少种不同的选法？",
+    "length": 186,
+    "marker": null,
+    "source_range": [
+      529,
+      535
+    ],
+    "title": "习题6.1 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 如图，从甲地到乙地有 2 条路，从乙地到丁地有 3 条路；从甲地到丙地有 4 条路，从丙地到丁地有 2 条路。从甲地到丁地共有多少条不同的路线？\n\n![](高中/课本/【人教版】高中选",
+    "key": "atom-907a3f797814dc6d",
+    "kind": "question",
+    "last": "2383da6e6106f6993b6f3816017c905e5d766f3e4db8b92073af.jpg)  \n(第3题)",
+    "length": 339,
+    "marker": null,
+    "source_range": [
+      536,
+      543
+    ],
+    "title": "习题6.1 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 如图，要让电路从 $A$ 处到 $B$ 处只有一条支路接通，可有多少条不同的路径？",
+    "key": "atom-cb6bc2f412ed4772",
+    "kind": "question",
+    "last": "3. 如图，要让电路从 $A$ 处到 $B$ 处只有一条支路接通，可有多少条不同的路径？",
+    "length": 44,
+    "marker": null,
+    "source_range": [
+      544,
+      545
+    ],
+    "title": "习题6.1 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 用1，5，9，13中的任意一个数作分子，4，8，12，16中任意一个数作分母，可构成多少个不同的分数？可构成多少个不同的真分数？",
+    "key": "atom-4a52fbaf71ee8887",
+    "kind": "question",
+    "last": " 用1，5，9，13中的任意一个数作分子，4，8，12，16中任意一个数作分母，可构成多少个不同的分数？可构成多少个不同的真分数？",
+    "length": 67,
+    "marker": null,
+    "source_range": [
+      546,
+      547
+    ],
+    "title": "习题6.1 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 一个口袋内装有 5 个小球，另一个口袋内装有 6 个小球，所有这些小球的颜色互不相同。从两个袋子中分别取 1 个球，共有多少种不同的取法？\n\n6.（1）在平面直角坐标系内，横坐标与纵坐",
+    "key": "atom-fa3e78fac21755f3",
+    "kind": "question",
+    "last": "3432a5b72231674ae4737438c28f30573b673bfaf0199630a30e057e765d.jpg)",
+    "length": 352,
+    "marker": null,
+    "source_range": [
+      548,
+      557
+    ],
+    "title": "习题6.1 复习巩固 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 一种密码锁有 4 个拨号盘，每个拨号盘上有 0～9 共 10 个数字。现最后一个拨号盘出现了故障，只能在 0～5 这 6 个数字中拨号，这 4 个拨号盘可组成多少个四位数字号码？\n\n8",
+    "key": "atom-2bfa9bb26054b4a9",
+    "kind": "question",
+    "last": "同学，每人一件，有多少种不同的送法？\n\n（2）有5个编了号的抽屉，要放进3本不同的书，不同的放法有多少种？（一个抽屉可放多本书。）",
+    "length": 308,
+    "marker": null,
+    "source_range": [
+      558,
+      567
+    ],
+    "title": "习题6.1 综合运用 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 口袋中装有8个白球和10个红球，每个球编有不同的号码，现从中取出2个球.\n\n(1) 恰好是白球、红球各一个的取法有多少种?\n\n(2) 恰好是两个白球的取法有多少种?\n\n（3）至少有一",
+    "key": "atom-15f49b8f6519f4e5",
+    "kind": "question",
+    "last": "ca1ec33860da648375662736a81389c812b00161e12d713c3e11ace74e0f.jpg)",
+    "length": 250,
+    "marker": null,
+    "source_range": [
+      568,
+      581
+    ],
+    "title": "习题6.1 综合运用 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 在国庆长假期间，要从7人中选若干人在7天假期值班（每天只需1人值班），不出现同一人连续值班2天，有多少种可能的安排方法？",
+    "key": "atom-39f641557341fb88",
+    "kind": "question",
+    "last": "11. 在国庆长假期间，要从7人中选若干人在7天假期值班（每天只需1人值班），不出现同一人连续值班2天，有多少种可能的安排方法？",
+    "length": 64,
+    "marker": null,
+    "source_range": [
+      582,
+      583
+    ],
+    "title": "习题6.1 拓广探索 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "12. 2160有多少个不同的正因数？",
+    "key": "atom-e182eb1f30c60ecf",
+    "kind": "question",
+    "last": "12. 2160有多少个不同的正因数？",
+    "length": 19,
+    "marker": null,
+    "source_range": [
+      584,
+      585
+    ],
+    "title": "习题6.1 拓广探索 第12题"
+  },
+  {
+    "alias_to": null,
+    "first": "问题 n 元集合 $A=\\{a_{1}, a_{2}, \\cdots, a_{n}\\}$ 的子集有多少个？\n\n为了解决这个问题，一个可行的思路是先研究一下某些具体集合，如 $S = \\{a_",
+    "key": "atom-1dbb7b1c05e8c565",
+    "kind": "knowledge",
+    "last": "ts \\times 2} _ {n {\\text {个}} 2} = 2 ^ {n}.\n$$\n\n你还能用另外的方法证明上述结论吗？",
+    "length": 1767,
+    "marker": null,
+    "source_range": [
+      587,
+      647
+    ],
+    "title": "探究与发现 子集的个数有多少"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，我们有：\nn 元集合 $A=\\{a_{1}, a_{2}, \\cdots, a_{n}\\}$ 的不同子集有 $2^{n}$ 个.\n证明：要得到集合 $A$ 的一个子集 $S_{1}$",
+    "key": "atom-derived-15980bbcc7b7a445",
+    "kind": "concept_formula",
+    "last": "n}$ 是否在 $S_{1}$ 中，有2种可能 $(a_{n} \\in S_{1}, a_{n} \\notin S_{1})$ .",
+    "length": 427,
+    "marker": null,
+    "source_range": [
+      626,
+      638
+    ],
+    "title": "n元集合的子集个数"
+  },
+  {
+    "alias_to": null,
+    "first": "在上节例8的解答中我们看到，用分步乘法计数原理解决问题时，因做了一些重复性工作而显得烦琐。能否对这类计数问题给出一种简捷的方法呢？为此，先来分析两个具体的问题。",
+    "key": "atom-6527cfadb178d778",
+    "kind": "guide",
+    "last": "分步乘法计数原理解决问题时，因做了一些重复性工作而显得烦琐。能否对这类计数问题给出一种简捷的方法呢？为此，先来分析两个具体的问题。",
+    "length": 80,
+    "marker": null,
+    "source_range": [
+      649,
+      651
+    ],
+    "title": "排列与组合"
+  },
+  {
+    "alias_to": null,
+    "first": "问题 1 从甲、乙、丙 3 名同学中选出 2 名参加一项活动，其中 1 名同学参加上午的活动，另 1 名同学参加下午的活动，有几种不同的选法？\n\n此时，要完成的一件事是“选出2名同学参加活动",
+    "key": "atom-6de9d1f725e948fc",
+    "kind": "knowledge",
+    "last": "c, d c a, d c b.\n$$\n\n不同的排列方法种数为\n\n$$\n4 \\times 3 \\times 2 = 2 4.\n$$",
+    "length": 1854,
+    "marker": null,
+    "source_range": [
+      653,
+      765
+    ],
+    "title": "排列的概念与实际背景"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n上述问题1，2的共同特点是什么？你能将它们推广到一般情形吗？\n\n问题 1 和问题 2 都是研究从一些不同元素中取出部分元素，并按照一定的顺序排成一列的方法数.\n\n一般地，从 $n$ ",
+    "key": "atom-486d5055ef9db9d9",
+    "kind": "knowledge",
+    "last": "2中，123与134的元素不完全相同，它们是不同的排列；123与132虽然元素完全相同，但元素的排列顺序不同，它们也是不同的排列。",
+    "length": 376,
+    "marker": null,
+    "source_range": [
+      766,
+      775
+    ],
+    "title": "排列的概念与实际背景"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 某省中学生足球赛预选赛每组有 6 支队，每支队都要与同组的其他各队在主、客场分别比赛 1 场，那么每组共进行多少场比赛？\n\n分析：每组任意2支队之间进行的1场比赛，可以看作是从该组6",
+    "key": "atom-60c59d409ccc9f8c",
+    "kind": "question",
+    "last": "主队，然后从剩下的5支队中选1支为客队。按分步乘法计数原理，每组进行的比赛场数为\n\n$$\n6 \\times 5 = 3 0.\n$$",
+    "length": 204,
+    "marker": null,
+    "source_range": [
+      776,
+      785
+    ],
+    "title": "例 1 某省中学生足球赛预选赛每组有"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 （1）一张餐桌上有 5 盘不同的菜，甲、乙、丙 3 名同学每人从中各取 1 盘菜，共有多少种不同的取法？\n\n（2）学校食堂的一个窗口共卖5种菜，甲、乙、丙3名同学每人从中选一种，共有",
+    "key": "atom-46444144dfeec27c",
+    "kind": "question",
+    "last": "1种，同样有5种选法。按分步乘法计数原理，不同的选法种数为\n\n$$\n5 \\times 5 \\times 5 = 1 2 5.\n$$",
+    "length": 456,
+    "marker": null,
+    "source_range": [
+      786,
+      803
+    ],
+    "title": "例 2 （1）一张餐桌上有 5 盘不同"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-97a3c5c4bdcf6197",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      804,
+      805
+    ],
+    "title": "排列·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 写出：\n\n（1）用 0～4 这 5 个自然数组成的没有重复数字的全部两位数；\n\n(2) 从 a, b, c, d 中取出 2 个字母的所有排列.",
+    "key": "atom-5597a6638a1ae184",
+    "kind": "question",
+    "last": "）用 0～4 这 5 个自然数组成的没有重复数字的全部两位数；\n\n(2) 从 a, b, c, d 中取出 2 个字母的所有排列.",
+    "length": 75,
+    "marker": null,
+    "source_range": [
+      806,
+      811
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 一位老师要给4个班轮流做讲座，每个班讲1场，有多少种轮流次序？",
+    "key": "atom-8f5d7ec2de0ed06b",
+    "kind": "question",
+    "last": "2. 一位老师要给4个班轮流做讲座，每个班讲1场，有多少种轮流次序？",
+    "length": 34,
+    "marker": null,
+    "source_range": [
+      812,
+      813
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 学校乒乓团体比赛采用 5 场 3 胜制（5 场单打），每支球队派 3 名运动员参赛，前 3 场比赛每名运动员各出场 1 次，其中第 1，2 位出场的运动员在后 2 场比赛中还将各出场 ",
+    "key": "atom-da147584844a2694",
+    "kind": "question",
+    "last": "1）从5名运动员中选3名参加比赛，前3场比赛有几种出场情况？\n\n(2) 甲、乙、丙 3 名运动员参加比赛，写出所有可能的出场情况.",
+    "length": 167,
+    "marker": null,
+    "source_range": [
+      814,
+      819
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "前面给出了排列的定义，下面探究计算排列个数的公式.\n\n我们把从 $n$ 个不同元素中取出 $m(m \\leqslant n)$ 个元素的所有不同排列的个数，叫做从 $n$ 个不同元素中取出 ",
+    "key": "atom-978b80f2922c4909",
+    "kind": "knowledge",
+    "last": " ，已经算得\n\n$$\n\\mathrm{A} _ {4} ^ {3} = 4 \\times 3 \\times 2 = 2 4.\n$$",
+    "length": 386,
+    "marker": null,
+    "source_range": [
+      821,
+      839
+    ],
+    "title": "排列数公式及其推导"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n从 $n$ 个不同元素中取出 $m$ 个元素的排列数 $\\mathrm{A}_n^m (m\\leqslant n)$ 是多少？\n\n可以先从特殊情况开始探究，例如求排列数 $\\math",
+    "key": "atom-21c4723994351df6",
+    "kind": "knowledge",
+    "last": "个元素的全排列数公式可以写成\n\n$$\n\\boxed {A _ {n} ^ {n} = n!.}\n$$\n\n另外，我们规定，0!=1.",
+    "length": 1972,
+    "marker": null,
+    "source_range": [
+      840,
+      919
+    ],
+    "title": "排列数公式及其推导"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 计算：（1） $\\mathrm{A}_7^3$ ； （2） $\\mathrm{A}_7^4$ ； （3） $\\frac{\\mathrm{A}_7^7}{\\mathrm{A}_4^4}$",
+    "key": "atom-8cda23515843a392",
+    "kind": "question",
+    "last": "m{A}_2^2 = 6\\times 5\\times 4\\times 3\\times 2\\times 1 = 6! = 720.$",
+    "length": 447,
+    "marker": null,
+    "source_range": [
+      920,
+      931
+    ],
+    "title": "例 3 计算：（1） $\\mathrm"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n由例3可以看到， $\\mathrm{A}_7^3 = \\frac{\\mathrm{A}_7^7}{\\mathrm{A}_4^4} = \\frac{7!}{4!}$ ； $\\mathr",
+    "key": "atom-cfb3bf8ac0dbe79f",
+    "kind": "knowledge",
+    "last": "列数公式还可以写成\n\n$$\n\\mathrm{A} _ {n} ^ {m} = \\frac {n !}{(n - m) !}.\n$$",
+    "length": 718,
+    "marker": null,
+    "source_range": [
+      932,
+      947
+    ],
+    "title": "排列数公式的阶乘表示"
+  },
+  {
+    "alias_to": null,
+    "first": "例 4 用 0\\~9 这 10 个数字，可以组成多少个没有重复数字的三位数？\n\n分析：在 $0 \\sim 9$ 这10个数字中，因为0不能在百位上，而其他9个数字可以在任意数位上，因此0是一",
+    "key": "atom-b2b5ec8cc5b9f682",
+    "kind": "question",
+    "last": "们就能便捷地求解“从 $n$ 个不同元素中取出 $m(m \\leqslant n)$ 个元素的所有排列的个数”这类特殊的计数问题.",
+    "length": 1563,
+    "marker": null,
+    "source_range": [
+      948,
+      983
+    ],
+    "title": "例 4 用 0\\~9 这 10 个数字"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-d39c3e9b2a40995b",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      984,
+      985
+    ],
+    "title": "排列数·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 先计算，然后用计算工具检验：\n(1) $A_{12}^{4}$ ; (2) $A_{8}^{8}$ ; (3) $A_{15}^{5}-15A_{14}^{4}$ ; (4) $\\fr",
+    "key": "atom-6e9a71df8dea6209",
+    "kind": "question",
+    "last": "$A_{15}^{5}-15A_{14}^{4}$ ; (4) $\\frac{A_{12}^{7}}{A_{12}^{6}}$ .",
+    "length": 124,
+    "marker": null,
+    "source_range": [
+      986,
+      988
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求证：\n(1) $A_{n}^{m}=nA_{n-1}^{m-1}$ ;\n(2) $A_{8}^{8}-8A_{7}^{7}+7A_{6}^{6}=A_{7}^{7}$",
+    "key": "atom-0280eebb809cde63",
+    "kind": "question",
+    "last": "nA_{n-1}^{m-1}$ ;\n(2) $A_{8}^{8}-8A_{7}^{7}+7A_{6}^{6}=A_{7}^{7}$",
+    "length": 87,
+    "marker": null,
+    "source_range": [
+      989,
+      992
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 一个火车站有 8 股岔道，如果每股道只能停放 1 列火车，现要停放 4 列不同的火车，共有多少种不同的停放方法？",
+    "key": "atom-5c9a64b9860f68c9",
+    "kind": "question",
+    "last": "3. 一个火车站有 8 股岔道，如果每股道只能停放 1 列火车，现要停放 4 列不同的火车，共有多少种不同的停放方法？",
+    "length": 59,
+    "marker": null,
+    "source_range": [
+      993,
+      994
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-1251c5a5fe0a8b45",
+    "kind": "knowledge",
+    "last": "",
+    "length": 0,
+    "marker": "knowledge",
+    "source_range": [
+      996,
+      996
+    ],
+    "title": "组合"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n从甲、乙、丙3名同学中选2名去参加一项活动，有多少种不同的选法？这一问题与6.2.1节的问题1有什么联系与区别？\n\n在 6.2.1 节问题 1 的 6 种选法中，存在 “甲上午、乙下",
+    "key": "atom-622d3a02ee93e51b",
+    "kind": "knowledge",
+    "last": "\\leqslant n)$ 个元素作为一组，叫做从 $n$ 个不同元素中取出 $m$ 个元素的一个组合（combination）.",
+    "length": 472,
+    "marker": null,
+    "source_range": [
+      997,
+      1012
+    ],
+    "title": "组合的概念"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n你能说一说排列与组合之间的联系与区别吗？\n\n从排列与组合的定义可以知道，两者都是从 $n$ 个不同元素中取出 $m (m \\leqslant n)$ 个元素，这是它们的共同点。但排列",
+    "key": "atom-281752144498c351",
+    "kind": "knowledge",
+    "last": "jpg)  \n图6.2-7\n\n由此，6.2.1节问题1的6个排列可以分成每组有2个不同排列的3个组，也就是上面探究问题的3个组合.",
+    "length": 454,
+    "marker": null,
+    "source_range": [
+      1013,
+      1023
+    ],
+    "title": "排列与组合的联系和区别"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n校门口停放着9辆共享自行车，下面的问题是排列问题，还是组合问题？\n\n(1) 从中选 3 辆，有多少种不同的方法？\n\n(2) 从中选 3 辆给 3 位同学，有多少种不同的方法？",
+    "key": "atom-9dcd2beed56a4a78",
+    "kind": "problem",
+    "last": "问题，还是组合问题？\n\n(1) 从中选 3 辆，有多少种不同的方法？\n\n(2) 从中选 3 辆给 3 位同学，有多少种不同的方法？",
+    "length": 91,
+    "marker": null,
+    "source_range": [
+      1024,
+      1031
+    ],
+    "title": "思考-选车与分配车辆中的排列组合"
+  },
+  {
+    "alias_to": null,
+    "first": "例 5 平面内有 A, B, C, D 共 4 个点.\n\n(1) 以其中 2 个点为端点的有向线段共有多少条?\n\n(2) 以其中 2 个点为端点的线段共有多少条?\n\n分析：（1）确定一条有向",
+    "key": "atom-c183efb26c22f7b9",
+    "kind": "question",
+    "last": "平面内4个点中的2个点为端点的线段的条数，共有如下6条：\n\n$$\nA B, A C, A D, B C, B D, C D.\n$$",
+    "length": 700,
+    "marker": null,
+    "source_range": [
+      1032,
+      1057
+    ],
+    "title": "例 5 平面内有 A, B, C, D"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n利用排列和组合之间的关系，以“元素相同”为标准分类，你能建立起例5（1）中排列和（2）中组合之间的对应关系吗？进一步地，能否从这种对应关系出发，由排列数求出组合的个数？",
+    "key": "atom-557c9761f95addf3",
+    "kind": "problem",
+    "last": "”为标准分类，你能建立起例5（1）中排列和（2）中组合之间的对应关系吗？进一步地，能否从这种对应关系出发，由排列数求出组合的个数？",
+    "length": 88,
+    "marker": null,
+    "source_range": [
+      1058,
+      1061
+    ],
+    "title": "思考-相同元素的排列与组合的对应关系"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-2d560960821f55a0",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      1062,
+      1063
+    ],
+    "title": "组合·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 甲、乙、丙、丁4支足球队举行单循环赛.\n\n（1）列出所有各场比赛的双方；\n\n(2) 列出所有冠、亚军的可能情况.",
+    "key": "atom-400fd1ce55a6f653",
+    "kind": "question",
+    "last": "1. 甲、乙、丙、丁4支足球队举行单循环赛.\n\n（1）列出所有各场比赛的双方；\n\n(2) 列出所有冠、亚军的可能情况.",
+    "length": 59,
+    "marker": null,
+    "source_range": [
+      1064,
+      1069
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 已知平面内 $A, B, C, D$ 这4个点中任何3个点都不在一条直线上，写出以其中任意3个点为顶点的所有三角形.",
+    "key": "atom-1d2ab628aace870a",
+    "kind": "question",
+    "last": "2. 已知平面内 $A, B, C, D$ 这4个点中任何3个点都不在一条直线上，写出以其中任意3个点为顶点的所有三角形.",
+    "length": 61,
+    "marker": null,
+    "source_range": [
+      1070,
+      1071
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 现有 1, 3, 7, 13 这 4 个数.\n\n（1）从这4个数中任取2个相加，可以得到多少个不相等的和？\n\n（2）从这4个数中任取2个相减，可以得到多少个不相等的差？",
+    "key": "atom-d41123c177af9fa8",
+    "kind": "question",
+    "last": "个数.\n\n（1）从这4个数中任取2个相加，可以得到多少个不相等的和？\n\n（2）从这4个数中任取2个相减，可以得到多少个不相等的差？",
+    "length": 87,
+    "marker": null,
+    "source_range": [
+      1072,
+      1077
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "类比排列数，我们引进组合数概念：\n\n从 n 个不同元素中取出 $m(m \\leqslant n)$ 个元素的所有不同组合的个数，叫做从 n 个不同元素中取出 m 个元素的组合数，用符号 $C",
+    "key": "atom-9e306720b5e211a5",
+    "kind": "knowledge",
+    "last": "^{m}$ 中的 C 是英文 combination（组合）的第一个字母。组合数还可以用符号 $\\binom{n}{m}$ 表示。",
+    "length": 268,
+    "marker": null,
+    "source_range": [
+      1079,
+      1089
+    ],
+    "title": "组合数公式及其推导"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n前面已经提到，组合和排列有关系，我们能否利用这种关系，由排列数 $A_{n}^{m}$ 来求组合数 $C_n^m$ 呢？\n\n前面，我们利用 “元素相同、顺序不同的两个组合相同” “元",
+    "key": "atom-c007c43b9e736f5e",
+    "kind": "knowledge",
+    "last": "} ^ {m} = \\frac {n !}{m ! (n - m) !}.\n$$\n\n另外，我们规定 $C_{n}^{0}=1$ .",
+    "length": 1774,
+    "marker": null,
+    "source_range": [
+      1090,
+      1159
+    ],
+    "title": "组合数公式及其推导"
+  },
+  {
+    "alias_to": null,
+    "first": "例6 计算：（1） $\\mathrm{C}_{10}^{3}$ ； （2） $\\mathrm{C}_{10}^{7}$ ； （3） $\\mathrm{C}_{10}^{10}$ ； （4） ",
+    "key": "atom-c05beb1a2478541d",
+    "kind": "question",
+    "last": "A_{10}^{10}}=\\frac{10!}{10!}=1;$\n\n(4) $\\mathrm{C}_{10}^{0} = 1$ .",
+    "length": 463,
+    "marker": null,
+    "source_range": [
+      1160,
+      1171
+    ],
+    "title": "例 6 计算：（1） $\\mathrm"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n观察例 6 的（1）与（2），（3）与（4）的结果，你有什么发现？（1）与（2）分别用了不同形式的组合数公式，你对公式的选择有什么想法？",
+    "key": "atom-6a84d9e4c31dabfc",
+    "kind": "problem",
+    "last": " 6 的（1）与（2），（3）与（4）的结果，你有什么发现？（1）与（2）分别用了不同形式的组合数公式，你对公式的选择有什么想法？",
+    "length": 72,
+    "marker": null,
+    "source_range": [
+      1172,
+      1175
+    ],
+    "title": "思考-组合数不同公式与对称结果"
+  },
+  {
+    "alias_to": null,
+    "first": "例 7 在 100 件产品中，有 98 件合格品，2 件次品。从这 100 件产品中任意抽出 3 件。\n\n(1) 有多少种不同的抽法?\n\n(2) 抽出的 3 件中恰好有 1 件是次品的抽法有",
+    "key": "atom-00866a4dafb51fc5",
+    "kind": "question",
+    "last": "m{A}_n^m$ 和组合数 $\\mathrm{C}_n^m$ 的内置函数，输入 $n$ 和 $m$ 的值后，便可以直接得到结果。",
+    "length": 1350,
+    "marker": null,
+    "source_range": [
+      1176,
+      1213
+    ],
+    "title": "例 7 在 100 件产品中"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-4ff5bff29e86b6e9",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      1214,
+      1215
+    ],
+    "title": "组合数·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 先计算，然后用计算工具检验：\n\n(1) $\\mathrm{C}_6^2$ (2) $\\mathrm{C}_{9}^{7}$ (3) $\\mathrm{C}_7^3 -\\mathrm{C",
+    "key": "atom-ae34b0ee4ff4d796",
+    "kind": "question",
+    "last": "rm{C}_7^3 -\\mathrm{C}_6^2$ (4) $3\\mathrm{C}_8^3 -2\\mathrm{C}_5^2$",
+    "length": 140,
+    "marker": null,
+    "source_range": [
+      1216,
+      1219
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求证： $C_{n}^{m}=\\frac{m+1}{n+1}C_{n+1}^{m+1}$",
+    "key": "atom-c4ea0f193ed7c1d0",
+    "kind": "question",
+    "last": "2. 求证： $C_{n}^{m}=\\frac{m+1}{n+1}C_{n+1}^{m+1}$",
+    "length": 47,
+    "marker": null,
+    "source_range": [
+      1220,
+      1221
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 有政治、历史、地理、物理、化学、生物这6门学科的学业水平考试成绩，现要从中选3门考试成绩.\n\n(1) 共有多少种不同的选法？\n\n（2）如果物理和化学恰有1门被选，那么共有多少种不同的选",
+    "key": "atom-3b809e1d5b71cc53",
+    "kind": "question",
+    "last": "\n\n（2）如果物理和化学恰有1门被选，那么共有多少种不同的选法？\n\n（3）如果物理和化学至少有1门被选，那么共有多少种不同的选法？",
+    "length": 130,
+    "marker": null,
+    "source_range": [
+      1222,
+      1229
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_be3f5dc2d01812cb0d0a2981b982b30dce28ca0270",
+    "key": "atom-345ed240b812d12d",
+    "kind": "question",
+    "last": "_{4}^{2}$ ; (2) $A_{4}^{1} + A_{4}^{2} + A_{4}^{3} + A_{4}^{4}$ .",
+    "length": 228,
+    "marker": null,
+    "source_range": [
+      1231,
+      1238
+    ],
+    "title": "习题6.2 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 先计算，然后用计算工具检验：\n(1) $C_{15}^{3}$ ; (2) $C_{200}^{197}$ ; (3) $C_{6}^{3} \\div C_{8}^{4}$ ; (4)",
+    "key": "atom-e0f761a9a52454bf",
+    "kind": "question",
+    "last": "C_{6}^{3} \\div C_{8}^{4}$ ; (4) $C_{n+1}^{n} \\cdot C_{n}^{n-2}$ .",
+    "length": 129,
+    "marker": null,
+    "source_range": [
+      1239,
+      1241
+    ],
+    "title": "习题6.2 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 壹圆、伍圆、拾圆、贰拾圆的人民币各1张，一共可以组成多少种币值？",
+    "key": "atom-7b5a57976467ccce",
+    "kind": "question",
+    "last": "3. 壹圆、伍圆、拾圆、贰拾圆的人民币各1张，一共可以组成多少种币值？",
+    "length": 35,
+    "marker": null,
+    "source_range": [
+      1242,
+      1243
+    ],
+    "title": "习题6.2 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 填空题\n\n（1）有3张参观券，要在5人中确定3人去参观，不同方法的种数是\\_\\_\\_\\_；\n\n（2）要从5件不同的礼物中选出3件分别送3位同学，不同方法的种数是\\_\\_\\_\\_；\n\n（",
+    "key": "atom-41853b5570f4e790",
+    "kind": "question",
+    "last": "；\n\n（4）集合 A 有 m 个元素，集合 B 有 n 个元素，从两个集合中各取 1 个元素，不同方法的种数是 \\_\\_\\_\\_.",
+    "length": 195,
+    "marker": null,
+    "source_range": [
+      1244,
+      1253
+    ],
+    "title": "习题6.2 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 一名同学有4本不同的数学书，5本不同的物理书，3本不同的化学书，现要将这些书放在一个单层的书架上.\n\n（1）如果要选其中的6本书放在书架上，那么有多少种不同的放法？\n\n（2）如果要将全",
+    "key": "atom-e15af7906d211387",
+    "kind": "question",
+    "last": "作一个平面，可以作多少个平面？\n\n（2）空间中有10个点，其中任何4个点不共面，过每4个点为顶点作一个四面体，可以作多少个四面体？",
+    "length": 222,
+    "marker": null,
+    "source_range": [
+      1254,
+      1263
+    ],
+    "title": "习题6.2 复习巩固 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 在一次考试的选做题部分，要求在第1题的4个小题中选做3个小题，在第2题的3个小题中选做2个小题，在第3题的2个小题中选做1个小题，有多少种不同的选法？\n\n![](高中/课本/【人教版】",
+    "key": "atom-e00f4375ceb68221",
+    "kind": "question",
+    "last": "a4dbb0daebbdab8f61f168a911259cb9616653df6d73b9a278321cf29c5f.jpg)",
+    "length": 202,
+    "marker": null,
+    "source_range": [
+      1264,
+      1269
+    ],
+    "title": "习题6.2 复习巩固 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 求证：\n\n(1) $\\mathrm{A}_{n + 1}^{n + 1} - \\mathrm{A}_n^n = n^2\\mathrm{A}_{n - 1}^{n - 1}$ ; (2)",
+    "key": "atom-dd9e3a9855434018",
+    "kind": "question",
+    "last": "c{n!}{(k - 1)!} = \\frac{(n - k + 1)\\cdot n!}{k!} (k\\leqslant n).$",
+    "length": 187,
+    "marker": null,
+    "source_range": [
+      1270,
+      1273
+    ],
+    "title": "习题6.2 综合运用 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 学校要安排一场文艺晚会的 11 个节目的演出顺序。除第 1 个节目和最后 1 个节目已确定外，4 个音乐节目要求排在第 2，5，7，10 的位置，3 个舞蹈节目要求排在第 3，6，9 ",
+    "key": "atom-f6717139a3a6265b",
+    "kind": "question",
+    "last": "5，7，10 的位置，3 个舞蹈节目要求排在第 3，6，9 的位置，2 个曲艺节目要求排在第 4，8 的位置，有多少种不同的排法？",
+    "length": 130,
+    "marker": null,
+    "source_range": [
+      1274,
+      1275
+    ],
+    "title": "习题6.2 综合运用 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 班上每个小组有 12 名同学，现要从每个小组选 4 名同学代表本组与其他小组进行辩论赛.\n\n(1) 每个小组有多少种选法?\n\n（2）如果还要从选出的同学中指定1名作替补，那么每个小组",
+    "key": "atom-84108e648042fd07",
+    "kind": "question",
+    "last": "指定1名作替补，那么每个小组有多少种选法？\n\n（3）如果还要将选出的同学分别指定为第一、二、三、四辩手，那么每个小组有多少种选法？",
+    "length": 146,
+    "marker": null,
+    "source_range": [
+      1276,
+      1283
+    ],
+    "title": "习题6.2 综合运用 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 一个数阵有 $m$ 行 $n$ 列，第一行中的 $n$ 个数互不相同，其余行都由这 $n$ 个数以不同的顺序组成。如果要使任意两行的顺序都不相同，那么 $m$ 的值最大可取多少？\n\n",
+    "key": "atom-0703a63fa132b050",
+    "kind": "question",
+    "last": "多少个没有重复数字的五位数？\n\n（2）由数字0，1，2，3，4，5，6可以组成多少个没有重复数字，并且比5000000大的正整数？",
+    "length": 202,
+    "marker": null,
+    "source_range": [
+      1284,
+      1289
+    ],
+    "title": "习题6.2 综合运用 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "13. 从 5 名男生和 4 名女生中选出 4 人去参加一项创新大赛.\n\n（1）如果4人中男生女生各选2人，那么有多少种选法？\n\n（2）如果男生中的甲和女生中的乙必须在内，那么有多少种选法？",
+    "key": "atom-0f3411f470b6d0ee",
+    "kind": "question",
+    "last": "\n（3）如果男生中的甲和女生中的乙至少要有1人在内，那么有多少种选法？\n\n（4）如果4人中必须既有男生又有女生，那么有多少种选法？",
+    "length": 161,
+    "marker": null,
+    "source_range": [
+      1290,
+      1299
+    ],
+    "title": "习题6.2 综合运用 第13题"
+  },
+  {
+    "alias_to": null,
+    "first": "14. 一个宿舍的6名同学被邀请参加一个晚会.\n\n（1）如果必须有人去，去几个人自行决定，有多少种不同的去法？\n\n（2）如果其中甲和乙两位同学要么都去，要么都不去，有多少种去法？",
+    "key": "atom-aa76377f7655c05b",
+    "kind": "question",
+    "last": "\n（1）如果必须有人去，去几个人自行决定，有多少种不同的去法？\n\n（2）如果其中甲和乙两位同学要么都去，要么都不去，有多少种去法？",
+    "length": 89,
+    "marker": null,
+    "source_range": [
+      1300,
+      1305
+    ],
+    "title": "习题6.2 综合运用 第14题"
+  },
+  {
+    "alias_to": null,
+    "first": "15. 从含有3件次品的100件产品中，任意抽取5件进行检验.\n\n（1）抽出的产品都是合格品的抽法有多少种？\n\n（2）抽出的产品中恰好有2件是次品的抽法有多少种？\n\n（3）抽出的产品中至少有",
+    "key": "atom-d9edf9fe58f5805b",
+    "kind": "question",
+    "last": "8c9e5ad8cac5705b37693077e8f81ce78625a7608099c2a2ad8b59f2529d.jpg)",
+    "length": 259,
+    "marker": null,
+    "source_range": [
+      1306,
+      1319
+    ],
+    "title": "习题6.2 综合运用 第15题"
+  },
+  {
+    "alias_to": null,
+    "first": "16. 根据某个福利彩票方案，每注彩票号码都是从 $1 \\sim 37$ 这37个数中选取7个数。如果所选7个数与开出的7个数一样（不管排列顺序），彩票即中一等奖。\n\n(1) 多少注不同号码",
+    "key": "atom-00498b2dfb12cff2",
+    "kind": "question",
+    "last": "会提高到 $\\frac{1}{3000000}$ 以上且不超过 $\\frac{1}{2000000}$ ，可在37个数中取几个数？",
+    "length": 188,
+    "marker": null,
+    "source_range": [
+      1320,
+      1325
+    ],
+    "title": "习题6.2 拓广探索 第16题"
+  },
+  {
+    "alias_to": null,
+    "first": "17. 如图，现要用 5 种不同的颜色对某市的 4 个区县地图进行着色，要求有公共边的两个地区不能用同一种颜色，共有几种不同的着色方法？\n\n![](高中/课本/【人教版】高中选择性必修%20",
+    "key": "atom-fe9c75cfb7a26e0f",
+    "kind": "question",
+    "last": "f21c556b90b065063eecf832bfcee92b8654bf077642f2d5a.jpg)  \n(第 17 题)",
+    "length": 203,
+    "marker": null,
+    "source_range": [
+      1326,
+      1330
+    ],
+    "title": "习题6.2 拓广探索 第17题"
+  },
+  {
+    "alias_to": null,
+    "first": "18. 移动互联网给人们的沟通交流带来了方便。某种移动社交软件平台，既可供用户彼此添加“好友”单独交流，又可供多个用户建立一个“群”（“群”里的人彼此不一定是“好友”关系）共同交流。如果某人",
+    "key": "atom-6f93e8bb364fc1bd",
+    "kind": "question",
+    "last": "0人的“群”，其中1人在平台上发了一条信息，“群”里有3人说看到了，那么这个“群”里与发信息这人是“好友”关系的情况可能有多少种？",
+    "length": 204,
+    "marker": null,
+    "source_range": [
+      1331,
+      1334
+    ],
+    "title": "习题6.2 拓广探索 第18题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 甲、乙、丙、丁、戊共5名同学进行劳动技术比赛，决出第1名到第5名的名次。甲和乙去询问成绩，回答者对甲说：“很遗憾，你和乙都没有得到冠军。”对乙说：“你当然不会是最差的。”从这两个回答分",
+    "key": "atom-a8e49d4a24790c14",
+    "kind": "question",
+    "last": "者对甲说：“很遗憾，你和乙都没有得到冠军。”对乙说：“你当然不会是最差的。”从这两个回答分析，5人的名次排列可能有多少种不同情况？",
+    "length": 115,
+    "marker": null,
+    "source_range": [
+      1335,
+      1336
+    ],
+    "title": "习题6.2 拓广探索 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "在例6中，我们已经发现 $\\mathrm{C}_{10}^{3}$ 与 $\\mathrm{C}_{10}^{7}$ ， $\\mathrm{C}_{10}^{0}$ 与 $\\mathrm{C}",
+    "key": "atom-75888d133cdff1f6",
+    "kind": "knowledge",
+    "last": "e72428221ab25e5dff718e4c3d6219fd1d623701f98e5bb5184ba2e85090.jpg)",
+    "length": 1312,
+    "marker": null,
+    "source_range": [
+      1338,
+      1380
+    ],
+    "title": "探究与发现 组合数的两个性质"
+  },
+  {
+    "alias_to": null,
+    "first": "一般地，从 $n$ 个不同元素中取出 $m$ 个元素后，必然剩下 $(n - m)$ 个元素，因此从 $n$ 个不同元素中取出 $m$ 个元素的组合，与剩下的 $(n - m)$ 个元素的组",
+    "key": "atom-derived-2faabd29ab6ed8a3",
+    "kind": "concept_formula",
+    "last": "两边的不同表达式解释为对同一个组合问题的两个不同的计数方案.\n你能根据上述思想方法，利用分类加法计数原理，说明下面的组合数性质吗？",
+    "length": 371,
+    "marker": null,
+    "source_range": [
+      1359,
+      1371
+    ],
+    "title": "组合数的两个性质"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-94564322e2803382",
+    "kind": "knowledge",
+    "last": "",
+    "length": 0,
+    "marker": "knowledge",
+    "source_range": [
+      1382,
+      1384
+    ],
+    "title": "上一节学习了排列数公式和组合数公式，本节我们用它们解决一个在数学上有着广泛应用的 $(a + b)^n$ 展开的问题."
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-cd98ab19bd18a6d6",
+    "kind": "knowledge",
+    "last": "",
+    "length": 0,
+    "marker": "knowledge",
+    "source_range": [
+      1386,
+      1386
+    ],
+    "title": "二项式定理"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n我们知道，\n\n$$\n(a + b) ^ {2} = a ^ {2} + 2 a b + b ^ {2},\n$$\n\n$$\n(a + b) ^ {3} = a ^ {3} + 3 a ^",
+    "key": "atom-d0e3493c98894e62",
+    "kind": "knowledge",
+    "last": "+ \\mathrm{C} _ {2} ^ {1} a b + \\mathrm{C} _ {2} ^ {2} b ^ {2}.\n$$",
+    "length": 1357,
+    "marker": null,
+    "source_range": [
+      1387,
+      1428
+    ],
+    "title": "二项式定理及其计数推导"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n仿照上述过程，你能利用计数原理，写出 $(a + b)^3$ ， $(a + b)^4$ 的展开式吗？\n\n从上述对具体问题的分析得到启发，对于任意正整数 $n$ ，我们有如下猜想：\n",
+    "key": "atom-9c691c7bec70d528",
+    "kind": "knowledge",
+    "last": " _ {n} ^ {k} x ^ {k} + \\dots + \\mathrm{C} _ {n} ^ {n} x ^ {n}.\n$$",
+    "length": 1277,
+    "marker": null,
+    "source_range": [
+      1429,
+      1456
+    ],
+    "title": "二项式定理及其计数推导"
+  },
+  {
+    "alias_to": null,
+    "first": "例1 求 $\\left(x + \\frac{1}{x}\\right)^6$ 的展开式.\n\n解：根据二项式定理，\n\n$$\n\\begin{array}{l} \\left(x + \\frac {1",
+    "key": "atom-3b5b9727a43b5a05",
+    "kind": "question",
+    "last": "} + 2 0 + 1 5 x ^ {- 2} + 6 x ^ {- 4} + x ^ {- 6}. \\end{array}\n$$",
+    "length": 476,
+    "marker": null,
+    "source_range": [
+      1457,
+      1464
+    ],
+    "title": "例 1 求 $\\left(x + \\f"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 （1）求 $(1+2x)^{7}$ 的展开式的第4项的系数；\n\n(2) 求 $\\left(2\\sqrt{x}-\\frac{1}{\\sqrt{x}}\\right)^{6}$ 的展开式中",
+    "key": "atom-7a613ac7a81dc869",
+    "kind": "question",
+    "last": "\n(- 1) \\times 2 ^ {5} \\times \\mathrm{C} _ {6} ^ {1} = - 1 9 2.\n$$",
+    "length": 811,
+    "marker": null,
+    "source_range": [
+      1465,
+      1504
+    ],
+    "title": "例 2 （1）求 $(1+2x)^{7"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-7e946480aa606632",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      1505,
+      1506
+    ],
+    "title": "二项式定理·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 写出 $(p + q)^5$ 的展开式.",
+    "key": "atom-b32a8a799316d0e6",
+    "kind": "question",
+    "last": "1. 写出 $(p + q)^5$ 的展开式.",
+    "length": 23,
+    "marker": null,
+    "source_range": [
+      1507,
+      1508
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 求 $(2a+3b)^{6}$ 的展开式的第3项.",
+    "key": "atom-adb0341d3d4b3725",
+    "kind": "question",
+    "last": "2. 求 $(2a+3b)^{6}$ 的展开式的第3项.",
+    "length": 28,
+    "marker": null,
+    "source_range": [
+      1509,
+      1510
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 写出 $\\left(\\sqrt[3]{x} - \\frac{1}{2\\sqrt[3]{x}}\\right)^n$ 的展开式的第 $r + 1$ 项.",
+    "key": "atom-8df47d2657f1d02a",
+    "kind": "question",
+    "last": "(\\sqrt[3]{x} - \\frac{1}{2\\sqrt[3]{x}}\\right)^n$ 的展开式的第 $r + 1$ 项.",
+    "length": 77,
+    "marker": null,
+    "source_range": [
+      1511,
+      1512
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. $(x - 1)^{10}$ 的展开式的第6项的系数是（）. (A) $\\mathrm{C}_{10}^{6}$ (B) $-\\mathrm{C}_{10}^{6}$ (C) $\\ma",
+    "key": "atom-5b1145df2516f52c",
+    "kind": "question",
+    "last": "C}_{10}^{6}$ (C) $\\mathrm{C}_{10}^{5}$ (D) $-\\mathrm{C}_{10}^{5}$",
+    "length": 139,
+    "marker": null,
+    "source_range": [
+      1513,
+      1514
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 在 $(x - 1)(x - 2)(x - 3)(x - 4)(x - 5)$ 的展开式中，含 $x^4$ 的项的系数是",
+    "key": "atom-5b2f787ca6825411",
+    "kind": "question",
+    "last": "5. 在 $(x - 1)(x - 2)(x - 3)(x - 4)(x - 5)$ 的展开式中，含 $x^4$ 的项的系数是",
+    "length": 63,
+    "marker": null,
+    "source_range": [
+      1515,
+      1516
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "$(a + b)^{n}$ 的展开式的二项式系数\n\n$$\n\\mathrm{C} _ {n} ^ {0}, \\mathrm{C} _ {n} ^ {1}, \\mathrm{C} _ {n} ^",
+    "key": "atom-ada2ff4bced2128d",
+    "kind": "knowledge",
+    "last": "{k}, \\dots , \\mathrm{C} _ {n} ^ {n}\n$$\n\n有很多有趣的性质，而且我们可以从不同角度进行研究.",
+    "length": 193,
+    "marker": null,
+    "source_range": [
+      1518,
+      1526
+    ],
+    "title": "二项式系数与杨辉三角"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n用计算工具计算 $(a + b)^n$ 的展开式的二项式系数，并填入表6.3-1.\n\n表6.3-1\n\n<table><tr><td>n</td><td colspan=\"8\"> $(",
+    "key": "atom-5563c7bba3c09d25",
+    "kind": "problem",
+    "last": "1c4857d76db00bd3a25024c9b518a1b4a595938d8224ec8dab9ec9eb36eb.jpg)",
+    "length": 2054,
+    "marker": null,
+    "source_range": [
+      1527,
+      1567
+    ],
+    "title": "探究-二项式系数表中的分布规律"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n(1) 观察图 6.3-2，你发现了什么规律？\n\n（2）请你分别画出 $n = 7$ ，8，9时函数 $f(r) = \\mathrm{C}_n^r$ 的图象，比较它们的异同，你发现了",
+    "key": "atom-003df1afd9359774",
+    "kind": "problem",
+    "last": "C}_n^r$ 的图象，比较它们的异同，你发现了什么规律？\n\n分析图 6.3-1 和图 6.3-2，可以得到二项式系数的以下性质.",
+    "length": 136,
+    "marker": null,
+    "source_range": [
+      1568,
+      1575
+    ],
+    "title": "探究-不同阶二项式系数图像的共同规律"
+  },
+  {
+    "alias_to": null,
+    "first": "与首末两端“等距离”的两个二项式系数相等. 事实上，这一性质可直接由 $\\mathrm{C}_n^m = \\mathrm{C}_n^{n - m}$ 得到.\n\n\n直线 $r=\\frac{n}",
+    "key": "atom-dc3e4831d05c17d9",
+    "kind": "knowledge",
+    "last": "数 $f(r)=C_{n}^{r}$ 的图象分成对称的两部分，它是图象的对称轴.\n\n①你能用组合的意义解释一下这个“组合等式”吗？",
+    "length": 167,
+    "marker": null,
+    "source_range": [
+      1576,
+      1585
+    ],
+    "title": "二项式系数的对称性"
+  },
+  {
+    "alias_to": null,
+    "first": "因为\n\n$$\n\\mathrm{C} _ {n} ^ {k} = \\frac {n (n - 1) \\cdots (n - k + 2) (n - k + 1)}{(k - 1) ! k} =",
+    "key": "atom-4bd42a82f7b48737",
+    "kind": "knowledge",
+    "last": "\\frac{n - 1}{2}}$ 与 $\\mathrm{C}_n^{\\frac{n + 1}{2}}$ 相等，且同时取得最大值。",
+    "length": 528,
+    "marker": null,
+    "source_range": [
+      1586,
+      1601
+    ],
+    "title": "二项式系数的增减性与最大值"
+  },
+  {
+    "alias_to": null,
+    "first": "已知\n\n$$\n(1 + x) ^ {n} = \\mathrm{C} _ {n} ^ {0} + \\mathrm{C} _ {n} ^ {1} x + \\mathrm{C} _ {n} ^ {",
+    "key": "atom-5dfdf6ca47e1809b",
+    "kind": "knowledge",
+    "last": "athrm{C} _ {n} ^ {n}.\n$$\n\n这就是说， $(a + b)^n$ 的展开式的各二项式系数的和等于 $2^n$",
+    "length": 329,
+    "marker": null,
+    "source_range": [
+      1602,
+      1617
+    ],
+    "title": "各二项式系数的和"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 求证：在 $(a + b)^n$ 的展开式中，奇数项的二项式系数的和等于偶数项的二项式系数的和.\n\n分析：奇数项的二项式系数的和为\n\n$$\n\\mathrm{C} _ {n} ^ {0}",
+    "key": "atom-1b4a8cf9a095e109",
+    "kind": "question",
+    "last": " {5} + \\dots ,\n$$\n\n即在 $(a + b)^n$ 的展开式中，奇数项的二项式系数的和等于偶数项的二项式系数的和.",
+    "length": 1401,
+    "marker": null,
+    "source_range": [
+      1618,
+      1669
+    ],
+    "title": "例 3 求证：在 $(a + b)^n"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-b428e96e442a6520",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      1670,
+      1671
+    ],
+    "title": "二项式系数的性质·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 填空题\n\n(1) $C_{11}^{1} + C_{11}^{3} + C_{11}^{5} + \\cdots + C_{11}^{11} =$ \\_\\_\\_\\_ ;\n\n(2) $\\f",
+    "key": "atom-56db240d704e68c7",
+    "kind": "question",
+    "last": "1}^1 + C_{n+1}^2 + \\cdots + C_{n+1}^{n+1}} = \\underline{\\quad}$ .",
+    "length": 221,
+    "marker": null,
+    "source_range": [
+      1672,
+      1677
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 证明： $C_{n}^{0} + C_{n}^{2} + C_{n}^{4} + \\cdots + C_{n}^{n} = 2^{n-1}$ （n 是偶数）.",
+    "key": "atom-594d5fcccb0cf264",
+    "kind": "question",
+    "last": " + C_{n}^{2} + C_{n}^{4} + \\cdots + C_{n}^{n} = 2^{n-1}$ （n 是偶数）.",
+    "length": 82,
+    "marker": null,
+    "source_range": [
+      1678,
+      1679
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 写出 $n$ 从1到10的二项式系数表.",
+    "key": "atom-25a3b6a3fc86c54d",
+    "kind": "question",
+    "last": "3. 写出 $n$ 从1到10的二项式系数表.",
+    "length": 23,
+    "marker": null,
+    "source_range": [
+      1680,
+      1681
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 若一个集合含有 $n$ 个元素，则这个集合共有多少个子集？",
+    "key": "atom-e295ad2fe2b1ea0f",
+    "kind": "question",
+    "last": "4. 若一个集合含有 $n$ 个元素，则这个集合共有多少个子集？",
+    "length": 32,
+    "marker": null,
+    "source_range": [
+      1682,
+      1683
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_2112ed1b2dc94942a6752b81af646ebc179f2134d8",
+    "key": "atom-0f39ac2a028f72a0",
+    "kind": "question",
+    "last": "x+1)^{n}$ 的展开式中 $x^{2}$ 的系数为15，则 $n=$ ().\n(A) 7 (B) 6 (C) 5 (D) 4",
+    "length": 328,
+    "marker": null,
+    "source_range": [
+      1685,
+      1697
+    ],
+    "title": "习题6.3 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. $(x+y)(x-y)^{5}$ 的展开式中 $x^{3}y^{3}$ 的系数是 \\_\\_\\_\\_.",
+    "key": "atom-0cc34b86730295ea",
+    "kind": "question",
+    "last": "2. $(x+y)(x-y)^{5}$ 的展开式中 $x^{3}y^{3}$ 的系数是 \\_\\_\\_\\_.",
+    "length": 53,
+    "marker": null,
+    "source_range": [
+      1698,
+      1699
+    ],
+    "title": "习题6.3 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 用二项式定理展开：\n(1) $(a+\\sqrt[3]{b})^{9}$ ; (2) $\\left(\\frac{\\sqrt{x}}{2}-\\frac{2}{\\sqrt{x}}\\right",
+    "key": "atom-c61d51785dfcc5eb",
+    "kind": "question",
+    "last": " ; (2) $\\left(\\frac{\\sqrt{x}}{2}-\\frac{2}{\\sqrt{x}}\\right)^{7}$ .",
+    "length": 103,
+    "marker": null,
+    "source_range": [
+      1700,
+      1702
+    ],
+    "title": "习题6.3 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 化简：\n(1) $(1+\\sqrt{x})^{5}+(1-\\sqrt{x})^{5}$ ; (2) $(2x^{\\frac{1}{2}}+3x^{-\\frac{1}{2}})^{4}+",
+    "key": "atom-1a40dbd9c08d438a",
+    "kind": "question",
+    "last": ")^{12}$ 的展开式的中间一项；\n\n(4) 求 $(x\\sqrt{y}-y\\sqrt{x})^{15}$ 的展开式的中间两项.",
+    "length": 337,
+    "marker": null,
+    "source_range": [
+      1703,
+      1713
+    ],
+    "title": "习题6.3 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 求下列各式的二项展开式中指定项的系数：\n\n(1) $\\left(1-\\frac{1}{2x}\\right)^{10}$ 的含 $\\frac{1}{x^{5}}$ 的项； (2) $\\l",
+    "key": "atom-08e05c204bf624da",
+    "kind": "question",
+    "last": "5ba73c22b3762b70d2917843483f1787e456d8ea3c14c132699841c1a937.jpg)",
+    "length": 265,
+    "marker": null,
+    "source_range": [
+      1714,
+      1721
+    ],
+    "title": "习题6.3 复习巩固 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 证明：\n\n(1) $\\left(x-\\frac{1}{x}\\right)^{2n}$ 的展开式中常数项是 $(-2)^{n}\\frac{1\\times3\\times5\\times\\cd",
+    "key": "atom-f8f7fe8ae5742030",
+    "kind": "question",
+    "last": "是 $\\frac{1\\times 3\\times 5\\times\\cdots\\times(2n - 1)}{n!}(2x)^n.$",
+    "length": 213,
+    "marker": null,
+    "source_range": [
+      1722,
+      1727
+    ],
+    "title": "习题6.3 综合运用 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 已知 $(1 + x)^n$ 的展开式中第4项与第8项的二项式系数相等，求这两项的二项式系数.",
+    "key": "atom-5ac8fe43058d3984",
+    "kind": "question",
+    "last": "8. 已知 $(1 + x)^n$ 的展开式中第4项与第8项的二项式系数相等，求这两项的二项式系数.",
+    "length": 50,
+    "marker": null,
+    "source_range": [
+      1728,
+      1729
+    ],
+    "title": "习题6.3 综合运用 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 用二项式定理证明：\n\n(1) $(n + 1)^{n} - 1$ 能被 $n^2$ 整除；\n\n(2) $99^{10} - 1$ 能被1000整除.\n\n![](高中/课本/【人教版】高",
+    "key": "atom-3fe945b1ad8ef561",
+    "kind": "question",
+    "last": "f1de5a0fea2e44a3fc2b9ff7e986e838ccb23cfa6d6c781ad7796d9ce15b.jpg)",
+    "length": 201,
+    "marker": null,
+    "source_range": [
+      1730,
+      1739
+    ],
+    "title": "习题6.3 综合运用 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 求证： $2^{n}-C_{n}^{1}\\times2^{n-1}+C_{n}^{2}\\times2^{n-2}+\\cdots+(-1)^{n-1}C_{n}^{n-1}\\times",
+    "key": "atom-dcf8f0ea8c15c0fb",
+    "kind": "question",
+    "last": "^{2}\\times2^{n-2}+\\cdots+(-1)^{n-1}C_{n}^{n-1}\\times2+(-1)^{n}=1$",
+    "length": 108,
+    "marker": null,
+    "source_range": [
+      1740,
+      1741
+    ],
+    "title": "习题6.3 拓广探索 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 下图反映了二项式定理产生、完备和推广所走过的漫长历程：\n\n![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_d57edf85d",
+    "key": "atom-352f66b817779e66",
+    "kind": "question",
+    "last": "查阅相关资料，细化上述历程中的某段过程，例如从3次到 $n$ 次，从二项到 $m$ 项等，说一说数学家是如何发现问题和解决问题的.",
+    "length": 377,
+    "marker": null,
+    "source_range": [
+      1742,
+      1750
+    ],
+    "title": "习题6.3 拓广探索 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_e459bfe12d9d2e6f3696e29f347af90332784a88c4",
+    "key": "atom-d83fdd3eda4878cb",
+    "kind": "guide",
+    "last": "章学习过程，结合具体知识，如计数原理、排列数公式、组合数公式或二项式定理，谈谈这些知识的获得是如何从特殊到一般，或从具体到抽象的？",
+    "length": 1569,
+    "marker": null,
+    "source_range": [
+      1752,
+      1784
+    ],
+    "title": "第六章 计数原理 小结"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_69cfd9eacc59760d846dc4be5fc305bd807bd57071",
+    "key": "atom-a82313bea375a14b",
+    "kind": "question",
+    "last": "的展开式中 $x^4$ 的系数；\n\n(5) 求 $(x^{2}+x+y)^{5}$ 的展开式中 $x^{5}y^{2}$ 的系数.",
+    "length": 1374,
+    "marker": null,
+    "source_range": [
+      1786,
+      1842
+    ],
+    "title": "第六章 计数原理 复习参考题 6 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 用二项式定理证明 $55^{55} + 9$ 能被8整除。（提示： $55^{55} + 9 = (56 - 1)^{55} + 9.$ ）\n\n7.（1）平面内有两组平行线，一组有 $",
+    "key": "atom-f3d22dc4456a3d64",
+    "kind": "question",
+    "last": "第一组有 $m$ 个，第二组有 $n$ 个，第三组有 $l$ 个，不同两组的平面都相交，且交线不都平行，可以构成多少个平行六面体？",
+    "length": 213,
+    "marker": null,
+    "source_range": [
+      1843,
+      1848
+    ],
+    "title": "第六章 计数原理 复习参考题 6 综合运用 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 某种产品的加工需要经过 5 道工序.\n\n（1）如果其中某道工序不能放在最后，那么有多少种加工顺序？\n\n（2）如果其中某2道工序既不能放在最前，也不能放在最后，那么有多少种加工顺序？\n\n",
+    "key": "atom-0761aeeccf9912df",
+    "kind": "question",
+    "last": "d82d2f93ec4127624a5f1bb0e59ee98f800d6ddb79b9a0c00ea634ec8caa.jpg)",
+    "length": 277,
+    "marker": null,
+    "source_range": [
+      1849,
+      1862
+    ],
+    "title": "第六章 计数原理 复习参考题 6 综合运用 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 在 $(1+x)^{3}+(1+x)^{4}+\\cdots+(1+x)^{n+2}$ 的展开式中，含 $x^{2}$ 项的系数是多少？",
+    "key": "atom-6b131e1e4063b5d2",
+    "kind": "question",
+    "last": "$(1+x)^{3}+(1+x)^{4}+\\cdots+(1+x)^{n+2}$ 的展开式中，含 $x^{2}$ 项的系数是多少？",
+    "length": 70,
+    "marker": null,
+    "source_range": [
+      1863,
+      1864
+    ],
+    "title": "第六章 计数原理 复习参考题 6 拓广探索 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 你能构造一个实际背景，对等式 $\\mathrm{C}_n^k\\cdot \\mathrm{C}_{n - k}^{m - k} = \\mathrm{C}_n^m\\cdot \\mathr",
+    "key": "atom-dae0cd3c51fb1650",
+    "kind": "question",
+    "last": "}_{n - k}^{m - k} = \\mathrm{C}_n^m\\cdot \\mathrm{C}_m^k$ 的意义作出解释吗？",
+    "length": 114,
+    "marker": null,
+    "source_range": [
+      1865,
+      1866
+    ],
+    "title": "第六章 计数原理 复习参考题 6 拓广探索 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "在探究 $(a + b)^n$ 的展开式的二项式系数性质时，我们曾把系数写成一张表（图1），借助它发现了系数的一些规律。事实上，在我国南宋数学家杨辉1261年所著的《详解九章算法》一书中，就",
+    "key": "atom-40564335bb8ae728",
+    "kind": "knowledge",
+    "last": "的成就是非常值得中华民族自豪的。\n\n杨辉三角本身包含了很多有趣的性质，利用这些性质，可以解决很多数学问题。下面让我们一起来探索吧！",
+    "length": 1317,
+    "marker": null,
+    "source_range": [
+      1868,
+      1889
+    ],
+    "title": "杨辉三角的历史与结构"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 观察杨辉三角的结构，即杨辉三角中数字排列的规律，例如每一行、相邻两行、斜行等，画一画，连一连，算一算，写出你发现的结论.\n\n例如：\n\n（1）结合图 1 和图 2，可以发现，杨辉三角的第",
+    "key": "atom-cec6e373269576ec",
+    "kind": "knowledge",
+    "last": "\n①利用数学知识间的联系性，我们可以从不同角度研究这些性质。结合已有知识，对比一下不同角度发现和证明性质的过程，说一说自己的体会。",
+    "length": 1325,
+    "marker": null,
+    "source_range": [
+      1890,
+      1940
+    ],
+    "title": "杨辉三角的性质"
+  },
+  {
+    "alias_to": "rja-selective-3:atom-cec6e373269576ec",
+    "first": "如图 4 所示， $2=1+1$ ， $3=1+2$ ， $4=1+3$ ， $6=3+3$ ，…一般地，有\n$$\n\\mathrm{C} _ {n} ^ {r} = \\mathrm{C} _",
+    "key": "atom-derived-268fe0940cf90b0d",
+    "kind": "concept_formula",
+    "last": "145c667becd8178783da2d3dba3e9c5f4d.jpg)\n2. 利用已学知识，尝试对所得结论进行证明.\n图4",
+    "length": 302,
+    "marker": null,
+    "source_range": [
+      1903,
+      1914
+    ],
+    "title": "杨辉三角的性质"
+  },
+  {
+    "alias_to": null,
+    "first": "在我国古代，杨辉三角是解决很多数学问题的有力工具，像开方问题、数列问题等.\n\n例如，开方古算题（出自杨辉《详解九章算法》）：\n\n积一百三十三万六千三百三十六尺，问为三乘方几何.\n\n在我国清中",
+    "key": "atom-e7e395cb112068a4",
+    "kind": "knowledge",
+    "last": "专题作业的形式撰写研究报告.\n\n3. 小组内进行交流讨论，完善研究成果，并形成一份小组研究报告.\n\n4. 全班进行成果交流、评价.",
+    "length": 873,
+    "marker": null,
+    "source_range": [
+      1941,
+      1981
+    ],
+    "title": "杨辉三角的应用"
+  },
+  {
+    "alias_to": null,
+    "first": "杨辉三角的性质与应用\n\n<table><tr><td>年级班 完成时间:</td></tr><tr><td>1. 课题组成员及分工</td></tr><tr><td>2. 发现的数学结论及发",
+    "key": "atom-561648c7119f0a0b",
+    "kind": "guide",
+    "last": "><tr><td>5. 杨辉三角的应用举例</td></tr><tr><td>6. 收获与体会</td></tr></table>",
+    "length": 236,
+    "marker": null,
+    "source_range": [
+      1982,
+      1987
+    ],
+    "title": "三、研究报告的参考形式"
+  },
+  {
+    "alias_to": null,
+    "first": "概率是随机事件发生可能性大小的度量。在必修课程的概率学习中，我们结合古典概型，研究了简单随机事件及其概率的计算方法，并讨论了概率的一些性质。本章将在此基础上，结合古典概型，研究随机事件的条件",
+    "key": "atom-3d1904e0f022307a",
+    "kind": "guide",
+    "last": "5916c940245020002b1a5de104f12e0351e17a72fd31601747cc207c4021.jpg)",
+    "length": 434,
+    "marker": null,
+    "source_range": [
+      1989,
+      1995
+    ],
+    "title": "从古典概率走向条件概率与随机变量分布"
+  },
+  {
+    "alias_to": null,
+    "first": "在必修“概率”一章的学习中，我们遇到过求同一试验中两个事件 $A$ 与 $B$ 同时发生(积事件 $AB$ )的概率的问题。当事件 $A$ 与 $B$ 相互独立时，有\n\n$$\nP (A B)",
+    "key": "atom-c2e0bdc1d128ecf2",
+    "kind": "guide",
+    "last": " = P (A) P (B).\n$$\n\n如果事件 A 与 B 不相互独立，如何表示积事件 AB 的概率呢？下面我们从具体问题入手.",
+    "length": 160,
+    "marker": null,
+    "source_range": [
+      1997,
+      2005
+    ],
+    "title": "条件概率与全概率公式"
+  },
+  {
+    "alias_to": null,
+    "first": "问题 1 某个班级有 45 名学生，其中男生、女生的人数及团员的人数如表 7.1-1 所示.\n\n表7.1-1  \n单位：人\n\n<table><tr><td>性别</td><td>团员</td",
+    "key": "atom-3413d8a81dc735e5",
+    "kind": "knowledge",
+    "last": "}\n$$\n\n为在事件 A 发生的条件下，事件 B 发生的条件概率，简称条件概率（conditional probability）.",
+    "length": 2082,
+    "marker": null,
+    "source_range": [
+      2007,
+      2087
+    ],
+    "title": "条件概率的概念与计算"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n在问题1和问题2中，都有 $P(B|A) \\neq P(B)$ 。一般地， $P(B|A)$ 与 $P(B)$ 不一定相等。如果 $P(B|A)$ 与 $P(B)$ 相等，那么事件 ",
+    "key": "atom-85a00b1565aaa553",
+    "kind": "knowledge",
+    "last": "相互独立.\n\n因此，当 $P(A) > 0$ 时，当且仅当事件 A 与 B 相互独立时，有 $P(B | A) = P(B)$ .",
+    "length": 517,
+    "marker": null,
+    "source_range": [
+      2088,
+      2109
+    ],
+    "title": "独立事件与条件概率"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n对于任意两个事件 $A$ 与 $B$ ，如果已知 $P(A)$ 与 $P(B|A)$ ，如何计算 $P(AB)$ 呢？\n\n由条件概率的定义，对任意两个事件 A 与 B，若 $P(A)",
+    "key": "atom-d5f0632aa00909a6",
+    "kind": "knowledge",
+    "last": "P(A) > 0$ ，则\n\n$$\nP (A B) = P (A) P (B \\mid A).\n$$\n\n我们称上式为概率的乘法公式.",
+    "length": 156,
+    "marker": null,
+    "source_range": [
+      2110,
+      2121
+    ],
+    "title": "概率的乘法公式"
+  },
+  {
+    "alias_to": null,
+    "first": "例1 在5道试题中有3道代数题和2道几何题，每次从中随机抽出1道题，抽出的题不再放回．求：\n\n（1）第 1 次抽到代数题且第 2 次抽到几何题的概率；\n\n（2）在第1次抽到代数题的条件下，第",
+    "key": "atom-ebac9d41842607a1",
+    "kind": "question",
+    "last": "B \\mid A) = \\frac {3}{5} \\times \\frac {1}{2} = \\frac {3}{1 0}.\n$$",
+    "length": 1000,
+    "marker": null,
+    "source_range": [
+      2122,
+      2157
+    ],
+    "title": "例 1 在5道试题中有3道代数题和2道"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 求条件概率用了两种方法：一种是基于样本空间 $\\Omega$ ，先计算 $P(A)$ 和 $P(AB)$ ，再利用条件概率公式求 $P(B|A)$ ；另一种是根据条件概率的直观意义，",
+    "key": "atom-ea58fb6c13929cf9",
+    "kind": "knowledge",
+    "last": " $\\overline{B}$ 和 $B$ 互为对立事件，则 $P(\\overline{B}|A) = 1 - P(B|A)$ .",
+    "length": 527,
+    "marker": null,
+    "source_range": [
+      2158,
+      2169
+    ],
+    "title": "条件概率的样本空间解释与性质"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 已知 3 张奖券中只有 1 张有奖，甲、乙、丙 3 名同学依次不放回地各随机抽取 1 张。他们中奖的概率与抽奖的次序有关吗？\n\n分析：要知道中奖概率是否与抽奖次序有关，只要考察甲、乙",
+    "key": "atom-91e6a3c82a91a981",
+    "kind": "question",
+    "last": " ，所以中奖的概率与抽奖的次序无关.\n\n事实上，在抽奖问题中，无论是放回随机抽取还是不放回随机抽取，中奖的概率都与抽奖的次序无关.",
+    "length": 682,
+    "marker": null,
+    "source_range": [
+      2170,
+      2191
+    ],
+    "title": "例 2 已知 3 张奖券中只有 1 张"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 银行储蓄卡的密码由6位数字组成. 某人在银行自助取款机上取钱时，忘记了密码的最后1位数字. 求：\n\n（1）任意按最后 1 位数字，不超过 2 次就按对的概率；\n\n(2) 如果记得密码的",
+    "key": "atom-121c3ca8f07cec8d",
+    "kind": "question",
+    "last": " \\frac {2}{5}.\n$$\n\n因此，如果记得密码的最后1位是偶数，不超过2次就按对的概率为 $\\frac{2}{5}$ .",
+    "length": 884,
+    "marker": null,
+    "source_range": [
+      2192,
+      2221
+    ],
+    "title": "例 3 银行储蓄卡的密码由6位数字组成"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-9a64ed5463838b29",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      2222,
+      2223
+    ],
+    "title": "条件概率·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 设 $A \\subseteq B$ ，且 $P(A) = 0.3$ ， $P(B) = 0.6$ 。根据事件包含关系的意义及条件概率的意义，直接写出 $P(B|A)$ 和 $P(A|B",
+    "key": "atom-ede3e0b43678a231",
+    "kind": "question",
+    "last": "6$ 。根据事件包含关系的意义及条件概率的意义，直接写出 $P(B|A)$ 和 $P(A|B)$ 的值，再由条件概率公式进行验证。",
+    "length": 114,
+    "marker": null,
+    "source_range": [
+      2224,
+      2225
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 从一副不含大小王的52张扑克牌中，每次随机抽出1张扑克牌，抽出的牌不再放回。已知第1次抽到A牌，求第2次抽到A牌的概率。",
+    "key": "atom-1da89bd3132f2be6",
+    "kind": "question",
+    "last": "2. 从一副不含大小王的52张扑克牌中，每次随机抽出1张扑克牌，抽出的牌不再放回。已知第1次抽到A牌，求第2次抽到A牌的概率。",
+    "length": 63,
+    "marker": null,
+    "source_range": [
+      2226,
+      2227
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 袋子中有 10 个除颜色外完全相同的小球，其中 7 个白球，3 个黑球。每次从袋子中随机摸出 1 个球，摸出的球不再放回。求：\n\n（1）在第 1 次摸到白球的条件下，第 2 次摸到白球",
+    "key": "atom-cae51c79236c0005",
+    "kind": "question",
+    "last": " 个球，摸出的球不再放回。求：\n\n（1）在第 1 次摸到白球的条件下，第 2 次摸到白球的概率；\n\n(2) 两次都摸到白球的概率.",
+    "length": 116,
+    "marker": null,
+    "source_range": [
+      2228,
+      2233
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "在上节计算按对银行储蓄卡密码的概率时，我们首先把一个复杂事件表示为一些简单事件运算的结果，然后利用概率的加法公式和乘法公式求其概率。下面，再看一个求复杂事件概率的问题。",
+    "key": "atom-8f1151191243ac4c",
+    "kind": "guide",
+    "last": "我们首先把一个复杂事件表示为一些简单事件运算的结果，然后利用概率的加法公式和乘法公式求其概率。下面，再看一个求复杂事件概率的问题。",
+    "length": 84,
+    "marker": null,
+    "source_range": [
+      2235,
+      2237
+    ],
+    "title": "全概率公式"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n从有 $a$ 个红球和 $b$ 个蓝球的袋子中，每次随机摸出1个球，摸出的球不再放回。显然，第1次摸到红球的概率为 $\\frac{a}{a + b}$ 。那么第2次摸到红球的概率是多",
+    "key": "atom-6168d329341af7a5",
+    "kind": "knowledge",
+    "last": "$$\n\n我们称上面的公式为全概率公式（total probability formula）。全概率公式是概率论中最基本的公式之一。",
+    "length": 1449,
+    "marker": null,
+    "source_range": [
+      2238,
+      2267
+    ],
+    "title": "全概率公式及其应用"
+  },
+  {
+    "alias_to": null,
+    "first": "例 4 某学校有 A，B 两家餐厅，王同学第 1 天午餐时随机地选择一家餐厅用餐。如果第 1 天去 A 餐厅，那么第 2 天去 A 餐厅的概率为 0.6；如果第 1 天去 B 餐厅，那么第 ",
+    "key": "atom-5d33a262605384db",
+    "kind": "question",
+    "last": " \\times 0. 8 \\\\ & = 0. 7. \\end{array}\n$$\n\n因此，王同学第2天去A餐厅用餐的概率为0.7.",
+    "length": 725,
+    "marker": null,
+    "source_range": [
+      2268,
+      2285
+    ],
+    "title": "例 4 某学校有 A"
+  },
+  {
+    "alias_to": null,
+    "first": "例 5 有 3 台车床加工同一型号的零件，第 1 台加工的次品率为 6%，第 2，3 台加工的次品率均为 5%，加工出来的零件混放在一起。已知第 1，2，3 台车床加工的零件数分别占总数的 ",
+    "key": "atom-32e043d29c0460ea",
+    "kind": "question",
+    "last": "{2} \\mid B) = \\frac {2}{7}, P (A _ {3} \\mid B) = \\frac {3}{7}.\n$$",
+    "length": 1491,
+    "marker": null,
+    "source_range": [
+      2286,
+      2323
+    ],
+    "title": "例 5 有 3 台车床加工同一型号的零"
+  },
+  {
+    "alias_to": null,
+    "first": "思考",
+    "key": "atom-4681009e63d05f62",
+    "kind": "problem",
+    "last": "思考",
+    "length": 2,
+    "marker": "question",
+    "source_range": [
+      2324,
+      2325
+    ],
+    "title": "全概率公式·思考"
+  },
+  {
+    "alias_to": null,
+    "first": "例 5 中 $P(A_{i})$ ， $P(A_{i}|B)$ 的实际意义是什么？\n\n$P(A_{i})$ 是试验之前就已知的概率，它是第i台车床加工的零件所占的比例，称为先验概率。当已知抽",
+    "key": "atom-33646007f1a97add",
+    "kind": "knowledge",
+    "last": "1} ^ {n} P (A _ {k}) P (B \\mid A _ {k})}, i = 1, 2, \\dots , n.\n$$",
+    "length": 740,
+    "marker": null,
+    "source_range": [
+      2326,
+      2343
+    ],
+    "title": "先验概率与后验概率的解释"
+  },
+  {
+    "alias_to": null,
+    "first": "例6 在数字通信中，信号是由数字0和1组成的序列。由于随机因素的干扰，发送的信号0或1有可能被错误地接收为1或0。已知发送信号0时，接收为0和1的概率分别为0.9和0.1；发送信号1时，接收",
+    "key": "atom-401002d991c696eb",
+    "kind": "question",
+    "last": "c {0 . 5 \\times 0 . 0 5}{0 . 4 7 5} = \\frac {1}{1 9}. \\tag {2}\n$$",
+    "length": 999,
+    "marker": null,
+    "source_range": [
+      2344,
+      2374
+    ],
+    "title": "例 6 在数字通信中"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-c7dfe9e63525cc11",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      2375,
+      2376
+    ],
+    "title": "全概率公式·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 现有 12 道四选一的单选题，学生张君对其中 9 道题有思路，3 道题完全没有思路。有思路的题做对的概率为 0.9，没有思路的题只好任意猜一个答案，猜对答案的概率为 0.25。张君从这",
+    "key": "atom-bf081ae55ad88a8e",
+    "kind": "question",
+    "last": " 0.9，没有思路的题只好任意猜一个答案，猜对答案的概率为 0.25。张君从这 12 道题中随机选择 1 题，求他做对该题的概率。",
+    "length": 121,
+    "marker": null,
+    "source_range": [
+      2377,
+      2378
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 两批同种规格的产品，第一批占 $40\\%$ ，次品率为 $5\\%$ ；第二批占 $60\\%$ ，次品率为 $4\\%$ 。将两批产品混合，从混合产品中任取1件。\n\n（1）求这件产品是合格",
+    "key": "atom-f31adcacf5d78bc2",
+    "kind": "question",
+    "last": "品混合，从混合产品中任取1件。\n\n（1）求这件产品是合格品的概率；\n\n\\* (2) 已知取到的是合格品，求它取自第一批产品的概率.",
+    "length": 132,
+    "marker": null,
+    "source_range": [
+      2379,
+      2384
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_779c0f1dd28e2ee56be83bfe09ce627bdb0cfebb71",
+    "key": "atom-d7f5db5648dc3829",
+    "kind": "question",
+    "last": "td></tr></table>\n\n（1）已知选到的是男生，求他患色盲的概率；\n\n(2) 已知选到的学生患色盲，求他是男生的概率.",
+    "length": 480,
+    "marker": null,
+    "source_range": [
+      2386,
+      2400
+    ],
+    "title": "习题7.1 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 从人群中随机选出 1 人，设 B = “选出的人患有心脏病”，C = “选出的人是年龄大于 50 岁的心脏病患者”，请你判断 $P(B)$ 和 $P(C)$ 的大小关系，并说明理由.",
+    "key": "atom-bba1073d0e6ed16b",
+    "kind": "question",
+    "last": "心脏病”，C = “选出的人是年龄大于 50 岁的心脏病患者”，请你判断 $P(B)$ 和 $P(C)$ 的大小关系，并说明理由.",
+    "length": 94,
+    "marker": null,
+    "source_range": [
+      2401,
+      2402
+    ],
+    "title": "习题7.1 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 甲、乙两人向同一目标各射击1次，已知甲命中目标的概率为0.6，乙命中目标的概率为0.5。已知目标至少被命中1次，求甲命中目标的概率。",
+    "key": "atom-8afb292a45b9c61b",
+    "kind": "question",
+    "last": "、乙两人向同一目标各射击1次，已知甲命中目标的概率为0.6，乙命中目标的概率为0.5。已知目标至少被命中1次，求甲命中目标的概率。",
+    "length": 69,
+    "marker": null,
+    "source_range": [
+      2403,
+      2404
+    ],
+    "title": "习题7.1 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 甲和乙两个箱子中各装有10个球，其中甲箱中有5个红球、5个白球，乙箱中有8个红球、2个白球。掷一枚质地均匀的骰子，如果点数为1或2，从甲箱子中随机摸出1个球；如果点数为3，4，5，6，",
+    "key": "atom-ebc1a62a1f1763a3",
+    "kind": "question",
+    "last": "质地均匀的骰子，如果点数为1或2，从甲箱子中随机摸出1个球；如果点数为3，4，5，6，从乙箱子中随机摸出1个球。求摸到红球的概率。",
+    "length": 117,
+    "marker": null,
+    "source_range": [
+      2405,
+      2406
+    ],
+    "title": "习题7.1 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 在 A, B, C 三个地区暴发了流感，这三个地区分别有 6%, 5%, 4% 的人患了流感。假设这三个地区的人口数的比为 5:7:8，现从这三个地区中任意选取一个人。\n\n(1) 求这",
+    "key": "atom-dff1fb9d86f2c923",
+    "kind": "question",
+    "last": "，现从这三个地区中任意选取一个人。\n\n(1) 求这个人患流感的概率;\n\n\\* (2) 如果此人患流感，求此人选自 A 地区的概率.",
+    "length": 135,
+    "marker": null,
+    "source_range": [
+      2407,
+      2412
+    ],
+    "title": "习题7.1 复习巩固 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 已知 $P(A) > 0, P(B) > 0, P(B|A) = P(B)$ ，证明： $P(A|B) = P(A)$ .\n\n![](高中/课本/【人教版】高中选择性必修%20第三册数",
+    "key": "atom-f390601ecb080a7f",
+    "kind": "question",
+    "last": "e5deb3a70c0262eadef8bb5ac0615e267034abdde36948d9f2d77d93e621.jpg)",
+    "length": 188,
+    "marker": null,
+    "source_range": [
+      2413,
+      2418
+    ],
+    "title": "习题7.1 复习巩固 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 一批产品共有 100 件，其中 5 件为不合格品。收货方从中不放回地随机抽取产品进行检验，并按以下规则判断是否接受这批产品：如果抽检的第 1 件产品不合格，则拒绝整批产品；如果抽检的第",
+    "key": "atom-115ef7a7588437f4",
+    "kind": "question",
+    "last": "抽检的第 1 件产品合格，则再抽 1 件，如果抽检的第 2 件产品合格，则接受整批产品，否则拒绝整批产品。求这批产品被拒绝的概率。",
+    "length": 156,
+    "marker": null,
+    "source_range": [
+      2419,
+      2420
+    ],
+    "title": "习题7.1 综合运用 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 在孟德尔豌豆试验中，子二代的基因型为 DD，Dd，dd，其中 D 为显性基因，d 为隐性基因，且这三种基因型的比为 $1:2:1$ 。如果在子二代中任意选取 2 株豌豆进行随机交配，那",
+    "key": "atom-41145e150d9992c3",
+    "kind": "question",
+    "last": "且这三种基因型的比为 $1:2:1$ 。如果在子二代中任意选取 2 株豌豆进行随机交配，那么子三代中基因型为 dd 的概率是多大？",
+    "length": 115,
+    "marker": null,
+    "source_range": [
+      2421,
+      2422
+    ],
+    "title": "习题7.1 综合运用 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 证明条件概率的性质（1）和（2）.\n\n![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_db814c70a33a014a88a8",
+    "key": "atom-b45a33301878b6e1",
+    "kind": "question",
+    "last": "4c70a33a014a88a8746a7bbc64dc941dae62e01892c05c73462bff8a2c7a.jpg)",
+    "length": 144,
+    "marker": null,
+    "source_range": [
+      2423,
+      2428
+    ],
+    "title": "习题7.1 综合运用 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 证明：当 $P(AB) > 0$ 时， $P(ABC) = P(A)P(B|A)P(C|AB)$ 。据此你能发现计算 $P(A_1A_2 \\cdots A_n)$ 的公式吗？",
+    "key": "atom-5e6fcaeea1aca80c",
+    "kind": "question",
+    "last": "(ABC) = P(A)P(B|A)P(C|AB)$ 。据此你能发现计算 $P(A_1A_2 \\cdots A_n)$ 的公式吗？",
+    "length": 91,
+    "marker": null,
+    "source_range": [
+      2429,
+      2430
+    ],
+    "title": "习题7.1 拓广探索 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "人工智能(Artificial Intelligence，缩写为 AI)是研究用于模拟和延伸人类智能的技术科学，目的是理解人类智能的实质，并制造以近似人类智能方式工作的机器，如机器人、语言识",
+    "key": "atom-93a4b4bef36805c4",
+    "kind": "knowledge",
+    "last": "领域中扮演着重要角色，你是否感到非常神奇？是否觉得现在的学习很有意义？\n\n请你上网查阅有关资料，进一步了解人工智能方面的最新发展.",
+    "length": 3083,
+    "marker": null,
+    "source_range": [
+      2432,
+      2478
+    ],
+    "title": "阅读与思考 贝叶斯公式与人工智能"
+  },
+  {
+    "alias_to": "rja-selective-3:atom-93a4b4bef36805c4",
+    "first": "贝叶斯公式的思想最早出现于贝叶斯的论文《论有关机遇问题的求解》，发表于他去世后的1763年。后来法国数学家拉普拉斯(P.-S. Laplace，1749—1827)独立地发现了这个公式。统计",
+    "key": "atom-derived-ff6f70610533aac5",
+    "kind": "concept_formula",
+    "last": "先验概率，然后利用贝叶斯公式计算得到后验概率，使先验概率得到修正和校对，再根据后验概率作出推理和决策。下面用一个例子说明这种方法。",
+    "length": 216,
+    "marker": null,
+    "source_range": [
+      2435,
+      2435
+    ],
+    "title": "贝叶斯公式与人工智能"
+  },
+  {
+    "alias_to": null,
+    "first": "求随机事件的概率时，我们往往需要为随机试验建立样本空间，并会涉及样本点和随机事件的表示问题。类似函数在数集与数集之间建立对应关系，如果我们在随机试验的样本空间与实数集之间建立某种对应，将不仅",
+    "key": "atom-005ae12972dd12c0",
+    "kind": "knowledge",
+    "last": "，来刻画样本点和实数的对应关系，实现样本点的数量化。因为在随机试验中样本点的出现具有随机性，所以变量 $X$ 的取值也具有随机性。",
+    "length": 764,
+    "marker": null,
+    "source_range": [
+      2480,
+      2496
+    ],
+    "title": "随机变量与离散型分布列"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n考察下列随机试验及其引入的变量：\n\n试验1：从100个电子元件(至少含3个次品)中随机抽取三个进行检验，变量 $X$ 表示三个元件中的次品数；\n\n试验2：抛掷一枚硬币直到出现正面为止",
+    "key": "atom-620f6ccf57c69a68",
+    "kind": "knowledge",
+    "last": "}{6} + \\frac {1}{6} + \\frac {1}{6} = \\frac {1}{2}. \\end{array}\n$$",
+    "length": 3498,
+    "marker": null,
+    "source_range": [
+      2497,
+      2602
+    ],
+    "title": "随机变量与离散型分布列"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 一批产品中次品率为 5%，随机抽取 1 件，定义\n\n$$\nX = \\left\\{ \\begin{array}{l l} 1, & \\text {抽到次品，} \\\\ 0, & \\tex",
+    "key": "atom-0f9eaec1940831c7",
+    "kind": "question",
+    "last": "次试验中成功（事件 $A$ 发生）的次数（0或1）。像购买的彩券是否中奖，新生婴儿的性别，投篮是否命中等，都可以用两点分布来描述。",
+    "length": 695,
+    "marker": null,
+    "source_range": [
+      2603,
+      2630
+    ],
+    "title": "例 1 一批产品中次品率为 5%"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 某学校高二年级有 200 名学生，他们的体育综合测试成绩分 5 个等级，每个等级对应的分数和人数如表 7.2-4 所示.\n\n表7.2-4\n\n<table><tr><td>等级</td",
+    "key": "atom-c354ebe27b27a18e",
+    "kind": "question",
+    "last": " + P (X = 5) = \\frac {1}{5} + \\frac {3}{2 0} = \\frac {7}{2 0}.\n$$",
+    "length": 864,
+    "marker": null,
+    "source_range": [
+      2631,
+      2648
+    ],
+    "title": "例 2 某学校高二年级有 200 名学"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 一批笔记本电脑共有10台，其中A品牌3台，B品牌7台。如果从中随机挑选2台，求这2台电脑中A品牌台数的分布列。\n\n解：设挑选的2台电脑中A品牌的台数为 $X$ ，则 $X$ 的可能取值",
+    "key": "atom-cc2ed27418794254",
+    "kind": "question",
+    "last": "tr><td>P</td><td>7/15</td><td>7/15</td><td>1/15</td></tr></table>",
+    "length": 620,
+    "marker": null,
+    "source_range": [
+      2649,
+      2662
+    ],
+    "title": "例 3 一批笔记本电脑共有10台"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-0f57865e872f0732",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      2663,
+      2664
+    ],
+    "title": "离散型随机变量及其分布列·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 举出两个离散型随机变量的例子.",
+    "key": "atom-e4d97e1549eec1b4",
+    "kind": "question",
+    "last": "1. 举出两个离散型随机变量的例子.",
+    "length": 18,
+    "marker": null,
+    "source_range": [
+      2665,
+      2666
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 下列随机试验的结果能否用离散型随机变量表示？若能，请写出各随机变量可能的取值，并说明这些值所表示的随机试验的结果。\n\n（1）抛掷2枚骰子，所得点数之和；\n\n(2) 某足球队在 5 次点",
+    "key": "atom-f4091d5ecc342360",
+    "kind": "question",
+    "last": "2) 某足球队在 5 次点球中射进的球数；\n\n（3）任意抽取一瓶标有 $1500 \\, mL$ 的饮料，其实际含量与规定含量之差.",
+    "length": 147,
+    "marker": null,
+    "source_range": [
+      2667,
+      2674
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 篮球比赛中每次罚球命中得 1 分，不中得 0 分．已知某运动员罚球命中的概率为 0.7，求他一次罚球得分的分布列.",
+    "key": "atom-6ff6f71a53af6820",
+    "kind": "question",
+    "last": "3. 篮球比赛中每次罚球命中得 1 分，不中得 0 分．已知某运动员罚球命中的概率为 0.7，求他一次罚球得分的分布列.",
+    "length": 60,
+    "marker": null,
+    "source_range": [
+      2675,
+      2676
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 抛掷一枚质地均匀的硬币 2 次，写出正面向上次数 X 的分布列.",
+    "key": "atom-2e28277b40cd2041",
+    "kind": "question",
+    "last": "4. 抛掷一枚质地均匀的硬币 2 次，写出正面向上次数 X 的分布列.",
+    "length": 35,
+    "marker": null,
+    "source_range": [
+      2677,
+      2678
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_ef500a24949f956967c148dc3a5a1d7d155fbfa3c5",
+    "key": "atom-6e9de3fc83fe0985",
+    "kind": "question",
+    "last": "1）写出随机试验的样本空间；\n\n（2）设他可能遇到红灯的次数为 $X$ ，写出 $X$ 的可能取值，并说明这些值所表示的随机事件.",
+    "length": 231,
+    "marker": null,
+    "source_range": [
+      2680,
+      2690
+    ],
+    "title": "习题7.2 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 某位同学求得一个离散型随机变量的分布列为\n\n<table><tr><td>X</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr>",
+    "key": "atom-7f1bc38a1c7267f4",
+    "kind": "question",
+    "last": "0.3</td><td>0.15</td><td>0.45</td></tr></table>\n\n试说明该同学的计算结果是否正确.",
+    "length": 186,
+    "marker": null,
+    "source_range": [
+      2691,
+      2696
+    ],
+    "title": "习题7.2 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 在某项体能测试中，跑 $1\\mathrm{km}$ 时间不超过 $4\\mathrm{min}$ 为优秀。某位同学跑 $1\\mathrm{km}$ 所花费的时间 $X$ 是离散型随机变量",
+    "key": "atom-127b1c7838385635",
+    "kind": "question",
+    "last": "1\\mathrm{km}$ 所花费的时间 $X$ 是离散型随机变量吗？如果只关心该同学是否能够取得优秀成绩，应该如何定义随机变量？",
+    "length": 127,
+    "marker": null,
+    "source_range": [
+      2697,
+      2698
+    ],
+    "title": "习题7.2 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 某位射箭运动员命中目标箭靶的环数 $X$ 的分布列为\n\n<table><tr><td>X</td><td>6</td><td>7</td><td>8</td><td>9</td><td",
+    "key": "atom-7c2f3b3028222ecb",
+    "kind": "question",
+    "last": "7555e44cd9d33cd6890297e33fa86e0f5527f308acaec666b18dca4172de.jpg)",
+    "length": 359,
+    "marker": null,
+    "source_range": [
+      2699,
+      2708
+    ],
+    "title": "习题7.2 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 老师要从 10 篇课文中随机抽 3 篇不同的课文让同学背诵，规定至少要背出其中 2 篇才能及格。某位同学只能背诵其中的 6 篇，求：\n\n（1）抽到他能背诵的课文的数量的分布列；\n\n(2",
+    "key": "atom-b18283403ed92f63",
+    "kind": "question",
+    "last": "其中 2 篇才能及格。某位同学只能背诵其中的 6 篇，求：\n\n（1）抽到他能背诵的课文的数量的分布列；\n\n(2) 他能及格的概率.",
+    "length": 105,
+    "marker": null,
+    "source_range": [
+      2709,
+      2714
+    ],
+    "title": "习题7.2 综合运用 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 某种资格证考试，每位考生一年内最多有3次考试机会。一旦某次考试通过，便可领取资格证书，不再参加以后的考试，否则就继续参加考试，直到用完3次机会。李明决定参加考试，如果他每次参加考试通过",
+    "key": "atom-6344813fe7c56407",
+    "kind": "question",
+    "last": "每次考试是否通过相互独立，试求：\n\n（1）李明在一年内参加考试次数 $X$ 的分布列；\n\n(2) 李明在一年内领到资格证书的概率.",
+    "length": 179,
+    "marker": null,
+    "source_range": [
+      2715,
+      2720
+    ],
+    "title": "习题7.2 综合运用 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "离散型随机变量的分布列全面地刻画了这个随机变量的取值规律。但在解决有些实际问题时，直接使用分布列并不方便。例如，要比较不同班级某次考试成绩，通常会比较平均成绩；要比较两名射箭运动员的射箭水平",
+    "key": "atom-5eae9884f923b1b7",
+    "kind": "guide",
+    "last": "总环数）以及稳定性。因此，类似于研究一组数据的均值和方差，我们也可以研究离散型随机变量的均值和方差，它们统称为随机变量的数字特征。",
+    "length": 179,
+    "marker": null,
+    "source_range": [
+      2722,
+      2724
+    ],
+    "title": "从考试成绩与射箭水平认识随机变量数字特征"
+  },
+  {
+    "alias_to": null,
+    "first": "问题 1 甲、乙两名射箭运动员射中目标箭靶的环数的分布列如表 7.3-1 所示.\n\n表7.3-1\n\n<table><tr><td>环数 X</td><td>7</td><td>8</td><",
+    "key": "atom-6e019d0c3c402880",
+    "kind": "knowledge",
+    "last": "学期望简称期望．均值是随机变量可能取值关于取值概率的加权平均数，它综合了随机变量的取值和取值的概率，反映了随机变量取值的平均水平.",
+    "length": 1383,
+    "marker": null,
+    "source_range": [
+      2726,
+      2772
+    ],
+    "title": "离散型随机变量的均值"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 在篮球比赛中，罚球命中 1 次得 1 分，不中得 0 分。如果某运动员罚球命中的概率为 0.8，那么他罚球 1 次的得分 X 的均值是多少？\n\n分析：罚球有命中和不中两种可能结果，命",
+    "key": "atom-98cd1cbe8d013210",
+    "kind": "question",
+    "last": "量 $X$ 服从两点分布，那么\n\n$$\nE (X) = 0 \\times (1 - p) + 1 \\times p = p.\n$$",
+    "length": 374,
+    "marker": null,
+    "source_range": [
+      2773,
+      2796
+    ],
+    "title": "例 1 在篮球比赛中"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 抛掷一枚质地均匀的骰子，设出现的点数为 X，求 X 的均值.\n\n分析：先求出 X 的分布列，再根据定义计算 X 的均值.\n\n解： $X$ 的分布列为\n\n$$\nP (X = k) = ",
+    "key": "atom-03227fb577976f69",
+    "kind": "question",
+    "last": "\n\n因此，\n\n$$\nE (X) = \\frac {1}{6} (1 + 2 + 3 + 4 + 5 + 6) = 3. 5.\n$$",
+    "length": 198,
+    "marker": null,
+    "source_range": [
+      2797,
+      2812
+    ],
+    "title": "例 2 抛掷一枚质地均匀的骰子"
+  },
+  {
+    "alias_to": null,
+    "first": "观察\n\n掷一枚质地均匀的骰子，掷出的点数 $X$ 的均值为3.5.随机模拟这个试验，重复60次和重复300次各做6次，观测出现的点数并计算平均数．根据观测值的平均数（样本均值)绘制统计图，分",
+    "key": "atom-889cc5e81fb67bcb",
+    "kind": "knowledge",
+    "last": "量的均值波动。随着重复试验次数的增加，样本均值的波动幅度一般会越来越小。因此，我们常用随机变量的观测值的均值去估计随机变量的均值。",
+    "length": 606,
+    "marker": null,
+    "source_range": [
+      2813,
+      2827
+    ],
+    "title": "随机变量均值的统计含义"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n如果 $X$ 是一个离散型随机变量， $X$ 加一个常数或乘一个常数后，其均值会怎样变化？即 $E(X + b)$ 和 $E(aX)$ （其中 $a, b$ 为常数）分别与 $E(X",
+    "key": "atom-3004a5bf29a7ecd7",
+    "kind": "knowledge",
+    "last": "(X).\n$$\n\n你能给出证明吗？\n\n一般地，下面的结论成立：\n\n$$\nE (a X + b) = a E (X) + b.\n$$",
+    "length": 540,
+    "marker": null,
+    "source_range": [
+      2828,
+      2857
+    ],
+    "title": "随机变量均值的线性运算法则"
+  },
+  {
+    "alias_to": null,
+    "first": "例 3 猜歌名游戏是根据歌曲的主旋律制成的铃声来猜歌名. 某嘉宾参加猜歌名节目, 猜对每首歌曲的歌名相互独立, 猜对三首歌曲 A, B, C 歌名的概率及猜对时获得相应的公益基金如表 7.3",
+    "key": "atom-5c9f651991a38f28",
+    "kind": "question",
+    "last": " \\end{array}\n$$\n\n如果改变猜歌的顺序，获得公益基金的均值是否相同？如果不同，你认为哪个顺序获得的公益基金均值最大？",
+    "length": 1250,
+    "marker": null,
+    "source_range": [
+      2858,
+      2899
+    ],
+    "title": "例 3 猜歌名游戏是根据歌曲的主旋律制"
+  },
+  {
+    "alias_to": null,
+    "first": "例 4 根据天气预报，某地区近期有小洪水的概率为 0.25，有大洪水的概率为 0.01。该地区某工地上有一台大型设备，遇到大洪水时要损失 60 000 元，遇到小洪水时要损失 10 000 ",
+    "key": "atom-293d36cb35045669",
+    "kind": "question",
+    "last": "案2将会使总损失减到最小。不过，因为洪水是否发生以及洪水发生的大小都是随机的，所以对于个别的一次决策，采用方案2也不一定是最好的。",
+    "length": 1504,
+    "marker": null,
+    "source_range": [
+      2900,
+      2953
+    ],
+    "title": "例 4 根据天气预报"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-c65ce549d569e62e",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      2954,
+      2955
+    ],
+    "title": "离散型随机变量的均值·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 已知随机变量 $X$ 的分布列为\n\n<table><tr><td>X</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></t",
+    "key": "atom-9d25114347ab704a",
+    "kind": "question",
+    "last": "td></tr></table>\n\n(1) 求 $E(X)$ ;\n\n第七章 随机变量及其分布\n\n(2) 求 $E(3X+2)$ .",
+    "length": 233,
+    "marker": null,
+    "source_range": [
+      2956,
+      2965
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 抛掷一枚硬币，规定正面向上得 1 分，反面向上得 -1 分，求得分 X 的均值.",
+    "key": "atom-3cfd0ee7e960655a",
+    "kind": "question",
+    "last": "2. 抛掷一枚硬币，规定正面向上得 1 分，反面向上得 -1 分，求得分 X 的均值.",
+    "length": 43,
+    "marker": null,
+    "source_range": [
+      2966,
+      2967
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 甲、乙两台机床生产同一种零件，它们生产的产量相同，在 $1\\mathrm{h}$ 内生产出的次品数分别为 $X_{1}$ ， $X_{2}$ ，其分布列分别为\n\n甲机床次品数的分布列 ",
+    "key": "atom-53c80c1df5d267ad",
+    "kind": "question",
+    "last": "/td><td>0.5</td><td>0.2</td></tr></table>\n\n哪台机床更好？请解释你所得出结论的实际含义.",
+    "length": 409,
+    "marker": null,
+    "source_range": [
+      2968,
+      2978
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "随机变量的均值是一个重要的数字特征，它反映了随机变量取值的平均水平或分布的“集中趋势”。因为随机变量的取值围绕其均值波动，而随机变量的均值无法反映波动幅度的大小。所以我们还需要寻找反映随机变",
+    "key": "atom-07840ea7f988bf9f",
+    "kind": "guide",
+    "last": "0335f0b51d190c90155a39950abf5bc2147d8b7463615c216f4.jpg)  \n图7.3-3",
+    "length": 1021,
+    "marker": null,
+    "source_range": [
+      2980,
+      3010
+    ],
+    "title": "从均值无法刻画波动认识随机变量方差"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n怎样定量刻画离散型随机变量取值的离散程度？\n\n我们知道，样本方差可以度量一组样本数据的离散程度，它是通过计算所有数据与样本均值的“偏差平方的平均值”来实现的。一个自然的想法是，随机变",
+    "key": "atom-5567df072ca000aa",
+    "kind": "knowledge",
+    "last": "2}. \\end{array}\n$$\n\n方差描述随机变量取值的离散程度，了解方差的性质，除了简化计算外，还有助于更好地理解其本质.",
+    "length": 1850,
+    "marker": null,
+    "source_range": [
+      3011,
+      3052
+    ],
+    "title": "离散型随机变量的方差"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n离散型随机变量 $X$ 加上一个常数，方差会有怎样的变化？离散型随机变量 $X$ 乘以一个常数，方差又有怎样的变化？它们和期望的性质有什么不同？\n\n离散型随机变量 $X$ 加上一个常",
+    "key": "atom-cdae69efa3fbda2d",
+    "kind": "knowledge",
+    "last": "} D (X).\n$$\n\n一般地，可以证明下面的结论成立：\n\n$$\nD (a X + b) = a ^ {2} D (X).\n$$",
+    "length": 303,
+    "marker": null,
+    "source_range": [
+      3053,
+      3074
+    ],
+    "title": "方差的平移与伸缩规律"
+  },
+  {
+    "alias_to": null,
+    "first": "例5 抛掷一枚质地均匀的骰子，求掷出的点数 $X$ 的方差.\n\n解：随机变量 $X$ 的分布列为\n\n$$\nP (X = k) = \\frac {1}{6}, k = 1, 2, 3, 4, ",
+    "key": "atom-2387ac6324e8925c",
+    "kind": "question",
+    "last": "}\\right) - \\left(\\frac {7}{2}\\right) ^ {2} = \\frac {3 5}{1 2}.\n$$",
+    "length": 435,
+    "marker": null,
+    "source_range": [
+      3075,
+      3094
+    ],
+    "title": "例 5 抛掷一枚质地均匀的骰子"
+  },
+  {
+    "alias_to": null,
+    "first": "例 6 投资 A, B 两种股票，每股收益的分布列分别如表 7.3-9 和表 7.3-10 所示.\n\n表 7.3-9 股票 A 收益的分布列\n\n<table><tr><td>收益X/元</t",
+    "key": "atom-4ce2da664720d28c",
+    "kind": "question",
+    "last": "变量是加工某种产品的误差，那么方差的大小反映了加工的精度；如果随机变量是风险投资的收益，那么方差的大小反映了投资风险的高低；等等。",
+    "length": 1208,
+    "marker": null,
+    "source_range": [
+      3095,
+      3142
+    ],
+    "title": "例 6 投资 A, B 两种股票"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-76a8a49bd66ec598",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      3143,
+      3144
+    ],
+    "title": "离散型随机变量的方差·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 已知随机变量 $X$ 的分布列为\n\n<table><tr><td>X</td><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><td>",
+    "key": "atom-fb283bf75b50ba10",
+    "kind": "question",
+    "last": "d>0.4</td><td>0.1</td></tr></table>\n\n求 $D(X)$ 和 $\\sigma (2X + 7)$",
+    "length": 192,
+    "marker": null,
+    "source_range": [
+      3145,
+      3150
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 若随机变量 X 满足 $P(X=c)=1$ ，其中 c 为常数，求 $D(X)$ .",
+    "key": "atom-3762be9951c7a33f",
+    "kind": "question",
+    "last": "2. 若随机变量 X 满足 $P(X=c)=1$ ，其中 c 为常数，求 $D(X)$ .",
+    "length": 45,
+    "marker": null,
+    "source_range": [
+      3151,
+      3152
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 甲、乙两个班级同学分别目测数学教科书的长度，其误差 $X$ 和 $Y$ (单位：cm) 的分布列如下：\n\n甲班的目测误差分布列\n\n<table><tr><td>X</td><td>-2",
+    "key": "atom-8549b048ea6dfb40",
+    "kind": "question",
+    "last": "</table>\n\n先直观判断 $X$ 和 $Y$ 的分布哪一个离散程度大，再分别计算 $X$ 和 $Y$ 的方差，验证你的判断.",
+    "length": 473,
+    "marker": null,
+    "source_range": [
+      3153,
+      3164
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_40efdd50344bbc3f64c1c59bbb0470c5ad9265d874",
+    "key": "atom-45dfb9eb4ad55975",
+    "kind": "question",
+    "last": "售出而收回每部利润 -300 元。据市场分析，发生这三种情况的概率分别为 0.6, 0.3, 0.1。求每部手机利润的均值和方差。",
+    "length": 267,
+    "marker": null,
+    "source_range": [
+      3166,
+      3172
+    ],
+    "title": "习题7.3 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 现要发行 10 000 张彩票，其中中奖金额为 2 元的彩票 1 000 张，10 元的彩票 300 张，50 元的彩票 100 张，100 元的彩票 50 张，1 000 元的彩票 ",
+    "key": "atom-0c684b84d04376c0",
+    "kind": "question",
+    "last": "00 张，50 元的彩票 100 张，100 元的彩票 50 张，1 000 元的彩票 5 张。1 张彩票中奖金额的均值是多少元？",
+    "length": 116,
+    "marker": null,
+    "source_range": [
+      3173,
+      3174
+    ],
+    "title": "习题7.3 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 随机变量 $X$ 的分布列为 $P(X = 0) = 0.2, P(X = 1) = a, P(X = 2) = b$ . 若 $E(X) = 1$ ，求 $a$ 和 $b$ .",
+    "key": "atom-45b60d1399fdd00c",
+    "kind": "question",
+    "last": " = 0.2, P(X = 1) = a, P(X = 2) = b$ . 若 $E(X) = 1$ ，求 $a$ 和 $b$ .",
+    "length": 92,
+    "marker": null,
+    "source_range": [
+      3175,
+      3176
+    ],
+    "title": "习题7.3 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 在单项选择题中，每道题有四个选项，其中仅有一个选项正确。如果从四个选项中随机选一个，选对的概率为0.25。请给选对和选错分别赋予合适的分值，使得随机选择时得分的均值为0。",
+    "key": "atom-e96fdfa7b1200375",
+    "kind": "question",
+    "last": "有一个选项正确。如果从四个选项中随机选一个，选对的概率为0.25。请给选对和选错分别赋予合适的分值，使得随机选择时得分的均值为0。",
+    "length": 88,
+    "marker": null,
+    "source_range": [
+      3177,
+      3178
+    ],
+    "title": "习题7.3 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 证明： $D(aX+b)=a^{2}D(X)$ .\n\n![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_42e6ae06565c",
+    "key": "atom-5c6a2bb22d936227",
+    "kind": "question",
+    "last": "ae06565c7f6031feb80ef6e239465c7bfb456b86e8cd4f0be5d0c7f8681c.jpg)",
+    "length": 152,
+    "marker": null,
+    "source_range": [
+      3179,
+      3184
+    ],
+    "title": "习题7.3 复习巩固 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 有 A 和 B 两道谜语，张某猜对 A 谜语的概率为 0.8，猜对得奖金 10 元；猜对 B 谜语的概率为 0.5，猜对得奖金 20 元。规则规定：只有在猜对第一道谜语的情况下，才有资",
+    "key": "atom-f0d209bf1589e291",
+    "kind": "question",
+    "last": "猜对得奖金 20 元。规则规定：只有在猜对第一道谜语的情况下，才有资格猜第二道。如果猜谜顺序由张某选择，他应该选择先猜哪一道谜语？",
+    "length": 126,
+    "marker": null,
+    "source_range": [
+      3185,
+      3186
+    ],
+    "title": "习题7.3 综合运用 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 甲、乙两种品牌的手表，它们的日走时误差分别为 $X$ 和 $Y$ (单位：s)，其分布列为甲品牌的走时误差分布列 乙品牌的走时误差分布列\n\n<table><tr><td>X</td><",
+    "key": "atom-7cf3a2e2ac2b3d9a",
+    "kind": "question",
+    "last": "013f3ea9b3fc5e4fc4b61410ed1607a1ce04fef37316da3fdd7f5c368e79.jpg)",
+    "length": 502,
+    "marker": null,
+    "source_range": [
+      3187,
+      3198
+    ],
+    "title": "习题7.3 综合运用 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 设 $E(X) = \\mu$ ， $a$ 是不等于 $\\mu$ 的常数，探究 $X$ 相对于 $\\mu$ 的偏离程度与 $X$ 相对于 $a$ 的偏离程度的大小关系，并说明结论的意义.",
+    "key": "atom-0727f97f1f889ab7",
+    "kind": "question",
+    "last": "4c708ef1e6b78ad4c736a12f11379ca5ea7870f01a0da5a69f586155f635.jpg)",
+    "length": 219,
+    "marker": null,
+    "source_range": [
+      3199,
+      3202
+    ],
+    "title": "习题7.3 拓广探索 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "前面我们学习了离散型随机变量的有关知识，本节将利用这些知识研究两类重要的概率模型——二项分布和超几何分布.",
+    "key": "atom-eb22b5de131b84fe",
+    "kind": "guide",
+    "last": "前面我们学习了离散型随机变量的有关知识，本节将利用这些知识研究两类重要的概率模型——二项分布和超几何分布.",
+    "length": 53,
+    "marker": null,
+    "source_range": [
+      3204,
+      3206
+    ],
+    "title": "由离散随机变量分布走向二项与超几何分布"
+  },
+  {
+    "alias_to": null,
+    "first": "在实际问题中，有许多随机试验与掷硬币试验具有相同的特征，它们只包含两个可能结果。例如，检验一件产品结果为合格或不合格，飞碟射击时中靶或脱靶，医学检验结果为阳性或阴性等。我们把只包含两个可能结",
+    "key": "atom-fde88ed43394da2d",
+    "kind": "knowledge",
+    "last": "同一个伯努利试验重复 $^{①}$ 做 n 次；\n\n① “重复”意味着各次试验成功的概率相同.\n\n(2) 各次试验的结果相互独立.",
+    "length": 266,
+    "marker": null,
+    "source_range": [
+      3208,
+      3218
+    ],
+    "title": "伯努利试验与n重伯努利试验"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n下面 3 个随机试验是否为 n 重伯努利试验？如果是，那么其中的伯努利试验是什么？对于每个试验，定义 “成功” 的事件为 A，那么 A 的概率是多大？重复试验的次数是多少？\n\n(1)",
+    "key": "atom-748c9c7dc5ada640",
+    "kind": "problem",
+    "last": "型随机变量，所以我们实际关心的是它的概率分布列。例如，对产品抽样检验，随机抽取 $n$ 件，我们关心样本中不合格品数的概率分布列。",
+    "length": 330,
+    "marker": null,
+    "source_range": [
+      3219,
+      3230
+    ],
+    "title": "思考-辨别n重伯努利试验及成功概率"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n某飞碟运动员每次射击中靶的概率为0.8. 连续3次射击，中靶次数 $X$ 的概率分布列是怎样的？\n\n用 $A_{i}$ 表示 “第 i 次射击中靶” (i=1, 2, 3)，用如图 ",
+    "key": "atom-8f72ab48fc4c6285",
+    "kind": "knowledge",
+    "last": "^ {k} \\times 0. 8 ^ {k} \\times 0. 2 ^ {3 - k}, k = 0, 1, 2, 3.\n$$",
+    "length": 1282,
+    "marker": null,
+    "source_range": [
+      3231,
+      3263
+    ],
+    "title": "二项分布的概率公式"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n如果连续射击4次，类比上面的分析，表示中靶次数 $X$ 等于2的结果有哪些？写出中靶次数 $X$ 的分布列.\n\n一般地，在 n 重伯努利试验中，设每次试验中事件 A 发生的概率为 $",
+    "key": "atom-142f5e6d98866bfb",
+    "kind": "knowledge",
+    "last": "} ^ {k} p ^ {k} (1 - p) ^ {n - k} = [ p + (1 - p) ] ^ {n} = 1.\n$$",
+    "length": 490,
+    "marker": null,
+    "source_range": [
+      3264,
+      3283
+    ],
+    "title": "二项分布的概率公式"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 将一枚质地均匀的硬币重复抛掷 10 次，求：\n\n(1) 恰好出现 5 次正面朝上的概率;\n\n(2) 正面朝上出现的频率在 $[0.4, 0.6]$ 内的概率.\n\n分析：抛掷一枚质地均",
+    "key": "atom-4b800efe32fd3c40",
+    "kind": "question",
+    "last": "imes 0. 5 ^ {1 0} = \\frac {6 7 2}{1 0 2 4} = \\frac {2 1}{3 2}.\n$$",
+    "length": 664,
+    "marker": null,
+    "source_range": [
+      3284,
+      3305
+    ],
+    "title": "例 1 将一枚质地均匀的硬币重复抛掷"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 图 7.4-2 是一块高尔顿板的示意图。在一块木板上钉着若干排相互平行但相互错开的圆柱形小木钉，小木钉之间留有适当的空隙作为通道，前面挡有一块玻璃。将小球从顶端放入，小球下落的过程中",
+    "key": "atom-1b4cb676ceb8ca33",
+    "kind": "question",
+    "last": " 0. 5 ^ {1 0}, k = 0, 1, 2, \\dots , 1 0.\n$$\n\nX 的概率分布图如图 7.4-3 所示.",
+    "length": 900,
+    "marker": null,
+    "source_range": [
+      3306,
+      3323
+    ],
+    "title": "例 2 图 7.4-2 是一块高尔顿板"
+  },
+  {
+    "alias_to": null,
+    "first": "例 3 甲、乙两选手进行象棋比赛，如果每局比赛甲获胜的概率为 0.6，乙获胜的概率为 0.4，那么采用 3 局 2 胜制还是采用 5 局 3 胜制对甲更有利？\n\n分析：判断哪个赛制对甲有利，",
+    "key": "atom-bcb6daf8b29f8015",
+    "kind": "question",
+    "last": "变量，除了关心它的概率分布列外，我们还关心它的均值和方差等数字特征。因此，一个服从二项分布的随机变量，其均值和方差也是我们关心的。",
+    "length": 1518,
+    "marker": null,
+    "source_range": [
+      3324,
+      3367
+    ],
+    "title": "例 3 甲、乙两选手进行象棋比赛"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n假设随机变量 $X$ 服从二项分布 $B(n, p)$ ，那么 $X$ 的均值和方差各是什么？\n\n我们知道，抛掷一枚质地均匀的硬币，“正面朝上”的概率为0.5，如果掷100次硬币，期",
+    "key": "atom-629ed73177c7c3de",
+    "kind": "knowledge",
+    "last": "项分布为基础的；参加某保险的人群中发生保险事故的人数，试制药品治愈某种疾病的人数，感染某种病毒的家禽数等，都可以用二项分布来描述。",
+    "length": 1278,
+    "marker": null,
+    "source_range": [
+      3368,
+      3423
+    ],
+    "title": "二项分布的均值与方差"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-0e89fbd3881b7358",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      3424,
+      3425
+    ],
+    "title": "二项分布·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 将一枚质地均匀的硬币连续抛掷 4 次，X 表示 “正面朝上” 出现的次数.\n\n(1) 求 X 的分布列；\n\n第七章 随机变量及其分布\n\n(2) $E(X)=$ ， $D(X)=$ 。",
+    "key": "atom-516429f1fc20a9ca",
+    "kind": "question",
+    "last": "面朝上” 出现的次数.\n\n(1) 求 X 的分布列；\n\n第七章 随机变量及其分布\n\n(2) $E(X)=$ ， $D(X)=$ 。",
+    "length": 94,
+    "marker": null,
+    "source_range": [
+      3426,
+      3433
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 鸡接种一种疫苗后，有 $80\\%$ 不会感染某种病毒。如果5只鸡接种了疫苗，求：\n\n（1）没有鸡感染病毒的概率；\n\n(2) 恰好有 1 只鸡感染病毒的概率.",
+    "key": "atom-88f1086c95c14a6b",
+    "kind": "question",
+    "last": "0\\%$ 不会感染某种病毒。如果5只鸡接种了疫苗，求：\n\n（1）没有鸡感染病毒的概率；\n\n(2) 恰好有 1 只鸡感染病毒的概率.",
+    "length": 81,
+    "marker": null,
+    "source_range": [
+      3434,
+      3439
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 判断下列表述正确与否，并说明理由：\n\n（1）12道四选一的单选题，随机猜结果，猜对答案的题目数 $X\\sim B(12,0.25)$\n\n（2）100件产品中包含10件次品，不放回地随机",
+    "key": "atom-8ba22780c44d3291",
+    "kind": "question",
+    "last": "B(12,0.25)$\n\n（2）100件产品中包含10件次品，不放回地随机抽取6件，其中的次品数 $Y\\sim B(6,0.1)$",
+    "length": 123,
+    "marker": null,
+    "source_range": [
+      3440,
+      3445
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 举出两个服从二项分布的随机变量的例子.",
+    "key": "atom-9c26e2913c1063ec",
+    "kind": "question",
+    "last": "4. 举出两个服从二项分布的随机变量的例子.",
+    "length": 22,
+    "marker": null,
+    "source_range": [
+      3446,
+      3447
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "问题 已知 100 件产品中有 8 件次品，分别采用有放回和不放回的方式随机抽取 4 件。设抽取的 4 件产品中次品数为 X，求随机变量 X 的分布列。\n\n我们知道，如果采用有放回抽样，则每",
+    "key": "atom-348db587d8f033e8",
+    "kind": "knowledge",
+    "last": "则每次抽到次品的概率为 0.08，且各次抽样的结果相互独立，此时 X 服从二项分布，即 $X \\sim B(4, 0.08)$ .",
+    "length": 158,
+    "marker": null,
+    "source_range": [
+      3449,
+      3453
+    ],
+    "title": "超几何分布的概念与分布列"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n如果采用不放回抽样，那么抽取的4件产品中次品数 $X$ 是否也服从二项分布？如果不服从，那么 $X$ 的分布列是什么？\n\n采用不放回抽样，虽然每次抽到次品的概率都是0.08，但每次抽",
+    "key": "atom-8cddf4dd7dc7e5ff",
+    "kind": "knowledge",
+    "last": "X$ 的分布列具有上式的形式，那么称随机变量 $X$ 服从超几何分布 (hypergeometric distribution)。",
+    "length": 1297,
+    "marker": null,
+    "source_range": [
+      3454,
+      3483
+    ],
+    "title": "超几何分布的概念与分布列"
+  },
+  {
+    "alias_to": null,
+    "first": "例4 从50名学生中随机选出5名学生代表，求甲被选中的概率.\n\n\n解：设 $X$ 表示选出的5名学生中含甲的人数（只能取0或1），则 $X$ 服从超几何分布，且 $N = 50$ ， $M ",
+    "key": "atom-aa56ffc26ac2bc33",
+    "kind": "question",
+    "last": "}{1 0}.\n$$\n\n容易发现，每个人被抽到的概率都是 $\\frac{1}{10}$ 。这个结论非常直观，这里给出了严格的推导。",
+    "length": 294,
+    "marker": null,
+    "source_range": [
+      3484,
+      3495
+    ],
+    "title": "例 4 从50名学生中随机选出5名学生"
+  },
+  {
+    "alias_to": null,
+    "first": "例5 一批零件共有30个，其中有3个不合格。随机抽取10个零件进行检测，求至少有1件不合格的概率。\n\n解：设抽取的10个零件中不合格品数为 $X$ ，则 $X$ 服从超几何分布，且 $N =",
+    "key": "atom-109cbe2c81b6b4a8",
+    "kind": "question",
+    "last": "{2 7} ^ {1 0}}{\\mathrm{C} _ {3 0} ^ {1 0}} \\approx 0. 7 1 9 2.\n$$",
+    "length": 815,
+    "marker": null,
+    "source_range": [
+      3496,
+      3515
+    ],
+    "title": "例 5 一批零件共有30个"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n服从超几何分布的随机变量的均值是什么？\n\n设随机变量 X 服从超几何分布，则 X 可以解释为从包含 M 件次品的 N 件产品中，不放回地随机抽取 n 件产品中的次品数。令 $p=\\f",
+    "key": "atom-44b78092130c2893",
+    "kind": "knowledge",
+    "last": "c {n M}{N} = n p.\n$$\n\n当 $m = 0$ 时，注意到（1）式中间求和的第一项为0，类似可以证明结论依然成立.",
+    "length": 866,
+    "marker": null,
+    "source_range": [
+      3516,
+      3537
+    ],
+    "title": "超几何分布的均值"
+  },
+  {
+    "alias_to": null,
+    "first": "例6 一个袋子中有100个大小相同的球，其中有40个黄球、60个白球，从中随机地摸出20个球作为样本。用 $X$ 表示样本中黄球的个数。\n\n（1）分别就有放回摸球和不放回摸球，求 $X$ 的",
+    "key": "atom-cb8f6ba799f12fe1",
+    "kind": "question",
+    "last": "相同。对于不放回抽样，当 $n$ 远远小于 $N$ 时，每抽取一次后，对 $N$ 的影响很小，此时，超几何分布可以用二项分布近似。",
+    "length": 2501,
+    "marker": null,
+    "source_range": [
+      3538,
+      3578
+    ],
+    "title": "例 6 一个袋子中有100个大小相同的"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-292af6be636d4dee",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      3579,
+      3580
+    ],
+    "title": "超几何分布·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 一箱24罐的饮料中4罐有奖券，每张奖券奖励饮料一罐，从中任意抽取2罐，求这2罐中有奖券的概率.",
+    "key": "atom-6b3e28ef3ccb5cf9",
+    "kind": "question",
+    "last": "1. 一箱24罐的饮料中4罐有奖券，每张奖券奖励饮料一罐，从中任意抽取2罐，求这2罐中有奖券的概率.",
+    "length": 50,
+    "marker": null,
+    "source_range": [
+      3581,
+      3582
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 学校要从 12 名候选人中选 4 名同学组成学生会，已知有 4 名候选人来自甲班。假设每名候选人都有相同的机会被选到，求甲班恰有 2 名同学被选到的概率。",
+    "key": "atom-033e3d91ba24f86a",
+    "kind": "question",
+    "last": "中选 4 名同学组成学生会，已知有 4 名候选人来自甲班。假设每名候选人都有相同的机会被选到，求甲班恰有 2 名同学被选到的概率。",
+    "length": 80,
+    "marker": null,
+    "source_range": [
+      3583,
+      3584
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 举出两个服从超几何分布的随机变量的例子.",
+    "key": "atom-4a61b04bdcda1aef",
+    "kind": "question",
+    "last": "3. 举出两个服从超几何分布的随机变量的例子.",
+    "length": 23,
+    "marker": null,
+    "source_range": [
+      3585,
+      3586
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_64f22a54f9e50b581e824cc3e66279c14438a51c18",
+    "key": "atom-02dc827b25aa1059",
+    "kind": "question",
+    "last": "c93c.jpg)\n\n\n1. 抛掷一枚骰子，当出现5点或6点时，就说这次试验成功，求在30次试验中成功次数 $X$ 的均值和方差.",
+    "length": 178,
+    "marker": null,
+    "source_range": [
+      3588,
+      3594
+    ],
+    "title": "习题7.4 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 若某射手每次射击击中目标的概率为0.9，每次射击的结果相互独立，则在他连续4次射击\n\n中，恰好有一次未击中目标的概率是多大？",
+    "key": "atom-f03b3eb91b076442",
+    "kind": "question",
+    "last": "2. 若某射手每次射击击中目标的概率为0.9，每次射击的结果相互独立，则在他连续4次射击\n\n中，恰好有一次未击中目标的概率是多大？",
+    "length": 65,
+    "marker": null,
+    "source_range": [
+      3595,
+      3598
+    ],
+    "title": "习题7.4 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 如图，一个质点在随机外力的作用下，从原点0出发，每隔1s等可能地向左或向右移动一个单位，共移动6次。求下列事件的概率。\n\n![](高中/课本/【人教版】高中选择性必修%20第三册数学电",
+    "key": "atom-85bd1b696ccee946",
+    "kind": "question",
+    "last": "078cd8784e7c3c94b3429c95bbfa6.jpg)\n\n\n(1) 质点回到原点；\n\n(2) 质点位于 4 的位置.",
+    "length": 217,
+    "marker": null,
+    "source_range": [
+      3599,
+      3608
+    ],
+    "title": "习题7.4 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 从一副不含大小王的 52 张扑克牌中任意抽出 5 张，求至少有 2 张 A 牌的概率（精确到 0.00001）.\n\n![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本",
+    "key": "atom-4bdaf688a46d1b61",
+    "kind": "question",
+    "last": "ef06c323c0d2404eac75f6cfa47b47b1e4f02425840744db4470f7f27a42.jpg)",
+    "length": 183,
+    "marker": null,
+    "source_range": [
+      3609,
+      3614
+    ],
+    "title": "习题7.4 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 某射手每次射击击中目标的概率为 0.8，共进行 10 次射击，求(精确到 0.01):\n\n（1）恰有8次击中目标的概率；\n\n(2) 至少有 8 次击中目标的概率.",
+    "key": "atom-d80b0a19d636593d",
+    "kind": "question",
+    "last": "0.8，共进行 10 次射击，求(精确到 0.01):\n\n（1）恰有8次击中目标的概率；\n\n(2) 至少有 8 次击中目标的概率.",
+    "length": 84,
+    "marker": null,
+    "source_range": [
+      3615,
+      3620
+    ],
+    "title": "习题7.4 综合运用 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 有一个摸奖游戏，在一个口袋中装有10个红球和20个白球，这些球除颜色外完全相同，一次从中摸出5个球，至少摸到3个红球就中奖。求中奖的概率(精确到0.001).",
+    "key": "atom-cd3c2ca0da09b218",
+    "kind": "question",
+    "last": "装有10个红球和20个白球，这些球除颜色外完全相同，一次从中摸出5个球，至少摸到3个红球就中奖。求中奖的概率(精确到0.001).",
+    "length": 82,
+    "marker": null,
+    "source_range": [
+      3621,
+      3622
+    ],
+    "title": "习题7.4 综合运用 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 一个车间有3台车床，它们各自独立工作。设在一段时间内发生故障的车床数为 $X$ ，在下列两种情形下分别求 $X$ 的分布列。\n\n（1）假设这3台车床型号相同，它们发生故障的概率都是 $",
+    "key": "atom-768340b953ce92d8",
+    "kind": "question",
+    "last": "dcf34b8e691bc4f85cd55b4e4aa1b5f0aa6cc10519b193840a1896572933.jpg)",
+    "length": 302,
+    "marker": null,
+    "source_range": [
+      3623,
+      3632
+    ],
+    "title": "习题7.4 综合运用 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 某药厂研制一种新药，宣称对治疗某种疾病的有效率为 $90\\%$ 。随机选择了10名患者，经过使用该药治疗后，治愈的人数不超过6人，你是否怀疑药厂的宣传？",
+    "key": "atom-3dc62ecad929c6d4",
+    "kind": "question",
+    "last": "称对治疗某种疾病的有效率为 $90\\%$ 。随机选择了10名患者，经过使用该药治疗后，治愈的人数不超过6人，你是否怀疑药厂的宣传？",
+    "length": 79,
+    "marker": null,
+    "source_range": [
+      3633,
+      3634
+    ],
+    "title": "习题7.4 拓广探索 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "设随机变量 $X \\sim B(n, p)$ ，则 $X$ 的分布列为\n\n$$\nP (X = k) = \\mathrm{C} _ {n} ^ {k} p ^ {k} (1 - p) ^ {n",
+    "key": "atom-5c4e22a26da1fcc6",
+    "kind": "knowledge",
+    "last": " $k$ 取 $(n + 1)p$ 的整数部分，则 $p_k$ 是唯一的最大值。\n\n对你发现的二项分布的其他性质，你能给出证明吗？",
+    "length": 1625,
+    "marker": null,
+    "source_range": [
+      3636,
+      3676
+    ],
+    "title": "探究与发现 二项分布的性质"
+  },
+  {
+    "alias_to": null,
+    "first": "现实中，除了前面已经研究过的离散型随机变量外，还有大量问题中的随机变量不是离散型的，它们的取值往往充满某个区间甚至整个实轴，但取一点的概率为0，我们称这类随机变量为连续型随机变量（conti",
+    "key": "atom-d33b8b7a7c48a5f0",
+    "kind": "knowledge",
+    "last": "各种产品的质量指标(如零件的尺寸、纤维的纤度、电容器的电容)，某地每年7月的平均气温、平均湿度、降水量等，一般都近似服从正态分布。",
+    "length": 3674,
+    "marker": null,
+    "source_range": [
+      3678,
+      3732
+    ],
+    "title": "正态分布与正态曲线"
+  },
+  {
+    "alias_to": null,
+    "first": "观察\n\n观察正态曲线及相应的密度函数，你能发现正态曲线的哪些特点？\n\n由 $X$ 的密度函数及图象可以发现，正态曲线还有以下特点：\n\n（1）曲线是单峰的，它关于直线 $x=\\mu$ 对称；\n",
+    "key": "atom-106fa69cbddb83d3",
+    "kind": "knowledge",
+    "last": "}{\\sigma\\sqrt{2\\pi}}$ ;\n\n(3) 当 $\\left|x\\right|$ 无限增大时，曲线无限接近 x 轴.",
+    "length": 191,
+    "marker": null,
+    "source_range": [
+      3733,
+      3744
+    ],
+    "title": "正态曲线的基本性质"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n一个正态分布由参数 $\\mu$ 和 $\\sigma$ 完全确定，这两个参数对正态曲线的形状有何影响？它们反映正态分布的哪些特征？\n\n我们知道，函数 $y = f(x - \\mu)$ ",
+    "key": "atom-2501c04f272e093c",
+    "kind": "knowledge",
+    "last": "X$ 只取 $[\\mu - 3\\sigma, \\mu + 3\\sigma]$ 中的值，这在统计学中称为 $3\\sigma$ 原则.",
+    "length": 2658,
+    "marker": null,
+    "source_range": [
+      3745,
+      3805
+    ],
+    "title": "正态分布参数与标准差区间概率"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-40350c4d220fb097",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      3806,
+      3807
+    ],
+    "title": "正态分布·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 设随机变量 $X \\sim N(0, 1)$ ，则 $X$ 的密度函数为 \\_\\_\\_\\_， $P(X \\leqslant 0) =$ \\_\\_\\_\\_， $P(|X| \\leqsla",
+    "key": "atom-592b7ae16c387edf",
+    "kind": "question",
+    "last": "$P(X \\leqslant 1) =$ \\_\\_\\_\\_， $P(X > 1) =$ \\_\\_\\_\\_。（精确到0.0001.)",
+    "length": 179,
+    "marker": null,
+    "source_range": [
+      3808,
+      3809
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 设随机变量 $X \\sim N(0, 2^2)$ ，随机变量 $Y \\sim N(0, 3^2)$ ，画出分布密度曲线草图，并指出 $P(X \\leqslant -2)$ 与 $P(X",
+    "key": "atom-9c60674eb87a64b0",
+    "kind": "question",
+    "last": "t 2)$ 的关系，以及 $P(|X| \\leqslant 1)$ 与 $P(|Y| \\leqslant 1)$ 之间的大小关系.",
+    "length": 169,
+    "marker": null,
+    "source_range": [
+      3810,
+      3811
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 举出两个服从正态分布的随机变量的例子.",
+    "key": "atom-7be2930005ccd49e",
+    "kind": "question",
+    "last": "3. 举出两个服从正态分布的随机变量的例子.",
+    "length": 22,
+    "marker": null,
+    "source_range": [
+      3812,
+      3813
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_7a1a8bc921eed658c1be57303646f3fd3ecf29fc60",
+    "key": "atom-bb227cf579ff49ac",
+    "kind": "question",
+    "last": " $N(72, 8^2)$ ，女生成绩 $Y$ 服从正态分布 $N(74, 6^2)$ 。请你从不同角度比较男生、女生的考试成绩。",
+    "length": 224,
+    "marker": null,
+    "source_range": [
+      3815,
+      3821
+    ],
+    "title": "习题7.5 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 某市高二年级男生的身高 $X$ (单位：cm) 近似服从正态分布 $N(170, 5^2)$ ，随机选择一名本市高二年级的男生，求下列事件的概率：（1） $\\{165 < X \\leq",
+    "key": "atom-441265f6e3837396",
+    "kind": "question",
+    "last": " \\leqslant 175\\}$ ；（2） $\\{X \\leqslant 165\\}$ ；（3） $\\{X > 175\\}$ .",
+    "length": 155,
+    "marker": null,
+    "source_range": [
+      3822,
+      3823
+    ],
+    "title": "习题7.5 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 若 $X \\sim N(\\mu, \\sigma^2)$ ，则 $X$ 位于区域 $[\\mu, \\mu + \\sigma]$ 内的概率是多少？\n\n![](高中/课本/【人教版】高中选择性",
+    "key": "atom-ea004ad651068c66",
+    "kind": "question",
+    "last": "c0a0a803a37bcc859d7610e438914d6007816975fe6a9a294162c7955055.jpg)",
+    "length": 197,
+    "marker": null,
+    "source_range": [
+      3824,
+      3829
+    ],
+    "title": "习题7.5 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 袋装食盐标准质量为 $400 \\mathrm{~g}$ ，规定误差的绝对值不超过 $4 \\mathrm{~g}$ 就认为合格。假设误差服从正态分布，随机抽取 100 袋食盐，误差的样本",
+    "key": "atom-309cf59ffcf65253",
+    "kind": "question",
+    "last": " 就认为合格。假设误差服从正态分布，随机抽取 100 袋食盐，误差的样本均值为 0，样本方差为 4。请你估计这批袋装食盐的合格率。",
+    "length": 124,
+    "marker": null,
+    "source_range": [
+      3830,
+      3831
+    ],
+    "title": "习题7.5 综合运用 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "利用GeoGebra动态教学软件，可以画二项分布、超几何分布、正态分布等概率分布图，计算随机变量取值于某区间内的概率.\n\n打开软件，进入 GeoGebra 的界面，点击右侧边框中的小三角，在",
+    "key": "atom-23d8f73a57227c8a",
+    "kind": "guide",
+    "last": "量取值于某区间内的概率.\n\n打开软件，进入 GeoGebra 的界面，点击右侧边框中的小三角，在显示的经典菜单中选择“概率统计”.",
+    "length": 112,
+    "marker": null,
+    "source_range": [
+      3833,
+      3837
+    ],
+    "title": "信息技术应用 概率分布图及概率计算"
+  },
+  {
+    "alias_to": null,
+    "first": "选择二项分布，输入试验次数 $n = 20$ 及成功概率 $p = 0.5$ ，即 $B(20,0.5)$ 如图1，绘图区显示二项概率分布图，右侧显示分布列．输入随机变量的取值范围，窗口底部",
+    "key": "atom-b14ff4974aad0630",
+    "kind": "knowledge",
+    "last": "377dcce8a1b1268107aea0af26cba13fa2856dc69dd4a70730b6f53.jpg)  \n图2",
+    "length": 423,
+    "marker": null,
+    "source_range": [
+      3838,
+      3851
+    ],
+    "title": "用GeoGebra计算二项分布概率"
+  },
+  {
+    "alias_to": null,
+    "first": "选择超几何分布，输入总体 $N = 100$ ， $M = 10$ 及样本 $n = 30$ ，即 $h(30,100,10)$ 。如图2，绘图区显示超几何概率分布图，右侧显示分布列。输入随",
+    "key": "atom-ecc17d1dbb1e9f65",
+    "kind": "knowledge",
+    "last": "机变量落在该范围的概率，例如\n\n$$\nP (1 \\leqslant X \\leqslant 5) = 0. 9 3 8 3.\n$$",
+    "length": 176,
+    "marker": null,
+    "source_range": [
+      3852,
+      3859
+    ],
+    "title": "用GeoGebra计算超几何分布概率"
+  },
+  {
+    "alias_to": null,
+    "first": "选择正态分布，输入均值 $\\mu=0$ ，标准差 $\\sigma=1$ ，即 $N(0,1)$ 。如图3，绘图区显示正态密度曲线图。输入随机变量的取值范围，窗口底部显示随机变量落在该范围的概",
+    "key": "atom-5a447ec9f87f6a45",
+    "kind": "knowledge",
+    "last": "\\mu - 3\\sigma \\leqslant X \\leqslant \\mu + 3\\sigma)$ 的值，并总结这些值的规律.",
+    "length": 701,
+    "marker": null,
+    "source_range": [
+      3860,
+      3878
+    ],
+    "title": "用GeoGebra计算正态分布概率"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_bef664da7809e974aa0071536006947dcde68f8fde",
+    "key": "atom-267e742c8043c450",
+    "kind": "guide",
+    "last": "的可能性应该也是0.5。”你认为正确吗？为什么？\n\n6. 离散型随机变量的分布规律与服从正态分布的随机变量的分布规律的区别是什么？",
+    "length": 1281,
+    "marker": null,
+    "source_range": [
+      3880,
+      3908
+    ],
+    "title": "第七章 随机变量及其分布 小结"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_9273a7f02ce765158f8cf1b9be04ec153aa9027f98",
+    "key": "atom-1880d4fbdfe06900",
+    "kind": "question",
+    "last": "701460c7668bdf3b3e48b.jpg)\n\n\n1. 举例说明 $P(B)$ 与 $P(B|A)$ 没有确定的大小关系.",
+    "length": 161,
+    "marker": null,
+    "source_range": [
+      3910,
+      3916
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 抛掷两枚质地均匀的骰子，求：\n\n（1）两个点数都出现偶数的概率；\n\n（2）已知第一枚骰子的点数是偶数的条件下，第二枚骰子的点数也是偶数的概率.",
+    "key": "atom-d0165dc699cbe68a",
+    "kind": "question",
+    "last": "均匀的骰子，求：\n\n（1）两个点数都出现偶数的概率；\n\n（2）已知第一枚骰子的点数是偶数的条件下，第二枚骰子的点数也是偶数的概率.",
+    "length": 74,
+    "marker": null,
+    "source_range": [
+      3917,
+      3922
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 假设有两箱零件，第一箱内装有10件，其中有2件次品；第二箱内装有20件，其中有3件次品。现从两箱中随意挑选一箱，然后从该箱中随机取1个零件。\n\n（1）求取出的零件是次品的概率；\n\n\\*",
+    "key": "atom-f5793716dd59ce03",
+    "kind": "question",
+    "last": "箱，然后从该箱中随机取1个零件。\n\n（1）求取出的零件是次品的概率；\n\n\\* (2) 已知取出的是次品，求它是从第一箱取出的概率.",
+    "length": 122,
+    "marker": null,
+    "source_range": [
+      3923,
+      3928
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 已知离散型随机变量 X 的分布列如下表所示.\n\n<table><tr><td>X</td><td>0</td><td>1</td><td>2</td></tr><tr><td>P</t",
+    "key": "atom-b1ae923ee96f33aa",
+    "kind": "question",
+    "last": "> $q^{2}$ </td></tr></table>\n\n求：（1）常数 $q$ 的值； （2） $E(X)$ 和 $D(X)$",
+    "length": 195,
+    "marker": null,
+    "source_range": [
+      3929,
+      3934
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 已知随机变量 X 取所有的值 1, 2, …, n 是等可能的，且 $E(X)=10$ ，求 n 的值.",
+    "key": "atom-bf7bdf0a341e43d1",
+    "kind": "question",
+    "last": "5. 已知随机变量 X 取所有的值 1, 2, …, n 是等可能的，且 $E(X)=10$ ，求 n 的值.",
+    "length": 55,
+    "marker": null,
+    "source_range": [
+      3935,
+      3936
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 复习巩固 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 已知每门大炮击中目标的概率都是 0.3，现在 n 门大炮同时对某一目标各射击一次.\n\n（1）当 $n = 10$ 时，求恰好击中目标3次的概率（精确到0.001）；\n\n（2）如果使目标",
+    "key": "atom-38a6c0e36813f2dd",
+    "kind": "question",
+    "last": "dda69c0b27796e437271fde022e796f04987c9ac8608e7921f01d506fad8.jpg)",
+    "length": 250,
+    "marker": null,
+    "source_range": [
+      3937,
+      3946
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 复习巩固 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 长时间玩手机可能影响视力。据调查，某校学生大约 $40\\%$ 的人近视，而该校大约有 $20\\%$ 的学生每天玩手机超过 $1\\mathrm{h}$ ，这些人的近视率约为 $50\\%$",
+    "key": "atom-108a7a772d7a07b5",
+    "kind": "question",
+    "last": "，这些人的近视率约为 $50\\%$ 。现从每天玩手机不超过 $1\\mathrm{h}$ 的学生中任意调查一名学生，求他近视的概率。",
+    "length": 143,
+    "marker": null,
+    "source_range": [
+      3947,
+      3948
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 综合运用 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 某商场要在国庆节开展促销活动，促销活动可以在商场内举行，也可以在商场外举行。统计资料表明，每年国庆节商场内的促销活动可获得利润2万元；商场外的促销活动，如果不遇到有雨天气可获得利润8万",
+    "key": "atom-96506daa39a30861",
+    "kind": "question",
+    "last": "元，如果遇到有雨天气则会带来经济损失3万元。9月30日气象台预报国庆节当地的降水概率是 $40\\%$ ，商场应该选择哪种促销方式？",
+    "length": 160,
+    "marker": null,
+    "source_range": [
+      3949,
+      3950
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 综合运用 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 假设一份某种意外伤害保险费为 20 元，每次赔付金额为 50 万元。一家保险公司一年能销售 10 万份保单，而每一份保单需要赔付的概率为 $10^{-5}$ 。利用计算工具求（精确到 ",
+    "key": "atom-941aaccde1829ed8",
+    "kind": "question",
+    "last": "de08b24db0be9877d8954c2aa01308d3bc24bad222eecee1934629588b9b.jpg)",
+    "length": 284,
+    "marker": null,
+    "source_range": [
+      3951,
+      3960
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 综合运用 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "10. 甲、乙、丙三人相互做传球训练，第1次由甲将球传出，每次传球时，传球者都等可能地将球传给另外两个人中的任何一人。求 $n$ 次传球后球在甲手中的概率。",
+    "key": "atom-05aeb71209749f91",
+    "kind": "question",
+    "last": "做传球训练，第1次由甲将球传出，每次传球时，传球者都等可能地将球传给另外两个人中的任何一人。求 $n$ 次传球后球在甲手中的概率。",
+    "length": 78,
+    "marker": null,
+    "source_range": [
+      3961,
+      3962
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 拓广探索 第10题"
+  },
+  {
+    "alias_to": null,
+    "first": "11. 某单位有 10 000 名职工，想通过验血的方法筛查乙肝病毒携带者。假设每人携带乙肝病毒的概率为 5%，如果对每人的血样逐一化验，就需要化验 10 000 次。统计专家提出了一种化验",
+    "key": "atom-73ad68d0b036c6b1",
+    "kind": "question",
+    "last": "方法能减少化验次数吗？\n\n（2）如果每人携带乙肝病毒的概率为 $2\\%$ ，按照 $k$ 人一组， $k$ 取多大时化验次数最少？",
+    "length": 267,
+    "marker": null,
+    "source_range": [
+      3963,
+      3968
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 拓广探索 第11题"
+  },
+  {
+    "alias_to": null,
+    "first": "12. 某城市高中数学统考，假设考试成绩服从正态分布 $N(75, 8^2)$ 。如果按照 $16\\%$ ， $34\\%$ ， $34\\%$ ， $16\\%$ 的比例将考试成绩分为 A，B，",
+    "key": "atom-70bd4dc629309e19",
+    "kind": "question",
+    "last": "4\\%$ ， $34\\%$ ， $16\\%$ 的比例将考试成绩分为 A，B，C，D 四个等级，试确定各等级的分数线（精确到 1）。",
+    "length": 122,
+    "marker": null,
+    "source_range": [
+      3969,
+      3970
+    ],
+    "title": "第七章 随机变量及其分布 复习参考题 7 拓广探索 第12题"
+  },
+  {
+    "alias_to": null,
+    "first": "在必修课程中，我们学习了单个变量的观测数据的直观表示和统计特征的刻画等知识与方法。例如，用直方图描述样本数据的分布规律，用均值刻画样本数据的集中趋势，用方差刻画样本数据的离散程度等。这些方法",
+    "key": "atom-f963f5aba0a76991",
+    "kind": "guide",
+    "last": "5ce55b0a07f687cfe0cf39c02716452a5ae5dbb5188458fc72975342dbae.jpg)",
+    "length": 643,
+    "marker": null,
+    "source_range": [
+      3972,
+      3978
+    ],
+    "title": "从单变量统计走向成对数据的相关与回归"
+  },
+  {
+    "alias_to": null,
+    "first": "我们知道，如果变量 $y$ 是变量 $x$ 的函数，那么由 $x$ 就可以唯一确定 $y$ 。然而，现实世界中还存在这样的情况：两个变量之间有关系，但密切程度又达不到函数关系的程度。例如，人",
+    "key": "atom-37415d2a17d18add",
+    "kind": "guide",
+    "last": "人的体重与身高存在关系，但由一个人的身高值并不能确定他的体重值。那么，该如何刻画这两个变量之间的关系呢？下面我们就来研究这个问题。",
+    "length": 159,
+    "marker": null,
+    "source_range": [
+      3980,
+      3982
+    ],
+    "title": "由身高体重关系认识统计相关性"
+  },
+  {
+    "alias_to": null,
+    "first": "我们知道，一个人的体重与他的身高有关系。一般而言，个子高的人往往体重值较大，个子矮的人往往体重值较小。但身高并不是决定体重的唯一因素，例如生活中的饮食习惯、体育锻炼、睡眠时间以及遗传因素等也",
+    "key": "atom-55d679abb045f5f1",
+    "kind": "knowledge",
+    "last": "两个变量之间的相关关系时，我们需要借助数据说话，即通过样本数据分析，从数据中提取信息，并构建适当的模型，再利用模型进行估计或推断。",
+    "length": 901,
+    "marker": null,
+    "source_range": [
+      3984,
+      3998
+    ],
+    "title": "变量的相关关系"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n在对人体的脂肪含量和年龄之间关系的研究中，科研人员获得了一些年龄和脂肪含量的简单随机样本数据，如表8.1-1所示。表中每个编号下的年龄和脂肪含量数据都是对同一个体的观测结果，它们构成",
+    "key": "atom-00ec012165b6f85b",
+    "kind": "knowledge",
+    "last": "，则称这两个变量负相关（negative correlation）。\n\n由图 8.1-1，能够推断脂肪含量与年龄这两个变量正相关.",
+    "length": 1429,
+    "marker": null,
+    "source_range": [
+      3999,
+      4025
+    ],
+    "title": "正相关与负相关的散点图特征"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n（1）两个变量负相关时，成对样本数据的散点图有什么特点？\n\n（2）你能举出生活中两个变量正相关或负相关的一些例子吗？\n\n散点图是描述成对数据之间关系的一种直观方法。观察散点图8.1-",
+    "key": "atom-0a51683f899253be",
+    "kind": "knowledge",
+    "last": "g)  \n(3)  \n图8.1-2\n\n一般地，如果两个变量具有相关性，但不是线性相关，那么我们就称这两个变量非线性相关或曲线相关.",
+    "length": 792,
+    "marker": null,
+    "source_range": [
+      4026,
+      4047
+    ],
+    "title": "线性相关与非线性相关"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-4dcb835383c8f608",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      4048,
+      4049
+    ],
+    "title": "变量的相关关系·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 举例说明什么叫相关关系。相关关系与函数关系有什么区别？",
+    "key": "atom-90be6a50d2d6275f",
+    "kind": "question",
+    "last": "1. 举例说明什么叫相关关系。相关关系与函数关系有什么区别？",
+    "length": 30,
+    "marker": null,
+    "source_range": [
+      4050,
+      4051
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 根据下面的散点图，推断图中的两个变量是否存在相关关系.\n\n![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_fcd6dd8430",
+    "key": "atom-df1c634129ef7237",
+    "kind": "question",
+    "last": "34615e32332ff6287848af9c1780197a3699956e3f5fb9.jpg)  \n(4)  \n(第2题)",
+    "length": 558,
+    "marker": null,
+    "source_range": [
+      4052,
+      4066
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 下表给出了一些地区的鸟的种类数与该地区的海拔高度的数据，鸟的种类数与海拔高度是否存在相关关系？如果是，那么这种相关关系有什么特点？\n\n<table><tr><td>地区</td><td",
+    "key": "atom-144af31d35d8632e",
+    "kind": "question",
+    "last": "d>17</td><td>13</td><td>29</td><td>4</td><td>15</td></tr></table>",
+    "length": 523,
+    "marker": null,
+    "source_range": [
+      4067,
+      4070
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "通过观察散点图中成对样本数据的分布规律，我们可以大致推断两个变量是否存在相关关系、是正相关还是负相关、是线性相关还是非线性相关等。散点图虽然直观，但无法确切地反映成对样本数据的相关程度，也就",
+    "key": "atom-f258f0a15c3337a5",
+    "kind": "knowledge",
+    "last": "253d6063919989c31c2b75d8be25b72309b9dd338d360.jpg)  \n(2)  \n图8.1-4",
+    "length": 1268,
+    "marker": null,
+    "source_range": [
+      4072,
+      4096
+    ],
+    "title": "样本相关系数的构造与定义"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n根据上述分析，你能利用正相关变量和负相关变量的成对样本数据平移后呈现的规律，构造一个度量成对样本数据是正相关还是负相关的数字特征吗？\n\n从上述讨论得到启发，利用散点 $(x_{i}-",
+    "key": "atom-bcbfbfe7b351d996",
+    "kind": "knowledge",
+    "last": "ight].\n$$\n\n一般情形下， $L_{xy}>0$ 表明成对样本数据正相关； $L_{xy}<0$ 表明成对样本数据负相关.",
+    "length": 471,
+    "marker": null,
+    "source_range": [
+      4097,
+      4108
+    ],
+    "title": "样本相关系数的构造与定义"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n你认为 $L_{xy}$ 的大小一定能度量出成对样本数据的相关程度吗？\n\n因为 $L_{xy}$ 的大小与数据的度量单位有关，所以不宜直接用它度量成对样本数据相关程度的大小。例如，在",
+    "key": "atom-6e8372f5c71e4bb5",
+    "kind": "knowledge",
+    "last": " \\cos \\theta \\leqslant 1$ ，可知\n\n$$\n- 1 \\leqslant r \\leqslant 1.\n$$",
+    "length": 3003,
+    "marker": null,
+    "source_range": [
+      4109,
+      4198
+    ],
+    "title": "样本相关系数的构造与定义"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n当 $|r| = 1$ 时，成对样本数据之间具有怎样的关系呢？\n\n当 $|r|=1$ 时， $r=\\cos\\theta$ 中的 $\\theta=0$ 或 $\\pi$ ，向量 $x'$",
+    "key": "atom-136143b8f5f34c0b",
+    "kind": "knowledge",
+    "last": "言，样本具有随机性，因此样本相关系数 $r$ 也具有随机性。一般地，样本容量越大，用样本相关系数估计两个变量的相关系数的效果越好。",
+    "length": 1968,
+    "marker": null,
+    "source_range": [
+      4199,
+      4247
+    ],
+    "title": "样本相关系数的性质与解释"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 根据表 8.1-1 中脂肪含量和年龄的样本数据，推断两个变量是否线性相关，计算样本相关系数，并推断它们的相关程度.\n\n解：先画出散点图，如图8.1-1所示．观察散点图，可以看出样本点",
+    "key": "atom-a2ebf07a5607719a",
+    "kind": "question",
+    "last": "9 7.\n$$\n\n由样本相关系数 $r \\approx 0.97$ ，可以推断脂肪含量和年龄这两个变量正线性相关，且相关程度很强.",
+    "length": 1205,
+    "marker": null,
+    "source_range": [
+      4248,
+      4275
+    ],
+    "title": "例 1 根据表 8.1-1 中脂肪含量"
+  },
+  {
+    "alias_to": null,
+    "first": "例 2 有人收集了某城市居民年收入（所有居民在一年内收入的总和）与 A 商品销售额的 10 年数据，如表 8.1-2 所示.\n\n表8.1-2\n\n<table><tr><td>第n年</td>",
+    "key": "atom-35dc63eff9590598",
+    "kind": "question",
+    "last": "0.95$ 。由此可以推断，A 商品销售额与居民年收入正线性相关，即 A 商品销售额与居民年收入有相同的变化趋势，且相关程度很强。",
+    "length": 870,
+    "marker": null,
+    "source_range": [
+      4276,
+      4290
+    ],
+    "title": "例 2 有人收集了某城市居民年收入（所"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 在某校高一年级中随机抽取25名男生，测得他们的身高、体重、臂展等数据，如表8.1-3所示.\n\n表8.1-3\n\n<table><tr><td>编号</td><td>身高/cm</td><",
+    "key": "atom-8996af5c4ab7633b",
+    "kind": "question",
+    "last": "析\n\n通过计算得到体重与身高、臂展与身高的样本相关系数分别约为0.34和0.78，都为正线性相关。其中，臂展与身高的相关程度更高。",
+    "length": 1907,
+    "marker": null,
+    "source_range": [
+      4291,
+      4308
+    ],
+    "title": "例 3 在某校高一年级中随机抽取25名"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-ffcb8de1c51145bd",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      4309,
+      4310
+    ],
+    "title": "样本相关系数·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 由简单随机抽样得到的成对样本数据的样本相关系数是否一定能确切地反映变量之间的相关关系？为什么？",
+    "key": "atom-71f0f6b46c8966b4",
+    "kind": "question",
+    "last": "1. 由简单随机抽样得到的成对样本数据的样本相关系数是否一定能确切地反映变量之间的相关关系？为什么？",
+    "length": 50,
+    "marker": null,
+    "source_range": [
+      4311,
+      4312
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 已知变量 $x$ 和变量 $y$ 的 3 对随机观测数据（2，2），（3，-1），（5，-7），计算成对样本数据的样本相关系数。能据此推断这两个变量线性相关吗？为什么？",
+    "key": "atom-b54ab670b1115624",
+    "kind": "question",
+    "last": "3 对随机观测数据（2，2），（3，-1），（5，-7），计算成对样本数据的样本相关系数。能据此推断这两个变量线性相关吗？为什么？",
+    "length": 87,
+    "marker": null,
+    "source_range": [
+      4313,
+      4314
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 画出下列成对数据的散点图，并计算样本相关系数。据此，请你谈谈样本相关系数在刻画成对样本数据相关关系上的特点。\n\n(1) $(-2, -3)$ , $(-1, -1)$ , $(0, 1",
+    "key": "atom-30cd41984fdb2e42",
+    "kind": "question",
+    "last": "0)$ , $(1, \\sqrt{3})$ , $(0, 2)$ , $(-1, \\sqrt{3})$ , $(-2, 0)$ .",
+    "length": 344,
+    "marker": null,
+    "source_range": [
+      4315,
+      4324
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 随机抽取7家超市，得到其广告支出与销售额数据如下：\n\n<table><tr><td>超市</td><td>A</td><td>B</td><td>C</td><td>D</td><td",
+    "key": "atom-18ab77a0af2d768c",
+    "kind": "question",
+    "last": "><td>54</td></tr></table>\n\n请推断超市的销售额与广告支出之间的相关关系的类型、相关程度和变化趋势的特征.",
+    "length": 374,
+    "marker": null,
+    "source_range": [
+      4325,
+      4330
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_2646686101ad3e30988364be2d2b7868d6af727e76",
+    "key": "atom-859bb3d531c5cb29",
+    "kind": "question",
+    "last": "4bf9113b23ee8b8476c7918c933c0646ca68fa0a66b16f41e2e7d2796e54.jpg)",
+    "length": 876,
+    "marker": null,
+    "source_range": [
+      4332,
+      4357
+    ],
+    "title": "习题8.1 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 随机抽取 10 家航空公司，对其最近一年的航班正点率和顾客投诉次数进行调查，所得数据如下：\n\n<table><tr><td>航空公司编号</td><td>1</td><td>2</td",
+    "key": "atom-0185ae87d4dac97d",
+    "kind": "question",
+    "last": "td></tr></table>\n\n顾客投诉次数和航班正点率之间是否呈现出线性相关关系？它们之间的相关程度如何？变化趋势有何特征？",
+    "length": 530,
+    "marker": null,
+    "source_range": [
+      4358,
+      4363
+    ],
+    "title": "习题8.1 综合运用 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 根据物理中的胡克定律，在弹性限度内，弹簧伸长的长度与所受的外力成正比。在弹性限度内，测得一根弹簧伸长长度 $x$ 和相应所受外力 $F$ 的一组数据如下：\n\n<table><tr><t",
+    "key": "atom-d125555ed30c2700",
+    "kind": "question",
+    "last": "f68de65086be11f739490100a164e203b3efc9c2070b29eb8cab4681d8e8.jpg)",
+    "length": 662,
+    "marker": null,
+    "source_range": [
+      4364,
+      4373
+    ],
+    "title": "习题8.1 综合运用 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 某地区的环境条件适合天鹅栖息繁衍。有人发现了一个有趣的现象，该地区有5个村庄，其中3个村庄附近栖息的天鹅较多，婴儿出生率也较高；2个村庄附近栖息的天鹅较少，婴儿的出生率也较低。有人认为",
+    "key": "atom-be5152f4beb4b938",
+    "kind": "question",
+    "last": "较少，婴儿的出生率也较低。有人认为婴儿出生率和天鹅数之间存在相关关系，并得出一个结论：天鹅能够带来孩子。你同意这个结论吗？为什么？",
+    "length": 143,
+    "marker": null,
+    "source_range": [
+      4374,
+      4375
+    ],
+    "title": "习题8.1 拓广探索 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "通过前面的学习我们已经了解到，根据成对样本数据的散点图和样本相关系数，可以推断两个变量是否存在相关关系、是正相关还是负相关，以及线性相关程度的强弱等。进一步地，如果能像建立函数模型刻画两个变",
+    "key": "atom-9bc7659c6f659ac2",
+    "kind": "guide",
+    "last": "的随机关系，并通过模型进行预测。\n\n下面我们研究当两个变量线性相关时，如何利用成对样本数据建立统计模型，并利用模型进行预测的问题.",
+    "length": 218,
+    "marker": null,
+    "source_range": [
+      4377,
+      4381
+    ],
+    "title": "由相关系数走向一元线性回归模型"
+  },
+  {
+    "alias_to": null,
+    "first": "生活经验告诉我们，儿子的身高与父亲的身高不仅线性相关，而且还是正相关，即父亲的身高较高时，儿子的身高通常也较高。为了进一步研究两者之间的关系，有人调查了某所高校14名男大学生的身高及其父亲的",
+    "key": "atom-07fa503639a314bd",
+    "kind": "knowledge",
+    "last": "44c6c9e011448d676f79ed3e15257a84e545e659fbe6074b96a.jpg)  \n图8.2-1",
+    "length": 998,
+    "marker": null,
+    "source_range": [
+      4383,
+      4394
+    ],
+    "title": "一元线性回归模型与随机误差"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n根据表8.2-1中的数据，儿子身高和父亲身高这两个变量之间的关系可以用函数模型刻画吗？\n\n\n在表 8.2-1 的数据中，存在父亲身高相同，而儿子身高不同的情况。例如，第 6 个和第 ",
+    "key": "atom-e92ae0c1eee6fd9a",
+    "kind": "knowledge",
+    "last": "_{i} + a$ ，它仅是该子总体中的一个观测值，这个观测值与均值有一个误差项 $e_i = y_i - (bx_i + a)$",
+    "length": 1161,
+    "marker": null,
+    "source_range": [
+      4395,
+      4416
+    ],
+    "title": "一元线性回归模型与随机误差"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n你能结合具体实例解释产生模型（1）中随机误差项的原因吗？\n\n在研究儿子身高与父亲身高的关系时，产生随机误差 $e$ 的原因有：\n\n（1）除父亲身高外，其他可能影响儿子身高的因素，比如",
+    "key": "atom-8087e8b8ae9c090b",
+    "kind": "knowledge",
+    "last": "，我们不知道儿子身高和父亲身高的相关关系是什么，可以利用一元线性回归模型来近似这种关系，这种近似也是产生随机误差 $e$ 的原因.",
+    "length": 225,
+    "marker": null,
+    "source_range": [
+      4417,
+      4428
+    ],
+    "title": "一元线性回归模型与随机误差"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-74b1be62799d66a2",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      4429,
+      4430
+    ],
+    "title": "一元线性回归模型·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 说明函数模型与回归模型的区别，并分别举出两个应用函数模型和回归模型的例子.",
+    "key": "atom-a9fa2d0055725bd6",
+    "kind": "question",
+    "last": "1. 说明函数模型与回归模型的区别，并分别举出两个应用函数模型和回归模型的例子.",
+    "length": 40,
+    "marker": null,
+    "source_range": [
+      4431,
+      4432
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 在一元线性回归模型（1）中，参数 $b$ 的含义是什么？",
+    "key": "atom-6745bde3dc83fd3a",
+    "kind": "question",
+    "last": "2. 在一元线性回归模型（1）中，参数 $b$ 的含义是什么？",
+    "length": 31,
+    "marker": null,
+    "source_range": [
+      4433,
+      4434
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 将图8.2-1中的点按父亲身高的大小次序用折线连起来，所得到的图象是一个折线图，可以用这条折线表示儿子身高和父亲身高之间的关系吗？",
+    "key": "atom-c917d9a48cba5fc0",
+    "kind": "question",
+    "last": "将图8.2-1中的点按父亲身高的大小次序用折线连起来，所得到的图象是一个折线图，可以用这条折线表示儿子身高和父亲身高之间的关系吗？",
+    "length": 68,
+    "marker": null,
+    "source_range": [
+      4435,
+      4436
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "在一元线性回归模型中，表达式 $Y = bx + a + e$ 刻画的是变量 $Y$ 与变量 $x$ 之间的线性相关关系，其中参数 $a$ 和 $b$ 未知，需要根据成对样本数据进行估计。由",
+    "key": "atom-4c8b9df0e540a3a8",
+    "kind": "knowledge",
+    "last": " 的线性关系，因此通过成对样本数据估计这两个参数，相当于寻找一条适当的直线，使表示成对样本数据的这些散点在整体上与这条直线最接近。",
+    "length": 200,
+    "marker": null,
+    "source_range": [
+      4438,
+      4440
+    ],
+    "title": "一元线性回归参数的最小二乘估计"
+  },
+  {
+    "alias_to": null,
+    "first": "探究\n\n利用散点图8.2-1找出一条直线，使各散点在整体上与此直线尽可能接近.\n\n有的同学可能会想，可以采用测量的方法，先画出一条直线，测量出各点与它的距离，然后移动直线，到达一个使距离的和",
+    "key": "atom-0f7d7391a37410ea",
+    "kind": "knowledge",
+    "last": "模型，有些电子表格软件可以用数据分析中的“回归”分析工具或通过“添加趋势线”得到；R软件可以用函数lm计算参数的最小二乘估计结果.",
+    "length": 4964,
+    "marker": null,
+    "source_range": [
+      4441,
+      4550
+    ],
+    "title": "一元线性回归参数的最小二乘估计"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n当 $x = 176$ 时， $\\hat{y} \\approx 177$ 。如果一位父亲的身高为 $176 \\mathrm{~cm}$ ，他儿子长大成人后的身高一定是 $177 \\m",
+    "key": "atom-4145e76a17d65188",
+    "kind": "knowledge",
+    "last": "归方程后，通常需要对模型刻画数据的效果进行分析。借助残差分析还可以对模型进行改进，使我们能根据改进模型作出更符合实际的预测与决策。",
+    "length": 2704,
+    "marker": null,
+    "source_range": [
+      4551,
+      4609
+    ],
+    "title": "回归预测与残差分析"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n观察图8.2-8中四幅残差图，你认为哪一个残差满足一元线性回归模型中对随机误差的假定？\n\n![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/p",
+    "key": "atom-99e004f9e5f4bc4c",
+    "kind": "knowledge",
+    "last": "较均匀地分布在以取值为0的横轴为对称轴的水平带状区域内。可见，在图8.2-8中，只有图（4）满足一元线性回归模型对随机误差的假设。",
+    "length": 820,
+    "marker": null,
+    "source_range": [
+      4610,
+      4628
+    ],
+    "title": "回归预测与残差分析"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-3df1d92f55a3fad2",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      4629,
+      4630
+    ],
+    "title": "一元线性回归模型参数的最小二乘估计·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 对一元线性回归模型参数 $a$ 和 $b$ 的估计中，有人认为：“估计方法不止一种，根据不同的样本观测数据到直线‘整体接近程度’的定义，可以得到参数 $a$ 和 $b$ 不同的估计，只",
+    "key": "atom-113fce808f60144e",
+    "kind": "question",
+    "last": "直线‘整体接近程度’的定义，可以得到参数 $a$ 和 $b$ 不同的估计，只要‘整体接近程度’定义合理即可。”你觉得这个说法对吗？",
+    "length": 122,
+    "marker": null,
+    "source_range": [
+      4631,
+      4632
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 假如女儿身高 $y$ （单位：cm）关于父亲身高 $x$ （单位：cm）的经验回归方程为 $\\hat{y} = 0.81x + 25.82$ . 已知父亲身高为 $175\\mathrm",
+    "key": "atom-d1136ef2880f4938",
+    "kind": "question",
+    "last": "为 $\\hat{y} = 0.81x + 25.82$ . 已知父亲身高为 $175\\mathrm{cm}$ ，请估计女儿的身高.",
+    "length": 111,
+    "marker": null,
+    "source_range": [
+      4633,
+      4634
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 根据8.1.1节表8.1-1中的数据，建立人体的脂肪含量关于年龄的经验回归方程，画出残差图，描述残差图的特点.",
+    "key": "atom-4bb5ea738c043f7d",
+    "kind": "question",
+    "last": "3. 根据8.1.1节表8.1-1中的数据，建立人体的脂肪含量关于年龄的经验回归方程，画出残差图，描述残差图的特点.",
+    "length": 58,
+    "marker": null,
+    "source_range": [
+      4635,
+      4636
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 计算表8.2-2中的所有残差之和，你能发现什么规律？",
+    "key": "atom-b4edf445fb0ee1c3",
+    "kind": "question",
+    "last": "4. 计算表8.2-2中的所有残差之和，你能发现什么规律？",
+    "length": 29,
+    "marker": null,
+    "source_range": [
+      4637,
+      4638
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 假设变量 x 与变量 Y 的 n 对观测数据为 $(x_{1}, y_{1})$ ， $(x_{2}, y_{2})$ ，…， $(x_{n}, y_{n})$ ，两个变量满足一元线性",
+    "key": "atom-ebb682141f671ce8",
+    "kind": "question",
+    "last": "范围越远，预报的效果越差。\n\n（4）不能期望经验回归方程得到的预报值就是响应变量的精确值。事实上，它是响应变量的可能取值的平均值。",
+    "length": 9814,
+    "marker": null,
+    "source_range": [
+      4639,
+      4850
+    ],
+    "title": "练习 5"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-e462087c78bb9f1f",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      4851,
+      4852
+    ],
+    "title": "一元线性回归模型参数的最小二乘估计·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 在回归分析中，分析残差能够帮助我们解决哪些问题？",
+    "key": "atom-cc7d6d92c6a153ba",
+    "kind": "question",
+    "last": "1. 在回归分析中，分析残差能够帮助我们解决哪些问题？",
+    "length": 27,
+    "marker": null,
+    "source_range": [
+      4853,
+      4854
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 2003—2012年我国的国内生产总值（GDP）的数据（摘自国家统计局网站）如下：\n\n<table><tr><td>年份</td><td>GDP/亿元</td><td>年份</td><",
+    "key": "atom-48a41d6d1d9d48c1",
+    "kind": "question",
+    "last": "2003—2022）为解释变量，GDP为响应变量的经验回归方程，并预测2023年的GDP，与实际的GDP误差是多少？你能发现什么？",
+    "length": 1202,
+    "marker": null,
+    "source_range": [
+      4855,
+      4872
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_b31f9b4f1bb86b83900d066b7071676e61e4ef8660",
+    "key": "atom-89da865ab9383bdb",
+    "kind": "question",
+    "last": "有的散点都落在一条斜率为非0的直线上，请回答下列问题：\n\n(1) 解释变量和响应变量的关系是什么?\n\n(2) $R^2$ 是多少?",
+    "length": 200,
+    "marker": null,
+    "source_range": [
+      4874,
+      4884
+    ],
+    "title": "习题8.2 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 一个车间为了规定工时定额，需要确定加工零件所花费的时间，为此进行了10次试验，收集数据如表所示.\n\n<table><tr><td>零件数/个</td><td>10</td><td>20",
+    "key": "atom-34c1c10608ecb736",
+    "kind": "question",
+    "last": "(1) 画出散点图;\n\n（2）建立加工时间关于零件数的一元线性回归模型；\n\n（3）关于加工零件的个数与加工时间，你能得出什么结论？",
+    "length": 409,
+    "marker": null,
+    "source_range": [
+      4885,
+      4894
+    ],
+    "title": "习题8.2 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 根据8.1.2节例2中某城市居民年收入与A商品销售额的数据：\n\n（1）建立A商品销售额关于居民年收入的一元线性回归模型；\n\n（2）如果这座城市居民的年收入为40亿元，估计A商品的销售额",
+    "key": "atom-8970456c9ca6dea6",
+    "kind": "question",
+    "last": "ea5ecca0c5767a92b0387a2a077f655decd29fb5bbf7fa88df787554dfb5.jpg)",
+    "length": 223,
+    "marker": null,
+    "source_range": [
+      4895,
+      4904
+    ],
+    "title": "习题8.2 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 人口问题是关乎国计民生的大问题. 下表是 1949—2022 年我国的人口总数（摘自国家统计局网站）.\n\n<table><tr><td>年份</td><td>总人口/万人</td><t",
+    "key": "atom-0be7aede20f21da3",
+    "kind": "question",
+    "last": "建立总人口数关于年份的一元线性回归模型；\n\n（3）直接用上面建立的回归模型预测2023年的我国人口总数，得到的结果合理吗？为什么？",
+    "length": 2134,
+    "marker": null,
+    "source_range": [
+      4905,
+      4913
+    ],
+    "title": "习题8.2 综合运用 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 在某地区的一段时间内观测到的不小于某震级 $x$ 的地震数 $N$ 的数据如下表：\n\n<table><tr><td>震级x</td><td>3.0</td><td>3.2</td><t",
+    "key": "atom-ff4bd7b6bc2610e5",
+    "kind": "question",
+    "last": "b7879da27f4a70b041a8809554fc54d7666d66b4b1b19fc4a03194ea171e.jpg)",
+    "length": 847,
+    "marker": null,
+    "source_range": [
+      4914,
+      4923
+    ],
+    "title": "习题8.2 综合运用 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 生活中有许多变量之间的关系是值得我们去研究的。例如，数学成绩、物理成绩和化学成绩两两之间是相关的吗？哪两个学科成绩之间相关性更大，你能解释其中的原因吗？语文成绩对数学成绩有影响吗？等等",
+    "key": "atom-d7064e48ac4054d3",
+    "kind": "question",
+    "last": "ecbd41c2a2632f73d3a4425d5e7bb280434fbb6a97b2041f65614a2039b9.jpg)",
+    "length": 265,
+    "marker": null,
+    "source_range": [
+      4924,
+      4927
+    ],
+    "title": "习题8.2 拓广探索 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "回归分析法和相关分析法是统计学中的两种重要方法，前者用于由一个或多个变量的变化去推测另一个变量的变化，后者研究随机变量间的相关关系，它们是由英国科学家高尔顿创立的.\n\n高尔顿的科研兴趣十分广",
+    "key": "atom-cbeb2f3706af0ebc",
+    "kind": "knowledge",
+    "last": "、相关分析也在科学研究的各个方面得到广泛应用，成为探索变量之间关系的重要方法。\n\n请你进一步查阅资料，了解回归与相关的发展和应用.",
+    "length": 1530,
+    "marker": null,
+    "source_range": [
+      4929,
+      4949
+    ],
+    "title": "阅读与思考 回归与相关"
+  },
+  {
+    "alias_to": "rja-selective-3:atom-cbeb2f3706af0ebc",
+    "first": "这一结论在遗传学上是否具有普遍性呢？能否用它来解释人的个子高矮的遗传现象呢？为此，在1885年，高尔顿随机选取了205对夫妇及其928个成年子女的身高数据进行研究。由于男女身高存在差异，他采",
+    "key": "atom-derived-0949f2adcb914409",
+    "kind": "concept_formula",
+    "last": "数据进行研究。由于男女身高存在差异，他采用女子身高乘1.08的方法将女子身高换算成男子身高。他将父母的平均身高称为“中亲身高”，用",
+    "length": 140,
+    "marker": null,
+    "source_range": [
+      4936,
+      4936
+    ],
+    "title": "回归与相关"
+  },
+  {
+    "alias_to": null,
+    "first": "前面两节所讨论的变量，如人的身高、树的胸径、树的高度、短跑 100 m 世界纪录和创纪录的时间等，都是数值变量。数值变量的取值为实数，其大小和运算都有实际含义。\n\n在现实生活中，人们经常需要",
+    "key": "atom-b35e3c263cfb70e0",
+    "kind": "knowledge",
+    "last": "很多时候，这些数值只作为编号使用，并没有通常的大小和运算意义。本节我们主要讨论取值于 $\\{0,1\\}$ 的分类变量的关联性问题。",
+    "length": 397,
+    "marker": null,
+    "source_range": [
+      4951,
+      4957
+    ],
+    "title": "分类变量的概念与列联表"
+  },
+  {
+    "alias_to": null,
+    "first": "如何利用统计数据判断一对分类变量之间是否具有关联性呢？对于这样的统计问题，有时可以利用普查数据，通过比较相关的比率给出问题的准确回答，但在大多数情况下，需要借助概率的观点和方法。我们先看下面",
+    "key": "atom-666e0a6d36f73a9e",
+    "kind": "knowledge",
+    "last": "型的样本空间，就可以用概率的语言刻画相关的问题，进而用频率稳定于概率的原理推断问题的答案。很多统计方法都是基于这种思想建立起来的。",
+    "length": 3035,
+    "marker": null,
+    "source_range": [
+      4959,
+      5034
+    ],
+    "title": "分类变量的概念与列联表"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 为比较甲、乙两所学校学生的数学水平，采用简单随机抽样的方法抽取 88 名学生．通过测验得到了如下数据：甲校 43 名学生中有 10 名数学成绩优秀；乙校 45 名学生中有 7 名数学",
+    "key": "atom-cff8aa16398eacff",
+    "kind": "question",
+    "last": "优秀的概率大于乙校学生数学成绩优秀的概率。因此，可以认为两校学生的数学成绩优秀率存在差异，甲校学生的数学成绩优秀率比乙校学生的高。",
+    "length": 1672,
+    "marker": null,
+    "source_range": [
+      5035,
+      5070
+    ],
+    "title": "例 1 为比较甲、乙两所学校学生的数学"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n你认为“两校学生的数学成绩优秀率存在差异”这一结论是否有可能是错误的？\n\n事实上，“两校学生的数学成绩优秀率存在差异”这个结论是根据两个频率间存在差异推断出来的。有可能出现这种情况：",
+    "key": "atom-730105f3438a303d",
+    "kind": "problem",
+    "last": "是说，样本的随机性导致了两个频率间出现较大差异。在这种情况下，我们推断出的结论就是错误的。后面我们将讨论犯这种错误的概率大小问题。",
+    "length": 209,
+    "marker": null,
+    "source_range": [
+      5071,
+      5076
+    ],
+    "title": "思考-比较样本优秀率得出结论的可靠性"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-e2f2b3f82775a164",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      5077,
+      5078
+    ],
+    "title": "分类变量与列联表·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 成语 “名师出高徒” 可以解释为 “知名老师指导出高水平学生的概率较大”，即老师的名声与学生的水平之间有关联。你能举出更多的描述生活中两种属性或现象之间关联的成语吗？",
+    "key": "atom-1086ff8080535d22",
+    "kind": "question",
+    "last": "知名老师指导出高水平学生的概率较大”，即老师的名声与学生的水平之间有关联。你能举出更多的描述生活中两种属性或现象之间关联的成语吗？",
+    "length": 86,
+    "marker": null,
+    "source_range": [
+      5079,
+      5080
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 例1中的随机抽样数据是否足够确定与 $X$ 和 $Y$ 有关的所有概率和条件概率？为什么？",
+    "key": "atom-918d6f679652178e",
+    "kind": "question",
+    "last": "2. 例1中的随机抽样数据是否足够确定与 $X$ 和 $Y$ 有关的所有概率和条件概率？为什么？",
+    "length": 48,
+    "marker": null,
+    "source_range": [
+      5081,
+      5082
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 根据有关规定，香烟盒上必须印上“吸烟有害健康”的警示语。那么\n\n(1) 吸烟是否对每位烟民一定会引发健康问题?\n\n（2）有人说吸烟不一定引起健康问题，因此可以吸烟。这种说法对吗？",
+    "key": "atom-1932fa02485d64c7",
+    "kind": "question",
+    "last": "警示语。那么\n\n(1) 吸烟是否对每位烟民一定会引发健康问题?\n\n（2）有人说吸烟不一定引起健康问题，因此可以吸烟。这种说法对吗？",
+    "length": 92,
+    "marker": null,
+    "source_range": [
+      5083,
+      5088
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 假设在本小节“问题”中，只是随机抽取了44名学生，按照性别和体育锻炼情况整理为如下的列联表：\n\n单位：人\n\n<table><tr><td rowspan=\"2\">性别</td><td ",
+    "key": "atom-a41a376af55a23d6",
+    "kind": "question",
+    "last": "/tr></table>\n\n（1）据此推断性别因素是否影响学生锻炼的经常性；\n\n(2) 说明你的推断结论是否可能犯错，并解释原因.",
+    "length": 392,
+    "marker": null,
+    "source_range": [
+      5089,
+      5098
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "前面我们通过 $2 \\times 2$ 列联表整理成对分类变量的样本观测数据，并根据随机事件频率的稳定性推断两个分类变量之间是否有关联。对于随机样本而言，因为频率具有随机性，频率与概率之间存",
+    "key": "atom-cb8099a17122ba51",
+    "kind": "knowledge",
+    "last": "于随机样本，表8.3-3中的频数 $a, b, c, d$ 都是随机变量，而表8.3-2中的相应数据是这些随机变量的一次观测结果.",
+    "length": 2356,
+    "marker": null,
+    "source_range": [
+      5100,
+      5170
+    ],
+    "title": "独立性检验的思想与卡方统计量"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n如何基于②中的四个等式及列联表8.3-3中的数据，构造适当的统计量，对成对分类变量 $X$ 和 $Y$ 是否相互独立作出推断？\n\n在零假设 $H_0$ 成立的条件下，根据频率稳定于概",
+    "key": "atom-e6f88380cc785c72",
+    "kind": "knowledge",
+    "last": "$\\chi^{2}<x_{0.05}=3.841$ 时，我们没有充分证据推断 $H_{0}$ 不成立，可以认为 X 和 Y 独立.",
+    "length": 2841,
+    "marker": null,
+    "source_range": [
+      5171,
+      5240
+    ],
+    "title": "独立性检验的思想与卡方统计量"
+  },
+  {
+    "alias_to": null,
+    "first": "例2 依据小概率值 $\\alpha = 0.1$ 的 $\\chi^2$ 独立性检验，分析例1中的抽样数据，能否据此推断两校学生的数学成绩优秀率有差异？\n\n解：零假设为\n\n$H_{0}$ ：分",
+    "key": "atom-b4eb27b8bbbbdb1c",
+    "kind": "question",
+    "last": "hi^2$ 独立性检验，没有充分证据推断 $H_0$ 不成立，因此可以认为 $H_0$ 成立，即认为两校的数学成绩优秀率没有差异.",
+    "length": 400,
+    "marker": null,
+    "source_range": [
+      5241,
+      5254
+    ],
+    "title": "例 2 依据小概率值 $\\alpha"
+  },
+  {
+    "alias_to": null,
+    "first": "思考",
+    "key": "atom-280786e7ef687460",
+    "kind": "problem",
+    "last": "思考",
+    "length": 2,
+    "marker": "question",
+    "source_range": [
+      5255,
+      5256
+    ],
+    "title": "独立性检验·思考"
+  },
+  {
+    "alias_to": null,
+    "first": "例 1 和例 2 都是基于同一组数据的分析，但却得出了不同的结论，你能说明其中的原因吗？\n\n事实上，如前所述，例1只是根据一个样本的两个频率间存在差异得出两校学生数学成绩优秀率有差异的结论，",
+    "key": "atom-4f32fd4f5d552b8e",
+    "kind": "knowledge",
+    "last": "$H_0$ 时，也可能犯错误.我们不知道犯这类错误的概率 $p$ 的大小，但是知道，若 $\\alpha$ 越大，则 $p$ 越小.",
+    "length": 501,
+    "marker": null,
+    "source_range": [
+      5257,
+      5266
+    ],
+    "title": "样本频率比较与独立性检验的差异"
+  },
+  {
+    "alias_to": null,
+    "first": "例3 某儿童医院用甲、乙两种疗法治疗小儿消化不良。采用有放回简单随机抽样的方法对治疗情况进行检查，得到了如下数据：抽到接受甲种疗法的患儿67名，其中未治愈15名，治愈52名；抽到接受乙种疗法",
+    "key": "atom-c23941af23f5ad26",
+    "kind": "question",
+    "last": "= 0.005$ 的独立性检验，没有充分证据推断 $H_0$ 不成立，因此可以认为 $H_0$ 成立，即认为两种疗法效果没有差异.",
+    "length": 809,
+    "marker": null,
+    "source_range": [
+      5267,
+      5287
+    ],
+    "title": "例 3 某儿童医院用甲、乙两种疗法治疗"
+  },
+  {
+    "alias_to": null,
+    "first": "观察\n\n在表 8.3-5 中，若对调两种疗法的位置或对调两种疗效的位置，则表达式（1）中 a, b, c, d 的赋值都会相应地改变。这样做会影响 $\\chi^{2}$ 取值的计算结果吗？",
+    "key": "atom-869bbe3b8459fad5",
+    "kind": "problem",
+    "last": "种疗效的位置，则表达式（1）中 a, b, c, d 的赋值都会相应地改变。这样做会影响 $\\chi^{2}$ 取值的计算结果吗？",
+    "length": 94,
+    "marker": null,
+    "source_range": [
+      5288,
+      5291
+    ],
+    "title": "观察-调换列联表行列后统计量的变化"
+  },
+  {
+    "alias_to": null,
+    "first": "例 4 为研究吸烟是否与肺癌有关，某肿瘤研究所采取有放回简单随机抽样的方法，调查了 9965 人，得到成对样本观测数据的分类统计结果，如表 8.3-6 所示。依据小概率值 $\\alpha=0",
+    "key": "atom-4003e69e00b3633c",
+    "kind": "question",
+    "last": "$ 间的影响规律.\n\n注意，上述几个环节的内容可以根据不同情况进行调整。例如，在有些时候，分类变量的抽样数据列联表是问题中给定的。",
+    "length": 1469,
+    "marker": null,
+    "source_range": [
+      5292,
+      5344
+    ],
+    "title": "例 4 为研究吸烟是否与肺癌有关"
+  },
+  {
+    "alias_to": null,
+    "first": "思考\n\n独立性检验的思想类似于我们常用的反证法，你能指出二者之间的相同和不同之处吗？\n\n简单地说，反证法是在某种假设 $H_0$ 之下，推出一个矛盾结论，从而证明 $H_0$ 不成立；而独立",
+    "key": "atom-299c333da48e0a27",
+    "kind": "problem",
+    "last": "大小是通过确定适当的小概率值进行判断的。这是一种非常重要的推断方法，不仅有相当广泛的应用，也开启了人类认识世界的一种新的思维方式。",
+    "length": 321,
+    "marker": null,
+    "source_range": [
+      5345,
+      5352
+    ],
+    "title": "思考-独立性检验与反证法的联系和区别"
+  },
+  {
+    "alias_to": null,
+    "first": "",
+    "key": "atom-65b020d20f2ef164",
+    "kind": "question",
+    "last": "",
+    "length": 0,
+    "marker": "question",
+    "source_range": [
+      5353,
+      5354
+    ],
+    "title": "独立性检验·课堂练习"
+  },
+  {
+    "alias_to": null,
+    "first": "1. 对于例3中的抽样数据，采用小概率值 $\\alpha = 0.05$ 的独立性检验，分析乙种疗法的效果是否比甲种疗法好.",
+    "key": "atom-9b0b45ecae4b8e06",
+    "kind": "question",
+    "last": "1. 对于例3中的抽样数据，采用小概率值 $\\alpha = 0.05$ 的独立性检验，分析乙种疗法的效果是否比甲种疗法好.",
+    "length": 62,
+    "marker": null,
+    "source_range": [
+      5355,
+      5356
+    ],
+    "title": "练习 1"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 根据同一抽查数据推断两个分类变量之间是否有关联，应用不同的小概率值，是否会得出不同的结论？为什么？",
+    "key": "atom-c410757a35c10313",
+    "kind": "question",
+    "last": "2. 根据同一抽查数据推断两个分类变量之间是否有关联，应用不同的小概率值，是否会得出不同的结论？为什么？",
+    "length": 52,
+    "marker": null,
+    "source_range": [
+      5357,
+      5358
+    ],
+    "title": "练习 2"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 为考察某种药物 A 对预防疾病 B 的效果，进行了动物试验，根据 105 个有放回简单随机样本的数据，得到如下列联表：\n\n单位：只\n\n<table><tr><td rowspan=\"2",
+    "key": "atom-7467c4cea4bdba1e",
+    "kind": "question",
+    "last": "5</td></tr></table>\n\n依据 $\\alpha=0.05$ 的独立性检验，分析药物 A 对预防疾病 B 的有效性.",
+    "length": 406,
+    "marker": null,
+    "source_range": [
+      5359,
+      5366
+    ],
+    "title": "练习 3"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 从某学校获取了容量为400的有放回简单随机样本，将所得数学和语文期末考试成绩的样本观测数据整理如下：\n\n单位：人\n\n<table><tr><td rowspan=\"2\">数学成绩</t",
+    "key": "atom-2bc1e7d5d0e97fc7",
+    "kind": "question",
+    "last": "00</td></tr></table>\n\n依据 $\\alpha = 0.05$ 的独立性检验，能否认为数学成绩与语文成绩有关联？",
+    "length": 401,
+    "marker": null,
+    "source_range": [
+      5367,
+      5374
+    ],
+    "title": "练习 4"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_656eeec2f6c9add1a0f4293e20320f6405002cc6ce",
+    "key": "atom-9d111290ece66ae4",
+    "kind": "question",
+    "last": "6ced5c0f0970762d88f603bd8.jpg)\n\n\n1. 为什么必须基于成对样本数据推断两个分类变量之间是否有关联？",
+    "length": 157,
+    "marker": null,
+    "source_range": [
+      5376,
+      5382
+    ],
+    "title": "习题8.3 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 为什么 $\\chi^2$ 独立性检验方法不适用于普查数据？",
+    "key": "atom-b884526ad3db5d16",
+    "kind": "question",
+    "last": "2. 为什么 $\\chi^2$ 独立性检验方法不适用于普查数据？",
+    "length": 32,
+    "marker": null,
+    "source_range": [
+      5383,
+      5384
+    ],
+    "title": "习题8.3 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 等高堆积条形图在两个分类变量之间关联性的研究中能够起到什么作用？",
+    "key": "atom-41e3eda3f88b011d",
+    "kind": "question",
+    "last": "3. 等高堆积条形图在两个分类变量之间关联性的研究中能够起到什么作用？",
+    "length": 35,
+    "marker": null,
+    "source_range": [
+      5385,
+      5386
+    ],
+    "title": "习题8.3 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "4. 对于已经获取的成对样本数据，检验结论“两个变量之间有关联”的实际含义是什么？检验结论“两个变量之间没有关联”的实际含义又是什么？\n\n![](高中/课本/【人教版】高中选择性必修%20第",
+    "key": "atom-07db83ea00173f20",
+    "kind": "question",
+    "last": "048634da49b129a476a82c1d2b094a76b6146eb12b143c9211133844771f.jpg)",
+    "length": 191,
+    "marker": null,
+    "source_range": [
+      5387,
+      5392
+    ],
+    "title": "习题8.3 复习巩固 第4题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 为了研究高三年级学生的性别和身高是否大于 $170 \\mathrm{~cm}$ 的关联性，调查了某中学所有高三年级的学生，整理得到如下列联表：\n\n单位：人\n\n<table><tr><t",
+    "key": "atom-b791fe9d6aba2811",
+    "kind": "question",
+    "last": "画出列联表的等高堆积条形图，判断该中学高三年级学生的性别和身高是否有关联。如果结论是性别与身高有关联，请解释它们之间如何相互影响。",
+    "length": 447,
+    "marker": null,
+    "source_range": [
+      5393,
+      5400
+    ],
+    "title": "习题8.3 综合运用 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 第5题中的身高变量是数值型变量还是分类变量？为什么？",
+    "key": "atom-167b5bf7ee47769a",
+    "kind": "question",
+    "last": "6. 第5题中的身高变量是数值型变量还是分类变量？为什么？",
+    "length": 29,
+    "marker": null,
+    "source_range": [
+      5401,
+      5402
+    ],
+    "title": "习题8.3 综合运用 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 从第5题的高三学生中获取容量为40的有放回简单随机样本，由样本数据整理得到如下列联表：\n\n单位：人\n\n<table><tr><td rowspan=\"2\">性别</td><td col",
+    "key": "atom-61bbaf60d9db59b5",
+    "kind": "question",
+    "last": "该中学高三年级学生的性别与身高有关联？解释所得结论的实际含义.\n\n（2）得到的结论与第5题的一致吗？如果不一致，你认为原因是什么.",
+    "length": 446,
+    "marker": null,
+    "source_range": [
+      5403,
+      5412
+    ],
+    "title": "习题8.3 综合运用 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 调查某医院一段时间内婴儿出生的时间和性别的关联性，得到如下的列联表：\n\n单位：人\n\n<table><tr><td rowspan=\"2\">性别</td><td colspan=\"2\">",
+    "key": "atom-bbdac2656567fead",
+    "kind": "question",
+    "last": "156e17fe3ac9ad5a5253e43aa6378789969b4d6bf8c1d38a82856cfa2f6e.jpg)",
+    "length": 503,
+    "marker": null,
+    "source_range": [
+      5413,
+      5424
+    ],
+    "title": "习题8.3 综合运用 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 对例 1 列联表 8.3-2 中的数据，依据 $\\alpha = 0.1$ 的独立性检验，我们已经知道独立性检验的结论是学校和成绩无关。如果表 8.3-2 中所有数据都扩大为原来的 1",
+    "key": "atom-aaffb1122019733b",
+    "kind": "question",
+    "last": "都扩大为原来的 10 倍，在相同的检验标准下，再用独立性检验推断学校和数学成绩之间的关联性，结论还一样吗？请你试着解释其中的原因。",
+    "length": 151,
+    "marker": null,
+    "source_range": [
+      5425,
+      5426
+    ],
+    "title": "习题8.3 拓广探索 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "数值变量\n\n相关性\n\n样本相关系数\n\n成对数据\n\n一元线性回归模型\n\n分类变量\n\n$2 \\times 2$ 列联表\n\n独立性检验\n\n\n在必修课程中学习过用样本观测数据推断变量的统计特征的方法",
+    "key": "atom-f6895e6586133bab",
+    "kind": "guide",
+    "last": "论？如果是两个变量之间没有关联，又该如何解释这个结论？\n\n10. 通过本章的学习，你对统计方法和确定性方法的差异性有哪些新的认识？",
+    "length": 1192,
+    "marker": null,
+    "source_range": [
+      5428,
+      5478
+    ],
+    "title": "第八章 成对数据的统计分析 小结"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_dc45c58f055c8e281b8c14fd5dbaa55980ca9037e3",
+    "key": "atom-82e50214e17922d2",
+    "kind": "question",
+    "last": "g)  \n(第1题)\n\n(A) 很可能存在负相关\n\n(B) 一定存在正相关\n\n(C) 很可能存在正相关\n\n(D) 一定不存在负相关",
+    "length": 370,
+    "marker": null,
+    "source_range": [
+      5480,
+      5497
+    ],
+    "title": "第八章 成对数据的统计分析 复习参考题 8 复习巩固 第1题"
+  },
+  {
+    "alias_to": null,
+    "first": "2. 根据变量 Y 和 x 的成对样本数据，由一元线性回归模型 $\\left\\{\\begin{aligned}Y&=bx+a+e,\\\\ E(e)&=0,D(e)=\\sigma^{2}\\end",
+    "key": "atom-fd3b11f94ccf7d23",
+    "kind": "question",
+    "last": "sigma^2$ 的假设\n\n(D) 不满足一元线性回归模型的 $E(e) = 0$ 和 $D(e) = \\sigma^2$ 的假设",
+    "length": 446,
+    "marker": null,
+    "source_range": [
+      5498,
+      5510
+    ],
+    "title": "第八章 成对数据的统计分析 复习参考题 8 复习巩固 第2题"
+  },
+  {
+    "alias_to": null,
+    "first": "3. 根据分类变量 $x$ 与 $y$ 的成对样本数据，计算得到 $\\chi^2 = 2.974$ 。依据 $\\alpha = 0.05$ 的独立性检验，结论为（ ）.\n\n(A) 变量 $x",
+    "key": "atom-5d076fb93c116ede",
+    "kind": "question",
+    "last": "3c633c3c2c6c213b816126a125424f3a6d2c8de827ef67ee86a8ae7c9bfc.jpg)",
+    "length": 380,
+    "marker": null,
+    "source_range": [
+      5511,
+      5526
+    ],
+    "title": "第八章 成对数据的统计分析 复习参考题 8 复习巩固 第3题"
+  },
+  {
+    "alias_to": null,
+    "first": "5. 根据 8.1.2 节例 3 中的数据，建立臂展关于身高的经验回归模型，画出残差图，描述残差图的特点.",
+    "key": "atom-2f79eaf8aab3005a",
+    "kind": "question",
+    "last": "5. 根据 8.1.2 节例 3 中的数据，建立臂展关于身高的经验回归模型，画出残差图，描述残差图的特点.",
+    "length": 53,
+    "marker": null,
+    "source_range": [
+      5527,
+      5528
+    ],
+    "title": "第八章 成对数据的统计分析 复习参考题 8 综合运用 第5题"
+  },
+  {
+    "alias_to": null,
+    "first": "6. 下表是 1896—2021 年男子三级跳远奥运会冠军的成绩，请分析这组数据，能用一元线性回归模型刻画这组数据吗？\n\n<table><tr><td>年份</td><td>成绩/m</td",
+    "key": "atom-2c118f43fbbcf888",
+    "kind": "question",
+    "last": "39</td><td>2000</td><td>17.71</td><td></td><td></td></tr></table>",
+    "length": 1090,
+    "marker": null,
+    "source_range": [
+      5529,
+      5532
+    ],
+    "title": "第八章 成对数据的统计分析 复习参考题 8 综合运用 第6题"
+  },
+  {
+    "alias_to": null,
+    "first": "7. 汽车轮胎凹槽深度是影响汽车刹车的因素，汽车行驶会导致轮胎胎面磨损。某实验室通过试验测得行驶里程与某品牌轮胎凹槽深度的数据，请根据数据建立轮胎凹槽深度和汽车行驶里程的关系，并解释模型的含",
+    "key": "atom-180729d38be8b86d",
+    "kind": "question",
+    "last": "<td>5.20</td><td>4.55</td><td>4.16</td><td>3.82</td></tr></table>",
+    "length": 403,
+    "marker": null,
+    "source_range": [
+      5533,
+      5536
+    ],
+    "title": "第八章 成对数据的统计分析 复习参考题 8 综合运用 第7题"
+  },
+  {
+    "alias_to": null,
+    "first": "8. 为考察某种药物预防疾病的效果，进行动物试验，得到如下列联表：\n\n单位：只\n\n<table><tr><td rowspan=\"2\">药物</td><td colspan=\"2\">疾病</",
+    "key": "atom-5546eea702c5b7be",
+    "kind": "question",
+    "last": "9036f21384d7543a9d09a7af65f9e5be406517483ca517216d6825ac4b26.jpg)",
+    "length": 504,
+    "marker": null,
+    "source_range": [
+      5537,
+      5548
+    ],
+    "title": "第八章 成对数据的统计分析 复习参考题 8 综合运用 第8题"
+  },
+  {
+    "alias_to": null,
+    "first": "9. 气象部门由每天的最高气温的数据，得到每月最高气温的平均数，简称平均高温。下表是2017年31个城市1月和7月的平均高温数据。\n\n<table><tr><td>城市</td><td>1月",
+    "key": "atom-b4a1fcccc3c00ecb",
+    "kind": "question",
+    "last": "1月与7月的平均高温有线性趋势吗？描述散点图的特点.\n\n（2）结合地理知识并用统计方法分析表中的数据，解释这两个月平均高温的关系.",
+    "length": 1468,
+    "marker": null,
+    "source_range": [
+      5549,
+      5556
+    ],
+    "title": "第八章 成对数据的统计分析 复习参考题 8 拓广探索 第9题"
+  },
+  {
+    "alias_to": null,
+    "first": "在现实世界中有许多随机现象需要研究。已有的学习告诉我们，研究随机现象，就是要在明确研究对象和问题的基础上，通过收集数据、整理数据、提取信息、构建数学模型，再利用模型进行推断，得出结论。通过这",
+    "key": "atom-c7a8f9f91a5c59e4",
+    "kind": "knowledge",
+    "last": "05691baeea53126b9399e0864b50c1d050338b21cd54643ae0d78b1.jpg)  \n图1",
+    "length": 2833,
+    "marker": null,
+    "source_range": [
+      5558,
+      5577
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "影响 $\\mathrm{PM}_{2.5}$ 浓度的因素很多，原因也比较复杂，我们甚至不能确切地了解 $\\mathrm{PM}_{2.5}$ 产生的原因，但我们可以先从简单的问题入手开展研究",
+    "key": "atom-6381eb3112c6fa48",
+    "kind": "knowledge",
+    "last": "rm{PM}_{2.5}$ 的浓度？如何通过控制汽车流量达到控制空气中 $\\mathrm{PM}_{2.5}$ 浓度的目的？等等。",
+    "length": 636,
+    "marker": null,
+    "source_range": [
+      5578,
+      5593
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "绘制散点图是进行回归分析的第一步，可以直观地考察两个变量之间的关系，为我们分析两个变量之间的关系类型提供帮助.\n\n以汽车流量为横轴、 $\\mathrm{PM}_{2.5}$ 浓度为纵轴绘制散",
+    "key": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "last": "还受到其他一些已知或未知的因素（如风速、空气温度、空气湿度等）影响。因此 $PM_{2.5}$ 浓度与汽车流量之间是一种相关关系。",
+    "length": 3013,
+    "marker": null,
+    "source_range": [
+      5594,
+      5610
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "一元线性回归模型为 $\\left\\{ \\begin{array}{l} Y = bx + a + e, \\\\ E(e) = 0, D(e) = \\sigma^2, \\end{array} \\",
+    "key": "atom-6541d0444c3a3784",
+    "kind": "knowledge",
+    "last": "d88d6ae8e427d273cd7380a430ae8d763b6bba75830a31dd82e1d17.jpg)  \n图5",
+    "length": 654,
+    "marker": null,
+    "source_range": [
+      5611,
+      5628
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "<table><tr><td colspan=\"5\">Coefficients:</td></tr><tr><td></td><td>Estimate</td><td>Std. Error<",
+    "key": "atom-c3d9064c06325bcd",
+    "kind": "knowledge",
+    "last": "times 10^{-7} < 0.05$ ，也说明汽车流量是影响 $\\mathrm{PM}_{2.5}$ 浓度的一个显著性因素。",
+    "length": 873,
+    "marker": null,
+    "source_range": [
+      5629,
+      5636
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "```txt\nResidual standard error: 29.97 on 22 degrees of freedom  \nF-statistic: 45.17 on 1 and 22",
+    "key": "atom-db7102a07d5a01a0",
+    "kind": "knowledge",
+    "last": "M_{2.5}$ 浓度与汽车流量的线性关系是显著的。可以认为 $PM_{2.5}$ 浓度与汽车流量之间的回归方程①具有统计学意义。",
+    "length": 407,
+    "marker": null,
+    "source_range": [
+      5637,
+      5645
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "```txt\nMultiple R-squared: 0.6725, Adjusted R-squared: 0.6576\n```\n\n决定系数 $R^2$ 是回归分析中重要的统计量， $R^",
+    "key": "atom-fa2fc44119b9f6e2",
+    "kind": "knowledge",
+    "last": "6576 = 65.76\\%$ ，说明 $\\mathrm{PM}_{2.5}$ 浓度总变异的 $65.76\\%$ 与汽车流量有关。",
+    "length": 279,
+    "marker": null,
+    "source_range": [
+      5646,
+      5653
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "回归模型的重要应用之一是预测，在给定 x 值时，根据回归方程，计算 Y 的预测值 $\\hat{y}$ . 我国规定空气中 $PM_{2.5}$ 浓度的安全标准为年平均浓度 $35 \\mu g",
+    "key": "atom-a53f7e99c2aac2f4",
+    "kind": "knowledge",
+    "last": " . 当汽车流量为 1300 辆，即 x=1.3 时， $\\hat{y}=80.49$ ，说明 $PM_{2.5}$ 浓度在安全标",
+    "length": 195,
+    "marker": null,
+    "source_range": [
+      5654,
+      5657
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "![](高中/课本/【人教版】高中选择性必修%20第三册数学电子课本/资源/images/part001_b7628aa0287838ce71128a3d1bbef3d80282a99881",
+    "key": "atom-0b607ecfc1931325",
+    "kind": "knowledge",
+    "last": "因此要使该城市的 $PM_{2.5}$ 浓度的平均值控制在 60～120，24 h 的汽车流量就要控制在 1152～1585 辆。",
+    "length": 407,
+    "marker": null,
+    "source_range": [
+      5658,
+      5665
+    ],
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  {
+    "alias_to": null,
+    "first": "请同学们仿照上述过程，开展建立统计模型进行预测的活动。可以从下列选题中选择一个，继续研究 $PM_{2.5}$ 浓度与各相关因素的关系（可借助信息技术工具如 R 软件，Excel，图形计算器",
+    "key": "atom-d3dd57b416cb2b03",
+    "kind": "guide",
+    "last": "息技术工具，采用多元线性回归模型进行预测或控制，使分析更加客观和精确.\n\n也可以根据自己的兴趣，与老师协商后确定一个课题进行研究.",
+    "length": 358,
+    "marker": null,
+    "source_range": [
+      5666,
+      5679
+    ],
+    "title": "四、数学建模活动的选题"
+  },
+  {
+    "alias_to": null,
+    "first": "数学建模实践活动需要团队协作。首先在班级中组成 $3\\sim 5$ 人的研究小组，每位同学参加其中一个小组。在小组内，要确定一个课题负责人，使每位成员都有明确的分工。拟定研究课题、确定研究方",
+    "key": "atom-60f1efc7f094f5d7",
+    "kind": "guide",
+    "last": "确定一个课题负责人，使每位成员都有明确的分工。拟定研究课题、确定研究方案、规划研究步骤、编制研究手册。然后在班里进行一次开题报告。",
+    "length": 125,
+    "marker": null,
+    "source_range": [
+      5680,
+      5683
+    ],
+    "title": "组建合作团队"
+  },
+  {
+    "alias_to": null,
+    "first": "根据开题报告所规划的研究流程，通过背景分析、数据收集、数据分析、数学建模、获得结论等过程，完成课题研究。在研究过程中，可以借助信息技术解决问题。",
+    "key": "atom-9e544111f0db5aeb",
+    "kind": "guide",
+    "last": "规划的研究流程，通过背景分析、数据收集、数据分析、数学建模、获得结论等过程，完成课题研究。在研究过程中，可以借助信息技术解决问题。",
+    "length": 72,
+    "marker": null,
+    "source_range": [
+      5684,
+      5687
+    ],
+    "title": "开展研究活动"
+  },
+  {
+    "alias_to": null,
+    "first": "以小组为单位，撰写一份研究报告.",
+    "key": "atom-72f4f4422c8214b4",
+    "kind": "guide",
+    "last": "以小组为单位，撰写一份研究报告.",
+    "length": 16,
+    "marker": null,
+    "source_range": [
+      5688,
+      5691
+    ],
+    "title": "撰写研究报告"
+  },
+  {
+    "alias_to": null,
+    "first": "（1）对同一个课题，先由 3～4 个小组进行小组交流，每个小组都展示自己的研究成果，相互借鉴、取长补短。在小组报告的基础上形成大组的研究报告。选定代表，制作向全班汇报的演示文稿。\n\n（2）与",
+    "key": "atom-928e67ace56b2cbe",
+    "kind": "knowledge",
+    "last": "。\n\n说明：数学建模可能需要用到一些数学软件工具，还有可能涉及一些课外的知识，同学们可以通过阅读一些课外的学习材料获得相关的知识.",
+    "length": 250,
+    "marker": null,
+    "source_range": [
+      5692,
+      5699
+    ],
+    "title": "交流展示"
+  },
+  {
+    "alias_to": null,
+    "first": "\\_\\_\\_\\_年级\\_\\_\\_\\_班\n\n完成时间：\\_\\_\\_\\_\n\n1. 课题名称\n\n2. 课题组成员及分工\n\n3. 选题的意义\n\n4. 研究计划（包括对选题的分析、解决问题的思路等）\n",
+    "key": "atom-05bc867b34df4f8f",
+    "kind": "guide",
+    "last": "型的过程，以及过程中出现的难点、解决方案等）\n\n6. 研究结果\n\n7. 收获与体会\n\n8. 对此研究的评价（由评价小组或老师填写）",
+    "length": 189,
+    "marker": null,
+    "source_range": [
+      5700,
+      5721
+    ],
+    "title": "六、数学建模活动研究报告的参考形式"
+  }
+]

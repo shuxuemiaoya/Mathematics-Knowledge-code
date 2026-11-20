@@ -16,7 +16,7 @@ from atom_contract import (VERSION, LEGACY, EXERCISE_LEDGER, empty_exercise_ledg
 from mathmap_registry import sha256_bytes
 import refine_knowledge as refine
 from plan_atom_contract_migration import preview
-from generate_organization_layer import note_properties
+from generate_organization_layer import compile_layer, note_properties
 
 
 class AtomContractTests(unittest.TestCase):
@@ -44,7 +44,13 @@ class AtomContractTests(unittest.TestCase):
             front = rendered.split("---", 2)[1]
             keys = [line.partition(":")[0] for line in front.strip().splitlines()]
             self.assertFalse(any(source_property(k) for k in keys))
-            self.assertIn("教材 A", body(rendered))
+            if unit["kind"] in {"question", "problem"}:
+                self.assertIn('来源: ["教材 A"]', front)
+                self.assertNotIn("教材 A", body(rendered))
+                if unit["kind"] == "problem":
+                    self.assertNotRegex(body(rendered), r"(?m)^#")
+            else:
+                self.assertIn("教材 A", body(rendered))
         for group, name in (("k", "函数的定义.md"), ("p", "思考-温度与时间的关系.md"), ("c", "概念.md")):
             self.assertEqual(Path(plan.units[group]["destination"]).name, name)
         self.assertRegex(plan.units["q"]["id"], r"^Q070\d{9}$")
@@ -57,12 +63,47 @@ class AtomContractTests(unittest.TestCase):
         visible = body(question)
         self.assertTrue(visible.startswith("求 f(2)。"))
         self.assertNotIn("title:", question)
-        self.assertNotRegex(visible, r"(?m)^# ")
+        self.assertNotRegex(visible, r"(?m)^#")
         self.assertNotIn("所属组织", visible)
-        self.assertLess(visible.index("![]("), visible.index("## 相关知识点"))
+        self.assertNotIn("## 相关知识点", visible)
+        self.assertNotRegex(visible, r"(?m)^>\s*来源：")
+        self.assertIn("![](", visible)
         self.assertIn("解析/" + plan.units["a"]["id"] + ".md", unquote(visible))
         self.assertIn('question_type_classifications: []', question)
         self.assertIn('chapter_classifications: ["book-a:root:question"]', question)
+        self.assertIn('相关知识点: ["[[Mathmap/知识点/函数的定义.md]]"]', question)
+        self.assertIn('来源: ["教材 A"]', question)
+
+    def test_answer_atom_is_collapsible_with_source_title_and_no_trailing_metadata(self):
+        filename = "原子层/例题/W.md"
+        custom_answer = (
+            "> [!faq]- 答案与解析\n"
+            ">\n"
+            "> > [!success]- **【答案】** BC\n"
+            ">\n"
+            "> > [!note]- **【解析】**\n"
+            "> > 如图所示建立直角坐标系。\n"
+        )
+        text = "求 f(2)。\n\n" + custom_answer
+        self.fx.write(filename, text)
+        cut = body(text).index("> [!faq]- 答案与解析")
+        decision = self.fx.review["nodes"][filename]
+        decision["sha256"] = sha256_bytes(text.encode())
+        decision["pieces"][0]["end"] = cut
+        decision["pieces"][1]["start"] = cut
+        decision["pieces"][1]["end"] = len(body(text))
+        self.fx.seal()
+        plan = self.plan()
+        answer = plan.outputs[plan.units["a"]["destination"]].decode()
+        visible = body(answer)
+        self.assertTrue(visible.startswith("> [!faq]- 教材 A\n"))
+        self.assertIn("> > [!success]- **【答案】** BC", visible)
+        self.assertIn("> > [!note]- **【解析】**", visible)
+        self.assertNotIn("答案与解析", visible)
+        self.assertNotIn("对应题目：", visible)
+        self.assertNotRegex(visible, r"(?m)^>\s*来源：")
+        plan.apply()
+        self.assertTrue(audit(self.fx.vault, "book-a", source=self.fx.source)["passed"])
 
     def test_problem_uses_only_reviewed_introduced_knowledge_in_properties(self):
         self.fx.review["relations"].append({"from": "p", "to": "k", "type": "motivates",
@@ -75,10 +116,17 @@ class AtomContractTests(unittest.TestCase):
             self.assertNotIn("## " + heading, body(problem))
         self.assertNotIn("thought_categories:", problem)
         self.assertIn("温度随时间变化，会得到怎样的函数？", body(problem))
-        self.assertIn("教材 A", body(problem))
+        self.assertIn('来源: ["教材 A"]', problem)
+        self.assertNotIn("教材 A", body(problem))
+        self.assertNotIn("# ", body(problem))
         plan.apply()
         self.assertTrue(audit(self.fx.vault, "book-a", source=self.fx.source)["passed"])
         self.assertFalse(self.plan().report()["changes"])
+        org_files = compile_layer(self.fx.vault / "Mathmap")
+        self.assertEqual(set(org_files), {Path("组织层/索引.md"), Path("组织层/教材A.md")})
+        book_nav = org_files[Path("组织层/教材A.md")].decode()
+        self.assertIn("## 全书入口", book_nav)
+        self.assertIn("../%E9%A2%98%E5%9E%8B/%E6%8C%89%E7%AB%A0%E8%8A%82%E5%88%86%E7%B1%BB/", book_nav)
 
     def test_problem_scope_association_does_not_become_introduced_knowledge(self):
         plan = self.plan()
@@ -121,6 +169,11 @@ class AtomContractTests(unittest.TestCase):
         plan.apply()
         self.assertTrue(audit(self.fx.vault, "book-a", source=self.fx.source)["passed"])
         self.assertFalse(self.plan().report()["changes"])
+        org_files = compile_layer(self.fx.vault / "Mathmap")
+        self.assertEqual(set(org_files), {Path("组织层/索引.md"), Path("组织层/教材A.md")})
+        book_nav = org_files[Path("组织层/教材A.md")].decode()
+        self.assertIn("## 全书入口", book_nav)
+        self.assertIn("../%E9%A2%98%E5%9E%8B/%E6%8C%89%E7%AB%A0%E8%8A%82%E5%88%86%E7%B1%BB/", book_nav)
 
     def test_two_classification_axes_are_independent_and_empty_is_explicit(self):
         plan = self.plan()
@@ -148,10 +201,40 @@ class AtomContractTests(unittest.TestCase):
         self.fx.review["exercise_organization"]["question_type"] = copy.deepcopy(self.fx.review["exercise_organization"]["chapter"])
         plan = self.plan()
         q = plan.units["q"]
+        e = plan.units["e"]
         self.assertTrue(q["chapter_classifications"])
         self.assertTrue(q["question_type_classifications"])
         for view in ("question", "question_type"):
             self.assertIn((q["destination"], q["title"]), plan.view_members[("root", view)])
+            page_body = body(plan.outputs[plan.views[("root", view)]].decode())
+            self.assertIn(f"![](../../../%E4%B9%A0%E9%A2%98/{q['id']}.md)", page_body)
+            self.assertIn(f"![](../../../%E4%B9%A0%E9%A2%98/{e['id']}.md)", page_body)
+            self.assertNotIn(f"- [{q['title']}]", page_body)
+
+    def test_type_view_keeps_child_links_as_bullets_and_embeds_questions(self):
+        filename = "组织层/书/集合题组.md"
+        self.fx.write(filename, "来源中的集合题组。")
+        graph_path = self.fx.source / "book-graph.json"
+        graph = json.loads(graph_path.read_text())
+        graph["nodes"][0]["children"].append("leaf")
+        graph["nodes"].append({"key": "leaf", "title": "集合题组", "layer": "organizer",
+            "filename": filename, "children": [], "parent_key": "root"})
+        graph_path.write_text(json.dumps(graph))
+        axis = self.fx.review["exercise_organization"]["chapter"]
+        axis["organizers"] = ["root", "leaf"]
+        axis["memberships"] = {"q": ["leaf"], "e": ["root"]}
+        self.fx.seal()
+        plan = self.plan()
+        root_view = body(plan.outputs[plan.views[("root", "question")]].decode())
+        self.assertIn("- [集合题组](", root_view)
+        self.assertIn(f"\n\n![](../../../%E4%B9%A0%E9%A2%98/{plan.units['e']['id']}.md)", root_view)
+        self.assertNotIn(f"- [{plan.units['e']['title']}]", root_view)
+        leaf_view = body(plan.outputs[plan.views[("leaf", "question")]].decode())
+        self.assertIn(f"![](../../../%E4%B9%A0%E9%A2%98/{plan.units['q']['id']}.md)", leaf_view)
+        plan.outputs[plan.views[("leaf", "question")]] = leaf_view.replace("![](", "- [例题](").encode()
+        plan.errors = []
+        plan._audit()
+        self.assertIn("question_not_embedded_in_type", {err["kind"] for err in plan.errors})
 
     def test_reviewed_leaf_is_reachable_without_inventing_ancestor_membership(self):
         filename = "组织层/书/集合题组.md"
@@ -201,6 +284,11 @@ class AtomContractTests(unittest.TestCase):
         plan.apply()
         self.assertTrue(audit(self.fx.vault, "book-a", source=self.fx.source)["passed"])
         self.assertFalse(self.plan().report()["changes"])
+        org_files = compile_layer(self.fx.vault / "Mathmap")
+        self.assertEqual(set(org_files), {Path("组织层/索引.md"), Path("组织层/教材A.md")})
+        book_nav = org_files[Path("组织层/教材A.md")].decode()
+        self.assertIn("## 全书入口", book_nav)
+        self.assertIn("../%E9%A2%98%E5%9E%8B/%E6%8C%89%E7%AB%A0%E8%8A%82%E5%88%86%E7%B1%BB/", book_nav)
 
     def test_source_summary_presence_is_reviewed_independently_of_concepts(self):
         absent = self.plan()
@@ -213,6 +301,40 @@ class AtomContractTests(unittest.TestCase):
         present.apply()
         self.assertTrue(audit(self.fx.vault, "book-a", source=self.fx.source)["passed"])
         self.assertFalse(self.plan().report()["changes"])
+
+    def test_source_summary_can_project_exact_block_without_expanding_navigation(self):
+        # The source organization links a worked example split into Q/A. A
+        # summary projection must not expand that whole teaching navigation.
+        self.fx.write("组织层/书/书.md", "[例题](../../原子层/例题/W.md)")
+        self.fx.seal()
+        filename = "原子层/知识点/K.md"
+        excerpt = body((self.fx.source / filename).read_text()).split("\n\n")[0]
+        span = {"file": filename, "start": 0, "end": len(excerpt), "sha256": refine.sha(excerpt)}
+        self.fx.review["formula_organization"] = {"status": "passed", "origin": "source", "organizers": ["root"],
+            "source_evidence": [span], "summary_spans": {"root": [span]}}
+        plan = self.plan()
+        summary = plan.outputs[plan.views[("root", "concept_formula")]].decode()
+        self.assertIn(excerpt, summary)
+        self.assertNotIn("[例题]", summary)
+        plan.apply()
+        self.assertTrue(audit(self.fx.vault, "book-a", source=self.fx.source)["passed"])
+        self.assertFalse(self.plan().report()["changes"])
+        org_files = compile_layer(self.fx.vault / "Mathmap")
+        self.assertEqual(set(org_files), {Path("组织层/索引.md"), Path("组织层/教材A.md")})
+        book_nav = org_files[Path("组织层/教材A.md")].decode()
+        self.assertIn("## 全书入口", book_nav)
+        self.assertIn("../%E9%A2%98%E5%9E%8B/%E6%8C%89%E7%AB%A0%E8%8A%82%E5%88%86%E7%B1%BB/", book_nav)
+
+    def test_source_summary_projection_rejects_unbound_or_empty_spans(self):
+        filename = "原子层/知识点/K.md"
+        excerpt = body((self.fx.source / filename).read_text()).split("\n\n")[0]
+        span = {"file": filename, "start": 0, "end": len(excerpt), "sha256": refine.sha(excerpt)}
+        for spans in ([], [dict(span, sha256="stale")], [dict(span, end=1)], [dict(span, start=[])], [None]):
+            with self.subTest(spans=spans):
+                self.fx.review["formula_organization"] = {"status": "passed", "origin": "source", "organizers": ["root"],
+                    "source_evidence": [span], "summary_spans": {"root": spans}}
+                with self.assertRaisesRegex(ValueError, "总结原文投影"):
+                    self.plan()
 
     def test_source_coordinates_are_rejected_without_stripping_math_numbers(self):
         piece = self.fx.review["nodes"]["原子层/情景引入/P.md"]["pieces"][0]

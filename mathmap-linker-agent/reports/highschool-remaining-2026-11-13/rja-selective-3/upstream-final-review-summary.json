@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "kind": "atomization-final",
+  "status": "passed",
+  "source_markdown": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中选择性必修 第三册数学电子课本/book.toc-formatted.md",
+  "source_markdown_sha256": "0715d2352a5cbf579bfe97039c0d51b51bb5e6980061bd66605d61070b503fad",
+  "base_manifest": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中选择性必修 第三册数学电子课本/refined-draft-book-graph.json",
+  "base_manifest_sha256": "fb5b9c9cd2e702026f5f502e05ff0853865465ec1fe89b2af9bcb9fd56963960",
+  "scope_root_keys": [
+    "node-toc-001",
+    "node-toc-010",
+    "node-toc-021",
+    "node-toc-028"
+  ],
+  "atomization": {
+    "mode": "llm-category-aware-graph",
+    "knowledge_granularity": "complete-teaching-unit",
+    "scenario_policy": "preserve-and-role-classify-activities",
+    "activity_prompt_policy": "preserve-marker-and-explicit-disposition",
+    "confidence_threshold": 0.9,
+    "short_atom_confidence_threshold": 0.95,
+    "teaching_role_audit": "integrated",
+    "relation_feedback_cycles": 2,
+    "knowledge_boundary_authority": "llm-exclusive",
+    "provisional_atom_policy": "coverage-context-only",
+    "parallel_definition_policy": "split-when-independently-reusable",
+    "scoped_introduction_policy": "one-source-complete-atom-per-owner",
+    "knowledge_motivation_policy": "complete-problem-or-context",
+    "role_correction_confidence_threshold": 0.95
+  },
+  "reviewer": {
+    "round_1": {
+      "type": "codex-agent",
+      "model": "current-agent"
+    },
+    "round_2": {
+      "type": "codex-agent",
+      "model": "current-agent"
+    }
+  },
+  "bindings": {
+    "jobs": {
+      "path": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中选择性必修 第三册数学电子课本/atomization/atomization-jobs.json",
+      "sha256": "ea7499617f21e9e96a06cdded8764f99601586eb8122544b3fd243baa27aaa47"
+    },
+    "round_1_decisions": {
+      "path": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中选择性必修 第三册数学电子课本/atomization/round-1-decisions.json",
+      "sha256": "15f56bc600f92145f152b9ad4225dacd5ff73b652eab334218d17dad2ff1d8e8"
+    },
+    "round_2_jobs": {
+      "path": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中选择性必修 第三册数学电子课本/atomization/round-2-jobs.json",
+      "sha256": "afb9e32c4ff49e53545f1858a8e8a56bfdccb6213bcbc1791caf47f3dda22ab1"
+    },
+    "round_2_decisions": {
+      "path": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中选择性必修 第三册数学电子课本/atomization/round-2-decisions.json",
+      "sha256": "2bcf5b728608ed2dbf48242b8bdf961ae13a7eb3db967b0549ce03b83b6ac1f1"
+    }
+  },
+  "unresolved_count": 0,
+  "feedback_cycle": {
+    "cycle": 0,
+    "max_cycles": 2,
+    "history": []
+  },
+  "artifact_sha256": "a9ee6fdebd4118561836f86032f5c9940af3c8595fe4624857ddd302173bb9f8"
+}

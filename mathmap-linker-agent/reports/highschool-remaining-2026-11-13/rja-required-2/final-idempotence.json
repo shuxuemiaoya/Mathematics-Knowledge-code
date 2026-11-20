@@ -1,0 +1,52 @@
+{
+  "applied": false,
+  "atom_contract": "source-independent/v2",
+  "changes": [],
+  "conflicts": [],
+  "errors": [],
+  "mode": "dry-run",
+  "relocations": [],
+  "replayed_knowledge_refinement": false,
+  "source": "高中必修 第二册·人教A版数学",
+  "source_id": "rja-required-2",
+  "summary": {
+    "assets": 556,
+    "atoms": {
+      "answer": 83,
+      "concept_formula": 5,
+      "guide": 69,
+      "knowledge": 74,
+      "problem": 17,
+      "question": 597
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 15,
+    "embedded_motivation_sections": 16,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 25,
+    "organization_views": {
+      "按章节分类": 97,
+      "教材问题顺序": 30,
+      "知识串联": 88
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 868,
+    "source_files": 1643,
+    "source_heading_markers": 60,
+    "source_markdown": 984,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 1628,
+    "update": 0,
+    "verified_source_corrections": 0,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "warnings": [],
+  "withdrawals": []
+}

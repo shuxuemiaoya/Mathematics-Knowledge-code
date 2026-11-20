@@ -190,6 +190,10 @@ class RefinementPlan:
         self.record_path = baseline["source_record"]
         self.registry = json.loads(local(self.vault, self.registry_path).read_bytes())
         self.record = json.loads(local(self.vault, self.record_path).read_bytes())
+        from knowledge_contributions import load as load_contributions
+        shared_pages = load_contributions(self.vault, self.output)["pages"]
+        if any(p["destination"] in shared_pages for p in baseline["pages"].values()):
+            raise ValueError("来源包含已审核的跨来源知识贡献；改名、拆分或修订须专项迁移全部贡献，不能覆盖共享正文。普通重导仍可重放。")
         self.neutral_atoms = self.record.get("atom_contract") == ATOM_CONTRACT
         self.archive, _ = source_archive(self.target, self.sid, self.record)
         self.graph = json.loads(self.archive["book-graph.json"].decode("utf-8-sig"))
@@ -676,28 +680,47 @@ class RefinementPlan:
                         lines.append(line)
                     text = "\n".join(lines) + ("\n" if original.endswith("\n") else "")
                 text = self.rewrite(text, name)
-                # Only this managed relationship field contains active links in
-                # YAML; other frontmatter/formula/code literals stay protected.
-                if self.neutral_atoms and name.startswith(f"{self.output}/问题袋/"):
-                    front = re.match(r"\A---\r?\n(.*?)\r?\n---", text, re.S)
-                    field = re.search(r"^引出知识点: (.+)$", front[1], re.M) if front else None
-                    if field:
-                        previous = json.loads(field[1])
-                        updated = []
-                        for value in previous:
-                            match = WIKI_RE.fullmatch(value)
-                            target = self._find_target(match[2], name) if match else None
-                            if target and target[0] in split_paths:
-                                updated.extend(f"[[{self.pages[kid]['destination']}]]" for kid in split_paths[target[0]])
-                            elif target and target[0] in self.pathmap:
-                                updated.append(f"[[{self.pathmap[target[0]]}]]")
-                            else:
-                                updated.append(value)
-                        updated = list(dict.fromkeys(updated))
-                        if updated != previous:
-                            start = front.start(1) + field.start(1)
-                            end = front.start(1) + field.end(1)
-                            text = text[:start] + json.dumps(updated, ensure_ascii=False) + text[end:]
+                # Managed relationship fields contain active links/IDs in YAML;
+                # other frontmatter/formula/code literals stay protected.
+                if self.neutral_atoms and (name.startswith(f"{self.output}/问题袋/") or name.startswith(f"{self.output}/习题/")):
+                    for prop_name in ("引出知识点", "相关知识点"):
+                        front = re.match(r"\A---\r?\n(.*?)\r?\n---", text, re.S)
+                        field = re.search(rf"^{prop_name}: (.+)$", front[1], re.M) if front else None
+                        if field:
+                            previous = json.loads(field[1])
+                            updated = []
+                            for value in previous:
+                                match = WIKI_RE.fullmatch(value)
+                                raw_target = match[2].partition("|")[0] if match else None
+                                target = self._find_target(raw_target, name) if raw_target else None
+                                if target and target[0] in split_paths:
+                                    updated.extend(f"[[{self.pages[kid]['destination']}]]" for kid in split_paths[target[0]])
+                                elif target and target[0] in self.pathmap:
+                                    updated.append(f"[[{self.pathmap[target[0]]}]]")
+                                else:
+                                    updated.append(value)
+                            updated = list(dict.fromkeys(updated))
+                            if updated != previous:
+                                start = front.start(1) + field.start(1)
+                                end = front.start(1) + field.end(1)
+                                text = text[:start] + json.dumps(updated, ensure_ascii=False) + text[end:]
+                    if name.startswith(f"{self.output}/习题/"):
+                        for id_prop in ("knowledge_points", "knowledge_point_scopes"):
+                            front = re.match(r"\A---\r?\n(.*?)\r?\n---", text, re.S)
+                            field = re.search(rf"^{id_prop}: (.+)$", front[1], re.M) if front else None
+                            if field:
+                                previous = json.loads(field[1])
+                                updated = []
+                                for kid in previous:
+                                    if kid in self.old_to_pages:
+                                        updated.extend(self.old_to_pages[kid])
+                                    else:
+                                        updated.append(kid)
+                                updated = list(dict.fromkeys(updated))
+                                if updated != previous:
+                                    start = front.start(1) + field.start(1)
+                                    end = front.start(1) + field.end(1)
+                                    text = text[:start] + json.dumps(updated, ensure_ascii=False) + text[end:]
                 if 'view: "knowledge"' in text and f'source_id: "{self.sid}"' in text:
                     props = properties(text)
                     raw_owner = props.get("source_organizer_key", "").split(":", 1)[-1].strip()
@@ -744,9 +767,10 @@ class RefinementPlan:
                 canvas = json.loads(raw)
                 changed = False
                 for node in canvas.get("nodes", []):
-                    if node.get("file") in self.pathmap:
-                        node["file"] = self.pathmap[node["file"]]
-                        changed = True
+                    for field in ("file", "mathmap_file"):
+                        if node.get(field) in self.pathmap:
+                            node[field] = self.pathmap[node[field]]
+                            changed = True
                     if isinstance(node.get("text"), str):
                         text = self.rewrite(node["text"], name)
                         changed |= text != node["text"]

@@ -1,0 +1,169 @@
+{
+  "git_audit": {
+    "new_modified_count": 2748,
+    "passed": true,
+    "unexpected_deletions": []
+  },
+  "idempotence": {
+    "bsd-7a": {
+      "conflicts": [],
+      "create": 0,
+      "errors": [],
+      "passed": true,
+      "update": 0
+    },
+    "bsd-7b": {
+      "conflicts": [],
+      "create": 0,
+      "errors": [],
+      "passed": true,
+      "update": 0
+    },
+    "bsd-8a": {
+      "conflicts": [],
+      "create": 0,
+      "errors": [],
+      "passed": true,
+      "update": 0
+    },
+    "bsd-8b": {
+      "conflicts": [],
+      "create": 0,
+      "errors": [],
+      "passed": true,
+      "update": 0
+    }
+  },
+  "navigation": {
+    "files": {
+      "组织层/北师大-七年级上册.md": {
+        "exists": true,
+        "size": 37340
+      },
+      "组织层/北师大-七年级下册.md": {
+        "exists": true,
+        "size": 38183
+      },
+      "组织层/北师大-八年级上册.md": {
+        "exists": true,
+        "size": 41640
+      },
+      "组织层/北师大-八年级下册.md": {
+        "exists": true,
+        "size": 40197
+      },
+      "组织层/索引.md": {
+        "exists": true,
+        "size": 1396
+      }
+    },
+    "passed": true
+  },
+  "overall_passed": true,
+  "sources": {
+    "bsd-7a": {
+      "errors": [],
+      "passed": true,
+      "summary": {
+        "archived_files": 1402,
+        "assets": 524,
+        "atoms": {
+          "answer": 33,
+          "guide": 7,
+          "knowledge": 85,
+          "problem": 150,
+          "question": 443
+        },
+        "checked_links": 3295,
+        "classified_problems": 0,
+        "errors": 0,
+        "knowledge_components": 0,
+        "owned_files": 1515,
+        "problem_organization_status": "not-in-source",
+        "source_markdown": 869,
+        "source_unchanged": true,
+        "thought_categories": 0,
+        "thought_memberships": 0,
+        "verified_primary_parts": 720
+      }
+    },
+    "bsd-7b": {
+      "errors": [],
+      "passed": true,
+      "summary": {
+        "archived_files": 1274,
+        "assets": 513,
+        "atoms": {
+          "answer": 27,
+          "guide": 8,
+          "knowledge": 87,
+          "problem": 139,
+          "question": 380
+        },
+        "checked_links": 3414,
+        "classified_problems": 0,
+        "errors": 0,
+        "knowledge_components": 0,
+        "owned_files": 1374,
+        "problem_organization_status": "not-in-source",
+        "source_markdown": 755,
+        "source_unchanged": true,
+        "thought_categories": 0,
+        "thought_memberships": 0,
+        "verified_primary_parts": 641
+      }
+    },
+    "bsd-8a": {
+      "errors": [],
+      "passed": true,
+      "summary": {
+        "archived_files": 1204,
+        "assets": 334,
+        "atoms": {
+          "answer": 40,
+          "guide": 8,
+          "knowledge": 89,
+          "problem": 145,
+          "question": 438
+        },
+        "checked_links": 3320,
+        "classified_problems": 0,
+        "errors": 0,
+        "knowledge_components": 0,
+        "owned_files": 1326,
+        "problem_organization_status": "not-in-source",
+        "source_markdown": 866,
+        "source_unchanged": true,
+        "thought_categories": 0,
+        "thought_memberships": 0,
+        "verified_primary_parts": 720
+      }
+    },
+    "bsd-8b": {
+      "errors": [],
+      "passed": true,
+      "summary": {
+        "archived_files": 1300,
+        "assets": 422,
+        "atoms": {
+          "answer": 52,
+          "guide": 8,
+          "knowledge": 78,
+          "problem": 139,
+          "question": 458
+        },
+        "checked_links": 3223,
+        "classified_problems": 0,
+        "errors": 0,
+        "knowledge_components": 0,
+        "owned_files": 1425,
+        "problem_organization_status": "not-in-source",
+        "source_markdown": 875,
+        "source_unchanged": true,
+        "thought_categories": 0,
+        "thought_memberships": 0,
+        "verified_primary_parts": 735
+      }
+    }
+  }
+}

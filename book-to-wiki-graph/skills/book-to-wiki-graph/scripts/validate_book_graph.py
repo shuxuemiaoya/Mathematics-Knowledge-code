@@ -463,6 +463,10 @@ def validate_canvas_png_previews(index: dict[str, Any], index_root: Path, requir
             errors.append({"code": "canvas-index-duplicate-path", "path": canvas_value})
             continue
         seen.add(canvas_value)
+        bound_canvas = entry.get("canvas_sha256")
+        if (bound_canvas is not None or index.get("layout", {}).get("revision") == "compact-v2") and (
+                not canvas_path.is_file() or sha256_file(canvas_path) != bound_canvas):
+            errors.append({"code": "canvas-document-digest-mismatch", "path": str(canvas_path)})
         png_value = entry.get("png_path")
         if not isinstance(png_value, str) or not png_value:
             if required:
@@ -519,6 +523,29 @@ def validate_canvas_review_artifact(review_path: Path, canvas_index_path: Path) 
         errors.append({"code": "canvas-review-index-digest-mismatch"})
     if review.get("status") != "passed" or review.get("unresolved_count") != 0:
         errors.append({"code": "canvas-review-not-passed", "status": review.get("status"), "unresolved_count": review.get("unresolved_count")})
+    reviewer = review.get("reviewer")
+    if not isinstance(reviewer, dict) or not reviewer.get("type") or reviewer.get("type") == "pipeline-runner":
+        errors.append({"code": "canvas-review-reviewer-invalid"})
+    try:
+        from canvas_review import entries, review_job_id
+
+        index = load_json(index_path)
+        decisions = review.get("decisions", [])
+        recorded = {item["job_id"]: item for item in decisions}
+        expected = set()
+        for number, entry in enumerate(entries(index), start=1):
+            job_id = review_job_id(entry, number)
+            expected.add(job_id)
+            canvas = resolve_canvas_index_path(entry["path"], index_path.parent)
+            png = resolve_canvas_png_path(entry["png_path"], index_path.parent)
+            decision = recorded.get(job_id, {})
+            if (decision.get("canvas_sha256") != sha256_file(canvas)
+                    or decision.get("png_sha256") != sha256_file(png)):
+                errors.append({"code": "canvas-review-image-binding-invalid", "job_id": job_id})
+        if recorded.keys() != expected or len(recorded) != len(decisions):
+            errors.append({"code": "canvas-review-coverage-invalid"})
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        errors.append({"code": "canvas-review-asset-invalid", "detail": str(exc)})
     return errors
 
 
@@ -1583,6 +1610,7 @@ def validate_compact_geometry(canvas_nodes, canvas_edges, entry, graph_nodes, ca
         root = str(entry.get("chapter_key"))
     scope = root if entry.get("role") == "chapter-knowledge-map" else f"{entry.get('chapter_key')}:{entry.get('root_key')}"
     header_id = stable_canvas_id("map-hub",scope)
+    flexible = set(entry.get("flexible_routes", []))
     records = entry.get("organization_groups", [])
     records_by_id = {str(item.get("node_id")):item for item in records if isinstance(item,dict)}
     if set(records_by_id) != set(groups):
@@ -1608,7 +1636,10 @@ def validate_compact_geometry(canvas_nodes, canvas_edges, entry, graph_nodes, ca
             errors.append({"code":"canvas-title-spoke-forbidden","path":str(canvas_path),"edge":edge.get('id')})
         if not left or not right:
             continue
-        if edge.get('fromSide') == 'right':
+        if edge.get("id") in flexible:
+            from compact_layout import facing_ports
+            valid = (edge.get("fromSide"), edge.get("toSide")) == facing_ports(left, right)
+        elif edge.get('fromSide') == 'right':
             valid = right['x'] >= left['x']+left['width']+140
         elif edge.get('fromSide') == 'bottom':
             valid = right['y'] >= left['y']+left['height']+110
@@ -1668,14 +1699,31 @@ def validate_v3_map_document(
     atom_concept_links: list[dict[str, Any]],
     chapter_level: bool,
     direction_policy: str = "legacy",
+    projection: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     canvas_nodes, canvas_edges, targets, errors = read_canvas_document(canvas_path)
     errors.extend(text_overlap_errors(canvas_nodes, canvas_path))
     if direction_policy != "legacy":
-        errors.extend(semantic_direction_errors(canvas_nodes, canvas_edges, canvas_path))
+        flexible = set(entry.get("flexible_routes", [])) if projection is not None else set()
+        errors.extend(semantic_direction_errors(canvas_nodes, [edge for edge in canvas_edges if edge.get("id") not in flexible], canvas_path))
     if direction_policy == "compact-v1":
         errors.extend(validate_compact_geometry(canvas_nodes,canvas_edges,entry,nodes,canvas_path))
     cards = {str(item.get("id")): item for item in canvas_nodes if item.get("type") == "text"}
+    if projection is not None:
+        expected = {edge["id"]: edge for edge in projection["edges"]}
+        actual = {edge["id"]: edge for edge in canvas_edges}
+        fields = ("fromNode", "toNode", "fromSide", "toSide", "label", "color", "fromEnd", "toEnd")
+        invalid = sorted(key for key in expected.keys() & actual.keys()
+                         if any(expected[key].get(field) != actual[key].get(field) for field in fields))
+        if expected.keys() != actual.keys() or invalid:
+            errors.append({"code": "canvas-projected-edges-mismatch", "path": str(canvas_path),
+                           "missing": sorted(expected.keys() - actual.keys()),
+                           "extra": sorted(actual.keys() - expected.keys()), "invalid": invalid})
+        allowed = {item["id"] for item in projection["nodes"]}
+        graph_cards = {stable_canvas_id("card", key) for key in nodes}
+        unexpected = sorted((cards.keys() & graph_cards) - allowed)
+        if unexpected:
+            errors.append({"code": "canvas-v3-unexpected-atom", "path": str(canvas_path), "node_ids": unexpected})
     actual_atom_ids = {stable_canvas_id("card", key) for key in expected_atoms}
     missing_atoms = sorted(actual_atom_ids - set(cards))
     unexpected_exercise_atoms = sorted(
@@ -1788,11 +1836,17 @@ def validate_constellation_bundle_v3(
         "spacing": {"node_margin": 120, "group_padding": 180, "timeline_x_gap": 500, "timeline_y_gap": 330},
     }
     layout = index.get("layout", {})
-    compact = layout.get("revision") == "compact-v1"
+    projected = layout.get("revision") == "compact-v2"
+    compact = projected or layout.get("revision") == "compact-v1"
+    projector = None
+    if projected:
+        from constellation_v3 import CanvasBundleBuilderV3
+        projector = CanvasBundleBuilderV3(manifest_payload, manifest_path, book_root, index_root)
+        expected_layout["atom_visibility"] = "chapter-backbone-and-section-detail"
     direction_policy = "compact-v1" if compact else ("timeline" if layout.get("learning_direction") == "timeline-left-to-right" else "legacy")
     if compact:
         expected_layout.update({
-            "revision":"compact-v1", "learning_direction":"edge-constrained-clusters",
+            "revision": "compact-v2" if projected else "compact-v1", "learning_direction":"edge-constrained-clusters",
             "navigation":"unconnected-header-and-local-portals",
             "direction_constraints":{"right_outgoing":"target.left>=source.right+gap", "bottom_outgoing":"target.top>=source.bottom+gap"},
             "spacing":{"node_margin":100,"region_gap":160,"right_gap":140,"down_gap":110},
@@ -1819,9 +1873,11 @@ def validate_constellation_bundle_v3(
     chapter_paths: dict[str, Path] = {}
     for entry in chapter_entries:
         chapter = str(entry.get("root_key"))
-        if entry.get("role") != "chapter-knowledge-map" or entry.get("status") != ("ready" if semantic_ready else "relation-review-required"):
+        status = ("markdown-only" if projector and chapter not in projector.chapter_paths else
+                  "ready" if semantic_ready else "relation-review-required")
+        if entry.get("role") != "chapter-knowledge-map" or entry.get("status") != status or (status != "ready" and entry.get("path") is not None):
             errors.append({"code": "canvas-chapter-entry-invalid", "chapter": chapter})
-        if semantic_ready:
+        if status == "ready":
             try:
                 chapter_paths[chapter] = resolve_canvas_index_path(entry.get("path"), index_root)
             except Exception as exc:
@@ -1841,9 +1897,11 @@ def validate_constellation_bundle_v3(
     section_paths: dict[tuple[str, str], Path] = {}
     for entry in section_entries:
         identity = str(entry.get("chapter_key")), str(entry.get("root_key"))
-        if entry.get("role") != "section-detail-map" or entry.get("status") != ("ready" if semantic_ready else "relation-review-required"):
+        status = ("markdown-only" if projector and identity not in projector.section_paths else
+                  "ready" if semantic_ready else "relation-review-required")
+        if entry.get("role") != "section-detail-map" or entry.get("status") != status or (status != "ready" and entry.get("path") is not None):
             errors.append({"code": "canvas-v3-section-entry-invalid", "identity": identity})
-        if semantic_ready:
+        if status == "ready":
             try:
                 section_paths[identity] = resolve_canvas_index_path(entry.get("path"), index_root)
             except Exception as exc:
@@ -1860,9 +1918,10 @@ def validate_constellation_bundle_v3(
         and str(relation.get("to_key")) in atom_chapter
     ]
     atlas = index.get("atlas") if isinstance(index.get("atlas"), dict) else {}
+    atlas_path = index_root / "overview.canvas"
     try:
         atlas_path = resolve_canvas_index_path(atlas.get("path"), index_root)
-        expected_targets = chapter_paths if semantic_ready else {key: (book_root / str(nodes[key]["_filename"])).resolve() for key in chapters}
+        expected_targets = {key: chapter_paths.get(key, book_root / str(nodes[key]["_filename"])) for key in chapters}
         errors.extend(validate_atlas_canvas(atlas_path, atlas, nodes, root_key, chapters, expected_targets, book_root, canvas_relations, atom_chapter, semantic_ready, featured))
     except Exception as exc:
         errors.append({"code": "canvas-atlas-path-invalid", "detail": str(exc)})
@@ -1874,11 +1933,19 @@ def validate_constellation_bundle_v3(
         chapter_desc = graph_descendants(nodes, chapter)[1:]
         visible = {key for key in chapter_desc if nodes[key].get("layer") == "atom" and validator_visible_atom(nodes, key, featured)}
         section_portals = {
-            stable_canvas_id("section-portal", f"{chapter}:{section}"): section_paths[(chapter, section)]
-            for owner, section in expected_sections if owner == chapter and (chapter, section) in section_paths
+            stable_canvas_id("section-portal", f"{chapter}:{section}"): section_paths.get(
+                (chapter, section), book_root / str(nodes[chapter if section == "__chapter_intro__" else section]["_filename"]))
+            for owner, section in expected_sections if owner == chapter
         }
         if chapter in chapter_paths:
-            errors.extend(validate_v3_map_document(chapter_paths[chapter], chapter_entry_by_key[chapter], visible, set(), section_portals, nodes, book_root, concepts, atom_concept_links, True, direction_policy))
+            projection = None
+            if projector:
+                visible = projector.chapter_core(chapter)
+                routes = chapter_entry_by_key[chapter].get("flexible_routes", [])
+                projection, metadata = projector.compact_map(chapter_paths[chapter], chapter, None, atlas_path, layout=bool(routes))
+                if routes != metadata.get("flexible_routes", []):
+                    errors.append({"code": "canvas-flexible-routes-invalid", "chapter": chapter})
+            errors.extend(validate_v3_map_document(chapter_paths[chapter], chapter_entry_by_key[chapter], visible, set(), section_portals, nodes, book_root, concepts, atom_concept_links, True, direction_policy, projection))
     for chapter, section in expected_sections:
         if (chapter, section) not in section_paths:
             continue
@@ -1889,7 +1956,13 @@ def validate_constellation_bundle_v3(
         visible = {key for key in source_atoms if validator_visible_atom(nodes, key, featured)}
         exercises = [key for key in source_atoms if nodes[key].get("category") == "exercise"]
         _, by_owner = validator_exercise_owners(nodes, chapter, exercises)
-        errors.extend(validate_v3_map_document(section_paths[(chapter, section)], section_entry_by_key[(chapter, section)], visible, set(by_owner), {}, nodes, book_root, concepts, atom_concept_links, False, direction_policy))
+        projection = None
+        if projector and chapter in chapter_paths:
+            routes = section_entry_by_key[(chapter, section)].get("flexible_routes", [])
+            projection, metadata = projector.compact_map(section_paths[(chapter, section)], chapter, section, chapter_paths[chapter], layout=bool(routes))
+            if routes != metadata.get("flexible_routes", []):
+                errors.append({"code": "canvas-flexible-routes-invalid", "chapter": chapter, "section": section})
+        errors.extend(validate_v3_map_document(section_paths[(chapter, section)], section_entry_by_key[(chapter, section)], visible, set(by_owner), {}, nodes, book_root, concepts, atom_concept_links, False, direction_policy, projection))
     if hidden_concepts or membership_policy:
         concept_ids = {stable_canvas_id("concept", str(item.get("key"))) for item in concepts if item.get("key")}
         entries = [*chapter_entries, *section_entries]
@@ -1905,7 +1978,8 @@ def validate_constellation_bundle_v3(
             if membership_policy:
                 if any(edge.get("label") == "书序" for edge in canvas_edges):
                     errors.append({"code": "canvas-source-order-fallback-forbidden", "path": str(path)})
-                actual_membership = sum(edge.get("label") == "归属" and edge.get("fromSide") == "bottom" and edge.get("toSide") == "top" for edge in canvas_edges)
+                actual_membership = sum(edge.get("label") == "归属" and (projected or (
+                    edge.get("fromSide") == "bottom" and edge.get("toSide") == "top")) for edge in canvas_edges)
                 counts = entry.get("counts", {})
                 if counts.get("source_order_fallback_edges") != 0 or counts.get("organization_membership_edges") != actual_membership:
                     errors.append({"code": "canvas-membership-count-invalid", "path": str(path)})
@@ -2146,7 +2220,11 @@ def validate_atomization_review(
                 errors.append({"code": "atomization-knowledge-policy-mismatch", "field": field})
     # Import at call time: semantic_atomization uses the low-level manifest
     # helpers in this module, while final-unit checks also need source prose.
-    from semantic_atomization import AtomizationError, final_unit_issues, reviewed_owner_reassignments
+    from semantic_atomization import TEACHING_ROLE_POLICY, AtomizationError, final_unit_issues, reviewed_owner_reassignments
+
+    final_role_policy = final.get("atomization", {}).get("teaching_role_policy")
+    if final_role_policy != config.get("teaching_role_policy") or final_role_policy not in (None, TEACHING_ROLE_POLICY):
+        errors.append({"code": "atomization-teaching-role-policy-mismatch"})
     source_path = Path(str(manifest.get("source_markdown", ""))).expanduser().resolve()
     if source_path.is_file():
         source_lines = source_path.read_text(encoding="utf-8-sig").splitlines()

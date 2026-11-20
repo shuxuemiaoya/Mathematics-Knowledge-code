@@ -9,6 +9,7 @@ import json
 import os
 import re
 import tempfile
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -56,6 +57,24 @@ DEFAULT_ATOMIZATION = {
 }
 FORMAL_STANDALONE_KINDS = {"formal-definition", "theorem", "law"}
 READING_CHECKS = ("subject", "conditions_notation", "figures_references", "reasoning_conclusion")
+TEACHING_ROLE_POLICY = "source-spans-v1"
+SOURCE_ROLES = ("context", "question", "guided-question", "exposition", "inline-example", "mixed")
+ROLE_INSTRUCTIONS = (
+    "Read the numbered source in order and identify its teaching functions before choosing atoms. "
+    "Return role_spans in every atom, each {role, source_range}, in source order. Cover every nonblank line once. "
+    "Use context for framing, givens, previously taught facts recalled as setup, labels and supporting material; "
+    "question for a substantive task presented to the reader; "
+    "exposition for what the author actually teaches, derives, proves or answers; guided-question for a rhetorical step answered "
+    "within the same exposition. Keep a self-answered question on the same line with its exposition. Attach figures, captions, "
+    "tables and equations to the passage that uses them, preserving complete blocks. "
+    "A motivating prompt for one topic, including an abstract question, stays with its lead-in and ends before the author starts answering. "
+    "Use knowledge-motivation for this; use section-introduction when the framing extends across sibling topics. "
+    "An independent inquiry or extension belongs in reflection-question even without a printed marker; exercises keep their complete task. "
+    "A knowledge atom must contain reusable exposition and must end before a separate question left to the reader. "
+    "A worked example keeps its stem and supplied solution. Use inline-example when both occur on the same source line. "
+    "Use mixed on a line that contains an otherwise separable atom boundary (such as a new student task after a conclusion); "
+    "it needs source review before a line-based partition can pass. Interpret headings, numbering and punctuation in context, across languages and styles."
+)
 
 
 def effective_config(supplied: dict[str, Any]) -> dict[str, Any]:
@@ -234,6 +253,8 @@ def config_from_profile(profile: dict[str, Any]) -> dict[str, Any]:
         raise AtomizationError("atomization.mode must be llm-two-pass or llm-category-aware-graph")
     if config.get("mode") == "llm-two-pass" and "teaching_role_audit" not in supplied:
         config.pop("teaching_role_audit", None)
+    if not category_aware(config):
+        config.pop("teaching_role_policy", None)
     for field in ("confidence_threshold", "short_atom_confidence_threshold"):
         value = config.get(field)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= float(value) <= 1:
@@ -247,6 +268,8 @@ def config_from_profile(profile: dict[str, Any]) -> dict[str, Any]:
     if objective_units(config) and config.get("independent_reading_review") != "required-round2":
         raise AtomizationError("Objective-based knowledge requires independent_reading_review=required-round2")
     if category_aware(config):
+        if config.get("teaching_role_policy", TEACHING_ROLE_POLICY) != TEACHING_ROLE_POLICY:
+            raise AtomizationError("Unsupported teaching_role_policy")
         for field, expected in {
             "knowledge_boundary_authority": "llm-exclusive",
             "provisional_atom_policy": "coverage-context-only",
@@ -301,16 +324,95 @@ def split_run(atoms: list[dict[str, Any]], lines: list[str], max_chars: int) -> 
     return result
 
 
+def source_windows(lines: list[str], start: int, end: int, budget: int) -> list[tuple[int, int, int, int]]:
+    """Return disjoint cores with bounded left/right reading context."""
+    if budget < 1000:
+        raise AtomizationError("--max-chars must be at least 1000")
+    sizes = [0, *(len(line) + 1 for line in lines[start - 1:end])]
+    for index in range(1, len(sizes)):
+        sizes[index] += sizes[index - 1]
+    if sizes[-1] <= budget:
+        return [(start, end, start, end)]
+
+    inside_math = False
+    fence = ""
+    safe_ends = []
+    preferred_ends = set()
+    for number in range(start, end + 1):
+        value = lines[number - 1].strip()
+        fence_match = re.match(r"^(`{3,}|~{3,})", value)
+        if fence_match:
+            marker = fence_match[1]
+            if not fence:
+                fence = marker
+            elif marker.startswith(fence) and value == marker:
+                fence = ""
+        elif not fence and value.count("$$") % 2:
+            inside_math = not inside_math
+        if not inside_math and not fence:
+            next_line = lines[number].strip() if number < end else ""
+            table_continues = value.startswith("|") and next_line.startswith("|")
+            image_has_caption = value.startswith(("![", "<img")) and re.match(r"^(?:图\s*[\d一二三四五六七八九十]|fig(?:ure)?\.?\s*\d)", next_line, re.I)
+            if not (table_continues or image_has_caption):
+                safe_ends.append(number)
+                if not value or EXAMPLE_RE.match(next_line) or EXERCISE_HEADING_RE.match(next_line):
+                    preferred_ends.add(number)
+    if not safe_ends or safe_ends[-1] != end:
+        safe_ends.append(end)
+    points = [start - 1, *safe_ends]
+    totals = [sizes[point - start + 1] for point in points]
+
+    def length(first: int, last: int) -> int:
+        return sizes[last - start + 1] - sizes[first - start]
+
+    cores = []
+    cursor = start
+    target = budget * 2 // 3
+    while cursor <= end:
+        cursor_size = sizes[cursor - start]
+        first_point = bisect_left(points, cursor)
+        past_last_point = bisect_right(totals, cursor_size + budget)
+        possible = points[first_point:past_last_point]
+        if not possible:
+            raise AtomizationError(f"Source block at line {cursor} exceeds --max-chars={budget}; increase the budget or review PDF layout")
+        target_ends = [point for point in possible if length(cursor, point) <= target]
+        preferred = [point for point in target_ends if point in preferred_ends and length(cursor, point) >= target // 2]
+        stop = end if end in possible else (preferred or target_ends or possible[:1])[-1]
+        cores.append((cursor, stop))
+        cursor = stop + 1
+
+    windows = []
+    for first, last in cores:
+        remaining = budget - length(first, last)
+        left = points[bisect_left(totals, sizes[first - start] - remaining // 2)] + 1
+        right = points[bisect_right(totals, sizes[left - start] + budget) - 1]
+        left = points[bisect_left(totals, sizes[right - start + 1] - budget)] + 1
+        windows.append((first, last, left, right))
+    return windows
+
+
+def numbered_lines(lines: list[str], start: int, end: int) -> list[dict[str, Any]]:
+    return [{"line": number, "text": lines[number - 1]} for number in range(start, end + 1)]
+
+
 def prepare_jobs(manifest_path: Path, selected_roots: list[str] | None = None, max_chars: int = 12000) -> dict[str, Any]:
     manifest_path = manifest_path.expanduser().resolve()
     manifest = load_json(manifest_path)
     profile_path = Path(str(manifest.get("profile", ""))).expanduser().resolve()
     profile = load_json(profile_path)
     config = config_from_profile(profile)
+    if category_aware(config):
+        config.update({
+            "teaching_role_policy": TEACHING_ROLE_POLICY,
+            "knowledge_unit_policy": DEFAULT_ATOMIZATION["knowledge_unit_policy"],
+            "independent_reading_review": DEFAULT_ATOMIZATION["independent_reading_review"],
+        })
     source_path = Path(str(manifest.get("source_markdown", ""))).expanduser().resolve()
     if not source_path.is_file() or sha256_file(source_path) != manifest.get("source_markdown_sha256"):
         raise AtomizationError("Source Markdown is missing or stale")
     lines = source_path.read_text(encoding="utf-8-sig").splitlines()
+    exclusions = [parse_range(item.get("source_range", [item.get("start"), item.get("end")]), "excluded range", len(lines))
+                  for item in manifest.get("excluded_ranges", []) if isinstance(item, dict)]
     raw_nodes = manifest.get("nodes")
     if not isinstance(raw_nodes, list):
         raise AtomizationError("Base manifest nodes must be an array")
@@ -384,7 +486,9 @@ def prepare_jobs(manifest_path: Path, selected_roots: list[str] | None = None, m
                 if current_run:
                     previous_end = int(current_run[-1]["source_range"][1])
                     current_start = int(atom["source_range"][0])
-                    if any(previous_end < line < current_start for line in heading_lines):
+                    if (any(previous_end < line < current_start for line in heading_lines)
+                            or any(previous_end < last and first < current_start for first, last in exclusions)
+                            or any(line.strip() for line in lines[previous_end:current_start - 1])):
                         semantic_runs.append(current_run)
                         current_run = []
                 current_run.append(atom)
@@ -394,18 +498,25 @@ def prepare_jobs(manifest_path: Path, selected_roots: list[str] | None = None, m
                 run_number += 1
                 run_identity = f"{owner}:{semantic_run[0]['source_range'][0]}"
                 run_id = f"run-{run_number:04d}-{hashlib.sha256(run_identity.encode()).hexdigest()[:8]}"
-                packets = split_run(semantic_run, lines, max_chars)
-                for part, packet_atoms in enumerate(packets, start=1):
-                    start, end = int(packet_atoms[0]["source_range"][0]), int(packet_atoms[-1]["source_range"][1])
+                run_start, run_end = semantic_run[0]["source_range"][0], semantic_run[-1]["source_range"][1]
+                if category_aware(config):
+                    windows = source_windows(lines, run_start, run_end, max_chars)
+                else:
+                    windows = [(packet[0]["source_range"][0], packet[-1]["source_range"][1],
+                                packet[0]["source_range"][0], packet[-1]["source_range"][1])
+                               for packet in split_run(semantic_run, lines, max_chars)]
+                hard = [marker for marker in (explicit_boundary(atom, lines) for atom in semantic_run) if marker]
+                for part, (start, end, left, right) in enumerate(windows, start=1):
+                    packet_atoms = [atom for atom in semantic_run if atom["source_range"][0] <= end and atom["source_range"][1] >= start]
                     identity = hashlib.sha256(f"{owner}:{start}:{end}".encode()).hexdigest()[:8]
                     job = {
                         "job_id": f"job-{len(jobs)+1:04d}-{identity}", "run_id": run_id,
-                        "part_index": part, "part_count": len(packets), "owner_key": owner,
+                        "part_index": part, "part_count": len(windows), "owner_key": owner,
                         "owner_title": organizer.get("title"), "top_level_key": top_level(owner),
                         "source_range": [start, end],
-                        "source_lines": [{"line": number, "text": lines[number-1]} for number in range(start, end+1)],
-                        "baseline_atoms": [{"key": str(atom["key"]), "source_range": list(atom["source_range"]), "category": atom.get("category"), "title": atom.get("title")} for atom in packet_atoms],
-                        "hard_boundaries": [marker for marker in (explicit_boundary(atom, lines) for atom in packet_atoms) if marker],
+                        "source_lines": numbered_lines(lines, start, end),
+                        "baseline_atoms": [{"key": str(atom["key"]), "source_range": [max(start, atom["source_range"][0]), min(end, atom["source_range"][1])], "category": atom.get("category"), "title": atom.get("title")} for atom in packet_atoms],
+                        "hard_boundaries": [marker for marker in hard if start <= marker["line"] <= end],
                         "activity_markers": activity_markers(lines, [start, end]),
                         "instructions": {
                             "boundary_authority": "LLM has exclusive authority over knowledge boundaries and atom count. Baseline atoms are non-binding coverage/context hints only; ignore their titles and internal boundaries unless an explicit hard boundary is independently proven.",
@@ -419,12 +530,24 @@ def prepare_jobs(manifest_path: Path, selected_roots: list[str] | None = None, m
                         },
                     }
                     if category_aware(config):
+                        if (left, right) != (start, end):
+                            job["context_before"] = numbered_lines(lines, left, start - 1)
+                            job["context_after"] = numbered_lines(lines, end + 1, right)
+                            job["instructions"]["window"] = "Partition source_range only. Context is read-only. A packet edge is provisional and may be crossed in the independent audit."
+                        job["task_start_candidates"] = [number for number in range(start, end + 1)
+                                                        if EXAMPLE_RE.match(lines[number - 1]) or EXERCISE_HEADING_RE.match(lines[number - 1])
+                                                        or TOP_LEVEL_EXERCISE_NUM_RE.match(lines[number - 1])]
                         job["instructions"].update({
                             "joint_output": "Return the partition, a teaches/assumes/outputs signature for every knowledge atom, local logical relations with two-sided evidence, and source-grounded concept/formula candidates in one decision. Do not copy the baseline partition: determine knowledge atom count and boundaries from teaching semantics alone.",
                             "boundary_relation_consistency": "Merge knowledge fragments that are one teaching process; split only independently reusable knowledge with different dependency signatures.",
                             "derived_cards": "Concept candidates come only from knowledge and must cite a definition-form source span only (formal definition/property/rule plus immediate conditions; exclude examples, prompts, and questions). Formula candidates require a reusable expression plus variables, conditions, or explanation and come only from knowledge or a bridge worked example.",
-                            "activity_dispositions": "For every activity_markers line, return exactly one activity_disposition {line, atom_id, disposition: scenario|exercise|merged-with-knowledge, rationale}. A marker may not be omitted or hidden by deleting its heading.",
+                            "activity_dispositions": "For every activity_markers line, return exactly one activity_disposition {line, atom_id, disposition: scenario|exercise|worked-example|merged-with-knowledge, rationale}. A marker may not be omitted or hidden by deleting its heading.",
+                            "source_roles": ROLE_INSTRUCTIONS,
                         })
+                        if config.get("round1_metadata") == "boundaries-and-roles":
+                            for key in ("joint_output", "derived_cards"):
+                                job["instructions"].pop(key)
+                            job["instructions"]["review_focus"] = "Return only the provisional partition, source roles and activity dispositions. Formal signatures, relation seeds and derived cards are collected once the independent audit has settled the boundaries."
                     job["packet_sha256"] = canonical_digest(job)
                     jobs.append(job)
     if not jobs:
@@ -435,7 +558,7 @@ def prepare_jobs(manifest_path: Path, selected_roots: list[str] | None = None, m
         "profile": str(profile_path), "profile_sha256": sha256_file(profile_path),
         "source_markdown": str(source_path), "source_markdown_sha256": sha256_file(source_path),
         "source_line_count": len(lines), "root_key": root, "scope_root_keys": scope,
-        "atomization": config, "jobs": jobs,
+        "atomization": config, "max_source_chars": max_chars, "jobs": jobs,
     })
 
 
@@ -505,6 +628,7 @@ def _string_list(value: Any, field: str, errors: list[dict[str, Any]], allow_emp
 def validate_joint_metadata(
     decision: dict[str, Any], atoms: list[dict[str, Any]], lines: list[str], location: str,
     config: dict[str, Any], errors: list[dict[str, Any]], review: list[dict[str, Any]], final: bool,
+    boundaries_only: bool = False,
 ) -> dict[str, list[dict[str, Any]]]:
     """Validate semantics emitted with a category-aware partition.
 
@@ -525,6 +649,9 @@ def validate_joint_metadata(
         errors.append({"code": "activity-dispositions-missing", "location": location})
         dispositions_raw = []
     disposition_by_line: dict[int, dict[str, Any]] = {}
+    targets = {"scenario": "scenario", "exercise": "exercise", "merged-with-knowledge": "knowledge"}
+    if config.get("teaching_role_policy") == TEACHING_ROLE_POLICY:
+        targets["worked-example"] = "worked-example"
     if isinstance(dispositions_raw, list):
         for index, raw in enumerate(dispositions_raw):
             field = f"{location}.activity_dispositions[{index}]"
@@ -545,18 +672,15 @@ def validate_joint_metadata(
             if atom is None or atom_id != str(atom.get("atom_id")):
                 errors.append({"code": "activity-disposition-atom-invalid", "field": field, "line": line})
                 continue
-            if disposition not in {"scenario", "exercise", "merged-with-knowledge"}:
+            if disposition not in targets:
                 errors.append({"code": "activity-disposition-kind-invalid", "field": field, "line": line})
                 continue
             rationale = str(raw.get("rationale", "")).strip()
             if len(rationale) < 12:
                 errors.append({"code": "activity-disposition-rationale-invalid", "field": field, "line": line})
-            if disposition == "merged-with-knowledge" and atom.get("category") != "knowledge":
-                errors.append({"code": "activity-disposition-merge-target-invalid", "field": field, "line": line})
-            if disposition == "scenario" and atom.get("category") != "scenario":
-                errors.append({"code": "activity-disposition-scenario-target-invalid", "field": field, "line": line})
-            if disposition == "exercise" and atom.get("category") != "exercise":
-                errors.append({"code": "activity-disposition-exercise-target-invalid", "field": field, "line": line})
+            if atom.get("category") != targets[disposition]:
+                label = "merge" if disposition == "merged-with-knowledge" else disposition
+                errors.append({"code": f"activity-disposition-{label}-target-invalid", "field": field, "line": line})
             disposition_by_line[line] = {"line": line, "atom_id": atom_id, "disposition": disposition, "rationale": rationale}
     if marker_lines:
         missing = sorted(set(marker_lines) - set(disposition_by_line))
@@ -566,6 +690,8 @@ def validate_joint_metadata(
         target = next((item for item in atoms if str(item.get("atom_id")) == str(disposition["atom_id"])), None)
         if target is not None:
             target.setdefault("activity_dispositions", []).append(dict(disposition))
+    if boundaries_only:
+        return {"activity_dispositions": list(disposition_by_line.values())}
     knowledge_ids = {key for key, atom in atom_by_id.items() if atom.get("category") == "knowledge"}
     signatures_raw = decision.get("knowledge_signatures")
     if not isinstance(signatures_raw, list):
@@ -750,9 +876,66 @@ def independent_reading_issues(atom: dict[str, Any], lines: list[str], location:
     return issues
 
 
+def source_role_issues(atom: dict[str, Any], lines: list[str], location: str) -> list[dict[str, Any]]:
+    common = {"location": location, "atom_id": atom.get("atom_id"), "source_range": atom["source_range"]}
+    raw_spans = atom.get("role_spans")
+    if not isinstance(raw_spans, list) or not raw_spans:
+        return [{"code": "teaching-role-spans-missing", **common}]
+
+    first, last = atom["source_range"]
+    nonblank = {n for n in range(first, last + 1) if lines[n - 1].strip()}
+    covered: set[int] = set()
+    spans: dict[str, list[list[int]]] = {role: [] for role in SOURCE_ROLES}
+    previous_end = first - 1
+    for span in raw_spans:
+        if not isinstance(span, dict) or set(span) != {"role", "source_range"} or span["role"] not in SOURCE_ROLES:
+            return [{"code": "teaching-role-span-invalid", **common}]
+        try:
+            start, end = parse_range(span["source_range"], "role_spans", len(lines))
+        except AtomizationError:
+            return [{"code": "teaching-role-span-invalid", **common}]
+        positions = nonblank.intersection(range(start, end + 1))
+        if start <= previous_end or end > last or not positions or (span["role"] in {"inline-example", "mixed"} and start != end):
+            return [{"code": "teaching-role-span-invalid", "span": [start, end], **common}]
+        spans[span["role"]].append([start, end])
+        covered.update(positions)
+        previous_end = end
+    if covered != nonblank:
+        return [{"code": "teaching-role-spans-incomplete", "missing_lines": sorted(nonblank - covered), **common}]
+
+    issues: list[dict[str, Any]] = []
+    category = atom.get("category")
+    exposition = spans["exposition"]
+    questions = spans["question"]
+    guided = spans["guided-question"]
+    inline_examples = spans["inline-example"]
+    if spans["mixed"]:
+        issues.append({"code": "teaching-role-line-needs-source-review", "spans": spans["mixed"], **common})
+    if inline_examples and category != "worked-example":
+        issues.append({"code": "teaching-role-inline-example-outside-example", "spans": inline_examples, **common})
+    answers = sorted(exposition + inline_examples)
+    if category in {"knowledge", "worked-example"} and not answers:
+        issues.append({"code": "teaching-role-exposition-missing", **common})
+    if category in {"scenario", "exercise"} and (exposition or guided):
+        issues.append({"code": "teaching-role-task-contains-exposition", "spans": sorted(exposition + guided), **common})
+    if category == "knowledge" and questions:
+        issues.append({"code": "teaching-role-knowledge-contains-question", "spans": questions, **common})
+    requires_question = category in {"exercise", "worked-example"} or atom.get("scenario_role") == "reflection-question"
+    if requires_question and not (questions or inline_examples):
+        issues.append({"code": "teaching-role-question-missing", **common})
+    if guided and category in {"knowledge", "worked-example"} and (not answers or guided[-1][1] >= answers[-1][0]):
+        issues.append({"code": "teaching-role-guided-question-unanswered", "span": guided[-1], **common})
+    if category == "worked-example" and questions and answers and questions[-1][1] >= answers[-1][0]:
+        issues.append({"code": "teaching-role-example-question-unanswered", "span": questions[-1], **common})
+    return issues
+
+
 def quality_issues(atom: dict[str, Any], lines: list[str], config: dict[str, Any], location: str, final: bool) -> list[dict[str, Any]]:
     issues: list[dict[str, Any]] = []
     confidence = atom.get("confidence")
+    source_roles = config.get("teaching_role_policy") == TEACHING_ROLE_POLICY
+    if source_roles:
+        issues.extend(source_role_issues(atom, lines, location))
     if isinstance(confidence, (int, float)) and not isinstance(confidence, bool) and float(confidence) < float(config["confidence_threshold"]):
         issues.append({"code": "low-confidence", "location": location, "atom_id": atom.get("atom_id"), "confidence": confidence})
     if category_aware(config) and final:
@@ -765,9 +948,9 @@ def quality_issues(atom: dict[str, Any], lines: list[str], config: dict[str, Any
             }
             if any(dispositions.get(int(item["line"])) != "merged-with-knowledge" for item in markers):
                 issues.append({"code": "knowledge-activity-marker-requires-scenario-or-explicit-merge", "location": location, "atom_id": atom.get("atom_id"), "lines": [item["line"] for item in markers]})
-        if atom.get("category") == "worked-example" and (not EXAMPLE_RE.search(body_text) or not SOLUTION_LANGUAGE_RE.search(body_text)):
+        if not source_roles and atom.get("category") == "worked-example" and (not EXAMPLE_RE.search(body_text) or not SOLUTION_LANGUAGE_RE.search(body_text)):
             issues.append({"code": "worked-example-incomplete", "location": location, "atom_id": atom.get("atom_id")})
-        if atom.get("category") == "exercise":
+        if not source_roles and atom.get("category") == "exercise":
             if not (EXERCISE_RE.search(body_text) or EXERCISE_HEADING_RE.search(body_text)):
                 issues.append({"code": "exercise-top-level-boundary-unproven", "location": location, "atom_id": atom.get("atom_id")})
             if EXAMPLE_RE.search(body_text) or FORMAL_DEFINITION_OR_THEOREM_RE.search(body_text):
@@ -790,10 +973,10 @@ def quality_issues(atom: dict[str, Any], lines: list[str], config: dict[str, Any
             if role != "reflection-question":
                 for code in scenario_title_issues(str(atom.get("title", ""))):
                     issues.append({"code": code, "location": location, "atom_id": atom.get("atom_id"), "title": atom.get("title")})
-            length = normalized_char_count(source_slice(lines, atom["source_range"]))
             if role not in SCENARIO_ROLES:
                 issues.append({"code": "scenario-role-missing-or-invalid", "location": location, "atom_id": atom.get("atom_id")})
-            else:
+            elif not source_roles:
+                length = normalized_char_count(source_slice(lines, atom["source_range"]))
                 if role in {"reflection-question", "knowledge-motivation"} and FORMAL_DEFINITION_OR_THEOREM_RE.search(body_text):
                     issues.append({"code": "scenario-swallows-formal-definition", "location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range")})
                 if role == "reflection-question":
@@ -815,7 +998,7 @@ def quality_issues(atom: dict[str, Any], lines: list[str], config: dict[str, Any
             issues.append({"code": code, "location": location, "atom_id": atom.get("atom_id"), "title": atom.get("title")})
     for code in knowledge_fragment_issues(source_slice(lines, atom["source_range"])):
         issues.append({"code": code, "location": location, "atom_id": atom.get("atom_id"), "source_range": atom.get("source_range")})
-    if category_aware(config) and final:
+    if category_aware(config) and final and not source_roles:
         body_text = "\n".join(source_slice(lines, atom["source_range"]))
         section_scope_match = SECTION_SCOPE_QUESTION_RE.search(body_text)
         if not section_scope_match:
@@ -1045,6 +1228,7 @@ def validate_round1_payload(jobs: dict[str, Any], decisions: dict[str, Any]) -> 
         if category_aware(jobs["atomization"]):
             normalized_semantics[job["job_id"]] = validate_joint_metadata(
                 decision, atoms, lines, f"job:{job['job_id']}", jobs["atomization"], errors, review, False,
+                boundaries_only=jobs["atomization"].get("round1_metadata") == "boundaries-and-roles",
             )
         review.extend(hard_boundary_issues(atoms, job.get("hard_boundaries", []), job["job_id"]))
         for atom in atoms:
@@ -1073,15 +1257,62 @@ def prepare_audit_jobs(jobs: dict[str, Any], round1: dict[str, Any]) -> dict[str
         for index, (left, right) in enumerate(zip(atoms, atoms[1:]), start=1):
             identity = hashlib.sha256(f"{left.get('atom_id')}:{right.get('atom_id')}".encode()).hexdigest()[:8]
             boundaries.append({"boundary_id": f"boundary-{index:04d}-{identity}", "line_after": int(left["source_range"][1]), "left_atom_id": left.get("atom_id"), "right_atom_id": right.get("atom_id"), "left_range": left.get("source_range"), "right_range": right.get("source_range")})
-        audit_id = f"audit-{len(audits)+1:04d}-{hashlib.sha256(run_id.encode()).hexdigest()[:8]}"
-        start, end = int(atoms[0]["source_range"][0]), int(atoms[-1]["source_range"][1])
-        round1_semantics = {
-            key: [item for job in run_jobs for item in report["normalized_semantics"].get(job["job_id"], {}).get(key, [])]
-            for key in ("knowledge_signatures", "local_relations", "derived_card_candidates", "activity_dispositions")
-        }
-        audit = {"audit_id": audit_id, "run_id": run_id, "owner_key": run_jobs[0]["owner_key"], "top_level_key": run_jobs[0]["top_level_key"], "source_range": [start, end], "source_lines": [{"line": number, "text": lines[number-1]} for number in range(start, end+1)], "round1_atoms": atoms, "round1_semantics": round1_semantics, "boundaries": boundaries, "hard_boundaries": markers, "instructions": {"required": "Review every boundary and return the complete final partition plus signatures, local relations, and derived candidates for that final partition.", "actions": ["keep", "merge", "resegment"], "fragment_gate": "For objective-and-context-closed, explicitly test every knowledge unit by itself, including a single unsplit unit. Return learning_objective and independence_review with source-contained evidence. A complete short method or property can remain; 150 characters only recalls review. Legacy packets retain their frozen formal-definition/theorem/law short-atom exception.", "category_rules": "Knowledge follows complete teaching semantics; worked examples preserve stem-analysis-solution-conclusion; each top-level exercise preserves every subpart and resource; every printed activity marker must be preserved and dispositioned as scenario, exercise, or an explicitly justified merged scaffold.", "scoped_introductions": "Merge every contiguous book, chapter, or section introduction into one complete scenario atom per owner and role, including all introductory paragraphs, questions, figures, and captions. Reject continuation and media-only fragments.", "knowledge_motivations": "Keep a complete problem/context, figure or caption, and final motivating question together and bind it to the one knowledge topic it introduces.", "relation_boundary_consistency": "Merge knowledge atoms that are one teaching process; resegment an atom that teaches independently reusable concepts with different dependency structures.", "source_fidelity": "Never rewrite source text."}}
-        audit["packet_sha256"] = canonical_digest(audit)
-        audits.append(audit)
+        run_start, run_end = int(atoms[0]["source_range"][0]), int(atoms[-1]["source_range"][1])
+        budget = jobs.get("max_source_chars") if category_aware(jobs["atomization"]) else None
+        windows = source_windows(lines, run_start, run_end, budget) if budget else [(run_start, run_end, run_start, run_end)]
+        seen_boundaries = set()
+        for core_start, core_end, start, end in windows:
+            audit_id = f"audit-{len(audits)+1:04d}-{hashlib.sha256(f'{run_id}:{start}:{end}'.encode()).hexdigest()[:8]}"
+            audit_boundaries = [dict(boundary) for boundary in boundaries if start <= boundary["line_after"] < end]
+            for boundary in audit_boundaries:
+                boundary["left_range"] = [max(start, boundary["left_range"][0]), boundary["left_range"][1]]
+                boundary["right_range"] = [boundary["right_range"][0], min(end, boundary["right_range"][1])]
+            seen_boundaries.update(boundary["boundary_id"] for boundary in audit_boundaries)
+            audit = {
+                "audit_id": audit_id, "run_id": run_id, "owner_key": run_jobs[0]["owner_key"],
+                "top_level_key": run_jobs[0]["top_level_key"], "source_range": [start, end],
+                "source_lines": numbered_lines(lines, start, end),
+                "boundaries": audit_boundaries, "hard_boundaries": [marker for marker in markers if start <= marker["line"] <= end],
+                "instructions": {
+                    "required": "Return the complete final partition plus signatures, local relations, and derived candidates. Report keep, merge, or resegment for each listed boundary.",
+                    "fragment_gate": "Test each knowledge unit by itself, including a single unsplit unit. Return learning_objective and independence_review when the objective-and-context-closed policy is active. Length only recalls a review.",
+                    "category_rules": "Preserve every subpart and resource in each top-level exercise and explicitly disposition every printed activity marker.",
+                    "scoped_introductions": "Keep each book, chapter or section introduction together with its introductory paragraphs, questions, figures and captions.",
+                    "knowledge_motivations": "Keep a complete context, supporting material and motivating question together and bind it to the topic it introduces.",
+                    "source_fidelity": "Never rewrite source text.",
+                },
+            }
+            if jobs["atomization"].get("teaching_role_policy") == TEACHING_ROLE_POLICY:
+                for boundary in audit_boundaries:
+                    boundary.pop("left_atom_id")
+                    boundary.pop("right_atom_id")
+                audit["activity_markers"] = activity_markers(lines, [start, end])
+                audit["instructions"]["source_roles"] = ROLE_INSTRUCTIONS
+                audit["instructions"]["source_first"] = (
+                    "Independently map the roles and transitions from this numbered source window, including transitions inside a first-round atom. "
+                    "First-round categories, titles and rationales are withheld. Consult the listed boundaries only after choosing a partition, "
+                    "to report the action for each boundary. Check especially for the first author-supplied answer and for a fresh question after the conclusion. "
+                    "For each activity marker use scenario, exercise, worked-example, or merged-with-knowledge as appropriate."
+                )
+            else:
+                audit["round1_atoms"] = atoms
+                audit["round1_semantics"] = {
+                    key: [item for job in run_jobs for item in report["normalized_semantics"].get(job["job_id"], {}).get(key, [])]
+                    for key in ("knowledge_signatures", "local_relations", "derived_card_candidates", "activity_dispositions")
+                }
+            if len(windows) > 1:
+                audit["core_range"] = [core_start, core_end]
+                audit["run_range"] = [run_start, run_end]
+                audit["instructions"]["window"] = (
+                    "Partition the complete source_range including overlaps. Keep whole units across core_range seams "
+                    "where the source supports it. The finalizer retains each atom in the packet whose core "
+                    "contains the atom's first line. Compare overlap decisions across neighboring audit packets. "
+                    "Use document-unique atom and candidate IDs, for example IDs containing first source line."
+                )
+            audit["packet_sha256"] = canonical_digest(audit)
+            audits.append(audit)
+        if unseen := [boundary["line_after"] for boundary in boundaries if boundary["boundary_id"] not in seen_boundaries]:
+            raise AtomizationError(f"Audit cannot read both sides of boundaries after lines {unseen}; increase --max-chars")
     return seal_artifact({"schema_version": 2 if category_aware(jobs["atomization"]) else 1, "kind": "round-2-jobs", "jobs_sha256": jobs["artifact_sha256"], "round_1_decisions_sha256": round1["artifact_sha256"], "source_markdown": jobs["source_markdown"], "source_markdown_sha256": jobs["source_markdown_sha256"], "scope_root_keys": jobs["scope_root_keys"], "atomization": jobs["atomization"], "audits": audits})
 
 
@@ -1122,6 +1353,7 @@ def finalize_payload(jobs: dict[str, Any], round1: dict[str, Any], audit_jobs: d
     final_local_relations: list[dict[str, Any]] = []
     final_derived_candidates: list[dict[str, Any]] = []
     final_activity_dispositions: list[dict[str, Any]] = []
+    window_runs: dict[str, list[tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]]] = {}
     for audit in audit_jobs.get("audits", []):
         decision = by_audit.get(audit["audit_id"])
         if not isinstance(decision, dict):
@@ -1129,14 +1361,20 @@ def finalize_payload(jobs: dict[str, Any], round1: dict[str, Any], audit_jobs: d
         if decision.get("packet_sha256") != audit.get("packet_sha256"):
             errors.append({"code": "round2-packet-digest-mismatch", "audit_id": audit["audit_id"]})
         atoms = validate_partition(decision.get("atoms"), audit["source_range"], audit["owner_key"], lines, f"audit:{audit['audit_id']}", errors)
+        core = audit.get("core_range")
+        retained = atoms if core is None else [atom for atom in atoms if core[0] <= atom["source_range"][0] <= core[1]]
+        retained_ids = {str(atom["atom_id"]) for atom in retained}
+        if core is not None:
+            window_runs.setdefault(audit["run_id"], []).append((audit, retained, atoms))
         if category_aware(jobs["atomization"]):
             semantics = validate_joint_metadata(
                 decision, atoms, lines, f"audit:{audit['audit_id']}", jobs["atomization"], errors, review, True,
             )
-            final_signatures.extend(semantics["knowledge_signatures"])
-            final_local_relations.extend(semantics["local_relations"])
-            final_derived_candidates.extend(semantics["derived_card_candidates"])
-            final_activity_dispositions.extend(semantics.get("activity_dispositions", []))
+            final_signatures.extend(item for item in semantics["knowledge_signatures"] if item["atom_id"] in retained_ids)
+            final_local_relations.extend(item for item in semantics["local_relations"]
+                                         if {item["from_atom_id"], item["to_atom_id"]} <= retained_ids)
+            final_derived_candidates.extend(item for item in semantics["derived_card_candidates"] if item["from_atom_id"] in retained_ids)
+            final_activity_dispositions.extend(item for item in semantics.get("activity_dispositions", []) if item["atom_id"] in retained_ids)
         raw_reviews = decision.get("boundary_reviews")
         if not isinstance(raw_reviews, list):
             raw_reviews = []
@@ -1160,10 +1398,26 @@ def finalize_payload(jobs: dict[str, Any], round1: dict[str, Any], audit_jobs: d
             elif float(confidence) < float(jobs["atomization"]["confidence_threshold"]):
                 review.append({"code": "low-confidence-boundary", "audit_id": audit["audit_id"], "boundary_id": boundary["boundary_id"], "confidence": confidence})
         review.extend(hard_boundary_issues(atoms, audit.get("hard_boundaries", []), audit["audit_id"]))
-        for atom in atoms:
+        for atom in retained:
             copied = {key: value for key, value in atom.items() if key not in FORBIDDEN_DECISION_FIELDS}
             copied["source_text_sha256"] = canonical_digest(source_slice(lines, atom["source_range"]))
             final_atoms.append(copied)
+    for run_id, windows in window_runs.items():
+        first = windows[0][0]
+        seam_errors: list[dict[str, Any]] = []
+        accepted = {tuple(atom["source_range"]): (atom["category"], atom.get("scenario_role"))
+                    for _, retained, _ in windows for atom in retained}
+        validate_partition([atom for _, retained, _ in windows for atom in retained], first["run_range"],
+                           first["owner_key"], lines, f"overlap:{run_id}", seam_errors)
+        for audit, _, proposed in windows:
+            for atom in proposed:
+                span = tuple(atom["source_range"])
+                category = (atom["category"], atom.get("scenario_role"))
+                if span in accepted and accepted[span] != category:
+                    seam_errors.append({"code": "overlap-classification-conflict", "source_range": list(span), "audit_id": audit["audit_id"]})
+        review.extend({"code": "audit-window-seam-conflict", "run_id": run_id,
+                       "audit_ids": [audit["audit_id"] for audit, _, _ in windows], "detail": error}
+                      for error in seam_errors)
     final_atoms.sort(key=lambda atom: (int(atom["source_range"][0]), int(atom["source_range"][1]), str(atom.get("atom_id"))))
     ids = [atom.get("atom_id") for atom in final_atoms]
     if len(ids) != len(set(ids)):
@@ -1255,6 +1509,9 @@ def prepare_feedback_jobs(final_path: Path, relation_final_path: Path) -> dict[s
             "rationale": str(item.get("rationale", "")),
             "instructions": "Return a complete category-aware partition and its signatures, local relations, and derived candidates. Do not rewrite source.",
         }
+        if final["atomization"].get("teaching_role_policy") == TEACHING_ROLE_POLICY:
+            job["activity_markers"] = activity_markers(lines, [start, end])
+            job["instructions"] += " " + ROLE_INSTRUCTIONS + " Return explicit activity_dispositions for the listed markers."
         job["packet_sha256"] = canonical_digest(job)
         jobs.append(job)
     return seal_artifact({

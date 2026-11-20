@@ -18,6 +18,22 @@ RIGHT_GAP = 140
 DOWN_GAP = 110
 
 
+class LayoutConflict(ValueError):
+    def __init__(self, message: str, edge_ids: list[str]) -> None:
+        super().__init__(message)
+        self.edge_ids = edge_ids
+
+
+def facing_ports(left: dict[str, Any], right: dict[str, Any]) -> tuple[str, str]:
+    distances = {
+        ("right", "left"): right["x"] - left["x"] - left["width"],
+        ("left", "right"): left["x"] - right["x"] - right["width"],
+        ("bottom", "top"): right["y"] - left["y"] - left["height"],
+        ("top", "bottom"): left["y"] - right["y"] - right["height"],
+    }
+    return max(distances, key=distances.__getitem__)
+
+
 @dataclass
 class Box:
     key: str
@@ -48,6 +64,7 @@ def pack_boxes(boxes: list[Box], edges: list[dict[str, Any]]) -> tuple[list[int]
     owner = {key: index for index, box in enumerate(boxes) for key in box.members}
     constraints: list[list[tuple[int, int, int]]] = [[], []]
     routes = []
+    route_ids = []
     for edge in edges:
         left, right = str(edge["fromNode"]), str(edge["toNode"])
         if left not in owner or right not in owner or owner[left] == owner[right]:
@@ -58,6 +75,7 @@ def pack_boxes(boxes: list[Box], edges: list[dict[str, Any]]) -> tuple[list[int]
         gap = RIGHT_GAP if axis == 0 else DOWN_GAP
         constraints[axis].append((i, j, a[axis] + a[axis + 2] + gap - b[axis]))
         routes.append((i, j, a, b))
+        route_ids.append(str(edge.get("id", "")))
 
     # Lay out independent relation components separately.  A single local
     # timeline must not force every unrelated organizer group into the same
@@ -158,7 +176,10 @@ def pack_boxes(boxes: list[Box], edges: list[dict[str, Any]]) -> tuple[list[int]
         length = sum(abs(xs[i]+a[0]-xs[j]-b[0]) + abs(ys[i]+a[1]-ys[j]-b[1]) for i,j,a,b in routes)
         return width * height + 0.08 * (width * width + height * height) + 40 * length
 
-    xs, ys = solve(constraints)
+    try:
+        xs, ys = solve(constraints)
+    except ValueError as exc:
+        raise LayoutConflict(str(exc), route_ids) from exc
     for _ in range(len(boxes) * len(boxes)):
         collision = None
         for i, a in enumerate(boxes):
@@ -186,9 +207,9 @@ def pack_boxes(boxes: list[Box], edges: list[dict[str, Any]]) -> tuple[list[int]
                 continue
             candidates.append((score(candidate_x,candidate_y), len(candidates), cs, candidate_x, candidate_y))
         if not candidates:
-            raise ValueError(f"Canvas groups cannot be separated without reversing routes: {boxes[i].key}, {boxes[j].key}")
+            raise LayoutConflict(f"Canvas groups cannot be separated without reversing routes: {boxes[i].key}, {boxes[j].key}", route_ids)
         _, _, constraints, xs, ys = min(candidates, key=lambda value: value[:2])
-    raise ValueError("Canvas compact packing did not converge")
+    raise LayoutConflict("Canvas compact packing did not converge", route_ids)
 
 
 def group_box(key: str, label: str, children: list[Box], edges: list[dict[str, Any]], group_id: str) -> Box:

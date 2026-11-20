@@ -49,8 +49,16 @@ def _apply_layout_repairs(
             raise ValueError(f"Expected single line entry for split at raw line {target_line}, got {len(matches)}")
         pos_in_items = matches[0]
         _, text = items[pos_in_items]
-        cut = text.find(marker)
-        if cut <= 0:
+        column = spec.get("before_column")
+        if column is None:
+            cut = text.find(marker)
+            if cut >= 0 and text.find(marker, cut + 1) != -1:
+                raise ValueError(f"Ambiguous line_splits marker at raw line {target_line}; give before_column")
+        elif isinstance(column, int) and not isinstance(column, bool):
+            cut = column - 1
+        else:
+            raise ValueError(f"before_column must be a 1-based character position at raw line {target_line}")
+        if cut <= 0 or not text.startswith(marker, cut):
             raise ValueError(f"before_substring {marker!r} not found cleanly inside raw line {target_line}")
         left = text[:cut].rstrip()
         right = text[cut:].lstrip()
@@ -167,6 +175,11 @@ def build_from_toc(
     profile_resolved = profile_path.expanduser().resolve()
     raw_resolved = raw_markdown_path.expanduser().resolve()
     toc_resolved = toc_plan_path.expanduser().resolve()
+    outputs = {path.expanduser().resolve() for path in (output_markdown_path, output_report_path, output_draft_path)}
+    if len(outputs) != 3 or outputs.intersection({raw_resolved, toc_resolved, profile_resolved}):
+        raise ValueError("TOC outputs must be distinct from one another and from frozen inputs")
+    if not overwrite and (existing := sorted(path for path in outputs if path.exists())):
+        raise FileExistsError(f"TOC outputs already exist: {existing}")
 
     profile = load_json(profile_resolved)
     toc_plan = load_json(toc_resolved)
@@ -441,6 +454,7 @@ def build_from_toc(
         "toc_manifest": str(toc_resolved),
         "input_markdown": str(raw_resolved),
         "input_markdown_sha256": sha256_file(raw_resolved),
+        "toc_plan_sha256": sha256_file(toc_resolved),
         "candidate_markdown": str(out_md_resolved),
         "candidate_markdown_sha256": fmt_sha256,
         "toc_entries": len(entries),

@@ -1,0 +1,725 @@
+{
+  "atom-003df1afd9359774": {
+    "title": "探究-不同阶二项式系数图像的共同规律"
+  },
+  "atom-005ae12972dd12c0": {
+    "group": "atom-005ae12972dd12c0",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "随机变量与离散型分布列"
+  },
+  "atom-00ec012165b6f85b": {
+    "group": "atom-00ec012165b6f85b",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "正相关与负相关的散点图特征"
+  },
+  "atom-05bc867b34df4f8f": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-07fa503639a314bd": {
+    "group": "atom-07fa503639a314bd",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "一元线性回归模型与随机误差"
+  },
+  "atom-0a51683f899253be": {
+    "group": "atom-0a51683f899253be",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "线性相关与非线性相关"
+  },
+  "atom-0aff70c8b8e8ebbb": {
+    "group": "atom-dbffef1dab4d51a7",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "分类加法计数原理"
+  },
+  "atom-0b607ecfc1931325": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "同一统计建模实例的输入、回归输出、诊断与应用连续说明，合并保留变量和样本背景。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-0f7d7391a37410ea": {
+    "group": "atom-4c8b9df0e540a3a8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "一元线性回归参数的最小二乘估计"
+  },
+  "atom-106fa69cbddb83d3": {
+    "group": "atom-106fa69cbddb83d3",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "正态曲线的基本性质"
+  },
+  "atom-136143b8f5f34c0b": {
+    "group": "atom-136143b8f5f34c0b",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "样本相关系数的性质与解释"
+  },
+  "atom-142f5e6d98866bfb": {
+    "group": "atom-8f72ab48fc4c6285",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "二项分布的概率公式"
+  },
+  "atom-21c4723994351df6": {
+    "group": "atom-978b80f2922c4909",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "排列数公式及其推导"
+  },
+  "atom-23d8f73a57227c8a": {
+    "kind": "guide",
+    "reason": "这是后续知识的研究任务或软件操作引导，不把导语当作知识定义。"
+  },
+  "atom-2501c04f272e093c": {
+    "group": "atom-2501c04f272e093c",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "正态分布参数与标准差区间概率"
+  },
+  "atom-267e742c8043c450": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 1008,
+        "group": "atom-267e742c8043c450",
+        "kind": "guide",
+        "start": 0,
+        "title": "第七章 随机变量及其分布 小结"
+      },
+      {
+        "end": 1034,
+        "group": "rja-selective-3:atom-267e742c8043c450:review-question:1",
+        "kind": "question",
+        "start": 1008,
+        "title": "第七章 随机变量及其分布 小结·回顾问题1"
+      },
+      {
+        "end": 1062,
+        "group": "rja-selective-3:atom-267e742c8043c450:review-question:2",
+        "kind": "question",
+        "start": 1034,
+        "title": "第七章 随机变量及其分布 小结·回顾问题2"
+      },
+      {
+        "end": 1094,
+        "group": "rja-selective-3:atom-267e742c8043c450:review-question:3",
+        "kind": "question",
+        "start": 1062,
+        "title": "第七章 随机变量及其分布 小结·回顾问题3"
+      },
+      {
+        "end": 1150,
+        "group": "rja-selective-3:atom-267e742c8043c450:review-question:4",
+        "kind": "question",
+        "start": 1094,
+        "title": "第七章 随机变量及其分布 小结·回顾问题4"
+      },
+      {
+        "end": 1242,
+        "group": "rja-selective-3:atom-267e742c8043c450:review-question:5",
+        "kind": "question",
+        "start": 1150,
+        "title": "第七章 随机变量及其分布 小结·回顾问题5"
+      },
+      {
+        "end": 1281,
+        "group": "rja-selective-3:atom-267e742c8043c450:review-question:6",
+        "kind": "question",
+        "start": 1242,
+        "title": "第七章 随机变量及其分布 小结·回顾问题6"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-281752144498c351": {
+    "group": "atom-281752144498c351",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "排列与组合的联系和区别"
+  },
+  "atom-299c333da48e0a27": {
+    "title": "思考-独立性检验与反证法的联系和区别"
+  },
+  "atom-3004a5bf29a7ecd7": {
+    "group": "atom-3004a5bf29a7ecd7",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "随机变量均值的线性运算法则"
+  },
+  "atom-33646007f1a97add": {
+    "kind": "knowledge",
+    "reason": "这是前例的概率含义与决策点评，不是新题。",
+    "title": "先验概率与后验概率的解释"
+  },
+  "atom-3413d8a81dc735e5": {
+    "group": "atom-3413d8a81dc735e5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "条件概率的概念与计算"
+  },
+  "atom-348db587d8f033e8": {
+    "group": "atom-348db587d8f033e8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "超几何分布的概念与分布列"
+  },
+  "atom-3f9d62db1e13922e": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-40564335bb8ae728": {
+    "group": "atom-40564335bb8ae728",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "杨辉三角的历史与结构"
+  },
+  "atom-4145e76a17d65188": {
+    "group": "atom-4145e76a17d65188",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "回归预测与残差分析"
+  },
+  "atom-44b78092130c2893": {
+    "group": "atom-44b78092130c2893",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "超几何分布的均值"
+  },
+  "atom-486d5055ef9db9d9": {
+    "group": "atom-6de9d1f725e948fc",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "排列的概念与实际背景"
+  },
+  "atom-4bd42a82f7b48737": {
+    "title": "二项式系数的增减性与最大值"
+  },
+  "atom-4c8b9df0e540a3a8": {
+    "group": "atom-4c8b9df0e540a3a8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "一元线性回归参数的最小二乘估计"
+  },
+  "atom-4f32fd4f5d552b8e": {
+    "kind": "knowledge",
+    "reason": "这是两道前例的统计推断比较与结论，不另造新题。",
+    "title": "样本频率比较与独立性检验的差异"
+  },
+  "atom-5563c7bba3c09d25": {
+    "title": "探究-二项式系数表中的分布规律"
+  },
+  "atom-5567df072ca000aa": {
+    "group": "atom-5567df072ca000aa",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "离散型随机变量的方差"
+  },
+  "atom-557c9761f95addf3": {
+    "title": "思考-相同元素的排列与组合的对应关系"
+  },
+  "atom-55d679abb045f5f1": {
+    "group": "atom-55d679abb045f5f1",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "变量的相关关系"
+  },
+  "atom-561648c7119f0a0b": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-5a447ec9f87f6a45": {
+    "title": "用GeoGebra计算正态分布概率"
+  },
+  "atom-5dfdf6ca47e1809b": {
+    "title": "各二项式系数的和"
+  },
+  "atom-60f1efc7f094f5d7": {
+    "kind": "guide"
+  },
+  "atom-6168d329341af7a5": {
+    "group": "atom-6168d329341af7a5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "全概率公式及其应用"
+  },
+  "atom-620f6ccf57c69a68": {
+    "group": "atom-005ae12972dd12c0",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "随机变量与离散型分布列"
+  },
+  "atom-622d3a02ee93e51b": {
+    "group": "atom-622d3a02ee93e51b",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "组合的概念"
+  },
+  "atom-629ed73177c7c3de": {
+    "group": "atom-629ed73177c7c3de",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "二项分布的均值与方差"
+  },
+  "atom-6381eb3112c6fa48": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-6527cfadb178d778": {
+    "kind": "guide",
+    "reason": "这是后续知识的研究任务或软件操作引导，不把导语当作知识定义。"
+  },
+  "atom-6541d0444c3a3784": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "同一统计建模实例的输入、回归输出、诊断与应用连续说明，合并保留变量和样本背景。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-666e0a6d36f73a9e": {
+    "group": "atom-b35e3c263cfb70e0",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "分类变量的概念与列联表"
+  },
+  "atom-6a84d9e4c31dabfc": {
+    "title": "思考-组合数不同公式与对称结果"
+  },
+  "atom-6de9d1f725e948fc": {
+    "group": "atom-6de9d1f725e948fc",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "排列的概念与实际背景"
+  },
+  "atom-6e019d0c3c402880": {
+    "group": "atom-6e019d0c3c402880",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "离散型随机变量的均值"
+  },
+  "atom-6e8372f5c71e4bb5": {
+    "group": "atom-f258f0a15c3337a5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "样本相关系数的构造与定义"
+  },
+  "atom-72f4f4422c8214b4": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-730105f3438a303d": {
+    "title": "思考-比较样本优秀率得出结论的可靠性"
+  },
+  "atom-748c9c7dc5ada640": {
+    "title": "思考-辨别n重伯努利试验及成功概率"
+  },
+  "atom-7ec1e8dce17d5513": {
+    "title": "探究-分类加法计数原理向三类方案推广"
+  },
+  "atom-8087e8b8ae9c090b": {
+    "group": "atom-07fa503639a314bd",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "一元线性回归模型与随机误差"
+  },
+  "atom-85a00b1565aaa553": {
+    "group": "atom-85a00b1565aaa553",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "独立事件与条件概率"
+  },
+  "atom-869bbe3b8459fad5": {
+    "title": "观察-调换列联表行列后统计量的变化"
+  },
+  "atom-889cc5e81fb67bcb": {
+    "group": "atom-889cc5e81fb67bcb",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "随机变量均值的统计含义"
+  },
+  "atom-8cddf4dd7dc7e5ff": {
+    "group": "atom-348db587d8f033e8",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "超几何分布的概念与分布列"
+  },
+  "atom-8f1151191243ac4c": {
+    "kind": "guide",
+    "reason": "这是后续知识的研究任务或软件操作引导，不把导语当作知识定义。"
+  },
+  "atom-8f72ab48fc4c6285": {
+    "group": "atom-8f72ab48fc4c6285",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "二项分布的概率公式"
+  },
+  "atom-9435f79fea53a99e": {
+    "title": "探究-分步乘法计数原理向三个步骤推广"
+  },
+  "atom-978b80f2922c4909": {
+    "group": "atom-978b80f2922c4909",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "排列数公式及其推导"
+  },
+  "atom-99e004f9e5f4bc4c": {
+    "group": "atom-4145e76a17d65188",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "回归预测与残差分析"
+  },
+  "atom-9c691c7bec70d528": {
+    "group": "atom-d0e3493c98894e62",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "二项式定理及其计数推导"
+  },
+  "atom-9dcd2beed56a4a78": {
+    "title": "思考-选车与分配车辆中的排列组合"
+  },
+  "atom-9e306720b5e211a5": {
+    "group": "atom-9e306720b5e211a5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "组合数公式及其推导"
+  },
+  "atom-9e544111f0db5aeb": {
+    "kind": "guide"
+  },
+  "atom-a53f7e99c2aac2f4": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-ada2ff4bced2128d": {
+    "group": "atom-ada2ff4bced2128d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "二项式系数与杨辉三角"
+  },
+  "atom-b14ff4974aad0630": {
+    "title": "用GeoGebra计算二项分布概率"
+  },
+  "atom-b2b5ec8cc5b9f682": {
+    "answer_start": 128,
+    "other_answers": [
+      533,
+      1054
+    ]
+  },
+  "atom-b35e3c263cfb70e0": {
+    "group": "atom-b35e3c263cfb70e0",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "分类变量的概念与列联表"
+  },
+  "atom-bc0c08f17d810507": {
+    "group": "atom-ef6c2b2a1a6db569",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "分步乘法计数原理"
+  },
+  "atom-bcb6daf8b29f8015": {
+    "answer_start": 225,
+    "other_answers": [
+      648
+    ]
+  },
+  "atom-bcbfbfe7b351d996": {
+    "group": "atom-f258f0a15c3337a5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "样本相关系数的构造与定义"
+  },
+  "atom-c007c43b9e736f5e": {
+    "group": "atom-9e306720b5e211a5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "组合数公式及其推导"
+  },
+  "atom-c2e0bdc1d128ecf2": {
+    "kind": "guide",
+    "reason": "这是后续知识的研究任务或软件操作引导，不把导语当作知识定义。"
+  },
+  "atom-c3d9064c06325bcd": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "同一统计建模实例的输入、回归输出、诊断与应用连续说明，合并保留变量和样本背景。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-c7a8f9f91a5c59e4": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-cb8099a17122ba51": {
+    "group": "atom-cb8099a17122ba51",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "独立性检验的思想与卡方统计量"
+  },
+  "atom-cdae69efa3fbda2d": {
+    "group": "atom-cdae69efa3fbda2d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "方差的平移与伸缩规律"
+  },
+  "atom-cec6e373269576ec": {
+    "title": "杨辉三角的性质"
+  },
+  "atom-cfb3bf8ac0dbe79f": {
+    "group": "atom-cfb3bf8ac0dbe79f",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "排列数公式的阶乘表示"
+  },
+  "atom-d0e3493c98894e62": {
+    "group": "atom-d0e3493c98894e62",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "二项式定理及其计数推导"
+  },
+  "atom-d33b8b7a7c48a5f0": {
+    "group": "atom-d33b8b7a7c48a5f0",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "正态分布与正态曲线"
+  },
+  "atom-d3dd57b416cb2b03": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-d5f0632aa00909a6": {
+    "group": "atom-d5f0632aa00909a6",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "概率的乘法公式"
+  },
+  "atom-d83fdd3eda4878cb": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 1103,
+        "group": "atom-d83fdd3eda4878cb",
+        "kind": "guide",
+        "start": 0,
+        "title": "第六章 计数原理 小结"
+      },
+      {
+        "end": 1347,
+        "group": "rja-selective-3:atom-d83fdd3eda4878cb:review-question:1",
+        "kind": "question",
+        "start": 1103,
+        "title": "第六章 计数原理 小结·回顾问题1"
+      },
+      {
+        "end": 1418,
+        "group": "rja-selective-3:atom-d83fdd3eda4878cb:review-question:2",
+        "kind": "question",
+        "start": 1347,
+        "title": "第六章 计数原理 小结·回顾问题2"
+      },
+      {
+        "end": 1437,
+        "group": "rja-selective-3:atom-d83fdd3eda4878cb:review-question:3",
+        "kind": "question",
+        "start": 1418,
+        "title": "第六章 计数原理 小结·回顾问题3"
+      },
+      {
+        "end": 1496,
+        "group": "rja-selective-3:atom-d83fdd3eda4878cb:review-question:4",
+        "kind": "question",
+        "start": 1437,
+        "title": "第六章 计数原理 小结·回顾问题4"
+      },
+      {
+        "end": 1569,
+        "group": "rja-selective-3:atom-d83fdd3eda4878cb:review-question:5",
+        "kind": "question",
+        "start": 1496,
+        "title": "第六章 计数原理 小结·回顾问题5"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-db7102a07d5a01a0": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "同一统计建模实例的输入、回归输出、诊断与应用连续说明，合并保留变量和样本背景。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-dbffef1dab4d51a7": {
+    "group": "atom-dbffef1dab4d51a7",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "分类加法计数原理"
+  },
+  "atom-dc3e4831d05c17d9": {
+    "title": "二项式系数的对称性"
+  },
+  "atom-derived-0949f2adcb914409": {
+    "alias_to": "atom-cbeb2f3706af0ebc",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-15980bbcc7b7a445": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "n元集合的子集个数"
+  },
+  "atom-derived-268fe0940cf90b0d": {
+    "alias_to": "atom-cec6e373269576ec",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-2faabd29ab6ed8a3": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "组合数的两个性质"
+  },
+  "atom-derived-ff6f70610533aac5": {
+    "alias_to": "atom-93a4b4bef36805c4",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-e6f88380cc785c72": {
+    "group": "atom-cb8099a17122ba51",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "独立性检验的思想与卡方统计量"
+  },
+  "atom-e7e395cb112068a4": {
+    "title": "杨辉三角的应用"
+  },
+  "atom-e92ae0c1eee6fd9a": {
+    "group": "atom-07fa503639a314bd",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "一元线性回归模型与随机误差"
+  },
+  "atom-ea58fb6c13929cf9": {
+    "kind": "knowledge",
+    "reason": "比较前例两种解法并给出条件概率性质，属于完整讲解而非新题。",
+    "title": "条件概率的样本空间解释与性质"
+  },
+  "atom-ecc17d1dbb1e9f65": {
+    "title": "用GeoGebra计算超几何分布概率"
+  },
+  "atom-ef6c2b2a1a6db569": {
+    "group": "atom-ef6c2b2a1a6db569",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "分步乘法计数原理"
+  },
+  "atom-f258f0a15c3337a5": {
+    "group": "atom-f258f0a15c3337a5",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "样本相关系数的构造与定义"
+  },
+  "atom-f6895e6586133bab": {
+    "kind": "guide",
+    "pieces": [
+      {
+        "end": 835,
+        "group": "atom-f6895e6586133bab",
+        "kind": "guide",
+        "start": 0,
+        "title": "第八章 成对数据的统计分析 小结"
+      },
+      {
+        "end": 855,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:1",
+        "kind": "question",
+        "start": 835,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题1"
+      },
+      {
+        "end": 884,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:2",
+        "kind": "question",
+        "start": 855,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题2"
+      },
+      {
+        "end": 924,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:3",
+        "kind": "question",
+        "start": 884,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题3"
+      },
+      {
+        "end": 963,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:4",
+        "kind": "question",
+        "start": 924,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题4"
+      },
+      {
+        "end": 991,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:5",
+        "kind": "question",
+        "start": 963,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题5"
+      },
+      {
+        "end": 1027,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:6",
+        "kind": "question",
+        "start": 991,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题6"
+      },
+      {
+        "end": 1048,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:7",
+        "kind": "question",
+        "start": 1027,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题7"
+      },
+      {
+        "end": 1077,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:8",
+        "kind": "question",
+        "start": 1048,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题8"
+      },
+      {
+        "end": 1156,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:9",
+        "kind": "question",
+        "start": 1077,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题9"
+      },
+      {
+        "end": 1192,
+        "group": "rja-selective-3:atom-f6895e6586133bab:review-question:10",
+        "kind": "question",
+        "start": 1156,
+        "title": "第八章 成对数据的统计分析 小结·回顾问题10"
+      }
+    ],
+    "reason": "章末导读与逐条编号的复习问题分别保留；连续小问不拆，原文主覆盖不遗漏。"
+  },
+  "atom-fa2fc44119b9f6e2": {
+    "group": "atom-3f9d62db1e13922e",
+    "kind": "knowledge",
+    "reason": "同一统计建模实例的输入、回归输出、诊断与应用连续说明，合并保留变量和样本背景。",
+    "title": "用汽车流量预测PM2.5浓度的统计建模"
+  },
+  "atom-fde88ed43394da2d": {
+    "group": "atom-fde88ed43394da2d",
+    "kind": "knowledge",
+    "reason": "复核当前正文：这些原文片段共同界定同一对象并包含定义、条件、推导及结论；完整教学讲解不误作未解问题。",
+    "title": "伯努利试验与n重伯努利试验"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "atom_contract": "source-independent/v2",
+  "errors": [],
+  "passed": true,
+  "source_id": "bsd-7a",
+  "summary": {
+    "archived_files": 1402,
+    "assets": 524,
+    "atoms": {
+      "answer": 33,
+      "guide": 7,
+      "knowledge": 85,
+      "problem": 150,
+      "question": 443
+    },
+    "checked_links": 3295,
+    "classified_problems": 0,
+    "errors": 0,
+    "knowledge_components": 0,
+    "owned_files": 1515,
+    "problem_organization_status": "not-in-source",
+    "source_markdown": 869,
+    "source_unchanged": true,
+    "thought_categories": 0,
+    "thought_memberships": 0,
+    "verified_primary_parts": 720
+  }
+}

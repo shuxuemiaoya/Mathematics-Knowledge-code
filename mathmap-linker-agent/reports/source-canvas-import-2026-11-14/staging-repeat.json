@@ -1,0 +1,26 @@
+{
+  "applied": false,
+  "changes": [],
+  "levels": {
+    "一层": 7,
+    "三层": 269,
+    "二层": 37
+  },
+  "links": {
+    "canvas": 612,
+    "mathmap_note": 3858,
+    "source_resource": 152
+  },
+  "mode": "dry-run",
+  "skipped": [
+    {
+      "reason": "来源没有 Canvas 文件",
+      "source_id": "bsd-7a"
+    },
+    {
+      "reason": "来源没有 Canvas 文件",
+      "source_id": "bsd-7b"
+    }
+  ],
+  "unchanged": 315
+}

@@ -1,0 +1,19 @@
+{
+  "applied": true,
+  "backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/navigation-20261114T061043108781Z",
+  "paths": [
+    "组织层/索引.md",
+    "组织层/人教A-必修第二册.md",
+    "组织层/人教A-选择性必修第一册.md",
+    "组织层/人教A-选择性必修第二册.md",
+    "组织层/人教A-选择性必修第三册.md"
+  ],
+  "registered_paths": [
+    "Mathmap/组织层/索引.md",
+    "Mathmap/组织层/人教A-必修第二册.md",
+    "Mathmap/组织层/人教A-选择性必修第一册.md",
+    "Mathmap/组织层/人教A-选择性必修第二册.md",
+    "Mathmap/组织层/人教A-选择性必修第三册.md"
+  ],
+  "registry_sha256": "f3e4180641f6fd9104c1c7af6da2fc3ea7f2512f9c9747059c1074e506f5af92"
+}

@@ -1,0 +1,501 @@
+{
+  "baseline_sha256": "eb2b346e088faabfca6ad469b79777b7f18abb1a9d0bbcf0cb4739d0666805d4",
+  "kind": "knowledge-refinement-review",
+  "operations": [
+    {
+      "action": "keep",
+      "learning_objective": "理解空间直线与平面平行垂直的向量判定，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K904efdcf559297"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解抛物线的顶点，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K8898f79694e57e"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解直线的两点式与截距式方程，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K0dddadef318bed"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解椭圆的离心率，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K4f9ef16ec4a9b8"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解空间向量的概念与线性运算，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K33418901b92cdd"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解空间向量基本定理及其证明，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K68464f7c7f8092"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解直线的一般式方程，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K1db7fb83e5e418"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解阅读与思考 坐标法与数学机械化，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kbb367792be4ab9"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解空间向量运算的坐标表示，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K0c30ac1f5fd9f9"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解双曲线的渐近线，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kb7cbbb3109ef57"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解两条直线的交点坐标，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K266ef899282d66"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解空间直角坐标系与点的坐标，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K68b2da16e4f5f7"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解抛物线的离心率，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K30f408945ee143"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解阅读与思考 圆锥曲线的光学性质及其应用，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K9d1542d43df92c"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解双曲线渐近线方程的证明，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kbaedeb3b898b6f"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "composition",
+      "learning_objective": "理解双曲线的离心率，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K315ee6fa99179e"
+      ],
+      "pages": [
+        {
+          "components": [
+            {
+              "id": "K315ee6fa99179e",
+              "range": [
+                0,
+                24
+              ],
+              "sha256": "aefbd42901fdd2a3a4da0575c9b0c683dabcae03392d1094f129771e3c44260e",
+              "type": "current"
+            },
+            {
+              "file": "原子层/思考题/0059-T.md",
+              "range": [
+                41,
+                443
+              ],
+              "sha256": "159212fd976d4086fa6a49d499ec175d7f200502e5fbaaf4e0f9e130fa181166",
+              "type": "native"
+            },
+            {
+              "file": "原子层/思考题/0059-T.md",
+              "range": [
+                1136,
+                1521
+              ],
+              "sha256": "d030f69fb8f5a6e2ff3a0e178371faf659f8992ff1d455761d7621b59100bead",
+              "type": "native"
+            },
+            {
+              "id": "K315ee6fa99179e",
+              "range": [
+                24,
+                117
+              ],
+              "sha256": "0116ab3f4b87d0d8e3e51a0e70d9fe7d08c54ed58282f65e9851d3031cf87997",
+              "type": "current"
+            }
+          ],
+          "id": "K315ee6fa99179e",
+          "motivations": [],
+          "title": "双曲线的离心率"
+        }
+      ],
+      "reason": "本页使用局部参数a、b、c及标准方程；从准确原文补回坐标设置、参数关系与方程，使性质说明不依赖邻页或问题嵌入。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解空间距离与夹角的向量计算，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kc95d5434066a27"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解两条直线平行与垂直的斜率判定，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kf880b20b11f723"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解抛物线的定义与标准方程，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K6a74d0f16b2ed0"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解圆的标准方程及其推导，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K645a18fb0cc63d"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解点到直线距离公式的代数推导，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K2d8b62110ae6b2"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解抛物线的对称性，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K51a6a160c7f83d"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "composition",
+      "learning_objective": "理解双曲线的对称性，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K03bb8c73f1ebb9"
+      ],
+      "pages": [
+        {
+          "components": [
+            {
+              "id": "K03bb8c73f1ebb9",
+              "range": [
+                0,
+                24
+              ],
+              "sha256": "aefbd42901fdd2a3a4da0575c9b0c683dabcae03392d1094f129771e3c44260e",
+              "type": "current"
+            },
+            {
+              "file": "原子层/思考题/0059-T.md",
+              "range": [
+                41,
+                443
+              ],
+              "sha256": "159212fd976d4086fa6a49d499ec175d7f200502e5fbaaf4e0f9e130fa181166",
+              "type": "native"
+            },
+            {
+              "file": "原子层/思考题/0059-T.md",
+              "range": [
+                1136,
+                1521
+              ],
+              "sha256": "d030f69fb8f5a6e2ff3a0e178371faf659f8992ff1d455761d7621b59100bead",
+              "type": "native"
+            },
+            {
+              "id": "K03bb8c73f1ebb9",
+              "range": [
+                24,
+                229
+              ],
+              "sha256": "36eb3ee6f8189b20a4e74c0d941bdc56749293dac868f6bd2ba7fb7e52f1e918",
+              "type": "current"
+            }
+          ],
+          "id": "K03bb8c73f1ebb9",
+          "motivations": [],
+          "title": "双曲线的对称性"
+        }
+      ],
+      "reason": "本页使用局部参数a、b、c及标准方程；从准确原文补回坐标设置、参数关系与方程，使性质说明不依赖邻页或问题嵌入。"
+    },
+    {
+      "action": "composition",
+      "learning_objective": "理解双曲线的范围，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K6199c33a93b13e"
+      ],
+      "pages": [
+        {
+          "components": [
+            {
+              "id": "K6199c33a93b13e",
+              "range": [
+                0,
+                24
+              ],
+              "sha256": "aefbd42901fdd2a3a4da0575c9b0c683dabcae03392d1094f129771e3c44260e",
+              "type": "current"
+            },
+            {
+              "file": "原子层/思考题/0059-T.md",
+              "range": [
+                41,
+                443
+              ],
+              "sha256": "159212fd976d4086fa6a49d499ec175d7f200502e5fbaaf4e0f9e130fa181166",
+              "type": "native"
+            },
+            {
+              "file": "原子层/思考题/0059-T.md",
+              "range": [
+                1136,
+                1521
+              ],
+              "sha256": "d030f69fb8f5a6e2ff3a0e178371faf659f8992ff1d455761d7621b59100bead",
+              "type": "native"
+            },
+            {
+              "id": "K6199c33a93b13e",
+              "range": [
+                24,
+                572
+              ],
+              "sha256": "f9398b95d8ce804a1d6ace0fd1bf6ff1a0d530a0493c8b3905b12f9c633081d0",
+              "type": "current"
+            }
+          ],
+          "id": "K6199c33a93b13e",
+          "motivations": [],
+          "title": "双曲线的范围"
+        }
+      ],
+      "reason": "本页使用局部参数a、b、c及标准方程；从准确原文补回坐标设置、参数关系与方程，使性质说明不依赖邻页或问题嵌入。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解抛物线的范围，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kad94972027692c"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解圆的一般方程与成立条件，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kacaa8f5ad0c14d"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解阅读与思考 笛卡儿与解析几何，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K07259624b9ef37"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解探究与发现 方向向量与直线的参数方程，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Ka082493822490b"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解阅读与思考 向量概念的推广与应用，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K41338d3b6879aa"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解点到直线距离公式的向量推导，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kaec6c226cf4c86"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解直线的倾斜角与斜率，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K8b32d5014e36ea"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解两条平行直线间的距离，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K3339667d4367b7"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解双曲线的定义与标准方程，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Ka05d4b1113897e"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解空间向量的数量积运算，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K7dfe97bbf125df"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解椭圆的范围对称性与顶点，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K1ae7ac12e85690"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解直线的点斜式与斜截式方程，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K5e3a20f35fccf0"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "composition",
+      "learning_objective": "理解双曲线的顶点与实虚轴，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K46690f161784f9"
+      ],
+      "pages": [
+        {
+          "components": [
+            {
+              "id": "K46690f161784f9",
+              "range": [
+                0,
+                24
+              ],
+              "sha256": "aefbd42901fdd2a3a4da0575c9b0c683dabcae03392d1094f129771e3c44260e",
+              "type": "current"
+            },
+            {
+              "file": "原子层/思考题/0059-T.md",
+              "range": [
+                41,
+                443
+              ],
+              "sha256": "159212fd976d4086fa6a49d499ec175d7f200502e5fbaaf4e0f9e130fa181166",
+              "type": "native"
+            },
+            {
+              "file": "原子层/思考题/0059-T.md",
+              "range": [
+                1136,
+                1521
+              ],
+              "sha256": "d030f69fb8f5a6e2ff3a0e178371faf659f8992ff1d455761d7621b59100bead",
+              "type": "native"
+            },
+            {
+              "id": "K46690f161784f9",
+              "range": [
+                24,
+                465
+              ],
+              "sha256": "b34c82c5c4dc624c4f52daed5ebb74a97cd7ed572aefa68945eef329b1f0d274",
+              "type": "current"
+            }
+          ],
+          "id": "K46690f161784f9",
+          "motivations": [],
+          "title": "双曲线的顶点与实虚轴"
+        }
+      ],
+      "reason": "本页使用局部参数a、b、c及标准方程；从准确原文补回坐标设置、参数关系与方程，使性质说明不依赖邻页或问题嵌入。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解椭圆的定义与标准方程，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "Kb34926afc59081"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    },
+    {
+      "action": "keep",
+      "learning_objective": "理解平面两点间的距离公式及其推导，掌握其对象、条件与推理结论。",
+      "old_ids": [
+        "K63e9ae204c4548"
+      ],
+      "reason": "保留已经复核的完整讲解、身份、编号和内容名，不作无关改动。"
+    }
+  ],
+  "source_id": "rja-selective-1",
+  "status": "passed",
+  "version": 1
+}

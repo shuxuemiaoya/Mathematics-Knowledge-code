@@ -1,0 +1,303 @@
+{
+  "0abb9e4fc5634248": {
+    "kind": "guide",
+    "reason": "微积分历史说明，没有独立数学问题，作为教材阅读说明保留。"
+  },
+  "_projections": [
+    {
+      "key": "atom-eb2ed30ca6c84aaf",
+      "kind": "knowledge",
+      "reason": "本讲解使用此处定义的对象、公式、数列表或局部记号，补齐准确源范围以独立阅读。",
+      "target": "atom-a242b4fe9fd53a98"
+    },
+    {
+      "key": "atom-c0bd372d5bd443cd",
+      "kind": "knowledge",
+      "reason": "本讲解使用此处定义的对象、公式、数列表或局部记号，补齐准确源范围以独立阅读。",
+      "target": "atom-8604b8c2c333cd61"
+    },
+    {
+      "key": "atom-88f5d68f277c9ab1",
+      "kind": "knowledge",
+      "reason": "本讲解使用此处定义的对象、公式、数列表或局部记号，补齐准确源范围以独立阅读。",
+      "target": "atom-e65f13ed8750c754"
+    },
+    {
+      "key": "atom-5068f5a7b7b077c5",
+      "kind": "knowledge",
+      "reason": "本讲解使用此处定义的对象、公式、数列表或局部记号，补齐准确源范围以独立阅读。",
+      "target": "atom-f3379cbc669484d1"
+    },
+    {
+      "key": "atom-ea44943b793c367b",
+      "kind": "knowledge",
+      "reason": "本讲解使用此处定义的对象、公式、数列表或局部记号，补齐准确源范围以独立阅读。",
+      "target": "atom-868757da340e6aa4"
+    },
+    {
+      "key": "atom-f96b0912280aa6f2",
+      "kind": "knowledge",
+      "reason": "本讲解使用此处定义的对象、公式、数列表或局部记号，补齐准确源范围以独立阅读。",
+      "target": "atom-027c01fc6532bb7d"
+    },
+    {
+      "key": "atom-4701ddc15279a36d",
+      "kind": "knowledge",
+      "reason": "本讲解使用此处定义的对象、公式、数列表或局部记号，补齐准确源范围以独立阅读。",
+      "target": "atom-6ce4d304e6ee7b92"
+    },
+    {
+      "end": 1362,
+      "key": "atom-eb2ed30ca6c84aaf",
+      "kind": "knowledge",
+      "reason": "补齐该讲解引用的准确对象、公式或图表背景；是来源原文投影，不改原始主覆盖。",
+      "start": 1174,
+      "target": "atom-74715d9b04de445f"
+    }
+  ],
+  "_relations": [
+    {
+      "evidence": {
+        "reason": "问题直接要求研究后续教学单元给出定义、公式或推导的同一数学对象。",
+        "source_file": "原子层/情景引入/从等差数列定义推导通项公式--0010-S.md"
+      },
+      "from": "atom-4ebbd2d21eada3ce",
+      "to": "atom-191a023e6c2e4ef0",
+      "type": "motivates"
+    },
+    {
+      "evidence": {
+        "reason": "问题直接要求研究后续教学单元给出定义、公式或推导的同一数学对象。",
+        "source_file": "原子层/情景引入/由通项公式联系等差数列与一次函数--0011-S.md"
+      },
+      "from": "atom-774ed2eafbb29e54",
+      "to": "atom-b0d686185a56e628",
+      "type": "motivates"
+    },
+    {
+      "evidence": {
+        "reason": "问题直接要求研究后续教学单元给出定义、公式或推导的同一数学对象。",
+        "source_file": "原子层/情景引入/从等比数列定义推导通项公式--0016-S.md"
+      },
+      "from": "atom-6cf965a249a31151",
+      "to": "atom-42b3ba85aa2aaed5",
+      "type": "motivates"
+    },
+    {
+      "evidence": {
+        "reason": "问题直接要求研究后续教学单元给出定义、公式或推导的同一数学对象。",
+        "source_file": "原子层/情景引入/从棋盘麦粒倍增求和探索错位相减法--0017-S.md"
+      },
+      "from": "atom-45227f21520b5dd9",
+      "to": "atom-2bebe6d717fda740",
+      "type": "motivates"
+    },
+    {
+      "evidence": {
+        "reason": "问题直接要求研究后续教学单元给出定义、公式或推导的同一数学对象。",
+        "source_file": "原子层/情景引入/由复合对数函数引出链式求导法则--0030-S.md"
+      },
+      "from": "atom-0752f27aa2100d62",
+      "to": "atom-02d4a754f7caedfd",
+      "type": "motivates"
+    },
+    {
+      "evidence": {
+        "reason": "问题直接要求研究后续教学单元给出定义、公式或推导的同一数学对象。",
+        "source_file": "原子层/情景引入/从导数为零的点辨析函数极值点--0036-S.md"
+      },
+      "from": "atom-8ed5591a5d7f7818",
+      "to": "atom-0e94f8f91bcfecb2",
+      "type": "motivates"
+    }
+  ],
+  "atom-084a7f83581b10ee": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-0e940dc6070bd7b5": {
+    "group": "atom-0e940dc6070bd7b5",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "数列的表示与单调性"
+  },
+  "atom-1651372cf446f51c": {
+    "kind": "guide"
+  },
+  "atom-366f1a37c48c968f": {
+    "answer_start": 691,
+    "other_answers": [
+      1110
+    ]
+  },
+  "atom-3a3899b2166706c2": {
+    "group": "atom-0e940dc6070bd7b5",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "数列的表示与单调性"
+  },
+  "atom-3e518f796f6670b2": {
+    "group": "atom-a7c5944f75fb63e5",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "数列的函数观点"
+  },
+  "atom-6a0b31599880fd1e": {
+    "kind": "guide"
+  },
+  "atom-9ce3666245dee78c": {
+    "kind": "guide"
+  },
+  "atom-a7c5944f75fb63e5": {
+    "group": "atom-a7c5944f75fb63e5",
+    "kind": "knowledge",
+    "reason": "按完整学习目标复核：同一对象的必要背景、定义、条件与推理在这些连续源片段中闭合。",
+    "title": "数列的函数观点"
+  },
+  "atom-derived-14ff41f25423b4cf": {
+    "alias_to": "atom-42b3ba85aa2aaed5",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-36093c7ee1f77538": {
+    "alias_to": "atom-0e94f8f91bcfecb2",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-3983146a4e9e92d4": {
+    "alias_to": "atom-6ce4d304e6ee7b92",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-3c341afdff161c9e": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "等比中项"
+  },
+  "atom-derived-3d7ac1b09fa1929f": {
+    "alias_to": "atom-3ec1004b39149ed0",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-4594086b2d744d4a": {
+    "alias_to": "atom-027c01fc6532bb7d",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-4abc3bc207985fe1": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "函数和与差的求导法则"
+  },
+  "atom-derived-5bd943e8f2058b23": {
+    "alias_to": "atom-8604b8c2c333cd61",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-5f18532580c1a38a": {
+    "alias_to": "atom-fca37d26ee67a235",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-5fd4389105439fd9": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "等差数列与公差"
+  },
+  "atom-derived-63a661a875fc8649": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "曲线的切线"
+  },
+  "atom-derived-6c032dd903302e30": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "等差中项"
+  },
+  "atom-derived-6f9edd84bed4b959": {
+    "alias_to": "atom-a242b4fe9fd53a98",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-728d14c33e86b576": {
+    "alias_to": "atom-02d4a754f7caedfd",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-7dea265712569e3e": {
+    "alias_to": "atom-191a023e6c2e4ef0",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-845bc6f320482be2": {
+    "alias_to": "atom-868757da340e6aa4",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-852fda60726af7d7": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "数学归纳法"
+  },
+  "atom-derived-961a94a0e17cb956": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "数列的单调性"
+  },
+  "atom-derived-a7ac8eae4b934e54": {
+    "alias_to": "atom-18b998bb69fb926b",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-b1f4dd47cf46273a": {
+    "alias_to": "atom-1d714c149d766251",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-b8d49fe8a0526a29": {
+    "alias_to": "atom-e03e14fd549e407a",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-cc22fce4dc29f72f": {
+    "alias_to": "atom-b75607b5a56030e1",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-cead342998f99087": {
+    "alias_to": "atom-84f613ba86569822",
+    "reason": "对照全文确认是母教学单元的派生摘录，保留原文及新增表述，不把截断摘录另造概念身份。"
+  },
+  "atom-derived-d688976f925ddd61": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "等比数列与公比"
+  },
+  "atom-derived-de172e9c5fd25cf7": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "数列的通项公式"
+  },
+  "atom-derived-f14e11a528d6289d": {
+    "alias_to": null,
+    "kind": "concept_formula",
+    "reason": "逐项复核当前摘录，含可独立表达的概念定义或公式及其条件；与完整教学讲解区分为概念身份。",
+    "title": "基本初等函数的导数公式"
+  },
+  "atom-e78f8aa7bc5f751d": {
+    "answer_start": 144,
+    "other_answers": [
+      696
+    ]
+  },
+  "atom-f8edd702f8c2a5bb": {
+    "answer_start": 376,
+    "other_answers": [
+      1451
+    ]
+  },
+  "atom-fca37d26ee67a235": {
+    "kind": "guide",
+    "reason": "教材章末回顾、实施说明或报告模板，保留在本来源教材说明中，不冒充独立知识或公式总结。"
+  },
+  "atom-ff8cbf7434d964b4": {
+    "kind": "guide"
+  },
+  "dd2e1c153e1c2c2e": {
+    "kind": "guide"
+  }
+}

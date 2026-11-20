@@ -10,6 +10,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import canvas_review
+from PIL import Image
+from validate_book_graph import sha256_file, validate_canvas_review_artifact
 
 
 class CanvasReviewTests(unittest.TestCase):
@@ -21,16 +23,16 @@ class CanvasReviewTests(unittest.TestCase):
             manifest = root / "book-graph.json"
             index = root / "canvas-index.json"
             canvas.write_text(json.dumps({"nodes": [{"id": "n", "type": "text", "text": "Book", "x": 0, "y": 0, "width": 100, "height": 60}], "edges": []}), encoding="utf-8")
-            png.write_bytes(b"\x89PNG\r\n\x1a\nreview")
+            Image.new("RGB", (20, 12)).save(png)
             manifest.write_text(json.dumps({"nodes": [], "relations": []}), encoding="utf-8")
             index.write_text(json.dumps({
                 "schema_version": 3, "manifest": str(manifest), "book_root": str(root),
-                "atlas": {"role": "book-atlas", "root_key": "root", "path": "overview.canvas", "png_path": "overview.png"},
+                "manifest_sha256": sha256_file(manifest),
+                "atlas": {"role": "book-atlas", "root_key": "root", "path": "overview.canvas", "png_path": "overview.png",
+                          "canvas_sha256": sha256_file(canvas), "png_sha256": sha256_file(png)},
                 "chapter_maps": [], "section_maps": [],
             }), encoding="utf-8")
             jobs_path = root / "canvas-review-jobs.json"
-            # The prepared job only needs the PNG/Canvas bytes; its index does
-            # not need to be a complete graph for this isolated contract test.
             jobs = canvas_review.prepare(index, jobs_path)
             self.assertEqual(len(jobs["jobs"]), 1)
             decision = {
@@ -44,6 +46,7 @@ class CanvasReviewTests(unittest.TestCase):
             draft_path = root / "canvas-review-draft.json"
             draft_path.write_text(json.dumps({
                 "reviewer": {"type": "codex-agent", "model": "test"},
+                "canvas_review_jobs_sha256": jobs["artifact_sha256"],
                 "decisions": [decision],
             }, ensure_ascii=False), encoding="utf-8")
             decisions_path = root / "canvas-review-decisions.json"
@@ -57,6 +60,21 @@ class CanvasReviewTests(unittest.TestCase):
             final = canvas_review.finalize(jobs_path, decisions_path, root / "review")
             self.assertEqual(final["status"], "passed", final)
             self.assertTrue((root / "review" / "canvas-review-final.json").is_file())
+            final_path = root / "review" / "canvas-review-final.json"
+            self.assertEqual(validate_canvas_review_artifact(final_path, index), [])
+            reused = canvas_review.prepare(index, root / "second-review.json", previous_review=final_path)
+            self.assertEqual(len(reused["reusable_decisions"]), 1)
+
+            decision["logic"]["wrong_relations"] = ["Wrong endpoint in the rendered map"]
+            draft_path.write_text(json.dumps({
+                "reviewer": {"type": "codex-agent"}, "canvas_review_jobs_sha256": jobs["artifact_sha256"],
+                "decisions": [decision],
+            }))
+            canvas_review.seal_decisions(jobs_path, draft_path, decisions_path, overwrite=True)
+            self.assertEqual(canvas_review.validate(jobs_path, decisions_path)["status"], "review_required")
+            canvas.write_text('{"nodes": [], "edges": []}')
+            self.assertIn("canvas-review-image-binding-invalid", {item["code"] for item in validate_canvas_review_artifact(final_path, index)})
+            self.assertIn("canvas-review-image-changed", {item["code"] for item in canvas_review.validate(jobs_path, decisions_path)["errors"]})
 
 
 if __name__ == "__main__":

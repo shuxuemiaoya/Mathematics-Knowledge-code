@@ -1,0 +1,14 @@
+{
+  "applied": false,
+  "changes": [],
+  "levels": {
+    "一层": 1,
+    "三层": 50,
+    "二层": 14
+  },
+  "mode": "dry-run",
+  "source_ids": [
+    "mst-conics-2026"
+  ],
+  "unchanged": 67
+}

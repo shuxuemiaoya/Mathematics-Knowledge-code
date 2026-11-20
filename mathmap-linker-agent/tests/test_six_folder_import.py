@@ -548,6 +548,13 @@ class SixFolderImportTests(unittest.TestCase):
             {"start": cut, "end": len(text), "group": "a", "kind": "answer", "title": "解析", "question": "q"}])
         self.review["nodes"][c] = {"sha256": sha256_bytes((self.source / c).read_bytes()), "reason": "解析跨文件续接", "pieces":[
             {"start": 0, "end": len(body((self.source / c).read_text())), "group": "a", "kind": "answer", "title": "解析", "question": "q"}]}
+        self.review["boundary_changes"] = {}
+        for filename in (w, c):
+            content = body((self.source / filename).read_text())
+            self.review["boundary_changes"][filename] = {
+                "sha256": sha256_bytes((self.source / filename).read_bytes()), "reason": "用户要求修复跨文件中断的同一解析。",
+                "evidence": [{"start": 0, "end": len(content), "sha256": sha256_text(content)}],
+            }
         self.seal()
         plan = self.plan()
         self.assertEqual(plan.errors, [])

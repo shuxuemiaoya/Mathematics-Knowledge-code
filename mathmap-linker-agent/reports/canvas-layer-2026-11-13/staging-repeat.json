@@ -1,0 +1,22 @@
+{
+  "applied": false,
+  "changes": [],
+  "levels": {
+    "一层": 9,
+    "三层": 199,
+    "二层": 45
+  },
+  "mode": "dry-run",
+  "source_ids": [
+    "bsd-7a",
+    "bsd-7b",
+    "bsd-8a",
+    "bsd-8b",
+    "rja-required-1",
+    "rja-required-2",
+    "rja-selective-1",
+    "rja-selective-2",
+    "rja-selective-3"
+  ],
+  "unchanged": 255
+}

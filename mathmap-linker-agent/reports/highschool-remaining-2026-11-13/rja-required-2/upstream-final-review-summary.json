@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "kind": "atomization-final",
+  "status": "passed",
+  "source_markdown": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中必修 第二册数学电子课本/book.toc-formatted.md",
+  "source_markdown_sha256": "eeade961ad0856e7ad110847d1ce78670ad0ec75d38dfc6475211bf515c044d0",
+  "base_manifest": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中必修 第二册数学电子课本/refined-draft-book-graph.json",
+  "base_manifest_sha256": "2c6f4737cccdaf6704945122f1b51eea07d71aefd1c735b78a51c5e9aa140b89",
+  "scope_root_keys": [
+    "node-toc-001",
+    "node-toc-011",
+    "node-toc-019",
+    "node-toc-032",
+    "node-toc-042"
+  ],
+  "atomization": {
+    "mode": "llm-category-aware-graph",
+    "knowledge_granularity": "complete-teaching-unit",
+    "scenario_policy": "preserve-and-role-classify-activities",
+    "activity_prompt_policy": "preserve-marker-and-explicit-disposition",
+    "confidence_threshold": 0.9,
+    "short_atom_confidence_threshold": 0.95,
+    "teaching_role_audit": "integrated",
+    "relation_feedback_cycles": 2,
+    "knowledge_boundary_authority": "llm-exclusive",
+    "provisional_atom_policy": "coverage-context-only",
+    "parallel_definition_policy": "split-when-independently-reusable",
+    "scoped_introduction_policy": "one-source-complete-atom-per-owner",
+    "knowledge_motivation_policy": "complete-problem-or-context",
+    "role_correction_confidence_threshold": 0.95
+  },
+  "reviewer": {
+    "round_1": {
+      "type": "codex-agent",
+      "model": "current-agent"
+    },
+    "round_2": {
+      "type": "codex-agent",
+      "model": "current-agent"
+    }
+  },
+  "bindings": {
+    "jobs": {
+      "path": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中必修 第二册数学电子课本/atomization/atomization-jobs.json",
+      "sha256": "bc5d9c036f572a140b464f1adcf634d7550c8f531bf8ceb70897f4f1cae68495"
+    },
+    "round_1_decisions": {
+      "path": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中必修 第二册数学电子课本/atomization/round-1-decisions.json",
+      "sha256": "49078829a8a540629bbd5ae1607ab6118dfc4997bf5e92b34a567d7e7a51e75c"
+    },
+    "round_2_jobs": {
+      "path": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中必修 第二册数学电子课本/atomization/round-2-jobs.json",
+      "sha256": "4a4f9bf6bd0647cb901470660ab0feca62f2c497c398a0ff80d79849c7a30c53"
+    },
+    "round_2_decisions": {
+      "path": "/Users/oven/Documents/ovenmathmap/.temp/book-wiki-graph-staging/【人教版】高中必修 第二册数学电子课本/atomization/round-2-decisions.json",
+      "sha256": "c2220da7af0ac851f4d6850b04466286f9fd6f1564a85c104cd0722663f3d7bf"
+    }
+  },
+  "unresolved_count": 0,
+  "feedback_cycle": {
+    "cycle": 0,
+    "max_cycles": 2,
+    "history": []
+  },
+  "artifact_sha256": "455f79da4bc9dfcb94210b732f06ee0136206c9b54b85a8ee350371713e67454"
+}

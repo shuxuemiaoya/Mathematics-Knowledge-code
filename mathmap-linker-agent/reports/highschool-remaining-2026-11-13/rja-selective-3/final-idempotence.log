@@ -1,0 +1,52 @@
+{
+  "source_id": "rja-selective-3",
+  "source": "高中选择性必修 第三册·人教A版数学",
+  "atom_contract": "source-independent/v2",
+  "mode": "dry-run",
+  "applied": false,
+  "replayed_knowledge_refinement": false,
+  "summary": {
+    "source_files": 679,
+    "source_markdown": 451,
+    "source_atoms": 390,
+    "atoms": {
+      "guide": 23,
+      "knowledge": 57,
+      "question": 262,
+      "answer": 44,
+      "problem": 11,
+      "concept_formula": 2
+    },
+    "organization_views": {
+      "知识串联": 44,
+      "按章节分类": 50,
+      "教材问题顺序": 15
+    },
+    "thought_classification_pages": 0,
+    "classified_problems": 0,
+    "thought_memberships": 0,
+    "embedded_motivation_sections": 15,
+    "motivation_note_embeds": 25,
+    "problem_organization_status": "not-in-source",
+    "formula_summary_pages": 0,
+    "withdrawn_formula_summary_pages": 0,
+    "relocated_chapter_pages": 0,
+    "withdrawn_editorial_pages": 0,
+    "assets": 156,
+    "source_heading_markers": 28,
+    "definition_aliases": 5,
+    "unaccounted_markdown": 0,
+    "verified_source_corrections": 0,
+    "create": 0,
+    "update": 0,
+    "unchanged": 674,
+    "audit_errors": 0,
+    "conflicts": 0
+  },
+  "errors": [],
+  "warnings": [],
+  "conflicts": [],
+  "changes": [],
+  "relocations": [],
+  "withdrawals": []
+}

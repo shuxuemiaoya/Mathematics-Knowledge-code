@@ -1,0 +1,29 @@
+{
+  "atom_contract": "source-independent/v2",
+  "errors": [],
+  "passed": true,
+  "source_id": "rja-required-2",
+  "summary": {
+    "archived_files": 1643,
+    "assets": 556,
+    "atoms": {
+      "answer": 83,
+      "concept_formula": 5,
+      "guide": 69,
+      "knowledge": 74,
+      "problem": 17,
+      "question": 597
+    },
+    "checked_links": 3408,
+    "classified_problems": 0,
+    "errors": 0,
+    "knowledge_components": 0,
+    "owned_files": 1628,
+    "problem_organization_status": "not-in-source",
+    "source_markdown": 984,
+    "source_unchanged": true,
+    "thought_categories": 0,
+    "thought_memberships": 0,
+    "verified_primary_parts": 908
+  }
+}

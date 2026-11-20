@@ -1,0 +1,886 @@
+[
+  {
+    "key": "atom-98a5d8c6759473bf",
+    "category": "exercise",
+    "title": "6.1.3 相等向量与共线向量·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-3ff1b788eb42d0ce",
+    "category": "exercise",
+    "title": "练习 1",
+    "length": 38,
+    "markers": [],
+    "body": "1. 下列量中哪些是向量？\n\n悬挂物受到的拉力，压强，摩擦力，频率，加速度."
+  },
+  {
+    "key": "atom-132ca31ed2939d01",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 28,
+    "markers": [],
+    "body": "3. 指出图中各向量的长度.（规定小方格的边长为0.5）"
+  },
+  {
+    "key": "atom-b79e838229326b53",
+    "category": "knowledge",
+    "title": "6.2 平面向量的运算·核心概念",
+    "length": 11,
+    "markers": [],
+    "body": "下面先学习向量的加法."
+  },
+  {
+    "key": "atom-8fae2f7fefde24a4",
+    "category": "exercise",
+    "title": "6.2.1 向量的加法运算·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-4491f36c39bda06b",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 10,
+    "markers": [],
+    "body": "3. 根据图示填空："
+  },
+  {
+    "key": "atom-d67f18d800a362aa",
+    "category": "knowledge",
+    "title": "6.2.2 向量的减法运算·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-fb782e6e79fac44a",
+    "category": "exercise",
+    "title": "6.2.2 向量的减法运算·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-5082f5104af22653",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 24,
+    "markers": [],
+    "body": "3. 作图验证： $-(a+b)=-a-b$ ."
+  },
+  {
+    "key": "atom-2d451f13b19d146a",
+    "category": "knowledge",
+    "title": "6.2.3 向量的数乘运算·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-623210017f367d25",
+    "category": "exercise",
+    "title": "6.2.3 向量的数乘运算·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d549281ae37aa5af",
+    "category": "exercise",
+    "title": "练习 1",
+    "length": 29,
+    "markers": [],
+    "body": "1. 任画一向量 e，分别求作向量 a=4e，b=-4e。"
+  },
+  {
+    "key": "atom-882722b8dc8872d8",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 2648,
+    "markers": [
+      "探究\n",
+      "例 7 如图 6.2-16，已知任意两个非零向量 a, b，试作 $\\overrightarrow{OA} = a + b$ ， $\\overrightarrow{OB} = a + 2b$ ， $\\overrightarrow{OC} = a + 3b$ 。猜想 A, B, C 三点之间的位置关系，并证明你的猜想。",
+      "解：",
+      "例8 已知 $a, b$ 是两个不共线的向量，向量 $b - ta$ ， $\\frac{1}{2} a - \\frac{3}{2} b$ 共线，求实数 $t$ 的值.",
+      "解："
+    ],
+    "body": "3. 把下列各小题中的向量 $b$ 表示为实数与向量 $a$ 的积：\n\n(1) $a = 3e, b = 6e$ ; (2) $a = 8e, b = -14e$ ;\n\n(3) $a = -\\frac{2}{3} e, b = \\frac{1}{3} e;$\n\n(4) $a = -\\frac{3}{4} e, b = -\\frac{2}{3} e.$\n\n探究\n\n引入向量数乘运算后，你能发现实数与向量的积与原向量之间的位置关系吗？\n\n可以发现，实数与向量的积与原向量共线.\n\n事实上，对于向量 $a$ （ $a \\neq 0$ ）， $b$ ，如果有一个实数 $\\lambda$ ，使 $b = \\lambda a$ ，那么由向量数乘的定义可知 $a$ 与 $b$ 共线。\n\n反过来，已知向量 $a$ 与 $b$ 共线，且向量 $b$ 的长度是向量 $a$ 的长度的 $\\mu$ 倍，即 $|b| = \\mu |a|$ ，那么当 $a$ 与 $b$ 同方向时，有 $b = \\mu a$ ；当 $a$ 与 $b$ 反方向时，有 $b = -\\mu a$ 。\n\n综上，我们有如下定理：\n\n向量 $a$ （ $a \\neq 0$ ）与 $b$ 共线的充要条件是：存在唯一一个实数 $\\lambda$ ，使 $b = \\lambda a$ .\n\n根据这一定理，设非零向量 a 位于直线 l 上，那么对于直线 l 上的任意一个向量 b，都存在唯一的一个实数 $\\lambda$ ，使 $b = \\lambda a$ 。也就是说，位于同一直线上的向量可以由位于这条直线上的一个非零向量表示。\n\n例 7 如图 6.2-16，已知任意两个非零向量 a, b，试作 $\\overrightarrow{OA} = a + b$ ， $\\overrightarrow{OB} = a + 2b$ ， $\\overrightarrow{OC} = a + 3b$ 。猜想 A, B, C 三点之间的位置关系，并证明你的猜想。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_ed9e26dec944147439fe97c9ad9ed09555ac41899dde5b825fb1917f38243e13.jpg)  \n图6.2-16\n\n分析：判断三点之间的位置关系，主要是看这三点是否共线，为此只要看其中一点是否在另两点所确定的直线上。在本题中，应用向量知识判断 $A$ ， $B$ ， $C$ 三点是否共线，可以通过判断向量 $\\overrightarrow{AC}$ ， $\\overrightarrow{AB}$ 是否共线，即是否存在 $\\lambda$ ，使 $\\overrightarrow{AC} = \\lambda \\overrightarrow{AB}$ 成立。\n\n解：分别作向量 $\\overrightarrow{OA}$ ， $\\overrightarrow{OB}$ ， $\\overrightarrow{OC}$ ，过点 $A$ ， $C$ 作直线 $AC$ （图6.2-17）。观察发现，不论向量 $a$ ， $b$ 怎样变化，点 $B$ 始终在直线 $AC$ 上，猜想 $A$ ， $B$ ， $C$ 三点共线。\n\n事实上，因为\n\n$$\n\\overrightarrow {A B} = \\overrightarrow {O B} - \\overrightarrow {O A} = a + 2 b - (a + b) = b,\n$$\n\n$$\n\\overrightarrow {A C} = \\overrightarrow {O C} - \\overrightarrow {O A} = a + 3 b - (a + b) = 2 b,\n$$\n\n所以 $\\overrightarrow{AC}=2\\overrightarrow{AB}.$\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_b68b5436c5a0ee6e0c72a69ad90b30eee97c5c9c345332d35830cdb99e9e4edf.jpg)\n\n因此，A，B，C三点共线.\n\n图6.2-17\n\n例8 已知 $a, b$ 是两个不共线的向量，向量 $b - ta$ ， $\\frac{1}{2} a - \\frac{3}{2} b$ 共线，求实数 $t$ 的值.\n\n解：由 $a, b$ 不共线，易知向量 $\\frac{1}{2} a - \\frac{3}{2} b$ 为非零向量。由向量 $b - ta, \\frac{1}{2} a - \\frac{3}{2} b$ 共线，可知存在实数 $\\lambda$ ，使得\n\n$$\n\\boldsymbol {b} - t \\boldsymbol {a} = \\lambda \\left(\\frac {1}{2} \\boldsymbol {a} - \\frac {3}{2} \\boldsymbol {b}\\right),\n$$\n\n即\n\n$$\n\\left(t + \\frac {1}{2} \\lambda\\right) \\boldsymbol {a} = \\left(\\frac {3}{2} \\lambda + 1\\right) \\boldsymbol {b}.\n$$\n\n由 a, b 不共线，必有 $t + \\frac{1}{2}\\lambda = \\frac{3}{2}\\lambda + 1 = 0$ 。否则，不妨设 $t + \\frac{1}{2}\\lambda \\neq 0$ ，则 $a = \\frac{\\frac{3}{2}\\lambda + 1}{t + \\frac{1}{2}\\lambda}b$ 。由两个向量共线的充要条件知，a, b 共线，与已知矛盾。\n\n由 $\\left\\{\\begin{aligned}t+\\frac{1}{2}\\lambda=0,\\\\ \\frac{3}{2}\\lambda+1=0,\\end{aligned}\\right.$ 解得 $t=\\frac{1}{3}.$\n\n因此，当向量 $b - ta$ ， $\\frac{1}{2} a - \\frac{3}{2} b$ 共线时， $t = \\frac{1}{3}$"
+  },
+  {
+    "key": "atom-0bbb1856de87dbcd",
+    "category": "exercise",
+    "title": "6.2.3 向量的数乘运算·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-dec267ae66779bec",
+    "category": "exercise",
+    "title": "6.2.4 向量的数量积·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-7add2e6d1b52001d",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 3887,
+    "markers": [
+      "探究\n",
+      "证明：",
+      "思考\n",
+      "例11 我们知道，对任意 $a, b \\in \\mathbf{R}$ ，恒有",
+      "解：",
+      "例 12 已知 $\\left|a\\right|=6,\\quad\\left|b\\right|=4,\\quad a$ 与 b 的夹角为 $60^{\\circ}$ ，求 $(a+2b)\\cdot(a-3b)$ .",
+      "解：",
+      "例13 已知 $|a| = 3$ ， $|b| = 4$ ，且 $a$ 与 $b$ 不共线.当 $k$ 为何值时，向量 $a + kb$ 与 $a - kb$ 互相垂直？",
+      "解："
+    ],
+    "body": "3. 已知 $|\\pmb{a}| = 6$ ， $\\pmb{e}$ 为单位向量，当向量 $\\pmb{a}$ ， $\\pmb{e}$ 的夹角 $\\theta$ 分别等于 $45^{\\circ}$ ， $90^{\\circ}$ ， $135^{\\circ}$ 时，求向量 $\\pmb{a}$ 在向量 $\\pmb{e}$ 上的投影向量.\n\n与向量的线性运算一样，定义了向量的数量积后，就要研究数量积运算是否满足一些运算律.\n\n探究\n\n类比数的乘法运算律，结合向量的线性运算的运算律，你能得到数量积运算的哪些运算律？你能证明吗？\n\n由向量数量积的定义，可以发现下列运算律成立：\n\n对于向量 $a$ ， $b$ ， $c$ 和实数 $\\lambda$ ，有\n\n(1) $a \\cdot b = b \\cdot a$ ;\n\n(2) $(\\lambda a) \\cdot b = \\lambda (a \\cdot b) = a \\cdot (\\lambda b)$ ;\n\n(3) $(a + b) \\cdot c = a \\cdot c + b \\cdot c$ .\n\n下面我们利用向量投影证明分配律（3）.\n\n证明：如图6.2-22，任取一点 $O$ ，作 $\\overrightarrow{OA} = a$ ， $\\overrightarrow{OB} = b$ ， $\\overrightarrow{OC} = c$ ， $\\overrightarrow{OD} = a + b.$\n\n设向量 a, b, $a + b$ 与 c 的夹角分别为 $\\theta_{1}$ , $\\theta_{2}$ , $\\theta$ ，它们在向量 c 上的投影向量分别为 $\\overrightarrow{OA_{1}}$ , $\\overrightarrow{OB_{1}}$ , $\\overrightarrow{OD_{1}}$ ，与 c 方向相同的单位向量为 e，则\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_7337adcff8bee8daa89c684f71f37e22e6b142a88aec9cd9bff1d85930bcc7fb.jpg)  \n图6.2-22\n\n$$\n\\overrightarrow {O A _ {1}} = | \\boldsymbol {a} | \\cos \\theta_ {1} \\boldsymbol {e},\n$$\n\n$$\n\\overrightarrow {O B _ {1}} = | \\boldsymbol {b} | \\cos \\theta_ {2} \\boldsymbol {e},\n$$\n\n$$\n\\overrightarrow {O D _ {1}} = | \\boldsymbol {a} + \\boldsymbol {b} | \\cos \\theta \\boldsymbol {e}.\n$$\n\n因为 $a=\\overrightarrow{BD}$ ，所以 $\\overrightarrow{OA_{1}}=\\overrightarrow{B_{1}D_{1}}$ 。于是\n\n$$\n\\overrightarrow {O D _ {1}} = \\overrightarrow {O B _ {1}} + \\overrightarrow {B _ {1} D _ {1}} = \\overrightarrow {O B _ {1}} + \\overrightarrow {O A _ {1}},\n$$\n\n即\n\n$$\n\\left| \\boldsymbol {a} + \\boldsymbol {b} \\right| \\cos \\theta \\boldsymbol {e} = \\left| \\boldsymbol {a} \\right| \\cos \\theta_ {1} \\boldsymbol {e} + \\left| \\boldsymbol {b} \\right| \\cos \\theta_ {2} \\boldsymbol {e}.\n$$\n\n整理，得\n\n$$\n(| \\boldsymbol {a} + \\boldsymbol {b} | \\cos \\theta - | \\boldsymbol {a} | \\cos \\theta_ {1} - | \\boldsymbol {b} | \\cos \\theta_ {2}) \\boldsymbol {e} = \\boldsymbol {0},\n$$\n\n所以\n\n$$\n\\left| \\boldsymbol {a} + \\boldsymbol {b} \\right| \\cos \\theta - \\left| \\boldsymbol {a} \\right| \\cos \\theta_ {1} - \\left| \\boldsymbol {b} \\right| \\cos \\theta_ {2} = 0,\n$$\n\n即\n\n$$\n\\left| \\boldsymbol {a} + \\boldsymbol {b} \\right| \\cos \\theta = \\left| \\boldsymbol {a} \\right| \\cos \\theta_ {1} + \\left| \\boldsymbol {b} \\right| \\cos \\theta_ {2}.\n$$\n\n所以\n\n$$\n\\left| \\boldsymbol {a} + \\boldsymbol {b} \\right| \\left| \\boldsymbol {c} \\right| \\cos \\theta = \\left| \\boldsymbol {a} \\right| \\left| \\boldsymbol {c} \\right| \\cos \\theta_ {1} + \\left| \\boldsymbol {b} \\right| \\left| \\boldsymbol {c} \\right| \\cos \\theta_ {2}.\n$$\n\n因此\n\n$$\n(a + b) \\cdot c = a \\cdot c + b \\cdot c.\n$$\n\n思考\n\n设 $a, b, c$ 是向量， $(a \\cdot b)c = a(b \\cdot c)$ 一定成立吗？为什么？\n\n例11 我们知道，对任意 $a, b \\in \\mathbf{R}$ ，恒有\n\n$$\n(a + b) ^ {2} = a ^ {2} + 2 a b + b ^ {2}, (a + b) (a - b) = a ^ {2} - b ^ {2}.\n$$\n\n对任意向量 $a$ ， $b$ ，是否也有下面类似的结论？\n\n(1) $(a + b)^2 = a^2 + 2a \\cdot b + b^2$ ;\n\n(2) $(a + b) \\cdot (a - b) = a^2 - b^2$ .\n\n解：（1） $(a + b)^2 = (a + b)\\cdot (a + b)$ $= a\\cdot a + a\\cdot b + b\\cdot a + b\\cdot b$ $= a^{2} + 2a\\cdot b + b^{2};$\n\n(2) $(a + b) \\cdot (a - b) = a \\cdot a - a \\cdot b + b \\cdot a - b \\cdot b$ $= a^{2} - b^{2}$ .\n\n因此，上述结论是成立的.\n\n例 12 已知 $\\left|a\\right|=6,\\quad\\left|b\\right|=4,\\quad a$ 与 b 的夹角为 $60^{\\circ}$ ，求 $(a+2b)\\cdot(a-3b)$ .\n\n解： $(a + 2b)\\cdot (a - 3b)$\n\n$$\n\\begin{array}{l} = a \\cdot a - 3 a \\cdot b + 2 b \\cdot a - 6 b \\cdot b \\\\ = | a | ^ {2} - a \\cdot b - 6 | b | ^ {2} \\\\ = | a | ^ {2} - | a | | b | \\cos \\theta - 6 | b | ^ {2} \\\\ = 6 ^ {2} - 6 \\times 4 \\times \\cos 6 0 ^ {\\circ} - 6 \\times 4 ^ {2} \\\\ = - 7 2. \\end{array}\n$$\n\n例13 已知 $|a| = 3$ ， $|b| = 4$ ，且 $a$ 与 $b$ 不共线.当 $k$ 为何值时，向量 $a + kb$ 与 $a - kb$ 互相垂直？\n\n解： $a + kb$ 与 $a - kb$ 互相垂直的充要条件是\n\n$$\n(a + k b) \\cdot (a - k b) = 0,\n$$\n\n即\n\n$$\n\\boldsymbol {a} ^ {2} - k ^ {2} \\boldsymbol {b} ^ {2} = 0.\n$$\n\n因为 $a^{2}=3^{2}=9,\\quad b^{2}=4^{2}=16,$\n\n所以 $9 - 16k^{2} = 0.$\n\n解得 $k=\\pm\\frac{3}{4}.$\n\n也就是说，当 $k = \\pm \\frac{3}{4}$ 时， $a + kb$ 与 $a - kb$ 互相垂直."
+  },
+  {
+    "key": "atom-0274c2bf60ea18b4",
+    "category": "exercise",
+    "title": "6.2.4 向量的数量积·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-c783847815540182",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 42,
+    "markers": [],
+    "body": "3. 求证： $(a + b)^2 -(a - b)^2 = 4a\\cdot b.$"
+  },
+  {
+    "key": "atom-1cb21948a6788db1",
+    "category": "exercise",
+    "title": "6.3.1 平面向量基本定理·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-2631606a577eac02",
+    "category": "knowledge",
+    "title": "6.3.3 平面向量加、减运算的坐标表示·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-95b9ecbc54e41fee",
+    "category": "exercise",
+    "title": "6.3.3 平面向量加、减运算的坐标表示·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-c96ca6770b0d42c9",
+    "category": "knowledge",
+    "title": "6.3.4 平面向量数乘运算的坐标表示·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-dd1ca3dc7873268b",
+    "category": "exercise",
+    "title": "6.3.4 平面向量数乘运算的坐标表示·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-cf5ecd87d4685430",
+    "category": "knowledge",
+    "title": "6.3.5 平面向量数量积的坐标表示·核心概念",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-cae3bb41fe44c873",
+    "category": "exercise",
+    "title": "6.3.5 平面向量数量积的坐标表示·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-a39f6ba26d29bb2d",
+    "category": "exercise",
+    "title": "6.4.1 平面几何中的向量方法·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-4479c36eb27f5440",
+    "category": "exercise",
+    "title": "练习 1",
+    "length": 19,
+    "markers": [],
+    "body": "1. 证明：等腰三角形的两个底角相等."
+  },
+  {
+    "key": "atom-877ed0823f94bd4b",
+    "category": "knowledge",
+    "title": "6.4.2 向量在物理中的应用举例·核心概念",
+    "length": 21,
+    "markers": [],
+    "body": "下面，我们再来感受一下向量在物理中的应用."
+  },
+  {
+    "key": "atom-ed4dae0c3c1038ab",
+    "category": "exercise",
+    "title": "6.4.2 向量在物理中的应用举例·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-91a0386bec8cb50e",
+    "category": "exercise",
+    "title": "6.4.3 余弦定理、正弦定理·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-88342483cc8d6b95",
+    "category": "exercise",
+    "title": "练习 2",
+    "length": 5536,
+    "markers": [
+      "探究\n",
+      "思考\n",
+      "例7 在 $\\triangle ABC$ 中，已知 $A = 15^{\\circ}$ ， $B = 45^{\\circ}$ ， $c = 3 + \\sqrt{3}$ ，解这个三角形. 解：由三角形内角和定理，得",
+      "例 8 在 $\\triangle ABC$ 中，已知 $B=30^{\\circ}$ ， $b=\\sqrt{2}$ ，c=2，解这个三角形.",
+      "解："
+    ],
+    "body": "探究\n\n余弦定理及其推论分别给出了已知两边及其夹角、已知三边直接解三角形的公式. 如果已知两角和一边，是否也有相应的直接解三角形的公式呢？\n\n在初中，我们得到了三角形中等边对等角的结论. 实际上，三角形中还有大边对大角，小边对小角的边角关系. 从量化的角度看，可以将这个边、角关系转化为：\n\n在 $\\triangle ABC$ 中，设 $A$ 的对边为 $a$ ， $B$ 的对边为 $b$ ，求 $A$ ， $B$ ， $a$ ， $b$ 之间的定量关系.\n\n如果得出了这个定量关系，那么就可以直接解决“在 $\\triangle ABC$ 中，已知 $A, B, a$ ，求 $b$ ”的问题.\n\n我们从熟悉的直角三角形的边、角关系的分析入手. 根据锐角三角函数，在 Rt△ABC 中（如图 6.4-9），有\n\n$$\n\\sin A = \\frac {a}{c},\n$$\n\n$$\n\\sin B = \\frac {b}{c},\n$$\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_c96e1f9651ab5cabcb3ba3468f4b1eb2792852aaf14dd745c8f5fe384239519a.jpg)\n\n显然，上述两个关系式在一般三角形中不成立。观察发现，它们有一个共同元素 $c$ ，利用它把两个式子联系起来，可得\n\n图6.4-9\n\n$$\n\\frac {a}{\\sin A} = \\frac {b}{\\sin B} = c.\n$$\n\n又因为 $\\sin C = \\sin 90^{\\circ} = 1$ ，所以上式可以写成边与它的对角的正弦的比相等的形式，即\n\n$$\n\\frac {a}{\\sin A} = \\frac {b}{\\sin B} = \\frac {c}{\\sin C}.\n$$\n\n对于锐角三角形和钝角三角形，以上关系式是否仍然成立？\n\n因为涉及三角形的边、角关系，所以仍然采用向量方法来研究.\n\n我们希望获得 $\\triangle ABC$ 中的边 $a, b, c$ 与它们所对角 $A, B, C$ 的正弦之间的关系式。在向量运算中，两个向量的数量积与长度、角度有关，这就启示我们可以用向量的数量积来探究。\n\n思考\n\n向量的数量积运算中出现了角的余弦，而我们需要的是角的正弦. 如何实现转化？\n\n由诱导公式 $\\cos \\left(\\frac{\\pi}{2} -\\alpha\\right) = \\sin \\alpha$ 可知，我们可以通过构造角之间的互余关系，把边与角的余弦关系转化为正弦关系.\n\n下面先研究锐角三角形的情形.\n\n如图 6.4-10，在锐角 $\\triangle ABC$ 中，过点 A 作与 $\\overrightarrow{AC}$ 垂直的单位向量 j，则 j 与 $\\overrightarrow{AB}$ 的夹角为 $\\frac{\\pi}{2}-A$ ，j 与 $\\overrightarrow{CB}$ 的夹角为 $\\frac{\\pi}{2}-C$ 。因为 $\\overrightarrow{AC} + \\overrightarrow{CB} = \\overrightarrow{AB}$ ，所以\n\n$$\n\\boldsymbol {j} \\cdot (\\overrightarrow {A C} + \\overrightarrow {C B}) = \\boldsymbol {j} \\cdot \\overrightarrow {A B}.\n$$\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_a5df91ab66af98442d94a1cf2cc9b7093052892cbd6e32f2a739f6b777f8a009.jpg)  \n图6.4-10\n\n由分配律，得\n\n$$\n\\boldsymbol {j} \\cdot \\overrightarrow {A C} + \\boldsymbol {j} \\cdot \\overrightarrow {C B} = \\boldsymbol {j} \\cdot \\overrightarrow {A B},\n$$\n\n即\n\n$$\n| \\boldsymbol {j} | | \\overrightarrow {A C} | \\cos \\frac {\\pi}{2} + | \\boldsymbol {j} | | \\overrightarrow {C B} | \\cos (\\frac {\\pi}{2} - C) = | \\boldsymbol {j} | | \\overrightarrow {A B} | \\cos (\\frac {\\pi}{2} - A),\n$$\n\n也即\n\n$$\na \\sin C = c \\sin A.\n$$\n\n所以\n\n$$\n\\frac {a}{\\sin A} = \\frac {c}{\\sin C}.\n$$\n\n同理，过点 C 作与 $\\overrightarrow{CB}$ 垂直的单位向量 m，可得\n\n$$\n\\frac {b}{\\sin B} = \\frac {c}{\\sin C}.\n$$\n\n因此\n\n$$\n\\frac {a}{\\sin A} = \\frac {b}{\\sin B} = \\frac {c}{\\sin C}.\n$$\n\n当 $\\triangle ABC$ 是钝角三角形时，不妨设 $A$ 为钝角（如图6.4-11）.过点 $A$ 作与 $\\overrightarrow{AC}$ 垂直的单位向量 $j$ ，则 $j$ 与 $\\overrightarrow{AB}$ 的夹角为 $A-\\frac{\\pi}{2}$ ， $j$ 与 $\\overrightarrow{CB}$ 的夹角为 $\\frac{\\pi}{2}-C$ .仿照上述方法，同样可得\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_98fe3a96237129fdf48658bc771a005d2ffff6d5a4395efe4a40d5cce7a37c9a.jpg)  \n图6.4-11\n\n$$\n\\frac {a}{\\sin A} = \\frac {b}{\\sin B} = \\frac {c}{\\sin C}.\n$$\n\n综上，我们得到下面的定理：\n\n正弦定理（sine theorem）在一个三角形中，各边和它所对角的正弦的比相等，即\n\n● ●\n\n$$\n\\frac {a}{\\sin A} = \\frac {b}{\\sin B} = \\frac {c}{\\sin C}.\n$$\n\n正弦定理给出了任意三角形中三条边与它们各自所对的角的正弦之间的一个定量关系. 利用正弦定理，不仅可以解决“已知两角和一边，解三角形”的问题，还可以解决“已\n\n这个公式表达形式的统一性、对称性，不仅使结果更和谐优美，而且更突显了三角形边角关系的本质.\n\n知两边和其中一边的对角，解三角形”的问题.\n\n以上我们利用向量方法获得了正弦定理、余弦定理. 事实上，探索和证明这两个定理的方法很多，有些方法甚至比上述方法更加简洁. 你还能想到其他方法吗？\n\n例7 在 $\\triangle ABC$ 中，已知 $A = 15^{\\circ}$ ， $B = 45^{\\circ}$ ， $c = 3 + \\sqrt{3}$ ，解这个三角形. 解：由三角形内角和定理，得\n\n$$\nC = 1 8 0 ^ {\\circ} - (A + B) = 1 8 0 ^ {\\circ} - (1 5 ^ {\\circ} + 4 5 ^ {\\circ}) = 1 2 0 ^ {\\circ}.\n$$\n\n由正弦定理，得\n\n$$\n\\begin{array}{r l} a & = \\frac {c \\sin A}{\\sin C} = \\frac {(3 + \\sqrt {3}) \\sin 1 5 ^ {\\circ}}{\\sin 1 2 0 ^ {\\circ}} = \\frac {(3 + \\sqrt {3}) \\sin (4 5 ^ {\\circ} - 3 0 ^ {\\circ})}{\\sin 1 2 0 ^ {\\circ}} \\\\ & = \\frac {(3 + \\sqrt {3}) (\\sin 4 5 ^ {\\circ} \\cos 3 0 ^ {\\circ} - \\cos 4 5 ^ {\\circ} \\sin 3 0 ^ {\\circ})}{\\sin 1 2 0 ^ {\\circ}} \\\\ & = \\frac {(3 + \\sqrt {3}) (\\frac {\\sqrt {2}}{2} \\times \\frac {\\sqrt {3}}{2} - \\frac {\\sqrt {2}}{2} \\times \\frac {1}{2})}{\\frac {\\sqrt {3}}{2}} = \\sqrt {2}, \\\\ b & = \\frac {c \\sin B}{\\sin C} = \\frac {(3 + \\sqrt {3}) \\sin 4 5 ^ {\\circ}}{\\sin 1 2 0 ^ {\\circ}} \\\\ & = \\frac {(3 + \\sqrt {3}) \\times \\frac {\\sqrt {2}}{2}}{\\frac {\\sqrt {3}}{2}} = \\sqrt {6} + \\sqrt {2}. \\end{array}\n$$\n\n例 8 在 $\\triangle ABC$ 中，已知 $B=30^{\\circ}$ ， $b=\\sqrt{2}$ ，c=2，解这个三角形.\n\n分析：这是已知三角形两边及其一边的对角求解三角形的问题，可以利用正弦定理.\n解：由正弦定理，得\n\n$$\n\\sin C = \\frac {c \\sin B}{b} = \\frac {2 \\sin 3 0 ^ {\\circ}}{\\sqrt {2}} = \\frac {\\sqrt {2}}{2}.\n$$\n\n因为 $c > b$ ， $B = 30^{\\circ}$\n\n所以 $30^{\\circ} < C < 180^{\\circ}$ .\n\n为什么角 $C$ 有两个值？\n\n于是 $C = 45^{\\circ}$ ，或 $C = 135^{\\circ}$\n\n(1) 当 $C=45^{\\circ}$ 时， $A=105^{\\circ}$ .\n\n此时\n\n$$\n\\begin{array}{r l} a & = \\frac {b \\sin A}{\\sin B} = \\frac {\\sqrt {2} \\sin 1 0 5 ^ {\\circ}}{\\sin 3 0 ^ {\\circ}} = \\frac {\\sqrt {2} \\sin (6 0 ^ {\\circ} + 4 5 ^ {\\circ})}{\\sin 3 0 ^ {\\circ}} \\\\ & = \\frac {\\sqrt {2} (\\sin 6 0 ^ {\\circ} \\cos 4 5 ^ {\\circ} + \\cos 6 0 ^ {\\circ} \\sin 4 5 ^ {\\circ})}{\\sin 3 0 ^ {\\circ}} \\end{array}\n$$\n\n$$\n= \\frac {\\sqrt {2} \\left(\\frac {\\sqrt {3}}{2} \\times \\frac {\\sqrt {2}}{2} + \\frac {1}{2} \\times \\frac {\\sqrt {2}}{2}\\right)}{\\frac {1}{2}} = \\sqrt {3} + 1.\n$$\n\n(2) 当 $C=135^{\\circ}$ 时， $A=15^{\\circ}$ .\n\n此时\n\n$$\n\\begin{array}{r l} a & = \\frac {b \\sin A}{\\sin B} = \\frac {\\sqrt {2} \\sin 1 5 ^ {\\circ}}{\\sin 3 0 ^ {\\circ}} = \\frac {\\sqrt {2} \\sin (4 5 ^ {\\circ} - 3 0 ^ {\\circ})}{\\sin 3 0 ^ {\\circ}} \\\\ & = \\frac {\\sqrt {2} (\\sin 4 5 ^ {\\circ} \\cos 3 0 ^ {\\circ} - \\cos 4 5 ^ {\\circ} \\sin 3 0 ^ {\\circ})}{\\sin 3 0 ^ {\\circ}} \\\\ & = \\frac {\\sqrt {2} \\times \\left(\\frac {\\sqrt {2}}{2} \\times \\frac {\\sqrt {3}}{2} - \\frac {\\sqrt {2}}{2} \\times \\frac {1}{2}\\right)}{\\frac {1}{2}} = \\sqrt {3} - 1. \\end{array}\n$$\n\n由三角函数的性质可知，在区间 $(0,\\pi)$ 内，余弦函数单调递减，所以利用余弦定理求角，只有一解；正弦函数在区间 $\\left(0,\\frac{\\pi}{2}\\right)$ 内单调递增，在区间 $\\left(\\frac{\\pi}{2},\\pi\\right)$ 内单调递减，所以利用正弦定理求角，可能有两解."
+  },
+  {
+    "key": "atom-b4ae209eed4dd984",
+    "category": "exercise",
+    "title": "6.4.3 余弦定理、正弦定理·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-b68811622406e6a3",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 3735,
+    "markers": [
+      "例 9 如图 6.4-12, A, B 两点都在河的对岸（不可到达），设计一种测量 A, B 两点间距离的方法，并求出 A, B 间的距离.",
+      "解：",
+      "思考\n",
+      "例 10 如图 6.4-14, AB 是底部 B 不可到达的一座建筑物, A 为建筑物的最高点. 设计一种测量建筑物高度 AB 的方法, 并求出建筑物的高度.",
+      "解：",
+      "例 11 位于某海域 A 处的甲船获悉，在其正东方向相距 20 n mile 的 B 处有一艘渔船遇险后抛锚等待营救。甲船立即前往救援，同时把消息告知位于甲船南偏西 $30^{\\circ}$ ，且与甲船相距 7 n mile 的 C 处的乙船。那么乙船前往营救遇险渔船时的目标方向线（由观测点看目标的视线）的方向是北偏东多少度（精确到 $1^{\\circ}$ ）？需要航行的距离是多少海里（精确到 1 n mile）？"
+    ],
+    "body": "在实践中，我们经常会遇到测量距离、高度、角度等实际问题。解决这类问题，通常需要借助经纬仪以及卷尺等测量角和距离的工具进行测量。\n\n具体测量时，我们常常遇到“不能到达”的困难，这就需要设计恰当的测量方案。下面我们通过几道例题来说明这种情况。需要注意的是，题中为什么要给出这些已知条件，而不是其他的条件. 事实上，这些条件往往隐含着相应测量问题在某种特定情境和条件限制下的一个测量方案，而且是这种情境与条件限制下的恰当方案.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_655ac26d651ddd72da8d358cffc1f46e766e9b3f19feb5689485b44839e2d939.jpg)  \n经纬仪\n\n例 9 如图 6.4-12, A, B 两点都在河的对岸（不可到达），设计一种测量 A, B 两点间距离的方法，并求出 A, B 间的距离.\n\n分析：若测量者在 A，B 两点的对岸取定一点 C（称作测量基点），则在点 C 处只能测出 $\\angle ACB$ 的大小，因而无法解决问题。为此，可以再取一点 D，测出线段 CD 的长，以及 $\\angle ACD$ ， $\\angle CDB$ ， $\\angle BDA$ ，这样就可借助正弦定理和余弦定理算出距离了。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_04145caccee3ce6167e2c742a034fe8b59199f684a818d2794864841189024ad.jpg)  \n图6.4-12\n\n解：如图 6.4-13，在 A，B 两点的对岸选定两点 C，D，测得 CD = a，并且在 C，D 两点分别测得 $\\angle BCA = \\alpha$ ， $\\angle ACD = \\beta$ ， $\\angle CDB = \\gamma$ ， $\\angle BDA = \\delta$ .\n\n在 $\\triangle ADC$ 和 $\\triangle BDC$ 中，由正弦定理，得\n\n$$\nA C = \\frac {a \\sin (\\gamma + \\delta)}{\\sin [ 1 8 0 ^ {\\circ} - (\\beta + \\gamma + \\delta) ]} = \\frac {a \\sin (\\gamma + \\delta)}{\\sin (\\beta + \\gamma + \\delta)},\n$$\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_c41d77908add2960767ee5fc07d54e581f238eada24c4cee830f9ffc0e729b55.jpg)  \n图6.4-13\n\n$$\nB C = \\frac {a \\sin \\gamma}{\\sin [ 1 8 0 ^ {\\circ} - (\\alpha + \\beta + \\gamma) ]} = \\frac {a \\sin \\gamma}{\\sin (\\alpha + \\beta + \\gamma)}.\n$$\n\n于是，在 $\\triangle ABC$ 中，由余弦定理可得 $A, B$ 两点间的距离\n\n$$\nA B = \\sqrt {A C ^ {2} + B C ^ {2} - 2 A C \\times B C \\cos \\alpha}\n$$\n\n$$\n= \\sqrt {\\frac {a ^ {2} \\sin^ {2} (\\gamma + \\delta)}{\\sin^ {2} (\\beta + \\gamma + \\delta)} + \\frac {a ^ {2} \\sin^ {2} \\gamma}{\\sin^ {2} (\\alpha + \\beta + \\gamma)} - \\frac {2 a ^ {2} \\sin (\\gamma + \\delta) \\sin \\gamma \\cos \\alpha}{\\sin (\\beta + \\gamma + \\delta) \\sin (\\alpha + \\beta + \\gamma)}}.\n$$\n\n思考\n\n在上述测量方案下，还有其他计算 A，B 两点间距离的方法吗？\n\n在测量过程中，我们把根据测量的需要而确定的线段叫做基线，如例9中的 $CD$ 。为使测量具有较高的精确度，应根据实际需要选取合适的基线长度。一般来说，基线越长，测量的精确度越高。\n\n下面看一个测量高度的问题.\n\n例 10 如图 6.4-14, AB 是底部 B 不可到达的一座建筑物, A 为建筑物的最高点. 设计一种测量建筑物高度 AB 的方法, 并求出建筑物的高度.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_7abeb9ccc37119324dcdefddd8f855166887e63632fc5d966054be681aa9dae5.jpg)  \n图6.4-14\n\n分析：由锐角三角函数知识可知，只要获得一点 C（点 C 到地面的距离可求）到建筑物的顶部 A 的距离 CA，并测出由点 C 观察 A 的仰角，就可以计算出建筑物的高度。为此，应再选取一点 D，构造另一个含有 CA 的 $\\triangle ACD$ ，并进行相关的长度和角度的测量，然后通过解三角形的方法计算出 CA。\n\n解：如图 6.4-14，选择一条水平基线 HG，使 H，G，B 三点在同一条直线上。在 G，H 两点用测角仪器测得 A 的仰角分别是 $\\alpha$ ， $\\beta$ ，CD = a，测角仪器的高是 h。那么，在 $\\triangle ACD$ 中，由正弦定理，得\n\n$$\nA C = \\frac {a \\sin \\beta}{\\sin (\\alpha - \\beta)}.\n$$\n\n在实际操作时，使 $H, G, B$ 三点共线不是一件容易的事情。你有什么替代方案吗？\n\n所以，这座建筑物的高度为\n\n$$\n\\begin{array}{r l} A B & = A E + h \\\\ & = A C \\sin \\alpha + h \\\\ & = \\frac {a \\sin \\alpha \\sin \\beta}{\\sin (\\alpha - \\beta)} + h. \\end{array}\n$$\n\n下面再来看一个测量角度的问题.\n\n例 11 位于某海域 A 处的甲船获悉，在其正东方向相距 20 n mile 的 B 处有一艘渔船遇险后抛锚等待营救。甲船立即前往救援，同时把消息告知位于甲船南偏西 $30^{\\circ}$ ，且与甲船相距 7 n mile 的 C 处的乙船。那么乙船前往营救遇险渔船时的目标方向线（由观测点看目标的视线）的方向是北偏东多少度（精确到 $1^{\\circ}$ ）？需要航行的距离是多少海里（精确到 1 n mile）？\n\n分析：首先应根据“正东方向”“南偏西 $30^{\\circ}$ ”“目标方向线”等信息，画出示意图.解：根据题意，画出示意图（图6.4-15).由余弦定理，得\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_9ea03d088394fc174bc67f1143c85eff8ded23143a6ae3b701b32fd7a58e0b90.jpg)  \n图6.4-15\n\n由于题目中没有给出图形，因此正确理解题意、画出示意图，是解决问题的重要环节.\n\n$$\n\\begin{array}{r l} B C ^ {2} & = A B ^ {2} + A C ^ {2} - 2 A B \\cdot A C \\cdot \\cos 1 2 0 ^ {\\circ} \\\\ & = 2 0 ^ {2} + 7 ^ {2} - 2 \\times 2 0 \\times 7 \\times \\left(- \\frac {1}{2}\\right) = 5 8 9. \\end{array}\n$$\n\n于是\n\n$$\nB C \\approx 2 4 (\\mathrm{nmile}).\n$$\n\n由正弦定理，得\n\n$$\n\\frac {\\sin C}{2 0} = \\frac {\\sin 1 2 0 ^ {\\circ}}{2 4},\n$$\n\n于是\n\n$$\n\\sin C = \\frac {2 0 \\times \\frac {\\sqrt {3}}{2}}{2 4} = \\frac {5 \\sqrt {3}}{1 2}.\n$$\n\n由于 $0^{\\circ} < C < 90^{\\circ}$\n\n所以 $C \\approx 46^{\\circ}$ .\n\n因此，乙船前往营救遇险渔船时的方向约是北偏东 $46^{\\circ} + 30^{\\circ} = 76^{\\circ}$ ，大约需要航行24 n mile."
+  },
+  {
+    "key": "atom-446a7c2f4dc1fcba",
+    "category": "exercise",
+    "title": "6.4.3 余弦定理、正弦定理·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-744833e53d4b2cc4",
+    "category": "exercise",
+    "title": "习题6.4 复习巩固 第3题",
+    "length": 22,
+    "markers": [],
+    "body": "3. 用向量法证明：直径所对的圆周角是直角."
+  },
+  {
+    "key": "atom-ddf4deda6eb6808f",
+    "category": "exercise",
+    "title": "7.1.1 数系的扩充和复数的概念·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-547886994c841c8a",
+    "category": "exercise",
+    "title": "7.1.2 复数的几何意义·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-35ac88c322a6d5b6",
+    "category": "exercise",
+    "title": "练习 1",
+    "length": 32,
+    "markers": [],
+    "body": "1. 说出图中复平面内各点所表示的复数（每个小方格的边长为1）."
+  },
+  {
+    "key": "atom-68a1336489025694",
+    "category": "scenario",
+    "title": "7.2.1 复数的加、减运算及其几何意义·探究",
+    "length": 31,
+    "markers": [
+      "探究\n"
+    ],
+    "body": "探究\n\n类比复数加法的几何意义，你能得出复数减法的几何意义吗？"
+  },
+  {
+    "key": "atom-cc576104aafc4f78",
+    "category": "exercise",
+    "title": "7.2.1 复数的加、减运算及其几何意义·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-2919cd8b43f9a47c",
+    "category": "exercise",
+    "title": "7.2.2 复数的乘、除运算·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d1e821218cfaf853",
+    "category": "exercise",
+    "title": "7.3.1 复数的三角表示式·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-11afa6f9a6c2d796",
+    "category": "scenario",
+    "title": "7.3.2 复数乘、除运算的三角表示及其几何意义·探究",
+    "length": 44,
+    "markers": [
+      "探究\n"
+    ],
+    "body": "探究\n\n类比复数乘法的几何意义，由复数除法运算的三角表示，你能得出复数除法的几何意义吗？"
+  },
+  {
+    "key": "atom-643ca0783146c609",
+    "category": "exercise",
+    "title": "7.3.2 复数乘、除运算的三角表示及其几何意义·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-ee3cb46c4faa6ecb",
+    "category": "knowledge",
+    "title": "1. 棱柱",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-1da33ab75b7f9889",
+    "category": "exercise",
+    "title": "8.1 基本立体图形·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-0caff0f9c094a63d",
+    "category": "exercise",
+    "title": "练习 4",
+    "length": 24,
+    "markers": [],
+    "body": "4. 设计一个平面图形，使它能折成一个直三棱柱."
+  },
+  {
+    "key": "atom-4fc5b87aa55f369f",
+    "category": "exercise",
+    "title": "8.1 基本立体图形·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-9b0ee2c716b15cc4",
+    "category": "exercise",
+    "title": "练习 4",
+    "length": 34,
+    "markers": [],
+    "body": "4. 观察我们周围的物体，说出这些物体所表示的几何体的主要结构特征."
+  },
+  {
+    "key": "atom-c62b3661e531a84c",
+    "category": "exercise",
+    "title": "8.2 立体图形的直观图·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-e95cec3eb1d96045",
+    "category": "exercise",
+    "title": "练习 2",
+    "length": 2380,
+    "markers": [
+      "例 2 已知长方体的长、宽、高分别是 3 cm, 2 cm, 1.5 cm, 用斜二测画法画出它的直观图.",
+      "例 3 已知圆柱的底面半径为 1 cm，侧面母线长 3 cm，画出它的直观图.",
+      "解：",
+      "例4 某简单组合体由上下两部分组成，下部是一个圆柱，上部是一个圆锥，圆锥的底面与圆柱的上底面重合．画出这个组合体的直观图."
+    ],
+    "body": "2. 用斜二测画法画出下列水平放置的平面图形的直观图（尺寸自定）.\n\n(3) 正三角形; (4) 正五边形.\n\n画几何体的直观图时，与画平面图形的直观图相比，只是多画一个与 $x$ 轴、 $y$ 轴都垂直的 $z$ 轴，并且使平行于 $z$ 轴的线段的平行性和长度都不变。下面介绍几种简单几何体的直观图的画法。\n\n例 2 已知长方体的长、宽、高分别是 3 cm, 2 cm, 1.5 cm, 用斜二测画法画出它的直观图.\n\n分析：画棱柱的直观图，通常将其底面水平放置。利用斜二测画法画出底面，再画出侧棱，就可以得到棱柱的直观图。长方体是一种特殊的棱柱，为画图简便，可取经过长方体的一个顶点的三条棱所在直线作为 $x$ 轴、 $y$ 轴、 $z$ 轴。\n\n画法：（1）画轴．如图8.2-6，画 $x$ 轴、 $y$ 轴、 $z$ 轴，三轴相交于点 $O(A)$ ，使 $\\angle xOy = 45^{\\circ}$ ， $\\angle xOz = 90^{\\circ}$\n\n（2）画底面. 在 $x$ 轴正半轴上取线段 $AB$ ，使 $AB = 3 \\mathrm{~cm}$ ；在 $y$ 轴正半轴上取线段 $AD$ ，使 $AD = 1 \\mathrm{~cm}$ . 过点 $B$ 作 $y$ 轴的平行线，过点 $D$ 作 $x$ 轴的平行线，设它们的交点为 $C$ ，则 $\\square ABCD$ 就是长方体的底面 $ABCD$ 的直观图.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_5b8ee087fd9e27757b7165c7fe7afe50b667a11589fe0391a2a7e390c69a010d.jpg)\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_2afce537ef135d70390be0a5fee8ad0b6645f9e993089fb1e8eab4aa9386f935.jpg)  \n图8.2-6\n\n\n画几何体的直观图时，如果不作严格要求，图形尺寸可以适当选取。用斜二测画法画图的角度也可以自定，但要求图形具有一定的立体感。\n\n（3）画侧棱. 在 $z$ 轴正半轴上取线段 $AA'$ ，使 $AA' = 1.5 \\mathrm{~cm}$ ，过 $B$ ， $C$ ， $D$ 各点分别作 $z$ 轴的平行线，在这些平行线上分别截取 $1.5 \\mathrm{~cm}$ 长的线段 $BB'$ ， $CC'$ ， $DD'$ .\n\n（4）成图．顺次连接 $A'$ ， $B'$ ， $C'$ ， $D'$ ，并加以整理（去掉辅助线，将被遮挡的部分改为虚线），就得到长方体的直观图了.\n\n例 3 已知圆柱的底面半径为 1 cm，侧面母线长 3 cm，画出它的直观图.\n\n解：（1）画轴．如图8.2-7，画 $x$ 轴、 $z$ 轴，使 $\\angle xOz = 90^{\\circ}$\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_ca4ea5fad4eea8866c228190d6c1089d24204cfbdab6c7ee3d4a2e5273740987.jpg)  \n图8.2-7\n\n（2）画下底面．以 O 为中点，在 x 轴上取线段 AB，使 OA = OB = 1 cm．利用椭圆模板画椭圆，使其经过 A，B 两点．这个椭圆就是圆柱的下底面．\n\n（3）画上底面. 在 $Oz$ 上截取点 $O'$ ，使 $OO' = 3\\mathrm{cm}$ ，过点 $O'$ 作平行于轴 $Ox$ 的轴 $O'x'$ . 类似下底面的作法作出圆柱的上底面.\n\n（4）成图．连接 $AA'$ ， $BB'$ ，整理得到圆柱的直观图.\n\n对于圆锥的直观图，一般先画圆锥的底面，再借助于圆锥的轴确定圆锥的顶点，最后画出两侧的两条母线（图8.2-8）.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_2c635d1b32a2329cdb711a1f2dda87228a290087c4bdcde7ee388df4b2213555.jpg)  \n图8.2-8\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_4bedaf1a95180f7943317b9ba8f280b32250c5f172e576028dd1ab2a658bf88f.jpg)  \n图8.2-9\n\n画球的直观图，一般需要画出球的轮廓线，它是一个圆。同时还经常画出经过球心的截面圆，它们的直观图是椭圆，用以衬托球的立体性（图8.2-9）。\n\n例4 某简单组合体由上下两部分组成，下部是一个圆柱，上部是一个圆锥，圆锥的底面与圆柱的上底面重合．画出这个组合体的直观图.\n\n分析：画组合体的直观图，先要分析它的结构特征，知道其中有哪些简单几何体以及它们的组合方式，然后再画直观图。本题中没有尺寸要求，画图时只需选择合适的大小，表达出该几何体的结构特征就可以了。\n\n画法：如图8.2-10，先画出圆柱的上下底面，再在圆柱和圆锥共同的轴线上确定圆锥的顶点，最后画出圆柱和圆锥的母线，并标注相关字母，就得到组合体的直观图.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_0fed780f2585b0a6193ecc18449b07f8b7a9428a93ffd7ed2b68c4d36c6913f7.jpg)  \n图8.2-10"
+  },
+  {
+    "key": "atom-26e773dfaf80771f",
+    "category": "exercise",
+    "title": "8.2 立体图形的直观图·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-08926cffd7800447",
+    "category": "exercise",
+    "title": "练习 1",
+    "length": 40,
+    "markers": [],
+    "body": "1. 用斜二测画法画一个棱长为 $3\\mathrm{cm}$ 的正方体的直观图."
+  },
+  {
+    "key": "atom-fed905d07f08b75e",
+    "category": "exercise",
+    "title": "练习 2",
+    "length": 21,
+    "markers": [],
+    "body": "2. 用斜二测画法画一个正六棱柱的直观图."
+  },
+  {
+    "key": "atom-8cf6dc1dd67925a7",
+    "category": "exercise",
+    "title": "8.3.1 棱柱、棱锥、棱台的表面积和体积·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-c83949ac1efcb7ab",
+    "category": "exercise",
+    "title": "练习 4",
+    "length": 32,
+    "markers": [],
+    "body": "4. 求证：直三棱柱的任意两个侧面的面积和大于第三个侧面的面积."
+  },
+  {
+    "key": "atom-822726389d375127",
+    "category": "exercise",
+    "title": "8.3.2 圆柱、圆锥、圆台、球的表面积和体积·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-1f68b5269560c032",
+    "category": "exercise",
+    "title": "练习 2",
+    "length": 31,
+    "markers": [],
+    "body": "2. 当一个球的半径满足什么条件时，其体积和表面积的数值相等？"
+  },
+  {
+    "key": "atom-6ae3f6a0230a142d",
+    "category": "exercise",
+    "title": "8.4.1 平面·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-945ca5b1d4d045b2",
+    "category": "exercise",
+    "title": "练习 3",
+    "length": 30,
+    "markers": [],
+    "body": "3. 不共面的四点可以确定几个平面？请画出图形说明你的结论."
+  },
+  {
+    "key": "atom-derived-006d2506f9cdaf95",
+    "category": "concept",
+    "title": "空间中直线与直线的位置关系",
+    "length": 43,
+    "markers": [],
+    "body": "我们把不同在任何一个平面内的两条直线叫做异面直线．于是，空间两条直线的位置关系有三种："
+  },
+  {
+    "key": "atom-25ba6486212817f1",
+    "category": "worked-example",
+    "title": "例 2 如图 8.4-17, $AB",
+    "length": 572,
+    "markers": [
+      "例 2 如图 8.4-17, $AB \\cap \\alpha = B$ , $A \\notin \\alpha$ , $a \\subset \\alpha$ , $B \\notin a$ . 直线 AB 与 a 具有怎样的位置关系？为什么？",
+      "解：",
+      "例 2 告诉我们一种判断异面直线的方法：与一个平面相交的直线和这个平面内不经过交点的直线是异面直线."
+    ],
+    "body": "例 2 如图 8.4-17, $AB \\cap \\alpha = B$ , $A \\notin \\alpha$ , $a \\subset \\alpha$ , $B \\notin a$ . 直线 AB 与 a 具有怎样的位置关系？为什么？\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_0b6f7c236051d0ec976a8f18cc42105e815471ce3eec278a676be19d4fe03cca.jpg)  \n图8.4-17\n\n解：直线 $AB$ 与 $a$ 是异面直线．理由如下.\n\n若直线 $AB$ 与直线 $a$ 不是异面直线，则它们相交或平行。设它们确定的平面为 $\\beta$ ，则 $B \\in \\beta, a \\subset \\beta$ 。由于经过点 $B$ 与直线 $a$ 有且仅有一个平面 $\\alpha$ ，因此平面 $\\alpha$ 与 $\\beta$ 重合，从而 $AB \\subset \\alpha$ ，进而 $A \\in \\alpha$ ，这与 $A \\notin \\alpha$ 矛盾。所以直线 $AB$ 与 $a$ 是异面直线。\n\n\n例 2 告诉我们一种判断异面直线的方法：与一个平面相交的直线和这个平面内不经过交点的直线是异面直线."
+  },
+  {
+    "key": "atom-c3a0b670d71900ed",
+    "category": "exercise",
+    "title": "8.4.2 空间点、直线、平面之间的位置关系·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-3c1b48b723ac8f2d",
+    "category": "exercise",
+    "title": "习题8.4 综合运用 第6题",
+    "length": 39,
+    "markers": [],
+    "body": "6. 如果一条直线与两条平行直线都相交，那么这三条直线共面吗？请说说你的理由."
+  },
+  {
+    "key": "atom-94802c06ad567419",
+    "category": "exercise",
+    "title": "8.5.1 直线与直线平行·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-5cf04fa300c1c9a3",
+    "category": "worked-example",
+    "title": "例 2 求证：空间四边形相邻两边中点的",
+    "length": 1535,
+    "markers": [
+      "例 2 求证：空间四边形相邻两边中点的连线平行于经过另外两边的平面.",
+      "证明：",
+      "证明："
+    ],
+    "body": "例 2 求证：空间四边形相邻两边中点的连线平行于经过另外两边的平面.\n\n已知：如图8.5-7，空间四边形ABCD中， $E$ ， $F$ 分别是 $AB$ ， $AD$ 的中点.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_4b8c8deec6e0d7bd2517aea6b7d2e649cc1cadb8c32ecfa3cb0702f1136abd45.jpg)  \n图8.5-7\n\n求证： $EF \\parallel$ 平面 BCD.\n\n证明：连接 $BD$\n\n∵ AE=EB, AF=FD,\n\n∴ $EF \\parallel BD.$\n\n又 $EF \\not\\subset$ 平面 $BCD, BD \\subset$ 平面 $BCD,$\n\n∴ $EF \\parallel$ 平面 BCD.\n\n今后要证明一条直线与一个平面平行，只要在这个平面内找出一条与此直线平行的直线就可以了.\n\n前面，我们利用平面内的直线与平面外的直线平行，得到了判定平面外的直线与此平面平行的方法，即得到了一条直线与平面平行的充分条件。反过来，如果一条直线与一个平面平行，能推出哪些结论呢？这就是要研究直线与平面平行的性质，也就是研究直线与平面平行的必要条件。\n\n下面我们研究在直线 a 平行于平面 $\\alpha$ 的条件下，直线 a 与平面 $\\alpha$ 内的直线的位置关系.\n\n如图8.5-8，由定义，如果直线 $a / /$ 平面 $\\alpha$ ，那么 $a$ 与 $\\alpha$ 无公共点，即 $a$ 与 $\\alpha$ 内的任何直线都无公共点．这样，平面 $\\alpha$ 内的直线与平面 $\\alpha$ 外的直线 $a$ 只能是异面或者平行的关系.那么，在什么条件下，平面 $\\alpha$ 内的直线与直线 $a$ 平行呢？下面我们来分析一下：\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_6167e791708aaa68166988a4a275a423b7e6ab41aeb0a3267e5935e3a597734f.jpg)  \n图8.5-8\n\n假设 $a$ 与 $\\alpha$ 内的直线 $b$ 平行，那么由基本事实的推论3，过直线 $a$ ， $b$ 有唯一的平面 $\\beta$ 。这样，我们可以把直线 $b$ 看作过直线 $a$ 的平面 $\\beta$ 与平面 $\\alpha$ 的交线。于是可得如下结论：过直线 $a$ 的平面 $\\beta$ 与平面 $\\alpha$ 相交于 $b$ ，则 $a // b$\n\n下面，我们来证明这一结论.\n\n如图 8.5-9，已知 $a \\parallel \\alpha, a \\subset \\beta, \\alpha \\cap \\beta = b.$\n\n求证： $a \\parallel b$ .\n\n证明：∵ $\\alpha\\cap\\beta=b$\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_c867443fdf3822adb59692201e9b36eb4cc0a97c5f5a6be71ad63c901f86d224.jpg)\n\n$\\therefore b\\subset\\alpha.$\n\n又 $a / / \\alpha$\n\n图8.5-9\n\n∴ a 与 b 无公共点.\n\n又 $a\\subset \\beta ,b\\subset \\beta ,$\n\n∴ $a \\parallel b.$\n\n这样，我们就得到了直线与平面平行的性质定理："
+  },
+  {
+    "key": "atom-7addc1632dc1188d",
+    "category": "exercise",
+    "title": "8.5.2 直线与平面平行·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-a05654313eb0b178",
+    "category": "exercise",
+    "title": "8.5.3 平面与平面平行·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-5c9d2de425ceffee",
+    "category": "exercise",
+    "title": "习题8.5 综合运用 第11题",
+    "length": 43,
+    "markers": [],
+    "body": "11. 已知平面外的两条平行直线中的一条平行于这个平面，求证：另一条也平行于这个平面."
+  },
+  {
+    "key": "atom-9a76785582a58206",
+    "category": "exercise",
+    "title": "8.6.1 直线与直线垂直·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-77e8649f5db896fd",
+    "category": "worked-example",
+    "title": "例 3 求证：如果两条平行直线中的一条",
+    "length": 2234,
+    "markers": [
+      "例3 求证：如果两条平行直线中的一条直线垂直于一个平面，那么另一条直线也垂直于这个平面.",
+      "证明：",
+      "例4如图8.6-15，在正方体 $ABCD - A_{1}B_{1}C_{1}D_{1}$ 中，求直线 $A_{1}B$ 和平面 $A_{1}DCB_{1}$ 所成的角.",
+      "解："
+    ],
+    "body": "例3 求证：如果两条平行直线中的一条直线垂直于一个平面，那么另一条直线也垂直于这个平面.\n\n已知：如图 8.6-12， $a \\parallel b$ ， $a \\perp \\alpha$ ，求证 $b \\perp \\alpha$ .\n\n分析：要证明直线 $b \\perp \\alpha$ ，根据直线与平面垂直的判定定理可知，只需证明直线 $b$ 垂直于平面 $\\alpha$ 内的两条相交直线即可.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_1bdedc5b6cf2788c64feb21263cf4f07946d5882f83593b6df58abbe2ad02ad5.jpg)  \n图8.6-12\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_0515efbd4305d776f97bcea0433bd3406abbb6f133687b86e2f6d81e87be7f33.jpg)  \n图8.6-13\n\n证明：如图8.6-13，在平面 $\\alpha$ 内取两条相交直线 $m, n$ .\n\n$$\n\\because\n$$\n\n$$\na \\perp \\alpha\n$$\n\n$$\n\\therefore a \\perp m, a \\perp n.\n$$\n\n$$\n\\because \\quad b \\parallel a,\n$$\n\n$$\n\\therefore b \\perp m, b \\perp n.\n$$\n\n又 $m \\subset \\alpha, n \\subset \\alpha, m, n$ 是两条相交直线，\n\n你能用直线与平面垂直的定义证明这个结论吗？\n\n如图 8.6-14，一条直线 l 与一个平面 $\\alpha$ 相交，但不与这个平面垂直，这条直线叫做这个平面的斜线，斜线和平面的交点 A 叫做斜足。过斜线上斜足以外的一点 P 向平面 $\\alpha$ 引垂线 PO，过垂足 O 和斜足 A 的直线 AO 叫做斜线在这个平面上的射影。平面的一条斜线和它在平面上的射影所成的角，叫做这条直线和这个平面所成的角。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_5858690ff0a01f0fa98461a4af8ade3e6fb530b35b285a98b6c6001c8111bf2b.jpg)  \n图8.6-14\n\n如果 AB 是平面 $\\alpha$ 内的任意一条不与直线 AO 重合的直线，那么直线 PA 与直线 AB 所成的角和直线 PA 与这个平面所成的角的大小关系是什么？\n\n一条直线垂直于平面，我们说它们所成的角是 $90^{\\circ}$ ；一条直线和平面平行，或在平面内，我们说它们所成的角是 $0^{\\circ}$ 。直线与平面所成的角 $\\theta$ 的取值范围是 $0^{\\circ} \\leqslant \\theta \\leqslant 90^{\\circ}$ 。\n\n例4如图8.6-15，在正方体 $ABCD - A_{1}B_{1}C_{1}D_{1}$ 中，求直线 $A_{1}B$ 和平面 $A_{1}DCB_{1}$ 所成的角.\n\n分析：关键是找出直线 $A_{1}B$ 在平面 $A_{1}DCB_{1}$ 上的射影.\n\n解：连接 $BC_{1}$ ， $BC_{1}$ 与 $B_{1}C$ 相交于点 $O$ ，连接 $A_{1}O$ 。设正方体的棱长为 $a$ 。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_06fc7106a22daca21255ab6ee4fa1ca2b700ca656b7616434f936478d6b45b73.jpg)\n\n$$\n\\because A _ {1} B _ {1} \\perp B _ {1} C _ {1}, A _ {1} B _ {1} \\perp B _ {1} B, B _ {1} C _ {1} \\cap B _ {1} B = B _ {1},\n$$\n\n∴ $A_{1}B_{1} \\perp$ 平面 $BCC_{1}B_{1}$ .\n\n图8.6-15\n\n$$\n\\therefore A _ {1} B _ {1} \\perp B C _ {1}.\n$$\n\n又 $BC_{1}\\bot B_{1}C$\n\n∴ $BC_{1} \\perp$ 平面 $A_{1}DCB_{1}$ .\n\n∴ $A_{1}O$ 为斜线 $A_{1}B$ 在平面 $A_{1}DCB_{1}$ 上的射影， $\\angle BA_{1}O$ 为 $A_{1}B$ 和平面 $A_{1}DCB_{1}$ 所成的角.\n\n在 Rt△A₁BO 中， $A_{1}B=\\sqrt{2}a$ ， $BO=\\frac{\\sqrt{2}}{2}a$ ，\n\n$$\n\\therefore B O = \\frac {1}{2} A _ {1} B.\n$$\n\n$$\n\\therefore \\angle B A _ {1} O = 3 0 ^ {\\circ}.\n$$\n\n∴ 直线 $A_{1}B$ 和平面 $A_{1}DCB_{1}$ 所成的角为 $30^{\\circ}$ ."
+  },
+  {
+    "key": "atom-2825d0250fbd2f46",
+    "category": "exercise",
+    "title": "8.6.2 直线与平面垂直·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-a57f69ca0a187493",
+    "category": "exercise",
+    "title": "练习 1",
+    "length": 34,
+    "markers": [],
+    "body": "1. 如果两条直线和一个平面所成的角相等，那么这两条直线一定平行吗？"
+  },
+  {
+    "key": "atom-51f88a5b51950265",
+    "category": "exercise",
+    "title": "练习 4",
+    "length": 4084,
+    "markers": [
+      "例5 如图8.6-19，直线 $l$ 平行于平面 $\\alpha$ ，求证：直线 $l$ 上各点到平面 $\\alpha$ 的距离相等.",
+      "证明：",
+      "例6 推导棱台的体积公式",
+      "解："
+    ],
+    "body": "4. 过 $\\triangle ABC$ 所在平面 $\\alpha$ 外一点 $P$ ，作 $PO \\perp \\alpha$ ，垂足为 $O$ ，连接 $PA$ ， $PB$ ， $PC$ .\n\n(1) 若 PA=PB=PC，则点 O 是 $\\triangle ABC$ 的 \\_\\_\\_\\_ 心.\n\n(2) 若 PA=PB=PC， $\\angle BCD=90^{\\circ}$ ，则点 O 是 AB 边的 \\_\\_\\_\\_ 点.\n\n152 第八章 立体几何初步\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_9ac3edd9d0664199661805c04081158f2524d95bb3c0be20fcbe41034eea756c.jpg)\n\n(3) 若 $PA \\perp PB, PB \\perp PC, PC \\perp PA$ , 垂足都为 $P$ , 则点 $O$ 是 $\\triangle ABC$ 的 \\_\\_\\_\\_ 心.\n\n下面我们研究直线与平面垂直的性质，即探究在直线 $a$ 与平面 $\\alpha$ 垂直的条件下能推出哪些结论.\n\n根据已有经验，我们可以探究直线 $a$ 与平面 $\\alpha$ 内的直线的关系。但由定义， $a$ 与 $\\alpha$ 内的所有直线都垂直。所以，可以探究 $a, \\alpha$ 与其他直线或平面的关系。\n\n我们知道，在平面内，垂直于同一条直线的两条直线平行。在空间中是否有类似的性质呢？\n\n观察\n\n（1）如图8.6-16，在长方体 $ABCD - A'B'C'D'$ 中，棱 $AA'$ ， $BB'$ ， $CC'$ ， $DD'$ 所在直线都垂直于平面 $ABCD$ ，它们之间具有什么位置关系？\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_de1b9549cd23c3637b4da88115f225f144d3b4e5bfa57059599047dedda5f9eb.jpg)  \n图8.6-16\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_5f6bc39df521879e61c50f6720bd47902586482bb6be83354373031aca69c0ee.jpg)  \n图8.6-17\n\n（2）如图8.6-17，已知直线 $a, b$ 和平面 $\\alpha$ 。如果 $a \\perp \\alpha, b \\perp \\alpha$ ，那么直线 $a, b$ 一定平行吗？\n\n可以发现，这些直线相互平行。不失一般性，我们以（2）为例加以证明。如图8.6-18，假设 $b$ 与 $a$ 不平行，且 $b \\cap \\alpha = O$ 。显然点 $O$ 不在直线 $a$ 上，所以点 $O$ 与直线 $a$ 可确定一个平面，在该平面内过点 $O$ 作直线 $b' \\parallel a$ ，则直线 $b$ 与 $b'$ 是相交于点 $O$ 的两条不同直线，所以直线 $b$ 与 $b'$ 可确定平面 $\\beta$ ，设 $\\alpha \\cap \\beta = c$ ，则 $O \\in c$ 。因为 $a \\perp \\alpha, b \\perp \\alpha$ ，所以 $a \\perp c, b \\perp c$ 。又因为 $b' \\parallel a$ ，所以 $b' \\perp c$ 。这样在平面 $\\beta$ 内，经过直线 $c$ 上同一点 $O$ 就有两条直线 $b, b'$ 与 $c$ 垂直，显然不可能。因此 $b \\parallel a$ 。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_71cc4d00fb9b3063a5840bbd5319f5a5276a8ee26f80484160c81a0b5a541587.jpg)  \n图8.6-18\n\n\n由于无法把两条直线 $a, b$ 归入到一个平面内，所以在定理的证明中，无法应用平行直线的判定知识，也无法应用基本事实4. 在这种情况下我们采用了“反证法”.\n\n这样，我们得到了直线与平面垂直的一条性质定理：\n\n定理 垂直于同一个平面的两条直线平行.\n\n直线与平面垂直的性质定理告诉我们，可以由两条直线与一个平面垂直判定这两条直线互相平行．直线与平面垂直的性质定理揭示了“平行”与“垂直”之间的内在联系.\n\n在 $a \\perp \\alpha$ 的条件下，如果平面 $\\alpha$ 外的直线 $b$ 与直线 $a$ 垂直，你能得到什么结论？如果平面 $\\beta$ 与平面 $\\alpha$ 平行，你又能得到什么结论？\n\n你还能自己提出更多的问题，发现更多的结论吗？\n\n例5 如图8.6-19，直线 $l$ 平行于平面 $\\alpha$ ，求证：直线 $l$ 上各点到平面 $\\alpha$ 的距离相等.\n\n证明：过直线 $l$ 上任意两点 $A, B$ 分别作平面 $\\alpha$ 的垂线 $AA_{1}, BB_{1}$ ，垂足分别为 $A_{1}, B_{1}$ .\n\n$$\n\\because A A _ {1} \\perp \\alpha , B B _ {1} \\perp \\alpha ,\n$$\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_38376098f48892547c226a4805139c2bfab370733aa31e377d117a575ba31e58.jpg)  \n图8.6-19\n\n$$\n\\therefore \\quad A A _ {1} / / B B _ {1}.\n$$\n\n设直线 $AA_{1}$ ， $BB_{1}$ 确定的平面为 $\\beta$ ， $\\beta \\cap \\alpha = A_1B_1$\n\n$$\n\\because \\quad l \\parallel \\alpha ,\n$$\n\n$$\n\\therefore \\quad l \\parallel A _ {1} B _ {1}.\n$$\n\n∴ 四边形 $AA_{1}B_{1}B$ 是矩形.\n\n$$\n\\therefore A A _ {1} = B B _ {1}.\n$$\n\n由 A, B 是直线 l 上任取的两点，可知直线 l 上各点到平面 $\\alpha$ 的距离相等.\n\n一条直线与一个平面平行时，这条直线上任意一点到这个平面的距离，叫做这条直线到这个平面的距离。由例5我们还可以进一步得出，如果两个平面平行，那么其中一个平面内的任意一点到另一个平面的距离都相等，我们把它叫做这两个平行平面间的距离。\n\n\n在棱柱、棱台的体积公式中，它们的高就是它们的底面间的距离.\n\n例6 推导棱台的体积公式\n\n$$\nV _ {\\text {棱台}} = \\frac {1}{3} h (S ^ {\\prime} + \\sqrt {S ^ {\\prime} S} + S),\n$$\n\n其中 $S'$ ，S 分别是棱台的上、下底面面积，h 是高.\n\n解：如图 8.6-20，延长棱台各侧棱交于点 P，得到截得棱台的棱锥。过点 P 作棱台的下底面的垂线，分别与棱台的上、下底面交于点 $O'$ ，O，则 PO 垂直于棱台的上底面（想一想，为什么？），从而 $O'O=h$ 。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_c4000120f66307148500fecde731ede6dfad105424f2f431e9e64378e94825ab.jpg)  \n图8.6-20\n\n第八章 立体几何初步\n\n设截得棱台的棱锥的体积为 V，去掉的棱锥的体积为 $V'$ 、高为 $h'$ ，则 $PO' = h'$ 。于是\n\n$$\nV ^ {\\prime} = \\frac {1}{3} S ^ {\\prime} h ^ {\\prime}, V = \\frac {1}{3} S (h ^ {\\prime} + h).\n$$\n\n所以棱台的体积\n\n$$\nV _ {\\text {棱台}} = V - V ^ {\\prime} = \\frac {1}{3} S (h ^ {\\prime} + h) - \\frac {1}{3} S ^ {\\prime} h ^ {\\prime} = \\frac {1}{3} [ S h + (S - S ^ {\\prime}) h ^ {\\prime} ].\\tag{①}\n$$\n\n由棱台的上、下底面平行，可以证明棱台的上、下底面相似 $^{①}$ ，并且\n\n$$\n\\frac {S ^ {\\prime}}{S} = \\frac {h ^ {\\prime 2}}{(h ^ {\\prime} + h) ^ {2}},\n$$\n\n所以\n\n$$\nh ^ {\\prime} = \\frac {\\sqrt {S ^ {\\prime}} h}{\\sqrt {S} - \\sqrt {S ^ {\\prime}}}.\n$$\n\n① 请你自己证明这个结论.\n\n代入①，得\n\n$$\n\\begin{array}{r l} V _ {\\text {棱台}} & = \\frac {1}{3} h [ S + (S - S ^ {\\prime}) \\frac {\\sqrt {S ^ {\\prime}}}{\\sqrt {S} - \\sqrt {S ^ {\\prime}}} ] \\\\ & = \\frac {1}{3} h (S ^ {\\prime} + \\sqrt {S ^ {\\prime} S} + S). \\end{array}\n$$"
+  },
+  {
+    "key": "atom-cfe421eacd44c766",
+    "category": "exercise",
+    "title": "8.6.2 直线与平面垂直·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-7a04b5cf714321a5",
+    "category": "exercise",
+    "title": "8.6.3 平面与平面垂直·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-fe10063a6e1584ed",
+    "category": "exercise",
+    "title": "练习 4",
+    "length": 3242,
+    "markers": [
+      "探究\n",
+      "探究\n",
+      "例9 如图8.6-32，已知平面 $\\alpha \\perp$ 平面 $\\beta$ ，直线 $a \\perp \\beta$ ， $a \\not\\subset \\alpha$ ，判断 $a$ 与 $\\alpha$ 的位置关系.",
+      "解：",
+      "例10 如图8.6-33，已知 $PA \\perp$ 平面 $ABC$ ，平面 $PAB \\perp$ 平面 $PBC$ ，求证： $BC \\perp$ 平面 $PAB$ .",
+      "证明："
+    ],
+    "body": "4. 如图，在正三棱柱 $ABC - A'B'C'$ 中， $D$ 为棱 $AC$ 的中点。求证：平面 $BDC' \\perp$ 平面 $ACC'A'$ 。\n\n下面我们研究平面与平面垂直的性质，也就是在两个平面互相垂直的条件下，能推出哪些结论.\n\n如果两个平面互相垂直，根据已有的研究经验，我们可以先研究其中一个平面内的直线与另一个平面具有什么位置关系.\n\n探究\n\n如图8.6-29，设 $\\alpha \\perp \\beta$ ， $\\alpha \\cap \\beta = a$ 。则 $\\beta$ 内任意一条直线 $b$ 与 $a$ 有什么位置关系？相应地， $b$ 与 $\\alpha$ 有什么位置关系？为什么？\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_4df5d2dd949ee2ea57f274cf8d6b149dbe52e3b3ddd6019d118ac4ac28b0e90d.jpg)  \n图8.6-29\n\n显然，b 与 a 平行或相交。当 $b \\parallel a$ 时， $b \\parallel \\alpha$ ；当 b 与 a 相交时，b 与 $\\alpha$ 也相交。\n\n特别地，当 $b \\perp a$ 时，如图8.6-30，设 $b$ 与 $a$ 的交点为 $A$ ，过点 $A$ 在 $\\alpha$ 内作直线 $c \\perp a$ 则直线 $b$ ， $c$ 所成的角就是二面角 $\\alpha - a - \\beta$ 的平面角。由 $\\alpha \\perp \\beta$ 知， $b \\perp c$ 。又因为 $b \\perp a$ ， $a$ 和 $c$ 是 $\\alpha$ 内的两条相交直线，所以 $b \\perp \\alpha$ 。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_8a594f15d8249dc54d14e9aa6e029a7812b47a7496fc4500368b68b2bb0e0204.jpg)  \n图8.6-30\n\n由此我们得到平面与平面垂直的性质定理：\n\n定理 两个平面垂直，如果一个平面内有一直线垂直于这两个平面的交线，那么这条直线与另一个平面垂直.\n\n这个定理说明，由平面与平面垂直可以得到直线与平面垂直.\n\n这个性质定理可以用于解决现实生活中的问题。例如，装修房子时，要在墙壁上画出与地面垂直的直线，只需在墙面上画出地面与墙面的交线的垂线即可。\n\n探究\n\n设平面 $\\alpha \\perp$ 平面 $\\beta$ ，点 $P$ 在平面 $\\alpha$ 内，过点 $P$ 作平面 $\\beta$ 的垂线 $a$ ，直线 $a$ 与平面 $\\alpha$ 具有什么位置关系？\n\n我们知道，过一点只能作一条直线与已知平面垂直。因此，如果过一点有两条直线与平面垂直，那么这两条直线重合。\n\n如图8.6-31，设 $\\alpha \\cap \\beta = c$ ，过点 $P$ 在平面 $\\alpha$ 内作直线 $b \\perp c$ ，根据平面与平面垂直的性质定理， $b \\perp \\beta$ 。因为过一点有且只有一条直线与平面 $\\beta$ 垂直，所以直线 $a$ 与直线 $b$ 重合，因此 $a \\subset \\alpha$ 。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_5a8caef6287278d6f2a960afcaaf50f04574c5c560e5c0f7c95b9a2531eaf601.jpg)  \n图8.6-31\n\n对于两个平面互相垂直的性质，我们探究了一个平面内的直线与另一个平面的特殊位置关系。如果直线不在两个平面内，或者把直线换成平面，你又能得到哪些结论？\n\n下面的例子就是其中的一些结果.\n\n例9 如图8.6-32，已知平面 $\\alpha \\perp$ 平面 $\\beta$ ，直线 $a \\perp \\beta$ ， $a \\not\\subset \\alpha$ ，判断 $a$ 与 $\\alpha$ 的位置关系.\n\n解：在 $\\alpha$ 内作垂直于 $\\alpha$ 与 $\\beta$ 交线的直线 b.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_ffbbc4af2db9a2d47ec4ef7ad07704d95e8eb52a86145cbc22e84a4114130353.jpg)\n\n$$\n\\because \\alpha \\perp \\beta ,\n$$\n\n$$\n\\therefore b \\perp \\beta .\n$$\n\n图8.6-32\n\n<div class=\"mineru-algorithm\" style=\"white-space: pre-wrap; font-family:monospace;\">\n又 $a \\perp \\beta$，\n$\\therefore a \\parallel b$。\n又 $a \\not\\subset \\alpha$，\n$\\therefore a \\parallel \\alpha$。\n</div>\n\n即直线 $a$ 与平面 $\\alpha$ 平行.\n\n例10 如图8.6-33，已知 $PA \\perp$ 平面 $ABC$ ，平面 $PAB \\perp$ 平面 $PBC$ ，求证： $BC \\perp$ 平面 $PAB$ .\n\n分析：要证明 $BC \\perp$ 平面 $PAB$ ，需证明 $BC$ 垂直于平面 $PAB$ 内的两条相交直线。由已知条件易得 $BC \\perp PA$ 。再利用平面 $PAB \\perp$ 平面 $PBC$ ，过点 $A$ 作 $PB$ 的垂线 $AE$ ，由两个平面垂直的性质可得 $BC \\perp AE$ 。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_cf3b0ddae763b54178f7dcfadc018e28fd3732510824c95f5d8390ba8f9297a7.jpg)  \n图8.6-33\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_332ed0cb4e260f8e76d19541a75388e9b801c1091f4209edb3cf7f8571ae4f56.jpg)  \n图8.6-34\n\n证明：如图8.6-34，过点 $A$ 作 $AE \\perp PB$ ，垂足为 $E$ .\n\n∵ 平面 $PAB \\perp$ 平面 PBC，平面 $PAB \\cap$ 平面 PBC = PB，\n\n∴ $AE \\perp$ 平面 PBC.\n\n$\\because BC\\subset$ 平面PBC,\n\n∴ $AE \\perp BC.$\n\n∵ PA⊥平面 ABC，BC⊂平面 ABC，\n\n∴ $PA \\perp BC.$\n\n又 $PA\\cap AE = A$\n\n∴ BC⊥平面 PAB.\n\n从本节的讨论可以看到，由直线与直线垂直可以判定直线与平面垂直；由直线与平面垂直的定义可以得到直线与直线垂直；由直线与平面垂直可以判定平面与平面垂直；而由平面与平面垂直的性质可以得到直线与平面垂直。这进一步揭示了直线、平面之间的位置关系可以相互转化。\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part001_556f6b6f16ce0ba3c4dcb7541204a374f19dcf09df30bfc92207ec6d9b669ba5.jpg)"
+  },
+  {
+    "key": "atom-2d34871e844c2aa4",
+    "category": "exercise",
+    "title": "8.6.3 平面与平面垂直·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-9ed6ae856178e5ab",
+    "category": "exercise",
+    "title": "习题8.6 综合运用 第13题",
+    "length": 26,
+    "markers": [],
+    "body": "13. 求证：两条平行直线与同一个平面所成的角相等."
+  },
+  {
+    "key": "atom-b2191710d68ac566",
+    "category": "exercise",
+    "title": "习题8.6 综合运用 第16题",
+    "length": 35,
+    "markers": [],
+    "body": "16. 求证：垂直于两个平行平面中的一个平面的直线也垂直于另一个平面."
+  },
+  {
+    "key": "atom-8f35941eb6d8bc54",
+    "category": "exercise",
+    "title": "第八章 立体几何初步 复习参考题8 复习巩固 第5题",
+    "length": 31,
+    "markers": [],
+    "body": "5. 三个平面可将空间分成几部分？请分情况说明.\n\n(第4题)"
+  },
+  {
+    "key": "atom-85b45883fe4ca937",
+    "category": "exercise",
+    "title": "9.1.1 简单随机抽样·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-715d8a330e32eb8b",
+    "category": "exercise",
+    "title": "9.1.1 简单随机抽样·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d30c886418eb933d",
+    "category": "exercise",
+    "title": "9.1.2 分层随机抽样·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-00d7b3a72f6d3011",
+    "category": "exercise",
+    "title": "9.1.3 获取数据的途径·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-cfbf387dfa54466b",
+    "category": "exercise",
+    "title": "习题9.1 拓广探索 第10题",
+    "length": 34,
+    "markers": [],
+    "body": "10. 如果调查目的是要确定被调查者的收入水平，请设计一种提问方法."
+  },
+  {
+    "key": "atom-dc40b01b612bcf71",
+    "category": "knowledge",
+    "title": "二、R软件的简单统计功能",
+    "length": 34,
+    "markers": [],
+    "body": "R 软件是一款免费软件，可在其官方网站下载。它通过命令形式进行操作。"
+  },
+  {
+    "key": "atom-eec877dce10b6e0b",
+    "category": "exercise",
+    "title": "9.2.1 总体取值规律的估计·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-3d3f61cd413cefc0",
+    "category": "exercise",
+    "title": "9.2.1 总体取值规律的估计·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-2cdef8e58d36ec7f",
+    "category": "exercise",
+    "title": "9.2.2 总体百分位数的估计·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-d642ce546719a83d",
+    "category": "exercise",
+    "title": "9.2.3 总体集中趋势的估计·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-ce4b00213fc4659d",
+    "category": "exercise",
+    "title": "9.2.4 总体离散程度的估计·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-6a42c1be13680e9b",
+    "category": "knowledge",
+    "title": "1. 标题",
+    "length": 41,
+    "markers": [],
+    "body": "2. 前言\n\n简单交代调查的目的、方法、范围等背景情况，使读者了解调查的基本情况."
+  },
+  {
+    "key": "atom-e8a04f477ebc3933",
+    "category": "worked-example",
+    "title": "例 2 抛掷一枚骰子（tóuzì）",
+    "length": 592,
+    "markers": [
+      "例 2 抛掷一枚骰子（tóuzì），观察它落地时朝上的面的点数，写出试验的样本空间.",
+      "解：",
+      "例3抛掷两枚硬币，观察它们落地时朝上的面的情况，写出试验的样本空间.",
+      "解："
+    ],
+    "body": "例 2 抛掷一枚骰子（tóuzì），观察它落地时朝上的面的点数，写出试验的样本空间.\n\n解：用 $i$ 表示朝上面的“点数为 $i$ ”。因为落地时朝上面的点数有 1，2，3，4，5，6 共 6 个可能的基本结果，所以试验的样本空间可以表示为 $\\Omega = \\{1, 2, 3, 4, 5, 6\\}$ 。\n\n例3抛掷两枚硬币，观察它们落地时朝上的面的情况，写出试验的样本空间.\n\n解：掷两枚硬币，第一枚硬币可能的基本结果用 $x$ 表示，第二枚硬币可能的基本结果用 $y$ 表示，那么试验的样本点可用 $(x, y)$ 表示。于是，试验的样本空间\n\n$\\Omega=\\{(\\text{正面，正面})，(正面，反面)，(反面，正面)，(反面，反面)\\}.$\n\n如果我们用1表示硬币“正面朝上”，用0表示硬币“反面朝上”，那么样本空间还可以简单表示为 $\\Omega = \\{(1, 1), (1, 0), (0, 1), (0, 0)\\}$ .\n\n如图 10.1-1 所示，画树状图可以帮助我们理解例 3 的解答过程.\n\n![](高中/课本/【人教版】高中必修%20第二册数学电子课本/资源/images/part002_93838e5b760747cbabb1284672be70556a215944a7dffd3f84130a1020a1632c.jpg)  \n图10.1-1"
+  },
+  {
+    "key": "atom-c6aac35a6471f106",
+    "category": "exercise",
+    "title": "10.1.1 有限样本空间与随机事件·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-7079f80fd11bef73",
+    "category": "exercise",
+    "title": "10.1.2 事件的关系和运算·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-e5df8dfc357a136b",
+    "category": "exercise",
+    "title": "10.1.3 古典概型·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-derived-772ceab21a2dcf53",
+    "category": "concept",
+    "title": "概率的基本性质",
+    "length": 38,
+    "markers": [],
+    "body": "一般而言，给出了一个数学对象的定义，就可以从定义出发研究这个数学对象的性质。"
+  },
+  {
+    "key": "atom-e6a098add7f4364e",
+    "category": "exercise",
+    "title": "10.1.4 概率的基本性质·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-9eebefb75c9d8b7d",
+    "category": "exercise",
+    "title": "10.2 事件的相互独立性·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-7accbfa8276d8c4a",
+    "category": "exercise",
+    "title": "10.3.1 频率的稳定性·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  },
+  {
+    "key": "atom-3653e22f30b70ed4",
+    "category": "exercise",
+    "title": "10.3.2 随机模拟·课堂练习",
+    "length": 0,
+    "markers": [],
+    "body": ""
+  }
+]

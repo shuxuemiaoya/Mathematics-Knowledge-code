@@ -1,0 +1,52 @@
+{
+  "applied": false,
+  "atom_contract": "source-independent/v2",
+  "changes": [],
+  "conflicts": [],
+  "errors": [],
+  "mode": "dry-run",
+  "relocations": [],
+  "replayed_knowledge_refinement": false,
+  "source": "高中选择性必修 第一册·人教A版数学",
+  "source_id": "rja-selective-1",
+  "summary": {
+    "assets": 306,
+    "atoms": {
+      "answer": 52,
+      "concept_formula": 4,
+      "guide": 31,
+      "knowledge": 39,
+      "problem": 22,
+      "question": 395
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 7,
+    "embedded_motivation_sections": 21,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 35,
+    "organization_views": {
+      "按章节分类": 60,
+      "教材问题顺序": 27,
+      "知识串联": 53
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 560,
+    "source_files": 1006,
+    "source_heading_markers": 50,
+    "source_markdown": 631,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 999,
+    "update": 0,
+    "verified_source_corrections": 0,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "warnings": [],
+  "withdrawals": []
+}

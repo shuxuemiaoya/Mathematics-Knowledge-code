@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage book and chapter navigation over the existing Mathmap organization views."""
+"""Stage single-file-per-book navigation over the existing Mathmap organization views."""
 from __future__ import annotations
 
 import argparse
@@ -15,6 +15,7 @@ from import_book_graph import component, frontmatter
 from mathmap_registry import sha256_bytes
 from source_inventory import local_path
 from atom_contract import VERSION as ATOM_CONTRACT
+from exercise_source import archived_graph
 
 
 LAYER = Path("组织层")
@@ -102,14 +103,19 @@ class BookNavigation:
             raise ValueError(f"导入记录来源不匹配：{source_id}")
         self.label = self.record["source"]
         system = component(self.record["review"]["system_name"])
-        self.directory = LAYER / system
-        self.book_path = self.directory / f"{system}.md"
+        self.book_path = LAYER / f"{system}.md"
         archive_relative = Path(".mathmap-linker/source-archives") / f"{source_id}.zip"
         with zipfile.ZipFile(local_path(root, archive_relative.as_posix())) as archive:
-            graph_bytes = archive.read("book-graph.json")
-        if sha256_bytes(graph_bytes) != self.record["input_inventory"]["book-graph.json"]:
-            raise ValueError(f"教材目录与归档校验记录不一致：{source_id}")
-        graph = json.loads(graph_bytes)
+            if self.record["review"].get("source_format") == "exercise-tree":
+                original = {name: archive.read(name) for name in archive.namelist()}
+                if {p: sha256_bytes(b) for p,b in original.items()} != self.record["input_inventory"]:
+                    raise ValueError(f"习题来源归档已变化：{source_id}")
+                graph = archived_graph(self.record, original)
+            else:
+                graph_bytes = archive.read("book-graph.json")
+                if sha256_bytes(graph_bytes) != self.record["input_inventory"]["book-graph.json"]:
+                    raise ValueError(f"教材目录与归档校验记录不一致：{source_id}")
+                graph = json.loads(graph_bytes)
         self.nodes = {node["key"]: node for node in graph["nodes"]}
         if len(self.nodes) != len(graph["nodes"]):
             raise ValueError(f"教材目录包含重复节点：{source_id}")
@@ -140,7 +146,10 @@ class BookNavigation:
 
     def views(self, node: dict) -> dict[str, Path]:
         result = {}
-        coverage = self.record["coverage"][node["filename"]]
+        if self.record["review"].get("source_format") == "exercise-tree":
+            coverage = {"disposition": "organization-projection", "destinations": self.record["organization_targets"][node["key"]]}
+        else:
+            coverage = self.record["coverage"][node["filename"]]
         if coverage["disposition"] != "organization-projection":
             raise ValueError(f"教材节点缺少组织视图映射：{node['key']}")
         for destination in coverage["destinations"]:
@@ -163,42 +172,43 @@ class BookNavigation:
             result["problem_classification"] = path
         return result
 
-    def chapter_path(self, node: dict) -> Path:
-        return self.directory / f"{component(node['title'])}.md"
-
     def links(self, owner: Path, views: dict[str, Path]) -> list[str]:
         return [link(owner, views[view], "按章节分类" if view == "question" and self.record.get("atom_contract") == ATOM_CONTRACT else label)
                 for view, (_, label) in VIEWS.items() if view in views]
 
     def pages(self) -> list[tuple[Path, bytes]]:
         chapters = self.children(self.book)
-        book_sections = []
-        if chapters:
-            book_sections.append("## 章节与专题\n\n" + "\n".join(
-                f"- {link(self.book_path, self.chapter_path(node), node['title'])}" for node in chapters
-            ))
-        book_sections.append("## 全书入口\n\n" + "\n".join(
+        source_children = [n['key'] for n in chapters]
+        if self.record['review'].get('source_format') == 'exercise-tree':
+            chapters = [c for n in chapters for c in (self.children(n) if n.get('role') == 'volume' else [n])]
+        book_sections = ["## 全书入口\n\n" + "\n".join(
             f"- {entry}" for entry in self.links(self.book_path, self.book_views())
-        ))
-        book_sections.append(f"上级：{link(self.book_path, INDEX, '组织层')}")
-        book_props = organizer_props(
-            self.source_id, self.label, self.book, [node["key"] for node in chapters], "book-navigation"
-        )
-        pages = [(self.book_path, render(book_props, self.label, book_sections))]
+        )]
+        last_volume = None
         for node in chapters:
-            path = self.chapter_path(node)
-            sections = ["## 本页入口\n\n" + "\n".join(f"- {entry}" for entry in self.links(path, self.views(node)))]
+            heading = '##'
+            if self.record['review'].get('source_format') == 'exercise-tree':
+                parent = self.nodes.get(node.get('parent_key'), {})
+                if parent.get('role') == 'volume':
+                    if parent['key'] != last_volume:
+                        book_sections.append('## ' + title(parent['title']))
+                        last_volume = parent['key']
+                    heading = '###'
             rows = []
+            chapter_entries = self.links(self.book_path, self.views(node))
+            if chapter_entries:
+                rows.append(f"- 本章入口 · {' · '.join(chapter_entries)}")
             for child in self.children(node):
-                entries = self.links(path, self.views(child))
+                entries = self.links(self.book_path, self.views(child))
                 if entries:
                     rows.append(f"- {title(child['title'])} · {' · '.join(entries)}")
             if rows:
-                sections.append("## 按教材顺序\n\n" + "\n".join(rows))
-            sections.append(f"上级：{link(path, self.book_path, self.label)}")
-            props = organizer_props(self.source_id, self.label, node, [], "chapter-navigation")
-            pages.append((path, render(props, node["title"], sections)))
-        return pages
+                book_sections.append(f"{heading} {title(node['title'])}\n\n" + "\n".join(rows))
+        book_sections.append(f"上级：{link(self.book_path, INDEX, '组织层')}")
+        book_props = organizer_props(
+            self.source_id, self.label, self.book, source_children, "book-navigation"
+        )
+        return [(self.book_path, render(book_props, self.label, book_sections))]
 
 
 def compile_layer(root: Path, source_ids: list[str] | None = None) -> dict[Path, bytes]:

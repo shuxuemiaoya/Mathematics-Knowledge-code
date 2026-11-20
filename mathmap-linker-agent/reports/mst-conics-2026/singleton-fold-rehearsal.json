@@ -1,0 +1,116 @@
+{
+  "audit": {
+    "atom_contract": "source-independent/v2",
+    "errors": [
+      {
+        "kind": "broken_local_link",
+        "path": "Mathmap/组织层/mst老唐说题-圆锥曲线-2026.md",
+        "target": "../题型/按题型分类/圆锥曲线/圆锥曲线四定义/第四节_圆锥曲线的第四定义/第四节_圆锥曲线的第四定义.md"
+      },
+      {
+        "kind": "broken_local_link",
+        "path": "Mathmap/组织层/mst老唐说题-圆锥曲线-2026.md",
+        "target": "../题型/按题型分类/圆锥曲线/联立之同构方程/第三节_比值参数同构/第三节_比值参数同构.md"
+      },
+      {
+        "kind": "broken_local_link",
+        "path": "Mathmap/组织层/mst老唐说题-圆锥曲线-2026.md",
+        "target": "../题型/按题型分类/圆锥曲线/调和点列与调和线束定理与对合关系/第一节_调和点列与点的对合/第一节_调和点列与点的对合.md"
+      }
+    ],
+    "passed": false,
+    "source_id": "mst-conics-2026",
+    "summary": {
+      "archived_files": 2758,
+      "assets": 899,
+      "atoms": {
+        "answer": 604,
+        "guide": 34,
+        "knowledge": 155,
+        "question": 604
+      },
+      "checked_links": 6748,
+      "classified_problems": 0,
+      "errors": 3,
+      "knowledge_components": 0,
+      "owned_files": 2813,
+      "problem_organization_status": "not-in-source",
+      "source_markdown": 1476,
+      "source_unchanged": true,
+      "thought_categories": 0,
+      "thought_memberships": 0,
+      "verified_primary_parts": 5444
+    }
+  },
+  "plan": {
+    "assets": 899,
+    "atoms": {
+      "answer": 604,
+      "guide": 34,
+      "knowledge": 155,
+      "question": 604
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 211,
+    "definition_aliases": 0,
+    "embedded_motivation_sections": 0,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 0,
+    "organization_views": {
+      "按题型分类": 278,
+      "知识串联": 229
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 211,
+    "source_atoms": 1476,
+    "source_files": 2758,
+    "source_heading_markers": 0,
+    "source_markdown": 1476,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 2247,
+    "update": 353,
+    "verified_source_corrections": 2,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "repeat": {
+    "assets": 899,
+    "atoms": {
+      "answer": 604,
+      "guide": 34,
+      "knowledge": 155,
+      "question": 604
+    },
+    "audit_errors": 0,
+    "classified_problems": 0,
+    "conflicts": 0,
+    "create": 0,
+    "definition_aliases": 0,
+    "embedded_motivation_sections": 0,
+    "formula_summary_pages": 0,
+    "motivation_note_embeds": 0,
+    "organization_views": {
+      "按题型分类": 278,
+      "知识串联": 229
+    },
+    "problem_organization_status": "not-in-source",
+    "relocated_chapter_pages": 0,
+    "source_atoms": 1476,
+    "source_files": 2758,
+    "source_heading_markers": 0,
+    "source_markdown": 1476,
+    "thought_classification_pages": 0,
+    "thought_memberships": 0,
+    "unaccounted_markdown": 0,
+    "unchanged": 2811,
+    "update": 0,
+    "verified_source_corrections": 2,
+    "withdrawn_editorial_pages": 0,
+    "withdrawn_formula_summary_pages": 0
+  },
+  "stage": "/var/folders/qx/zqmgc_bd1cbg4h24423g90hr0000gn/T/mst-singleton-rehearsal-jogpkuz8"
+}
