@@ -44,7 +44,14 @@ class AtomContractTests(unittest.TestCase):
             front = rendered.split("---", 2)[1]
             keys = [line.partition(":")[0] for line in front.strip().splitlines()]
             self.assertFalse(any(source_property(k) for k in keys))
-            if unit["kind"] in {"question", "problem"}:
+            if unit["kind"] == "concept_formula":
+                self.assertIn('来源: ["教材 A"]', front)
+                self.assertNotIn("教材 A", body(rendered))
+                self.assertNotRegex(body(rendered), r"(?m)^#")
+            elif unit["kind"] == "knowledge":
+                self.assertNotIn("教材 A", body(rendered))
+                self.assertNotRegex(body(rendered), r"(?m)^# ")
+            elif unit["kind"] in {"question", "problem"}:
                 self.assertIn('来源: ["教材 A"]', front)
                 self.assertNotIn("教材 A", body(rendered))
                 if unit["kind"] == "problem":
@@ -392,6 +399,42 @@ class AtomContractTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "学科码"):
                 self.plan()
 
+    def test_concept_source_property_audit_checks_registered_content(self):
+        plan = self.plan()
+        plan.apply()
+        destination = plan.units["c"]["destination"]
+        path = self.fx.vault / destination
+        original = path.read_text()
+        source_line = '来源: ["教材 A"]\n'
+        self.assertIn(source_line, original)
+        registry = self.fx.vault / "Mathmap/.mathmap-linker/import-registry.json"
+        for value in (None, "教材 A", [], ["其他教材"], ["教材 A", "教材 A"], ["教材 A", 3], ["教材 A", ""]):
+            with self.subTest(value=value):
+                replacement = "" if value is None else "来源: " + json.dumps(value, ensure_ascii=False) + "\n"
+                path.write_text(original.replace(source_line, replacement, 1))
+                state = json.loads(registry.read_bytes())
+                state["files"][destination] = sha256_bytes(path.read_bytes())
+                registry.write_text(json.dumps(state))
+                result = audit(self.fx.vault, "book-a", source=self.fx.source)
+                self.assertIn("concept_missing_source_property", {e["kind"] for e in result["errors"]})
+
+    def test_older_concept_record_remains_auditable_without_source_property(self):
+        plan = self.plan()
+        plan.apply()
+        destination = plan.units["c"]["destination"]
+        path = self.fx.vault / destination
+        path.write_text(path.read_text().replace('来源: ["教材 A"]\n', "", 1))
+        record_path = self.fx.vault / "Mathmap/.mathmap-linker/sources/book-a.json"
+        record = json.loads(record_path.read_bytes())
+        self.assertEqual(record.pop("concept_source_property"), "来源/v1")
+        record_path.write_text(json.dumps(record))
+        registry = self.fx.vault / "Mathmap/.mathmap-linker/import-registry.json"
+        state = json.loads(registry.read_bytes())
+        for target in (path, record_path):
+            state["files"][target.relative_to(self.fx.vault).as_posix()] = sha256_bytes(target.read_bytes())
+        registry.write_text(json.dumps(state))
+        self.assertTrue(audit(self.fx.vault, "book-a", source=self.fx.source)["passed"])
+
     def test_audit_rejects_source_property_even_when_file_hash_is_registered(self):
         plan = self.plan()
         plan.apply()
@@ -456,11 +499,12 @@ class AtomContractTests(unittest.TestCase):
         kid = next(iter(baseline["pages"]))
         review = {"version": 1, "kind": "knowledge-refinement-review", "status": "passed", "source_id": "book-a",
             "baseline_sha256": baseline["artifact_sha256"], "operations": [{"action": "keep", "old_ids": [kid],
-            "reason": "保留独立完整的恒等对应定义。", "learning_objective": "理解恒等函数。", "recommended_title": "恒等函数"}]}
+            "review_method": "llm", "reason": "保留独立完整的恒等对应定义。", "learning_objective": "理解恒等函数。", "recommended_title": "恒等函数"}]}
         result = refine.RefinementPlan(self.fx.vault, baseline, review).result()
         page = next(w for w in result["writes"] if w["path"].endswith("/恒等函数.md"))
         self.assertNotIn("source_", page["content"].split("---", 2)[1])
-        self.assertIn("教材 A", page["content"])
+        self.assertNotRegex(body(page["content"]), r"(?m)^# ")
+        self.assertNotIn("## 教材 A", body(page["content"]))
         refine.apply(self.fx.vault, result, self.fx.root / "refinement-backup")
         self.assertEqual(note_properties(problem)["引出知识点"], ["[[Mathmap/知识点/恒等函数.md]]"])
         self.assertEqual(body(problem.read_text()), problem_body)
@@ -487,7 +531,7 @@ class AtomContractTests(unittest.TestCase):
                   for a, b in ((0, cut), (cut, len(content)))]
         review = {"version": 1, "kind": "knowledge-refinement-review", "status": "passed", "source_id": "book-a",
             "baseline_sha256": baseline["artifact_sha256"], "operations": [{"action": "split", "old_ids": [kid],
-            "reason": "分别保存完整定义与图像说明。", "learning_objective": "理解函数定义和图像。", "pages": [
+            "review_method": "llm", "reason": "分别保存完整定义与图像说明。", "learning_objective": "理解函数定义和图像。", "pages": [
                 {"id": kid, "title": "函数的定义", "components": [pieces[0]]},
                 {"id": "new:function-graph", "title": "函数的图像", "components": [pieces[1]], "source_order": [3, 1]}]}]}
         result = refine.RefinementPlan(self.fx.vault, baseline, review).result()

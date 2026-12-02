@@ -7,6 +7,7 @@ import unittest
 from urllib.parse import unquote
 
 import test_six_folder_import as fixtures
+from generate_canvas_layer import CanvasPlan
 from import_source_canvases import SourceCanvasPlan, STATE
 
 
@@ -43,10 +44,14 @@ class SourceCanvasTests(unittest.TestCase):
     def test_import_retains_layout_edges_and_migrates_relative_and_vault_links(self):
         plan = self.plan()
         self.assertEqual(plan.report()['levels'], {'一层': 1, '二层': 1, '三层': 1})
+        atlas = plan.state['sources']['book-a']['atlas']
+        self.assertEqual(atlas.count('/'), 3)
+        self.assertNotEqual(atlas.rsplit('/', 1)[-1], 'overview.canvas')
         for name, raw in plan.outputs.items():
             if not name.endswith('.canvas'): continue
             imported = json.loads(raw)
-            original = self.originals[next(p for p in self.originals if p.endswith(name.rsplit('/', 1)[-1]))]
+            origin = next(origin for origin, destination in plan.paths.items() if destination == name)
+            original = self.originals[origin.relative_to((self.fx.vault / '课本/教材/Canvas').resolve()).as_posix()]
             self.assertEqual(imported['edges'], original['edges'])
             for old, new in zip(original['nodes'], imported['nodes']):
                 for field in old:
@@ -55,6 +60,22 @@ class SourceCanvasTests(unittest.TestCase):
                 self.assertIn(unquote(self.book.units['k']['destination']).split('/')[-1], unquote(imported['nodes'][0]['text']))
                 self.assertIn(self.book.units['q']['destination'].split('/')[-1], imported['nodes'][0]['text'])
         plan.apply()
+        self.assertFalse(self.plan().report()['changes'])
+
+    def test_generated_layer_reuses_published_source_atlas(self):
+        source = self.plan()
+        source.apply()
+        atlas = source.state['sources']['book-a']['atlas']
+        atlas_path = self.fx.vault / atlas
+        original = atlas_path.read_bytes()
+        projection = CanvasPlan(self.fx.vault, ['book-a'])
+        self.assertEqual(projection.state['sources']['book-a']['atlas'], atlas)
+        self.assertNotIn(atlas, projection.outputs)
+        self.assertNotIn(atlas, projection.state['files'])
+        projection.apply()
+        self.assertEqual(atlas_path.read_bytes(), original)
+        self.assertEqual(list(atlas_path.parent.rglob('*.canvas')), [atlas_path])
+        self.assertFalse(CanvasPlan(self.fx.vault, ['book-a']).report()['changes'])
         self.assertFalse(self.plan().report()['changes'])
 
     def test_repeat_preserves_manual_canvas_edits_and_conflicting_source_update_blocks(self):
@@ -91,3 +112,35 @@ class SourceCanvasTests(unittest.TestCase):
         data = json.loads(source.read_text()); data['nodes'][0]['text'] = '[不存在](missing.canvas)'
         source.write_text(json.dumps(data))
         with self.assertRaisesRegex(ValueError, 'Missing or ambiguous'): self.plan()
+
+    def test_organization_links_replay_after_book_consolidation(self):
+        import consolidate_book_organization as consolidation
+        source = self.fx.vault / '课本/教材/Canvas/sections/节.canvas'
+        data = json.loads(source.read_text())
+        data['nodes'][0]['text'] += ' · [书的结构](../../组织层/书/书.md)'
+        source.write_text(json.dumps(data))
+        self.plan().apply()
+        proposal = consolidation.plan(self.fx.vault)
+        consolidation.apply(self.fx.vault, proposal, self.fx.root / 'book-consolidation-backup')
+        self.assertFalse(self.plan().report()['changes'])
+
+    def test_naming_migration_retains_manual_source_canvas_and_blocks_changed_source(self):
+        from repair_canvas_links import CanvasNamingPlan
+        source = self.plan()
+        source.apply()
+        CanvasPlan(self.fx.vault, ['book-a']).apply()
+        name = source.state['sources']['book-a']['atlas']
+        path = self.fx.vault / name
+        data = json.loads(path.read_bytes())
+        data['nodes'][0]['x'] = -4567
+        path.write_text(json.dumps(data, ensure_ascii=False))
+        CanvasNamingPlan(self.fx.vault).apply()
+        replay = self.plan()
+        self.assertFalse(replay.report()['changes'])
+        self.assertEqual(json.loads(replay.outputs[name]), data)
+        origin = self.fx.vault / '课本/教材/Canvas/overview.canvas'
+        changed = json.loads(origin.read_bytes())
+        changed['nodes'][0]['text'] += '\n来源修订'
+        origin.write_text(json.dumps(changed, ensure_ascii=False))
+        with self.assertRaisesRegex(ValueError, 'personal Canvas edits'):
+            self.plan()

@@ -11,6 +11,13 @@ from integrate_sources import WIKI_RE
 POLICY = "preserve-source-atoms/v1"
 
 
+def model_reviewed(decision):
+    """A declared model review is required; hashes alone do not judge a cut."""
+    return (decision.get("review_method") == "llm"
+            and isinstance(decision.get("reason"), str)
+            and len(decision["reason"].strip()) >= 8)
+
+
 def normalized_excerpt(text):
     def label(match):
         target, separator, alias = match[2].partition("|")
@@ -18,7 +25,7 @@ def normalized_excerpt(text):
     return re.sub(r"\s+", "", WIKI_RE.sub(label, text))
 
 
-def review_source_atoms(nodes, review, texts, inventory):
+def review_source_atoms(nodes, review, texts, inventory, *, require_model_review=True):
     atoms = {n["filename"]: n for n in nodes.values() if n.get("layer") == "atom"}
     changes, issues, errors = [], [], []
     groups = defaultdict(set)
@@ -75,7 +82,8 @@ def review_source_atoms(nodes, review, texts, inventory):
             if (type(start) is not int or type(end) is not int or not 0 <= start < end <= len(texts[filename])
                     or evidence.get("sha256") != sha256_text(texts[filename][start:end])):
                 raise ValueError(f"切分变更原文证据已变化: {filename}")
-        reviewed.add(filename)
+        if not require_model_review or model_reviewed(approval):
+            reviewed.add(filename)
     for change in changes:
         change["reviewed"] = set(change["files"]).issubset(reviewed)
         if not change["reviewed"]:
@@ -102,4 +110,7 @@ def review_source_atoms(nodes, review, texts, inventory):
                            "file": filename, "sha256": inventory[filename], "node_key": node["key"],
                            "source_range": node.get("source_range"), "excerpt": text[:180],
                            "recommendation": "对照相邻来源原子复核分类和边界，在上游记录修复建议。"})
-    return {"policy": POLICY, "changes": changes, "issues": issues, "errors": errors}
+    result = {"policy": POLICY, "changes": changes, "issues": issues, "errors": errors}
+    if require_model_review:
+        result["model_review_required"] = True
+    return result

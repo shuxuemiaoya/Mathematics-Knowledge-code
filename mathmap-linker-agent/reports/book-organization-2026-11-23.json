@@ -1,0 +1,213 @@
+{
+  "kind": "complete-book-organization-migration",
+  "date": "2026-11-23",
+  "vault": "/Users/oven/Documents/ovenmathmap/Mathmap",
+  "summary": {
+    "books": 9,
+    "canvas_reference_updates": 277,
+    "retained_lesson_units": 637,
+    "retired_navigation_files": 1081,
+    "source_organizers": 826,
+    "updated_files": 1172
+  },
+  "knowledge_markdown": {
+    "before": 1921,
+    "after": 840
+  },
+  "public_changed_files": 1154,
+  "books": [
+    {
+      "source_id": "bsd-7a",
+      "destination": "Mathmap/组织层/北师大-七年级上册.md"
+    },
+    {
+      "source_id": "bsd-7b",
+      "destination": "Mathmap/组织层/北师大-七年级下册.md"
+    },
+    {
+      "source_id": "bsd-8a",
+      "destination": "Mathmap/组织层/北师大-八年级上册.md"
+    },
+    {
+      "source_id": "bsd-8b",
+      "destination": "Mathmap/组织层/北师大-八年级下册.md"
+    },
+    {
+      "source_id": "rja-required-1",
+      "destination": "Mathmap/组织层/人教A-必修第一册.md"
+    },
+    {
+      "source_id": "rja-required-2",
+      "destination": "Mathmap/组织层/人教A-必修第二册.md"
+    },
+    {
+      "source_id": "rja-selective-1",
+      "destination": "Mathmap/组织层/人教A-选择性必修第一册.md"
+    },
+    {
+      "source_id": "rja-selective-2",
+      "destination": "Mathmap/组织层/人教A-选择性必修第二册.md"
+    },
+    {
+      "source_id": "rja-selective-3",
+      "destination": "Mathmap/组织层/人教A-选择性必修第三册.md"
+    }
+  ],
+  "verification": {
+    "unit_tests": {
+      "passed": 203,
+      "result": "OK"
+    },
+    "repeat_plan": {
+      "books": 9,
+      "canvas_reference_updates": 0,
+      "retained_lesson_units": 637,
+      "retired_navigation_files": 0,
+      "source_organizers": 826,
+      "updated_files": 0
+    },
+    "generator": {
+      "books": 9,
+      "matches_actual": true,
+      "source_ids": [
+        "bsd-7a",
+        "bsd-7b",
+        "bsd-8a",
+        "bsd-8b",
+        "rja-required-1",
+        "rja-required-2",
+        "rja-selective-1",
+        "rja-selective-2",
+        "rja-selective-3"
+      ]
+    },
+    "git_scope": {
+      "new_deleted_files": 1081,
+      "expected_retired_files": 1081,
+      "unexpected_deletions": [],
+      "existing_deletions_preserved": 0
+    },
+    "source_archives": "Hashes unchanged against sealed plan",
+    "atom_bodies": "Unchanged against migration backup",
+    "canvas_layout": "Node geometry and edges unchanged; references updated only",
+    "whitespace": "Both repositories passed git diff --check",
+    "source_audits": {
+      "before": 1414,
+      "after": 857,
+      "new_errors": 0,
+      "existing_errors_remain": true,
+      "sources": {
+        "gaozhong-bishuati-2027-b1": {
+          "before": 0,
+          "after": 0,
+          "newly_reported": []
+        },
+        "rja-required-2": {
+          "before": 128,
+          "after": 74,
+          "newly_reported": []
+        },
+        "bsd-8b": {
+          "before": 119,
+          "after": 78,
+          "newly_reported": []
+        },
+        "rja-selective-2": {
+          "before": 92,
+          "after": 74,
+          "newly_reported": []
+        },
+        "rja-selective-3": {
+          "before": 87,
+          "after": 57,
+          "newly_reported": []
+        },
+        "gaozhong-bishuati-2026-b1": {
+          "before": 0,
+          "after": 0,
+          "newly_reported": []
+        },
+        "bsd-7a": {
+          "before": 132,
+          "after": 85,
+          "newly_reported": []
+        },
+        "gaozhong-bishuati-2027-x1": {
+          "before": 20,
+          "after": 20,
+          "newly_reported": []
+        },
+        "gaozhong-bishuati-2026-x1": {
+          "before": 0,
+          "after": 0,
+          "newly_reported": []
+        },
+        "gaozhong-bishuati-2026-x2": {
+          "before": 0,
+          "after": 0,
+          "newly_reported": []
+        },
+        "mst-conics-2026": {
+          "before": 19,
+          "after": 19,
+          "newly_reported": []
+        },
+        "bsd-7b": {
+          "before": 125,
+          "after": 87,
+          "newly_reported": []
+        },
+        "rja-required-1": {
+          "before": 441,
+          "after": 193,
+          "newly_reported": []
+        },
+        "bsd-8a": {
+          "before": 138,
+          "after": 89,
+          "newly_reported": []
+        },
+        "rja-selective-1": {
+          "before": 113,
+          "after": 81,
+          "newly_reported": []
+        }
+      }
+    }
+  },
+  "backups": [
+    "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/book-organization-2026-11-23",
+    "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/book-organization-register-2026-11-23"
+  ],
+  "sealed_plans": [
+    {
+      "artifact_sha256": "01c74881a917704bbad99411808c92d07542bf224bbb56b89bc08297bad96e9a",
+      "file_sha256": "1713e3de459ec89cddebf201828e0463ea74c9e351e919418f53e05d113a8a92",
+      "summary": {
+        "books": 9,
+        "canvas_reference_updates": 277,
+        "retained_lesson_units": 637,
+        "retired_navigation_files": 1081,
+        "source_organizers": 826,
+        "updated_files": 1172
+      }
+    },
+    {
+      "artifact_sha256": "2e147859a92d8b6df6fafa58300ccd4c4bec8efe9d9c195e37b92d76c4675bb9",
+      "file_sha256": "7eceefd6986a70d25d09fe2e54487f86df7c87c037816654706ebb66db7e27ca",
+      "summary": {
+        "books": 9,
+        "canvas_reference_updates": 0,
+        "retained_lesson_units": 637,
+        "retired_navigation_files": 0,
+        "source_organizers": 826,
+        "updated_files": 2
+      }
+    }
+  ],
+  "example": {
+    "path": "/Users/oven/Documents/ovenmathmap/Mathmap/组织层/人教A-选择性必修第一册.md",
+    "line": 181
+  },
+  "replay_behavior": "Approved native textbook reimports retain the consolidated book page and do not restore retired navigation fragments."
+}

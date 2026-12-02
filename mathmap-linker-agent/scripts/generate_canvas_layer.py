@@ -20,8 +20,11 @@ from generate_organization_layer import note_properties
 from link_to_mathmap import _atomic_write_bytes, _run_id
 from source_inventory import local_path
 from atom_contract import CANVAS_LEVELS as LEVELS, canvas_level_name
+from canvas_presentation import (projection_paths, lesson_targets, set_canvas_property,
+                                 existing_canvas_scopes, current_canvas_targets)
 
 STATE = '.mathmap-linker/canvas-registry.json'
+SOURCE_STATE = '.mathmap-linker/source-canvas-registry.json'
 KINDS = {'knowledge', 'concept_formula'}
 RELATIONS = {'prerequisite': '先修', 'motivates': '引出', 'continuation': '承接', 'references': '引用'}
 BEGIN, END = '<!-- mathmap-canvas:begin -->', '<!-- mathmap-canvas:end -->'
@@ -154,7 +157,7 @@ def route_edges(nodes, edges):
         edge['fromSide'], edge['toSide'] = min(((s, t) for s in vectors for t in vectors), key=score)
 
 
-def project_source(record, graph, prefix, titles):
+def project_source(record, graph, prefix, titles, published_paths=None):
     """Project reviewed identities/relations, never raw, possibly stale Canvas links."""
     sid = record['source_id']
     if record['review'].get('source_format') == 'exercise-tree':
@@ -209,12 +212,13 @@ def project_source(record, graph, prefix, titles):
         return depth[key]
     for key in units: rank(key)
     system = component(record['review']['system_name'])
-    atlas = f'{prefix}/canvas/{canvas_level_name(1)}/{system}.canvas'
+    paths = published_paths or projection_paths(record, graph, prefix, titles)
+    atlas = paths[root['key']]
     chapters = [n for n in children(root) if any(n['key'] in m for m in memberships.values())]
     def map_path(level, node):
-        if level == 1:
-            return atlas
-        return f'{prefix}/canvas/{canvas_level_name(level)}/{system}/{component(node["title"])}--{identifier(node["key"])[:8]}.canvas'
+        if node['key'] not in paths:
+            raise ValueError('新增知识层级需要审核 Canvas 命名迁移')
+        return paths[node['key']]
     output = {}
     def make(path, level, scope, visible, portals, parent=None):
         cards = [{'id': identifier('header', scope['key']), 'type': 'text', 'text': '# ' + scope['title'] + '\n\n' + record['source'], 'x': 0, 'y': -240, 'width': 700, 'height': 130}]
@@ -279,6 +283,8 @@ class CanvasPlan:
         original = self.read(self.state_path)
         self.state = json.loads(original) if original else {'version': 1, 'sources': {}, 'files': {}, 'generated': {}}
         if self.state.get('version') != 1: raise ValueError('未知 Canvas 登记格式')
+        source_state_raw = self.read(f'{self.prefix}/{SOURCE_STATE}')
+        source_state = json.loads(source_state_raw) if source_state_raw else {'sources': {}, 'files': {}}
         self.ids = sorted(set(source_ids or registry['sources']))
         if not self.ids or set(self.ids) - set(registry['sources']): raise ValueError('请指定已登记的来源')
         desired = {}
@@ -310,7 +316,21 @@ class CanvasPlan:
                 props = note_properties(local_path(self.vault, u['destination']))
                 if props.get('id') != u['id'] or props.get('kind') != u['kind']: raise ValueError('知识原子的身份或类型已变化，须先审核')
                 titles[u['id']] = props.get('title') or u['title']
-            canvases, info = project_source(record, json.loads(graph_raw), self.prefix, titles)
+            graph = json.loads(graph_raw)
+            published_paths = self.state['sources'].get(sid, {}).get('scope_paths')
+            canvases, info = project_source(record, graph, self.prefix, titles, published_paths)
+            info['scope_paths'] = published_paths or (projection_paths(record, graph, self.prefix, titles) if info['atlas'] else {})
+            atlas = info['atlas']
+            if atlas and atlas in source_state['files']:
+                if (source_state['sources'].get(sid, {}).get('atlas') != atlas
+                        or atlas in self.state['files'] or atlas in self.state['generated']):
+                    raise ValueError('一层总图归属冲突，须先审核迁移: ' + atlas)
+                source_atlas = self.read(atlas)
+                if source_atlas is None:
+                    raise ValueError('已有来源总图丢失: ' + atlas)
+                validate_canvas(json.loads(source_atlas), self.vault, canvases)
+                del canvases[atlas]
+                info['maps'].remove(atlas)
             if set(info['maps']) & set(desired): raise ValueError('不同来源的 Canvas 路径重名，请明确区分体系名')
             old_maps = set(self.state['sources'].get(sid, {}).get('maps', []))
             retracted = sorted(old_maps - set(info['maps']))
@@ -328,6 +348,41 @@ class CanvasPlan:
             info['source_record_sha256'] = digest(record_raw)
             info['source_graph_sha256'] = digest(graph_raw)
             self.state['sources'][sid] = info
+            # Canvas properties are source-backed navigation. Update only this
+            # field and its replay metadata; mathematical bodies stay intact.
+            pages = {}
+            extra_scopes, available = existing_canvas_scopes(
+                self.vault, record, graph, info['scope_paths'], self.read, source_state['sources'].get(sid), self.prefix)
+            system_root = self.root / '知识串联' / component(record['review']['system_name'])
+            for note in sorted(system_root.rglob('*.md')):
+                props = note_properties(note)
+                if props.get('source_id') != sid:
+                    continue
+                name = note.relative_to(self.vault).as_posix()
+                current = current_canvas_targets(props, available)
+                targets = lesson_targets(props, record, graph, info['scope_paths'], info['atlas'], extra_scopes, current)
+                if not targets:
+                    continue
+                raw = self.read(name)
+                revised = set_canvas_property(raw.decode(), targets).encode()
+                pages[name] = targets
+                if revised != raw:
+                    self.outputs[name] = revised
+                    if name in registry['files']:
+                        registry['files'][name] = digest(revised)
+                    for overlay in ('lesson_presentation', 'organization_presentation'):
+                        page = record.get(overlay, {}).get('pages', {}).get(name, {})
+                        if page.get('sha256') == digest(raw):
+                            page['sha256'] = digest(revised)
+                    if name in record.get('book_reference_updates', {}):
+                        record['book_reference_updates'][name] = digest(revised)
+            if pages:
+                record['canvas_links'] = {'version': 1, 'pages': pages}
+                revised_record = encoded(record)
+                if revised_record != record_raw:
+                    self.outputs[record_path] = revised_record
+                    registry['files'][record_path] = digest(revised_record)
+                    info['source_record_sha256'] = digest(revised_record)
         for path, data in desired.items():
             prior_raw = self.read(path)
             if prior_raw is not None and path not in self.state['files']:
@@ -368,11 +423,16 @@ class CanvasPlan:
                 raise ValueError('Canvas 索引的生成区块存在未知或手工修改，保留原文件')
             text = text[:found.start()] + block + text[found.end():]
             text = text.replace('# 知识图谱\n\n一层：全书概览；二层：章／一级专题；三层：节／专题详图。', header, 1)
-        else: text = header + '\n\n' + block + '\n'
+        else:
+            text = header + '\n\n' + block + '\n'
+            if self.read(f'{self.prefix}/canvas/来源Canvas索引.md') is not None:
+                text += '\n\n[课本原始 Canvas](来源Canvas索引.md)\n'
         self.outputs[index_path] = text.encode()
         self.state['files'][index_path] = digest(self.outputs[index_path])
         self.state['index_block'] = block
         self.outputs[self.state_path] = encoded(self.state)
+        if registry_path in self.observed and digest(encoded(registry)) != self.observed[registry_path]:
+            self.outputs[registry_path] = encoded(registry)
 
     def read(self, path):
         file = local_path(self.vault, path)

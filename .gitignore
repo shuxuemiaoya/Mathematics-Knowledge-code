@@ -21,3 +21,4 @@ scripts/cloud-video-sync/config.json
 scripts/cloud-video-sync/.env
 scripts/cloud-video-sync/upload_progress.json
 
+/mathmap-pipeline-orchestrator/runs

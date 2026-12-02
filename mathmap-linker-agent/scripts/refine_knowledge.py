@@ -20,6 +20,7 @@ import base64
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
+from source_atom_boundaries import model_reviewed
 
 from integrate_sources import MD_RE, WIKI_RE, HTML_RE, REFERENCE_RE, _markdown_destination, _prose_parts
 from link_to_mathmap import _safe_component
@@ -27,11 +28,17 @@ from atom_contract import VERSION as ATOM_CONTRACT, source_property, validate_co
 
 
 LEDGER = ".mathmap-linker/knowledge-number-ledger.json"
-ENDINGS = {"后置问题", "原文校核记录", "先修知识", "后续知识", "本节例题与练习", "本节相关知识（范围关联）", "所属组织", "相关练习组织（范围关联）", "引出的知识", "后续说明", "前文依据", "相关原子", "引用本原子", "解析", "对应题目"}
+ENDINGS = {"后置问题", "原文校核记录", "先修知识", "后续知识", "本节例题与练习", "本节练习", "本节相关知识（范围关联）", "所属组织", "相关练习组织（范围关联）", "引出的知识", "后续说明", "前文依据", "相关原子", "引用本原子", "解析", "对应题目"}
+
+
+BARE_ACTIVITY_LABEL_RE = re.compile(
+    r"^(?:思考|探究|观察|问题|议一议|想一想|做一做|试一试|"
+    r"尝试·思考|观察·思考|操作·思考|思考·交流|操作·交流|回顾·思考|尝试·交流)[：:\s]*$"
+)
 
 
 def teaching_issues(text: str) -> list[str]:
-    """Definite fragments and broken formula syntax cannot be approved away."""
+    """Definite fragments, bare classroom activity labels, and broken formula syntax cannot be approved away."""
     visible = re.sub(r"!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)|<img\b[^>]*>", "", text, flags=re.I)
     visible = re.sub(r"^\s*#{1,6}\s*定义摘录（来源原文）\s*$", "", visible, flags=re.M)
     visible = re.sub(r"<[^>]+>|\*\*|__", "", visible)
@@ -41,8 +48,16 @@ def teaching_issues(text: str) -> list[str]:
         return ["knowledge-media-caption-fragment"]
     if all(re.fullmatch(r"(?:计算|化简|解|解答|答案|分析|证明)\s*[:：]?", line) for line in lines):
         return ["knowledge-label-only-fragment"]
+    if any(BARE_ACTIVITY_LABEL_RE.fullmatch(line) for line in lines):
+        return ["knowledge-bare-activity-label"]
     if len(re.findall(r"(?<!\\)\$\$", text)) % 2:
         return ["knowledge-unclosed-display-math"]
+    no_dd = re.sub(r"(?<!\\)\$\$.*?(?<!\\)\$\$", "", text, flags=re.S)
+    if len(re.findall(r"(?<!\\)\$", no_dd)) % 2:
+        return ["knowledge-unclosed-inline-math"]
+    for match in re.finditer(r"(?<!\\)\$([^$\n]+)(?<!\\)\$", no_dd):
+        if r"\tag" in match.group(1):
+            return ["knowledge-inline-math-tag"]
     for match in re.finditer(r"\$\$(.*?)\$\$|(?<![\\$])\$(?!\$)(.*?)(?<!\\)\$", text, re.S):
         tex = match[1] if match[1] is not None else match[2]
         level = 0
@@ -243,6 +258,10 @@ class RefinementPlan:
             action, old_ids = operation.get("action"), operation.get("old_ids", [])
             if action not in {"keep", "composition", "merge", "split", "new"} or len(str(operation.get("reason", ""))) < 8 or not operation.get("learning_objective"):
                 raise ValueError("Each operation needs an action, concrete reason, and learning objective")
+            renamed = any(operation.get("title", operation.get("recommended_title", self.base["pages"][kid]["title"]))
+                          != self.base["pages"][kid]["title"] for kid in old_ids if kid in self.base["pages"])
+            if (action != "keep" or renamed) and not model_reviewed(operation):
+                raise ValueError("Knowledge boundary/title changes require an llm review of the full teaching context")
             if len(set(old_ids)) != len(old_ids) or any(i not in self.base["pages"] or i in seen for i in old_ids):
                 raise ValueError("Old knowledge identities must be reviewed exactly once")
             if (action == "new" and old_ids) or (action in {"keep", "composition", "split"} and len(old_ids) != 1) or (action == "merge" and len(old_ids) < 2):
@@ -616,7 +635,8 @@ class RefinementPlan:
             if source_files and not self.neutral_atoms:
                 text = property_set(text, "source_files", source_files)
                 text = property_set(text, "source_node_keys", list(dict.fromkeys(self.file_nodes[f]["key"] for f in source_files if f in self.file_nodes)))
-            text = re.sub(r"^# [^\n]*$", lambda m: "# " + page["title"], text, count=1, flags=re.M)
+            if not self.neutral_atoms:
+                text = re.sub(r"^# [^\n]*$", lambda m: "# " + page["title"], text, count=1, flags=re.M)
             if "motivations" in page["definition"]:
                 ids = page["definition"]["motivations"]
                 if not isinstance(ids, list) or len(ids) != len(set(ids)):
@@ -658,11 +678,11 @@ class RefinementPlan:
                 for key in properties(text):
                     if source_property(key):
                         block = re.sub(r"^" + re.escape(key) + r":[^\n]*(?:\n[ \t]+[^\n]*)*\n?", "", block, flags=re.M)
-                text = "---\n" + block.strip() + "\n---\n" + text[front.end():]
-                if not re.search(r"^#{2,3} " + re.escape(self.record["source"]) + r"\s*$", text, re.M):
-                    start, end = teaching_span(text)
-                    level = "###" if "## 知识讲解" in text[:start] else "##"
-                    text = text[:start] + f"{level} {self.record['source']}\n\n" + text[start:]
+                rest = text[front.end():]
+                # Pure v2 knowledge atoms omit `# Title` and single-source `## <source>` headings.
+                rest = re.sub(r"\A[ \t\r\n]*# [^\n]*\r?\n?", "", rest)
+                rest = re.sub(r"\A[ \t\r\n]*#{2,3} " + re.escape(self.record["source"]) + r"[ \t]*\r?\n?", "", rest)
+                text = "---\n" + block.strip() + "\n---\n" + rest.lstrip("\r\n")
             text = self.rewrite(text, template["destination"], page["destination"])
             page["markdown"], page["sha256"] = text, sha(text)
             page["corrections"] = page["definition"].get("corrections", [])

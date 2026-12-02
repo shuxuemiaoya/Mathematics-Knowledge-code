@@ -1,0 +1,19 @@
+# Book LLMWiki Chunks Agent Contract (v3 · LLM-Native Multi-Pass Gleaning)
+
+本仓库（`book-llmwiki-chunks-agent`）专职负责**教材与系统化数学书籍的 LLM 原生语义切分**，融合六大前沿工程与文献范式（Karpathy LLM Wiki 三层架构与 `Lint` 闭环、LumberChunker 滑动窗口边界检测、PageIndex 层级教学树、Microsoft GraphRAG 多轮 Gleaning 召回问责、Dense X 命题化卡片与 Meta-Chunking、KGGen 跨单元实体对齐），完全独立于已归档的旧版 `book-to-wiki-graph`。
+
+## 核心哲学：切分决策 100% 归大模型，Python 零语义硬编码
+
+- **Python 脚本只做四件事**：① 源码冻结与 MinerU OCR；② **零决策召回信号扫描（`recall_scanner.py`）**（标出每一处公式/记法表、概念定义、约定、小提示、过渡提问与粒度提醒，但绝不自作主张建卡或切分）；③ 强制执行 **GraphRAG Gleaning 问责门禁**、结构覆盖与十类缺陷校验；④ 严格按 LLM 编排的 `lesson_layouts` 与 `inline_anchors` 原子落盘。
+- **LLM 独占全部语义决策**（经由 `prompts/01–04` 四阶段认知协议）：
+  1. `01_structure_tree.md`（PageIndex）：按教学主题划分章/节/课时树；
+  2. `02_lumber_chunking.md`（LumberChunker）：逐滑动窗口审读编号原文与召回信号，划分防臃肿、防过碎的 `K/P/Q/A/R/T` 原子，双端核验例题解析尾界（D1），并自主编排每课嵌套层级 `lesson_layouts`；
+  3. `03_semantics_gleaning.md`（GraphRAG 多轮 Gleaning）：按严格数学分类标准区分 `公式/`（含标准符号记法表如常用数集及其记法、形式化表达式、运算性质与公式）与 `概念/`（含 `一般地…称为/相等` 等全部核心定义），允许概念+公式双提取，对全部召回信号 100% 问责（漏提即触发 `gleaning-job.json` 进入 Pass 2 补全），并声明 `inline_anchors` 与多目标 `motivates`；
+  4. `04_critic_lint.md`（Karpathy Critic Lint）：落盘前独立复核公式/概念召回、粒度建议与课时引出关系。
+
+## 刚性交付边界
+
+1. **零 Canvas 红线**：严禁生成任何 `.canvas` 文件，所有多层级 Canvas 独占归属 `mathmap-curator-agent`。
+2. **来源命名目录 + 根目录全书通读入口 + 11 目录对齐**：输出目录以来源书名命名，根目录直接产出 `<完整书名>.md`（逐章嵌通全书），内部严格遵守 Mathmap 11 内容目录与统一前缀 `prefixed-bound-v2`。
+3. **正文安全内链 + 严格零改写原文**：主干原子基于冻结源 `source_range(s)` 切片，仅在 LLM 声明的 `inline_anchors` 安全纯文本处注入至概念/公式/约定的相对内链（避开公式与代码）。
+4. **结构化交接报告**：必须通过 `validate_chunks.py` 并产出 `chunking-report.json`（`book-chunks-report/v1`, `engine_version: "v3-llm-gleaning"`, `body_immutability: "strict-verbatim"`）与 `chunking-report.md`。

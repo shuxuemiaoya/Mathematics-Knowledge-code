@@ -1,47 +1,36 @@
 ---
 name: mathmap-linker
-description: Import selected mathematics sources into shared atoms and independent organization systems, with semantic review, provenance and protected migration or repair.
+description: Import, repair, or link selected mathematics materials in MathMap. Use for source boundaries, atoms, lesson and exercise organization, provenance, or Canvas navigation.
 ---
 
 # MathMap Linker
 
-Maintain **习题 / 题型**, **知识点 / 知识串联**, **问题袋 / 问题归类**, **概念或公式 / 公式总结**. Atoms are shared; publisher, edition and teacher organizations retain independent structures and order. The [v2 atom contract](references/atom-contract-v2.md) is authoritative for new imports and atom changes. Published legacy sources keep their recorded contract until reviewed migration.
+将数学内容整理成可复用的原子，并保留各来源的实际教学组织、阅读顺序和证据。先确定用户授权的来源、任务和写入范围，读取适用的金库规则，再选择下表对应流程。
 
-## Load by task
+## 按任务加载
 
-Read the relevant row, then follow its commands. References are reusable rules; historical book reports are evidence for that source only.
-
-| Task | Reference / entry point |
+| 任务 | 规则与现有入口 |
 | --- | --- |
-| Formal source import | [reviewed-book-import.md](references/reviewed-book-import.md); `scripts/import_book_graph.py` |
-| Exercise-heavy source / type-to-knowledge integration | [exercise-tree-import.md](references/exercise-tree-import.md); `scripts/prepare_exercise_tree.py` → reviewed `source_format: exercise-tree` |
-| Atom naming, Q/A IDs, presentation, classification or migration | [atom-contract-v2.md](references/atom-contract-v2.md); read-only `scripts/plan_atom_contract_migration.py` |
-| Existing source title/path update | [atom-contract-v2.md](references/atom-contract-v2.md); reviewed `scripts/update_atom_titles.py` migration |
-| Explicitly requested knowledge boundary/completeness repair | [knowledge-refinement.md](references/knowledge-refinement.md); `scripts/refine_knowledge.py prepare → plan → apply` |
-| Directory design or book reading pages | [six-folder-layout.md](references/six-folder-layout.md); `scripts/generate_organization_layer.py` preview (1 `.md` per book) |
-| Knowledge Canvas import after formal source ingestion | [canvas-layer.md](references/canvas-layer.md); `scripts/generate_canvas_layer.py` (一层 / 二层 / 三层 / 四层及更深层，层数不限) |
-| Thought/method/model classification | [problem-organization.md](references/problem-organization.md) |
-| Figures, attachment storage or media loading | [atom-media.md](references/atom-media.md) |
-| Cross-source Wiki, graph or publication | `mathmap-wiki` skill; import `--change-set-out` hands off a successful apply |
-| Older integration prototype | [multi-source.md](references/multi-source.md); `scripts/integrate_sources.py` (different output layout) |
-| Legacy QID/Tier or legacy Canvas task | [operations.md](references/operations.md); `scripts/link_to_mathmap.py` / additive Canvas updater |
+| 新版课本切分包导入（`book-chunks-v2`，首选） | [课本切分包零篡改导入](references/book-chunks-import.md)，`scripts/import_book_chunks.py`（严格遵守 `preserve-chunks-verbatim/v1`，零 Canvas） |
+| 历史旧版教材导入与重导 | [已审核教材导入](references/reviewed-book-import.md)，`scripts/import_book_graph.py` |
+| 习题树、题型投影与知识挂载 | [习题树导入](references/exercise-tree-import.md)，`scripts/prepare_exercise_tree.py`（支持 `--handoff handoff-report.json`） |
+| 核对或修复知识切分、标题、课时呈现 | [知识修复与课时排版](references/knowledge-refinement.md)，按需使用 `scripts/refine_knowledge.py` 或 `scripts/repair_lesson_presentation.py` |
+| 原子名称、来源、Q/A、约定、小提示和概念定义 | [独立原子契约](references/atom-contract-v2.md)，按需使用 `scripts/update_atom_titles.py`、`scripts/plan_atom_contract_migration.py` 或 `scripts/concept_extraction.py` |
+| 定稿正文的直接提取与每篇唯一重点 | [知识点收尾与重点](references/atom-contract-v2.md#知识点收尾与重点)，`scripts/finalize_knowledge.py` |
+| 目录与源习题页 | [布局规范](references/six-folder-layout.md)、[来源组织](references/source-organization.md)，`scripts/repair_source_organization.py` |
+| 合并全书导航，保留实质课时 | [全书组织](references/book-organization.md)，`scripts/generate_organization_layer.py` 或 `scripts/consolidate_book_organization.py` |
+| 生成、修复 Canvas 或核对总图链接 | [Canvas 流程](references/canvas-layer.md)，按问题选择生成、命名迁移、属性修复或指定画布的局部编辑 |
+| 问题归类或图片资源 | [问题归类](references/problem-organization.md) 或 [图片与附件](references/atom-media.md) |
+| 旧版导入或 QID/Tier 布局 | [旧版多来源整合](references/multi-source.md) 或 [旧版操作](references/operations.md)，以已发布契约为准 |
 
-## Review and apply
+跨来源 Wiki 编纂或发布任务使用 `mathmap-wiki`。正式导入成功后可按请求通过 `--change-set-out` 交接。
 
-1. Freeze only the selected sources. Account for every visible file as content, resource or justified exclusion. Review current bytes even if the upstream graph says `passed`.
-2. For native textbooks, reuse the existing source atom files as the default body boundaries. Each substantive file maps in full to its own import group. Keep source node identities and order, rewrite links/resources and review identity mappings. An existing example may project its one stem and solutions into Q/A notes. Record suspicious fragments, misclassifications and mixed content in `source_atom_issues` with file hashes and reasons. Return boundary fixes to `book-to-wiki-graph`. When a local repair is requested, bind `boundary_changes` evidence for every affected file; use the dedicated migration for published identities. Preserve each source variant and inspect semantic identity before sharing an atom.
-3. Preserve source structures and order separately from evidence-backed prerequisite, motivation, derivation and practice relations. Record directed relations at both endpoints in the catalog; do not infer prerequisites or exact tested knowledge from chapter order. Mark scope-only associations explicitly. Missing or inapplicable relations need review, not invention.
-   For exercise-led sources, use a shared mathematical-topic name in `按题型分类`; keep the source's book, teacher, year and volume in provenance. Its editorial “chapters” are type groups, not new textbook chapters. Use `chapter: not-in-source` and empty chapter lists until a reviewed mapping to existing textbook chapter pages exists. Exercise sources belong solely to the exercise/type domain and must never create folders or views in `知识串联/`.
-4. Require source evidence for organizations. Without thought classification or formula/concept summaries, record `not-in-source` and import zero pages. Do not fill absent layers or memberships. Editorial synthesis requires a separate explicit user request.
-5. Produce a read-only plan; resolve stale/pending reviews, coverage gaps, conflicts, invalid endpoints, broken links and prerequisite/containment/embed cycles before apply. Preserve unknown/manual files in place with review proposals. Recheck source, registry, ledger and target hashes; back up changed files. After apply, audit source/archive bytes, coverage, links/media and contract, then verify zero-change reimport across processes.
-6. Import the reviewed knowledge graph into the multi-level Canvas hierarchy (`一层/`、`二层/`、`三层/`、`四层/` and deeper as needed) and check its links and idempotence. Do not report a formal textbook integration complete with this graph step omitted; `exercise-tree` problem-type sources and sources with no knowledge legitimately create no Canvas files.
+## 判断和执行
 
-Reuse reviewed decisions only while their hash bindings remain valid. For changed inputs, review the affected decisions and dependencies; retain full integrity checks. Do not regenerate unrelated reviews or load whole historical reports by default.
+1. **先看任务和当前资料。** 正式导入冻结选定来源并覆盖全部相关文件，默认沿用已有原子边界。局部修复只读取目标内容及证明角色、身份和链接所需的上下文。审核切分、改名和重分类时，记录原文范围与哈希、学习目标、教学角色和理由；上游切分疑点在普通导入中记录到 `source_atom_issues`。
+2. **按内容判断，按来源归位。** 核对数学对象、条件、推导与例题作用，再决定原子、课时、练习及导航各自的去向。教材顺序用于组织，有直接证据的关系另行记录。只投影实际存在的组织；缺失时按当前契约记录。
+3. **用现有工具执行已审核的决定。** 脚本负责预览、校验、确定性迁移和复验。遇到工具未覆盖的编辑，按本次范围核对目标和引用后做可审计的局部修改；需要改变共用工具或规则时，以跨来源反复出现的需求为依据。正式导入与已发布迁移按对应流程同步登记并检查重放。
+4. **验收实际交付。** 先检查范围、依赖与手工编辑，批量写入按现有预检和备份方式执行。执行后核对原文覆盖、内容顺序、身份、图片、链接及锚点、Canvas 布局与 Git 状态。对于可重复的流程，再跑一次规划并核对变化。把待核对的内容定位到具体文件、来源和证据。
+5. **最后收尾知识正文。** 对本次定稿的每篇知识点，阅读全文，记录直接提取的概念和公式及其原句，再生成唯一一条短重点。使用 `finalize_knowledge.py` 核对正文哈希、写入三个分类目录并重跑。只有标题或导航的旧页记为待补正文。涉及 Canvas 时以审核结果的实际路径核验重点链接。
 
-## Boundaries
-
-- v2 K/C source attribution is in the body; hidden records carry precise provenance. Keep meaningful content filenames and stable K/P/C properties, independent Q/A IDs and both classification lists. Keep atomic `知识点/` notes pure and reusable (core definitions, theorems, formulas and derivations without chapter-specific scenario embeds or exercise lists), while placing complete lesson/teaching-unit notes (containing `## 情境引入与思考`, `## 知识讲解` linking/embedding atomic `知识点/`, `## 后置问题` linking/embedding follow-up `问题袋/` questions, and `## 本节例题与练习`) in `知识串联/`. Follow v2's exact Q/A, problem and concept layouts: Q/A bodies contain only the clean question stem (plus `![](...)` answer embeds) or collapsible answer callout without any Markdown headings (`## 相关知识点`, `## 所属组织`, `# ...`), `对应题目：` or `> 来源：` footers — store `相关知识点` and `来源` in YAML properties. Problem notes keep bodies free of any `#` title or `##` source headings and omit generated scope/organization navigation, storing `引出知识点` and `来源` in YAML properties.
-- Ordinary textbook import links already cut atoms. Independent-reading concerns are upstream findings. Invoke knowledge refinement when the user requests a repair, preserving source coverage and the question/problem/concept corpus. Put existing motivating problems before the explanation through links or embeds, use ordinary return links and reject mutual embeds. Approved published refinements replay on reimport and inherited boundary changes remain visible in the import plan.
-- Keep source IDs/node keys stable. Source removals, published identity/path changes and existing shared-page merges need separately reviewed migration with reference updates. Do not expand selected-source work into corpus import, UI redesign or website publication.
-- Preview `组织层/` updates (`组织层/<system_name>.md`, 1 `.md` per book without chapter subdirectories) and preserve teaching notes outside generated blocks. Preserve Wiki private overlays. The separate `canvas/` layer preserves personal nodes, edges and positions; it excludes exercises/homework and does not publish a website.
-- Legacy bootstrap is read-only first; legacy unmatched knowledge points require reviewed mapping (`--allow-create-knowledge-points` requires authorization). Keep unresolved new Tier-2 assets in the documented quarantine without moving legacy/conflicted notes; retain tier/link checks.
+[人教 A 选择性必修第一册第二章案例](references/case-rja-selective-1-ch2.md)记录了该章的切分和画布做法。仅在处理该章、延续同一工作或用户明确要求对照时加载。

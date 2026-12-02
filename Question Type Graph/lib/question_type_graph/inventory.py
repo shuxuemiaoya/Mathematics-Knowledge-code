@@ -422,7 +422,7 @@ def build_adapter_draft(profile_path: Path, inventory: dict[str, Any] | None = N
         "profile": profile["_profile_path"],
         "output_policy": {
             "generate_index": True,
-            "generate_canvas": True,
+            "generate_canvas": False,
         },
         "inventory_evidence": {
             "source_role": hierarchy_role,

@@ -21,7 +21,7 @@ class SourceAtomBoundaryTests(unittest.TestCase):
         for filename in files:
             raw = (self.fx.source / filename).read_bytes()
             text = body(raw.decode())
-            changes[filename] = {"sha256": sha256_bytes(raw), "reason": "用户要求局部修复，已核对原文范围。",
+            changes[filename] = {"sha256": sha256_bytes(raw), "review_method": "llm", "reason": "用户要求局部修复，已核对原文范围。",
                                  "evidence": [{"start": 0, "end": len(text), "sha256": sha256_text(text)}]}
 
     def merge(self):
@@ -83,6 +83,13 @@ class SourceAtomBoundaryTests(unittest.TestCase):
             {**part, "end": cut}, {**part, "start": cut, "group": "k-image", "title": "函数图像"},
         ]
         self.assertIn("source-atom-split", {error.get("change") for error in self.fx.plan().errors})
+
+    def test_hash_evidence_does_not_replace_model_boundary_review(self):
+        files = self.merge()
+        self.approve(*files)
+        for approval in self.fx.review["boundary_changes"].values():
+            approval.pop("review_method")
+        self.assertIn("source_atom_boundary_change", {error["kind"] for error in self.fx.plan().errors})
 
     def test_reviewer_findings_and_boundary_evidence_are_hash_bound(self):
         filename = "原子层/知识点/K.md"

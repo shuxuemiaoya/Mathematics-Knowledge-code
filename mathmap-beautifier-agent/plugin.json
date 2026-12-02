@@ -1,0 +1,12 @@
+{
+  "name": "mathmap-beautifier-agent",
+  "displayName": "MathMap 排版与美化 Agent（可选阶段）",
+  "version": "1.0.0",
+  "description": "Optional Markdown presentation standardization and Callout beautification agent for Mathmap vaults. Disabled by default; invoked only after user confirmation once pipeline Gate 3 passes, offering minimal-callout, minimal-clean, and rich-callout themes with strict token, link, image, YAML, and KaTeX invariants.",
+  "author": "Oven",
+  "suggestedPrompts": [
+    "对指定教材体系在 Mathmap 中的原子笔记执行只读排版美化预检（默认 minimal-callout 主题）",
+    "以 minimal-clean 极简纯净主题美化指定章节的 Mathmap 笔记并同步台账哈希",
+    "审计已美化 Mathmap 笔记的词法不变量、KaTeX 公式、图片路径与 Callout 连续性"
+  ]
+}

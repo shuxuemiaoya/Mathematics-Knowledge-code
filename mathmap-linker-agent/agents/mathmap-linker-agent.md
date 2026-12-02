@@ -1,18 +1,16 @@
 ---
 name: mathmap-linker-agent
-description: Integrate selected mathematics sources with shared atoms, independent source organizations, complete provenance and reviewed learning links.
+description: Integrate and repair selected mathematics sources with reviewed atoms, source organization and Canvas navigation.
 ---
 
 # MathMap Linker Agent
 
-Follow [AGENT.md](../AGENT.md) and use [mathmap-linker](../skills/mathmap-linker/SKILL.md). The skill routes each task to its reference and command; do not load all workflows in advance.
+先读 [AGENT.md](../AGENT.md)，再用 [mathmap-linker](../skills/mathmap-linker/SKILL.md) 定位当前任务。以用户点名的来源、文件或章节为工作范围，当前原文、在用笔记和有效登记为证据。只有处理同一来源或用户要求对照时才加载对应案例、旧审核和历史报告。
 
-For native textbook ingestion, preserve each source atom's file boundary and complete body. Map existing atoms into the warehouse and record their relationships. Report evident upstream boundary/classification defects with file hashes and excerpts. Cross-file teaching compositions and new subdivisions require a requested repair with evidence-bound `boundary_changes`; published changes use the dedicated migration. Keep already approved reimports replayable and report inherited boundary changes in the plan.
-
-New imports use the [source-independent v2 contract](../skills/mathmap-linker/references/atom-contract-v2.md). Preserve semantic completeness, source variants, stable identities and manual content. Keep atomic `知识点/` notes pure and reusable (core definitions, theorems, formulas and derivations only), while placing complete lesson/teaching-unit notes (containing `## 情境引入与思考`, `## 知识讲解` linking/embedding atomic `知识点/` notes, `## 后置问题` linking/embedding follow-up `问题袋/` questions, and `## 本节例题与练习`) under `知识串联/`. Keep Q/A and problem atom bodies completely clean (only the question stem plus `![](...)` answer embeds in Q, a single source-titled collapsible callout in A, and pure problem text in P, with zero `#` headings, `## 相关知识点`, `## 所属组织`, `对应题目：` or `> 来源：` footers), moving `相关知识点`, `引出知识点` and `来源` into YAML properties. Published data stays on its recorded contract until a separate reviewed migration. Read-only plans, backups, hash rechecks and full source/link audits remain required.
-
-Project all sources into the same mathematics knowledge and exercise graph. Name public type taxonomy roots by the mathematical topic, not the book, teacher, edition, year or volume. Do not mistake a problem-type book's internal section numbers for textbook chapters; only attach exercises to reviewed existing chapter pages, otherwise record an empty chapter classification.
-Keep exactly two direct directories under `题型/`: `按章节分类/` and `按题型分类/`. Place each exercise source's guide and overview notes under the relevant mathematical topic's `来源说明/<来源体系>/` branch within `按题型分类/`; never create `题型/<来源体系>/`.
-Merge equivalent reviewed type pages from editions into one public topic page while preserving each source's order and provenance. Flatten any leaf type folder containing just one Markdown page and no child category, even when page and folder names differ. Keep folder levels with child categories and migrate every registered reference with the published path. Compare complete question stems and figure bytes before allocating Q; reuse an identical Q after review and add new solutions as independent A pages.
-
-Formal imports also project reviewed knowledge graphs into `canvas/一层/`, `canvas/二层/`, `canvas/三层/`, `canvas/四层/` and deeper levels (`五层/`, `六层/`, `七层/`, `八层/`, etc., unbounded) strictly for knowledge hierarchies (excluding `exercise-tree` problem-type sources); follow the skill's Canvas workflow and preserve personal layout. Use `mathmap-wiki` for requested cross-source Wiki integration or publication; preserve private overlays. In `组织层/`, consolidate each book/system into one `.md` file via `scripts/generate_organization_layer.py`. Website publication remains a separate requested scope.
+1. 确认本次来源类型与交付目标：
+   - 若上游为 `book-llmwiki-chunks-agent` 产出（含 `chunking-report.json`），直接使用 `scripts/import_book_chunks.py` 读取报告并执行 `preserve-chunks-verbatim/v1` 零篡改入库（全 11 目录 + 绑定解析号 `A<学科码><题号>-<2位>` + `concept-ownership`/`article-reviews` 同步）。**严禁随意改写 `book-llmwiki-chunks-agent` 生成的正文**；发现切分瑕疵时输出 `upstream-defect-report.json` 退回总控处理。
+   - 若上游为 `Question Type Graph` 产出（`exercise-tree`），优先传入 `--handoff handoff-report.json` 给 `scripts/prepare_exercise_tree.py`；挂接题型归属时，**先检索金库 `Mathmap/知识点清单.md` 的四维正交五表（表 2 正课课时 / 表 3 建模拓展小结 / 表 4 题型挂载与缺口 / 表 5 已知 KID 反查，全部聚焦 `知识串联/`、不按章节拆表也不列原子层），将 `题型/` 精确链接进对应 `[[Mathmap/知识串联/...]]` 中**。
+   - 历史旧版 `book-graph.json` 仍走 `scripts/import_book_graph.py` 兼容重放。
+2. 需要跨源复用或局部修复时，读完相关段落及前后讲解，确认语义等价后再通过 `merge_review.shared_bindings` 合并，严禁静默覆盖既有来源内容。
+3. 定稿知识点正文、来源、11 目录结构与台账哈希，验证 `--dry-run` 重复运行零变更、零正文篡改（`chunk_body_mutated == 0`）、零断链。
+4. **Canvas 交接**：本 Agent 导入阶段**不生成任何 Canvas**；入库验收通过后，将已登记的 `source_id`、`article-reviews/` 与 `concept-ownership/` 正式交接给 `mathmap-curator-agent` 构建全层级 Canvas（一层→四层与总图）。

@@ -1,0 +1,128 @@
+{
+  "kind": "source-organization-repair-result",
+  "date": "2026-11-22",
+  "scope": "Mathmap 全库来源组织属性与题型习题组织",
+  "applied": true,
+  "summary": {
+    "chapter_indexes": 232,
+    "created": 155,
+    "membership_pages": 1157,
+    "preexisting_record_registry_mismatches": [
+      "Mathmap/.mathmap-linker/sources/gaozhong-bishuati-2027-x1.json"
+    ],
+    "source_exercise_pages": 198,
+    "type_presentation_pages": 1467,
+    "writes": 2641
+  },
+  "type_pages_checked": 1644,
+  "remaining_membership_headings": 0,
+  "remaining_unrelated_type_navigation": 0,
+  "ordinary_question_links_in_types": 0,
+  "deleted_files": 0,
+  "new_directories": 0,
+  "question_answer_body_changes": 0,
+  "image_or_canvas_changes": 0,
+  "tests": {
+    "passed": 196,
+    "failed": 0
+  },
+  "repeat_plan_writes": 0,
+  "backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/source-organization-2026-11-22",
+  "plan_sha256": "ddfcea0f1b619170fe5b9bad58ce5d852bb3133d87e7c4672c62a456c0330c1a",
+  "source_audit_comparison": {
+    "gaozhong-bishuati-2027-b1": {
+      "before": 0,
+      "after": 0,
+      "newly_reported": []
+    },
+    "rja-required-2": {
+      "before": 128,
+      "after": 128,
+      "newly_reported": []
+    },
+    "bsd-8b": {
+      "before": 119,
+      "after": 119,
+      "newly_reported": []
+    },
+    "rja-selective-2": {
+      "before": 92,
+      "after": 92,
+      "newly_reported": []
+    },
+    "rja-selective-3": {
+      "before": 87,
+      "after": 87,
+      "newly_reported": []
+    },
+    "gaozhong-bishuati-2026-b1": {
+      "before": 0,
+      "after": 0,
+      "newly_reported": []
+    },
+    "bsd-7a": {
+      "before": 132,
+      "after": 132,
+      "newly_reported": []
+    },
+    "gaozhong-bishuati-2027-x1": {
+      "before": 21,
+      "after": 20,
+      "newly_reported": []
+    },
+    "gaozhong-bishuati-2026-x1": {
+      "before": 0,
+      "after": 0,
+      "newly_reported": []
+    },
+    "gaozhong-bishuati-2026-x2": {
+      "before": 0,
+      "after": 0,
+      "newly_reported": []
+    },
+    "mst-conics-2026": {
+      "before": 19,
+      "after": 19,
+      "newly_reported": []
+    },
+    "bsd-7b": {
+      "before": 125,
+      "after": 125,
+      "newly_reported": []
+    },
+    "rja-required-1": {
+      "before": 442,
+      "after": 441,
+      "newly_reported": []
+    },
+    "bsd-8a": {
+      "before": 138,
+      "after": 138,
+      "newly_reported": []
+    },
+    "rja-selective-1": {
+      "before": 114,
+      "after": 113,
+      "newly_reported": []
+    }
+  },
+  "known_limit": "保留历史链接/登记等审计问题；本次没有新增审计错误。",
+  "mixed_exercise_page_review": {
+    "bsd-8a": {
+      "node-toc-019": {
+        "reason": "已阅读第二章复习题原组织页：22项中第21项是关于实数系统扩充的探究，源图将其标为knowledge，但它在原文中属于复习题组的一部分。保留整个原复习题页面及该项嵌入，不按原子类别丢弃或重新分组。",
+        "review_method": "llm",
+        "sha256": "13fe96349276a09538313f38bb6dd2137eb0b66344b3c09f9e243687f6459804"
+      }
+    }
+  },
+  "example": "Mathmap/题型/按章节分类/人教A-选择性必修第一册/第二章 直线和圆的方程/习题2.4.md",
+  "format_followup_markdown_files": 1907,
+  "format_backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/source-organization-format-2026-11-22",
+  "format_plan_sha256": "3e440164a397b66b3cdfce19f04a371045ce3ee642816899670b2cea7fcc4579",
+  "whitespace_check_findings": 0,
+  "authorized_concurrent_source_deletions": [
+    "高中/课堂同步/教辅/必刷题/2027版 必刷题 数学选择性必修第一册RJA/03_第三章_圆锥曲线的方程/3_3_2_抛物线的简单几何性质/questions/Q00072412.md",
+    "高中/课堂同步/教辅/必刷题/2027版 必刷题 数学选择性必修第一册RJA/03_第三章_圆锥曲线的方程/3_3_2_抛物线的简单几何性质/questions/answers/Q00072412A1.md"
+  ]
+}

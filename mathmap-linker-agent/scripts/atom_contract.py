@@ -5,11 +5,16 @@ import re
 
 VERSION = "source-independent/v2"
 LEGACY = "legacy/v1"
+CHUNKS_CONTRACT = "book-chunks-v2"
+NAMING_POLICY_PREFIXED_BOUND = "prefixed-bound-v2"
 ATOM_KINDS = {"knowledge", "question", "answer", "concept_formula", "problem"}
+EXTENDED_ATOM_KINDS = ATOM_KINDS | {"convention", "tip", "focus"}
 NAMED_KINDS = {"knowledge", "concept_formula", "problem"}
+EXTENDED_NAMED_KINDS = NAMED_KINDS | {"convention", "tip", "focus"}
 EXERCISE_LEDGER = ".mathmap-linker/exercise-number-ledger.json"
 DEFAULT_SUBJECT = "070"  # User-assigned mathematics subject code.
 EXERCISE_ID = re.compile(r"^([QA])([0-9]{3})([0-9]{9})$")
+BOUND_ANSWER_ID = re.compile(r"^A([0-9]{3})([0-9]{9})-([0-9]{2})$")
 CLASSIFICATION_FIELDS = ("chapter_classifications", "question_type_classifications")
 CANVAS_LEVELS = ("一层", "二层", "三层")
 
@@ -64,7 +69,17 @@ def validate_exercise_ledger(ledger):
     for key, item in ledger["assignments"].items():
         if not isinstance(key, str) or not isinstance(item, dict):
             raise ValueError("无效的题目/解析身份记录")
-        match = EXERCISE_ID.fullmatch(item.get("id", "")) if isinstance(item.get("id"), str) else None
+        raw_id = item.get("id", "") if isinstance(item.get("id"), str) else ""
+        match = EXERCISE_ID.fullmatch(raw_id)
+        bound_match = BOUND_ANSWER_ID.fullmatch(raw_id) if (match is None and item.get("kind") == "answer") else None
+        if bound_match:
+            if (int(bound_match[2]) < 1 or int(bound_match[3]) < 1
+                    or bound_match[1] != item.get("subject_code")
+                    or item.get("status") not in {"active", "retired"}
+                    or raw_id in used):
+                raise ValueError("绑定解析编号重复、状态或格式无效")
+            used.add(raw_id)
+            continue
         if (not match or int(match[3]) < 1 or item.get("kind") not in {"question", "answer"}
                 or match[1] != {"question": "Q", "answer": "A"}[item["kind"]]
                 or match[2] != item.get("subject_code") or item.get("status") not in {"active", "retired"}
@@ -103,6 +118,44 @@ def reserve_exercise_id(ledger, kind, identity, subject=DEFAULT_SUBJECT):
     identifier = ("Q" if kind == "question" else "A") + subject + f"{number:09d}"
     ledger["assignments"][key] = {"id": identifier, "kind": kind, "subject_code": subject, "status": "active"}
     counters["next_" + kind] = number + 1
+    return identifier
+
+
+def reserve_bound_answer_id(ledger, question_id, identity, subject=DEFAULT_SUBJECT):
+    """Allocate a deterministic bound answer ID `A<subject><9-digit-qnum>-<2-digit-seq>`."""
+    q_match = EXERCISE_ID.fullmatch(question_id or "")
+    if not q_match or q_match[1] != "Q" or q_match[2] != subject:
+        raise ValueError(f"绑定解析号需要合法的同科 QID: {question_id}")
+    if not isinstance(identity, str) or not identity.strip():
+        raise ValueError("解析身份标识无效")
+    key = "answer:" + identity
+    prior = ledger["assignments"].get(key)
+    if prior:
+        if prior["status"] != "active" or prior["subject_code"] != subject:
+            raise ValueError("已分配解析身份不能改学科或复活")
+        return prior["id"]
+    ledger["subjects"].setdefault(subject, {"next_question": 1, "next_answer": 1})
+    prefix = f"A{subject}{q_match[3]}-"
+    used_seqs = set()
+    for item in ledger["assignments"].values():
+        aid = item.get("id", "")
+        if isinstance(aid, str) and aid.startswith(prefix):
+            bm = BOUND_ANSWER_ID.fullmatch(aid)
+            if bm:
+                used_seqs.add(int(bm[3]))
+    seq = 1
+    while seq in used_seqs:
+        seq += 1
+    if seq > 99:
+        raise ValueError(f"单题解析序号超出 99 上限: {question_id}")
+    identifier = f"{prefix}{seq:02d}"
+    ledger["assignments"][key] = {
+        "id": identifier,
+        "kind": "answer",
+        "subject_code": subject,
+        "question_id": question_id,
+        "status": "active",
+    }
     return identifier
 
 

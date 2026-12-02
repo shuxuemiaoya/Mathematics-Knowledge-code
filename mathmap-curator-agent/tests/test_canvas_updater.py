@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""Unit tests for Module 1: canvas_audit.py and canvas_updater.py."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+from canvas_audit import run_audit
+from canvas_updater import (
+    apply_master_link_mapping,
+    batch_attach_concepts,
+    build_full_scope_canvases,
+    build_lesson_canvas_update,
+    serialize_canvas,
+    validate_canvas_payload,
+)
+from curator_core import VaultIndex
+
+
+def _build_fixture_vault(root: Path) -> Path:
+    mm = root / "Mathmap"
+    for d in [
+        "知识点",
+        "概念或公式",
+        "问题袋",
+        "习题",
+        "知识串联/人教A/第二章/2.1 节",
+        "题型/按章节分类/人教A/第二章",
+        "canvas/三层/人教A",
+        "canvas/四层/人教A",
+        ".mathmap-linker/concept-ownership",
+    ]:
+        (mm / d).mkdir(parents=True, exist_ok=True)
+
+    (mm / "知识点" / "平行判定.md").write_text(
+        '---\nid: "K11111111111111"\nkind: "knowledge"\ntitle: "平行判定"\nknowledge_number: 1\n---\n两条直线斜率相等。\n',
+        encoding="utf-8",
+    )
+    (mm / "概念或公式" / "平行斜率公式.md").write_text(
+        '---\nid: "C11111111111111"\nkind: "concept_formula"\ntitle: "平行斜率公式"\n来源: ["人教A"]\n---\n两直线不重合且斜率存在时 $l_1 \\parallel l_2 \\iff k_1 = k_2$。\n',
+        encoding="utf-8",
+    )
+    (mm / ".mathmap-linker" / "concept-ownership" / "K11111111111111.json").write_text(
+        json.dumps(
+            {
+                "knowledge_id": "K11111111111111",
+                "concepts": [
+                    {
+                        "id": "C11111111111111",
+                        "title": "平行斜率公式",
+                        "path": "Mathmap/概念或公式/平行斜率公式.md",
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (mm / "问题袋" / "思考-平行条件.md").write_text(
+        '---\nid: "P11111111111111"\nkind: "problem"\ntitle: "思考-平行条件"\n引出知识点: ["[[Mathmap/知识点/平行判定.md]]"]\n来源: ["人教A"]\n---\n两直线平行时斜率有何关系？\n',
+        encoding="utf-8",
+    )
+    (mm / "习题" / "Q070000000001.md").write_text(
+        '---\nid: "Q070000000001"\nkind: "question"\n---\n已知直线平行，求参数。\n',
+        encoding="utf-8",
+    )
+    (mm / "题型/按章节分类/人教A/第二章/平行判定练习.md").write_text(
+        '---\nid: "ex1"\norganizer_role: "source-exercise-page"\n---\n![](../../../../习题/Q070000000001.md)\n',
+        encoding="utf-8",
+    )
+    (mm / "题型/按章节分类/人教A/第二章/习题2.1.md").write_text(
+        '---\nid: "ex_sec"\norganizer_role: "source-exercise-page"\n---\n![](../../../../习题/Q070000000001.md)\n',
+        encoding="utf-8",
+    )
+    (mm / "知识串联/人教A/第二章/2.1 节/平行判定.md").write_text(
+        '---\n'
+        'id: "lesson1"\n'
+        'organizer_role: "lesson-unit"\n'
+        'source_id: "rja-1"\n'
+        'source_organizer_key: "sec-21"\n'
+        'knowledge_ids: ["K11111111111111"]\n'
+        'title: "平行判定"\n'
+        '相关练习组织: ["[[Mathmap/题型/按章节分类/人教A/第二章/平行判定练习.md]]"]\n'
+        '相关练习组织（范围关联）: ["[[Mathmap/题型/按章节分类/人教A/第二章/习题2.1.md]]"]\n'
+        'canvas:\n'
+        '  - "[[Mathmap/canvas/四层/人教A/canvas-平行判定.canvas]]"\n'
+        '---\n'
+        '# 平行判定\n\n'
+        '## 情境引入与思考\n\n'
+        '![](../../../../问题袋/思考-平行条件.md)\n\n'
+        '## 知识讲解\n\n'
+        '![](../../../../知识点/平行判定.md)\n\n'
+        '### 例题\n\n'
+        '![](../../../../习题/Q070000000001.md)\n\n'
+        '## 本节练习\n\n'
+        '![](../../../../题型/按章节分类/人教A/第二章/平行判定练习.md)\n',
+        encoding="utf-8",
+    )
+    # Parent L3 canvas
+    (mm / "canvas/三层/人教A/canvas-平行判定.canvas").write_text(
+        json.dumps(
+            {
+                "nodes": [
+                    {"id": "1111111111111111", "type": "text", "text": "# 2.1", "x": 0, "y": -240, "width": 700, "height": 130},
+                    {"id": "2222222222222222", "type": "text", "text": "[[Mathmap/知识点/平行判定|平行判定]]", "x": 400, "y": 200, "width": 250, "height": 60},
+                ],
+                "edges": [],
+                "mathmap": {"contract": "knowledge-canvas/v1", "level": "三层", "source_id": "rja-1"},
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    return root
+
+
+class TestCanvasModule(unittest.TestCase):
+    def test_create_lesson_canvas_preserves_manual_edits_and_is_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            index = VaultIndex(vault)
+            lesson_abs = vault / "Mathmap/知识串联/人教A/第二章/2.1 节/平行判定.md"
+            canvas_abs = vault / "Mathmap/canvas/四层/人教A/canvas-平行判定.canvas"
+            parent_abs = vault / "Mathmap/canvas/三层/人教A/canvas-平行判定.canvas"
+
+            # 1. Create fresh L4 canvas
+            data, changes = build_lesson_canvas_update(index, lesson_abs, canvas_abs, parent_abs)
+            self.assertEqual(validate_canvas_payload(index, canvas_abs, data), [])
+            texts = [n["text"] for n in data["nodes"]]
+            self.assertTrue(any("思考-平行条件" in t for t in texts))
+            self.assertTrue(any("平行判定|平行判定" in t for t in texts))
+            self.assertTrue(any("Q070000000001|Q070000000001" in t for t in texts))
+            self.assertTrue(any("平行判定练习|平行判定练习" in t for t in texts))
+            # Range-only exercise page must NOT be added as lesson practice card
+            self.assertFalse(any("习题2.1" in t for t in texts))
+            # Concise non-duplicate formula embedded INSIDE the knowledge card (no separate concept box!)
+            kp_node = next(n for n in data["nodes"] if "Mathmap/知识点/平行判定|" in n["text"])
+            self.assertIn("![[Mathmap/概念或公式/平行斜率公式|平行斜率公式]]", kp_node["text"])
+            self.assertEqual(sum(1 for n in data["nodes"] if "平行斜率公式" in n["text"]), 1)
+            self.assertGreaterEqual(kp_node["width"], 330)
+            self.assertGreaterEqual(kp_node["height"], 200)
+
+            # Write to disk, then manually drag kp_node and add a manual annotation
+            kp_node["x"] = 512
+            kp_node["y"] = 333
+            kp_node["color"] = "4"
+            data["nodes"].append(
+                {"id": "deadbeef12345678", "type": "text", "text": "我的手工批注", "x": 100, "y": 600, "width": 200, "height": 80}
+            )
+            canvas_abs.write_text(serialize_canvas(data), encoding="utf-8")
+
+            # 2. Re-run incrementally: zero changes and manual edits intact
+            index2 = VaultIndex(vault)
+            data2, changes2 = build_lesson_canvas_update(index2, lesson_abs, canvas_abs, parent_abs)
+            self.assertEqual(changes2, [])
+            kp_node2 = next(n for n in data2["nodes"] if n["id"] == kp_node["id"])
+            self.assertEqual((kp_node2["x"], kp_node2["y"], kp_node2["color"]), (512, 333, "4"))
+            self.assertTrue(any(n["id"] == "deadbeef12345678" for n in data2["nodes"]))
+
+    def test_forbidden_canvas_blocked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            index = VaultIndex(vault)
+            lesson_abs = vault / "Mathmap/知识串联/人教A/第二章/2.1 节/平行判定.md"
+            bad_canvas = vault / "Mathmap/题型/按章节分类/人教A/第二章/平行判定练习.canvas"
+            with self.assertRaises(ValueError):
+                build_lesson_canvas_update(index, lesson_abs, bad_canvas)
+
+    def test_canvas_audit_catches_missing_concepts_and_l3_defects(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            rep = run_audit(vault)
+            summary = rep["issue_summary"]
+            # L3 canvas has knowledge node without in-node focus/concise formula embed, and lacks intro & section exercise
+            self.assertGreaterEqual(summary.get("missing_innode_focus_embed", 0), 1)
+            self.assertGreaterEqual(summary.get("l3_missing_section_intro", 0), 1)
+            self.assertGreaterEqual(summary.get("l3_missing_section_exercise", 0), 1)
+
+            # Adding a standalone external concept box or putting an atom link on L1 must fail audit
+            mm = vault / "Mathmap"
+            (mm / "canvas/一层").mkdir(parents=True, exist_ok=True)
+            (mm / "canvas/一层/canvas-人教A.canvas").write_text(
+                json.dumps(
+                    {
+                        "nodes": [
+                            {"id": "a1" * 8, "type": "text", "text": "[[Mathmap/概念或公式/平行斜率公式|平行斜率公式]]", "x": 0, "y": 0, "width": 250, "height": 60}
+                        ],
+                        "edges": [],
+                        "mathmap": {"contract": "knowledge-canvas/v1", "level": "一层", "source_id": "rja-1"},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            l3_path = mm / "canvas/三层/人教A/canvas-平行判定.canvas"
+            l3_data = json.loads(l3_path.read_text(encoding="utf-8"))
+            l3_data["nodes"].append(
+                {"id": "b1" * 8, "type": "text", "text": "[[Mathmap/概念或公式/平行斜率公式|平行斜率公式]]", "x": 400, "y": 400, "width": 250, "height": 56}
+            )
+            l3_path.write_text(serialize_canvas(l3_data), encoding="utf-8")
+            rep2 = run_audit(vault)
+            self.assertGreaterEqual(rep2["issue_summary"].get("standalone_concept_card_forbidden", 0), 1)
+            self.assertGreaterEqual(rep2["issue_summary"].get("higher_layer_forbidden_atom_link", 0), 1)
+
+    def test_master_link_mapping_preserves_aliases_and_geometry(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            canvas_abs = Path(tmp) / "mathmap.canvas"
+            orig = {
+                "nodes": [
+                    {
+                        "id": "aaaaaaaaaaaaaaaa",
+                        "type": "text",
+                        "text": "[[Mathmap/知识串联/人教A/旧路径|圆的标准方程]]",
+                        "x": 123,
+                        "y": 456,
+                        "width": 300,
+                        "height": 70,
+                    }
+                ],
+                "edges": [],
+            }
+            canvas_abs.write_text(json.dumps(orig, ensure_ascii=False), encoding="utf-8")
+            updated, changes = apply_master_link_mapping(
+                canvas_abs,
+                {"Mathmap/知识串联/人教A/旧路径": "Mathmap/知识串联/人教A/圆的标准方程及其推导"},
+            )
+            self.assertEqual(len(changes), 1)
+            node = updated["nodes"][0]
+            self.assertEqual(node["text"], "[[Mathmap/知识串联/人教A/圆的标准方程及其推导|圆的标准方程]]")
+            self.assertEqual((node["x"], node["y"]), (123, 456))
+
+    def test_batch_attach_concepts_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            dry = batch_attach_concepts(vault, apply=False)
+            self.assertEqual(dry["canvases_to_update"], 1)
+            self.assertEqual(dry["total_concept_cards_added"], 1)
+            res = batch_attach_concepts(
+                vault,
+                apply=True,
+                backup_dir=vault / "Mathmap/.mathmap-linker/repairs/batch-c/backup",
+            )
+            self.assertTrue(res["applied"])
+            repeat = batch_attach_concepts(vault, apply=False)
+            self.assertEqual(repeat["canvases_to_update"], 0)
+
+    def test_full_scope_builds_l1_l2_l3_l4_focus_and_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            mm = vault / "Mathmap"
+            # Add a focus card and article-review record for K11111111111111
+            (mm / "概念或公式/重点").mkdir(parents=True, exist_ok=True)
+            (mm / "概念或公式/重点/重点-平行判定.md").write_text(
+                '---\nid: "H11111111111111"\nkind: "focus"\ntitle: "平行判定"\nknowledge_id: "K11111111111111"\n---\n\n$l_1 \\parallel l_2 \\iff k_1=k_2$\n',
+                encoding="utf-8",
+            )
+            (mm / ".mathmap-linker/article-reviews").mkdir(parents=True, exist_ok=True)
+            (mm / ".mathmap-linker/article-reviews/K11111111111111.json").write_text(
+                json.dumps(
+                    {
+                        "knowledge_id": "K11111111111111",
+                        "focus": {"id": "H11111111111111", "title": "平行判定", "path": "Mathmap/概念或公式/重点/重点-平行判定.md"},
+                        "concepts": [{"id": "C11111111111111", "title": "平行斜率公式", "path": "Mathmap/概念或公式/平行斜率公式.md"}],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            dry = build_full_scope_canvases(vault, "人教A", apply=False)
+            self.assertEqual(dry["validation_errors"], [])
+            self.assertEqual(dry["canvases_to_write"], 4)  # L4 + L3 + L2 + L1
+            res = build_full_scope_canvases(
+                vault,
+                "人教A",
+                apply=True,
+                backup_dir=mm / ".mathmap-linker/repairs/full-scope/backup",
+            )
+            self.assertTrue(res["applied"])
+            self.assertTrue((mm / "canvas/一层/canvas-人教A.canvas").is_file())
+            self.assertTrue((mm / "canvas/二层/人教A/canvas-第二章.canvas").is_file())
+            self.assertTrue((mm / "canvas/三层/人教A/canvas-节.canvas").is_file())
+            self.assertTrue((mm / "canvas/四层/人教A/canvas-平行判定.canvas").is_file())
+            self.assertTrue((mm / "canvas/索引.md").is_file())
+
+            # Verify focus card embedded inside KP in L4 and duplicate formula omitted (zero standalone concept boxes)
+            l4_data = json.loads((mm / "canvas/四层/人教A/canvas-平行判定.canvas").read_text(encoding="utf-8"))
+            l4_kp = next(n for n in l4_data["nodes"] if "Mathmap/知识点/平行判定|" in str(n.get("text", "")))
+            self.assertIn("![[Mathmap/概念或公式/重点/重点-平行判定|重点-平行判定]]", str(l4_kp.get("text", "")))
+            self.assertFalse(any("平行斜率公式" in str(n.get("text", "")) for n in l4_data["nodes"]))
+
+            # Repeat dry-run must be strictly zero changes (idempotent!)
+            rep = build_full_scope_canvases(vault, "人教A", apply=False)
+            self.assertEqual(rep["canvases_to_write"], 0)
+            self.assertEqual(rep["lessons_to_update"], 0)
+            self.assertFalse(rep["index_to_update"])
+            caudit_full = run_audit(
+                vault,
+                scopes=[
+                    "Mathmap/知识串联/人教A",
+                    "Mathmap/canvas/一层",
+                    "Mathmap/canvas/二层",
+                    "Mathmap/canvas/三层/人教A/canvas-节.canvas",
+                    "Mathmap/canvas/四层",
+                ],
+            )
+            self.assertTrue(caudit_full["gate_passed"], caudit_full)
+
+    def test_full_scope_builds_chapter_extension_units_and_passes_audit(self) -> None:
+        from content_audit import run_content_audit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            mm = vault / "Mathmap"
+            kp_path = mm / "知识点/平行判定.md"
+            kp_path.write_text(
+                kp_path.read_text(encoding="utf-8") + "\n像这样两条直线平行的判定方法叫做斜率判定法。\n",
+                encoding="utf-8",
+            )
+            (mm / "知识串联/人教A/第二章/阅读与思考 解析几何起源（学习单元）.md").write_text(
+                '---\norganizer_role: "lesson-unit"\nsource_id: "rja-test"\ntitle: "阅读与思考 解析几何起源"\n'
+                'knowledge_ids: ["K11111111111111"]\n---\n\n# 阅读与思考 解析几何起源\n\n## 知识讲解\n\n'
+                '![](../../../知识点/平行判定.md)\n',
+                encoding="utf-8",
+            )
+            (mm / "知识串联/人教A/第二章/小结（学习单元）.md").write_text(
+                '---\norganizer_role: "lesson-unit"\nsource_id: "rja-test"\ntitle: "小结"\n'
+                'knowledge_ids: ["K11111111111111"]\n---\n\n# 小结\n\n## 知识讲解\n\n'
+                '![](../../../知识点/平行判定.md)\n',
+                encoding="utf-8",
+            )
+            res = build_full_scope_canvases(
+                vault,
+                "人教A",
+                apply=True,
+                backup_dir=mm / ".mathmap-linker/repairs/full-ext/backup",
+            )
+            self.assertTrue(res["applied"])
+            self.assertTrue((mm / "canvas/三层/人教A/canvas-阅读与思考 解析几何起源.canvas").is_file())
+            self.assertTrue((mm / "canvas/三层/人教A/canvas-第二章 小结.canvas").is_file())
+
+            # Repeat dry-run strictly 0 changes
+            repeat = build_full_scope_canvases(vault, "人教A", apply=False)
+            self.assertEqual(repeat["canvases_to_write"], 0)
+            self.assertEqual(repeat["lessons_to_update"], 0)
+
+            # Extension unit canvases & lesson properties pass canvas_audit cleanly
+            caudit = run_audit(
+                vault,
+                scopes=[
+                    "Mathmap/知识串联/人教A",
+                    "Mathmap/canvas/三层/人教A/canvas-阅读与思考 解析几何起源.canvas",
+                    "Mathmap/canvas/三层/人教A/canvas-第二章 小结.canvas",
+                ],
+            )
+            self.assertTrue(caudit["gate_passed"], caudit)
+
+            # Content audit keeps verbatim KP prose non-blocking (advisory) while passing gate
+            cont = run_content_audit(vault, scopes=["Mathmap/知识点/平行判定.md"])
+            self.assertTrue(cont["gate_passed"], cont)
+            self.assertEqual(cont["advisory_counts"]["knowledge_advisories"], 1)
+
+    def test_l3_leading_problem_fallback_and_example_only_section_audit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mm = root / "Mathmap"
+            for sub in ("知识点", "概念或公式/重点", "问题袋", "习题", "题型/按章节分类/人教A/第三章", "知识串联/人教A/第三章/3.3 幂函数", "知识串联/人教A/第三章/3.4 函数应用", ".mathmap-linker/concept-ownership"):
+                (mm / sub).mkdir(parents=True, exist_ok=True)
+            (mm / "知识点/知识点-幂函数.md").write_text('---\nid: "K33"\nkind: "knowledge"\ntitle: "幂函数"\n---\n定义正文。\n', encoding="utf-8")
+            (mm / "知识点/知识点-函数模型应用.md").write_text('---\nid: "K34"\nkind: "knowledge"\ntitle: "函数模型应用"\n---\n应用导言。\n', encoding="utf-8")
+            (mm / "问题袋/观察-五个幂函数实例.md").write_text('---\nid: "P33"\nkind: "problem"\n---\n观察共同特征。\n', encoding="utf-8")
+            (mm / "问题袋/思考-后置读图反思.md").write_text('---\nid: "P34post"\nkind: "problem"\n---\n后置思考。\n', encoding="utf-8")
+            (mm / "习题/Q070000000101.md").write_text('---\nid: "Q070000000101"\nkind: "question"\n---\n例题。\n', encoding="utf-8")
+            (mm / "题型/按章节分类/人教A/第三章/习题3.3.md").write_text('---\nid: "ex33"\norganizer_role: "source-exercise-page"\n---\n![](../../../../习题/Q070000000101.md)\n', encoding="utf-8")
+            (mm / "题型/按章节分类/人教A/第三章/习题3.4.md").write_text('---\nid: "ex34"\norganizer_role: "source-exercise-page"\n---\n![](../../../../习题/Q070000000101.md)\n', encoding="utf-8")
+            (mm / "知识串联/人教A/第三章/3.3 幂函数/幂函数.md").write_text(
+                '---\nid: "L33"\norganizer_role: "lesson-unit"\nsource_id: "rja-1"\nsource_organizer_key: "lesson-3.3.1"\n'
+                'knowledge_ids: ["K33"]\ntitle: "幂函数"\n'
+                '相关练习组织: ["[[Mathmap/题型/按章节分类/人教A/第三章/习题3.3.md]]"]\n'
+                '相关练习组织（范围关联）: ["[[Mathmap/题型/按章节分类/人教A/第三章/习题3.3.md]]"]\n---\n\n'
+                '## 知识讲解\n\n![](../../../../问题袋/观察-五个幂函数实例.md)\n\n![](../../../../知识点/知识点-幂函数.md)\n',
+                encoding="utf-8",
+            )
+            (mm / "知识串联/人教A/第三章/3.4 函数应用/函数应用.md").write_text(
+                '---\nid: "L34"\norganizer_role: "lesson-unit"\nsource_id: "rja-1"\nsource_organizer_key: "lesson-3.4.1"\n'
+                'knowledge_ids: ["K34"]\ntitle: "函数应用"\n'
+                '相关练习组织: ["[[Mathmap/题型/按章节分类/人教A/第三章/习题3.4.md]]"]\n'
+                '相关练习组织（范围关联）: ["[[Mathmap/题型/按章节分类/人教A/第三章/习题3.4.md]]"]\n---\n\n'
+                '## 知识讲解\n\n![](../../../../知识点/知识点-函数模型应用.md)\n\n![](../../../../习题/Q070000000101.md)\n\n![](../../../../问题袋/思考-后置读图反思.md)\n',
+                encoding="utf-8",
+            )
+            res = build_full_scope_canvases(root, "人教A", apply=True, backup_dir=root / "bak")
+            self.assertTrue(res["applied"])
+            l3_33 = json.loads((mm / "canvas/三层/人教A/canvas-幂函数.canvas").read_text(encoding="utf-8"))
+            self.assertTrue(any("观察-五个幂函数实例" in str(n.get("text", "")) or "%E8%A7%82%E5%AF%9F-" in str(n.get("text", "")) for n in l3_33["nodes"]))
+            caudit = run_audit(root)
+            self.assertTrue(caudit["gate_passed"], caudit)
+
+    def test_migrate_legacy_stacked_concepts_and_preserve_manual_innode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            mm = vault / "Mathmap"
+            for sub in ("概念或公式/重点", "概念或公式/公式", "概念或公式/概念"):
+                (mm / sub).mkdir(parents=True, exist_ok=True)
+            (mm / "知识点/知识点-人工已改.md").write_text(
+                '---\nid: "K22222222222222"\nkind: "knowledge"\ntitle: "人工已改"\n---\n正文。\n',
+                encoding="utf-8",
+            )
+            (mm / "概念或公式/重点/重点-平行判定.md").write_text(
+                '---\nid: "H1"\nkind: "focus"\ntitle: "平行判定"\nknowledge_id: "K11111111111111"\n---\n两条直线斜率存在且不重合时，$l_1 \\parallel l_2 \\iff k_1 = k_2$。\n',
+                encoding="utf-8",
+            )
+            (mm / "概念或公式/重点/重点-人工已改.md").write_text(
+                '---\nid: "H2"\nkind: "focus"\ntitle: "人工已改"\nknowledge_id: "K22222222222222"\n---\n重点。\n',
+                encoding="utf-8",
+            )
+            # Concise non-duplicate formula (<=2 lines, <=140 chars, distinct math) -> MUST be included as 2nd embed
+            (mm / "概念或公式/公式/公式-辅助距离公式.md").write_text(
+                '---\nid: "Fshort"\nkind: "concept_formula"\n---\n垂直距离简式：\n$$d = \\frac{|c_1-c_2|}{\\sqrt{A^2+B^2}}$$\n',
+                encoding="utf-8",
+            )
+            # Long table formula (>2 lines / >140 chars / has table) -> MUST be skipped
+            (mm / "概念或公式/公式/公式-长表公式.md").write_text(
+                '---\nid: "Flong"\nkind: "concept_formula"\n---\n| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n',
+                encoding="utf-8",
+            )
+            # Ordinary concept note -> MUST NOT be embedded on canvas
+            (mm / "概念或公式/概念/概念-倾斜角定义.md").write_text(
+                '---\nid: "Cconc"\nkind: "concept_formula"\n---\n定义说明。\n',
+                encoding="utf-8",
+            )
+            (mm / ".mathmap-linker/concept-ownership/K11111111111111.json").write_text(
+                json.dumps(
+                    {
+                        "knowledge_id": "K11111111111111",
+                        "focus": {"id": "H1", "title": "平行判定", "path": "Mathmap/概念或公式/重点/重点-平行判定.md"},
+                        "concepts": [
+                            {"id": "C11111111111111", "title": "平行斜率公式", "path": "Mathmap/概念或公式/平行斜率公式.md"},
+                            {"id": "Flong", "title": "长表公式", "path": "Mathmap/概念或公式/公式/公式-长表公式.md"},
+                            {"id": "Fshort", "title": "辅助距离公式", "path": "Mathmap/概念或公式/公式/公式-辅助距离公式.md"},
+                            {"id": "Cconc", "title": "倾斜角定义", "path": "Mathmap/概念或公式/概念/概念-倾斜角定义.md"},
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            (mm / ".mathmap-linker/concept-ownership/K22222222222222.json").write_text(
+                json.dumps(
+                    {
+                        "knowledge_id": "K22222222222222",
+                        "focus": {"id": "H2", "title": "人工已改", "path": "Mathmap/概念或公式/重点/重点-人工已改.md"},
+                        "concepts": [],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            # Build legacy L4 canvas with stacked boxes under KP1 and a manually tailored KP2 (311x178)
+            l4_abs = mm / "canvas/四层/人教A/canvas-平行判定.canvas"
+            l4_abs.write_text(
+                json.dumps(
+                    {
+                        "nodes": [
+                            {"id": "1000000000000001", "type": "text", "text": "# 平行判定", "x": 0, "y": -240, "width": 700, "height": 130},
+                            {"id": "2000000000000001", "type": "text", "text": "[[Mathmap/知识点/平行判定|平行判定]]", "x": 200, "y": 200, "width": 260, "height": 60},
+                            {"id": "2000000000000002", "type": "text", "text": "[[Mathmap/概念或公式/重点/重点-平行判定|重点-平行判定]]", "x": 200, "y": 282, "width": 260, "height": 56},
+                            {"id": "2000000000000003", "type": "text", "text": "[[Mathmap/概念或公式/公式/公式-长表公式|公式-长表公式]]", "x": 200, "y": 356, "width": 260, "height": 56},
+                            {"id": "2000000000000004", "type": "text", "text": "[[Mathmap/概念或公式/公式/公式-辅助距离公式|公式-辅助距离公式]]", "x": 200, "y": 430, "width": 260, "height": 56},
+                            {"id": "2000000000000005", "type": "text", "text": "[[Mathmap/概念或公式/概念/概念-倾斜角定义|概念-倾斜角定义]]", "x": 200, "y": 504, "width": 260, "height": 56},
+                            {
+                                "id": "3000000000000001",
+                                "type": "text",
+                                "text": "[[Mathmap/知识点/知识点-人工已改|知识点-人工已改]]\n![[Mathmap/概念或公式/重点/重点-人工已改|重点-人工已改]]",
+                                "x": 620,
+                                "y": 200,
+                                "width": 311,
+                                "height": 178,
+                            },
+                        ],
+                        "edges": [],
+                        "mathmap": {"contract": "knowledge-canvas/v1", "level": "四层", "source_id": "rja-1"},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            res = batch_attach_concepts(
+                vault,
+                scopes=["Mathmap/canvas/四层/人教A/canvas-平行判定.canvas"],
+                apply=True,
+                backup_dir=mm / ".mathmap-linker/repairs/mig/backup",
+            )
+            self.assertTrue(res["applied"])
+            self.assertEqual(res["removed_standalone_concept_cards"], 4)
+            self.assertEqual(res["innode_embeds_added"], 2)
+
+            migrated = json.loads(l4_abs.read_text(encoding="utf-8"))
+            self.assertEqual(len(migrated["nodes"]), 3)
+            kp1 = next(n for n in migrated["nodes"] if n["id"] == "2000000000000001")
+            self.assertIn("![[Mathmap/概念或公式/重点/重点-平行判定|重点-平行判定]]", kp1["text"])
+            self.assertIn("![[Mathmap/概念或公式/公式/公式-辅助距离公式|公式-辅助距离公式]]", kp1["text"])
+            self.assertNotIn("公式-长表公式", kp1["text"])
+            self.assertNotIn("概念-倾斜角定义", kp1["text"])
+            self.assertNotIn("平行斜率公式", kp1["text"])
+            self.assertGreaterEqual(kp1["height"], 265)
+
+            # Manual card dimensions & text remain 100% untouched
+            kp2 = next(n for n in migrated["nodes"] if n["id"] == "3000000000000001")
+            self.assertEqual((kp2["width"], kp2["height"]), (311, 178))
+
+            # Passes L4 audit and repeat dry-run yields zero changes
+            aud = run_audit(vault, scopes=["Mathmap/canvas/四层/人教A/canvas-平行判定.canvas"])
+            self.assertEqual(aud["canvases_with_issues"], 0, aud)
+            rep = batch_attach_concepts(vault, scopes=["Mathmap/canvas/四层/人教A/canvas-平行判定.canvas"], apply=False)
+            self.assertEqual(rep["canvases_to_update"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

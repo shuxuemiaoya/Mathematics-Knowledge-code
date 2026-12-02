@@ -1,0 +1,12 @@
+{
+  "name": "mathmap-pipeline-orchestrator",
+  "displayName": "MathMap 六大 Agent 总控与质检总监",
+  "version": "1.1.0",
+  "description": "Chief orchestrator managing book-llmwiki-chunks-agent, Question Type Graph, mathmap-linker-agent, mathmap-curator-agent, and optional opt-in mathmap-beautifier-agent: handles intake triage, stage dispatch, Chapter-2 benchmark quality gates, rework loops, post-Gate-3 beautification prompts, and tiered-autonomy sub-agent adaptation.",
+  "author": "Oven",
+  "suggestedPrompts": [
+    "全流程托管新教材入库 Mathmap：自动切分、零篡改入库、双向链接同步并生成全层级 Canvas，对标选必一第二章验收",
+    "对指定教材的切分包、入库结果或章节图谱执行三阶段独立质量门禁评分，不合格自动签发打回重做工单",
+    "分析新型排版原文档对现有四大子 Agent 的适配缺口，并按分级自治协议产出子 Agent 升级提案与回归测试"
+  ]
+}

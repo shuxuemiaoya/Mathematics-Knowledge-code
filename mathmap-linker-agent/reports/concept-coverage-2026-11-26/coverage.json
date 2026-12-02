@@ -1,0 +1,20 @@
+{
+  "knowledge_points": 1127,
+  "unassigned": 0,
+  "associations": 1505,
+  "knowledge_points_with_multiple_concepts": 276,
+  "title_only_knowledge_points": 311,
+  "distinct_concepts": 787,
+  "new_concepts_this_task": 181,
+  "concept_count_distribution": {
+    "1": 851,
+    "2": 202,
+    "3": 58,
+    "4": 11,
+    "5": 3,
+    "6": 1,
+    "11": 1
+  },
+  "new_or_seed_expressions_rendered": 989,
+  "replay_changes": 0
+}

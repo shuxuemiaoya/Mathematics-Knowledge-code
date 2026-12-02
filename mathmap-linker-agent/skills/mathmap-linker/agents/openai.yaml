@@ -1,4 +1,4 @@
 interface:
   display_name: "MathMap Linker"
-  short_description: "Import reviewed books into eight MathMap folders"
-  default_prompt: "Use $mathmap-linker to import the explicitly selected source into eight MathMap folders with reviewed atom identities, complete provenance, independent organizations, and evidence-backed learning links."
+  short_description: "Import, repair, and link selected math materials in MathMap"
+  default_prompt: "Use $mathmap-linker to work on the selected mathematics material. Follow its source evidence and verify the requested content, organization, or Canvas links."

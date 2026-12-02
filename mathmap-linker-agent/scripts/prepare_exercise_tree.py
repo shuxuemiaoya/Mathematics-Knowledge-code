@@ -13,7 +13,7 @@ from mathmap_registry import sha256_bytes, sha256_text
 from source_inventory import inventory_digest
 
 
-def prepare(vault, source, sid, label, system):
+def prepare(vault, source, sid, label, system, handoff_report=None):
     vault, source = Path(vault).resolve(), Path(source).resolve()
     inputs = {p.relative_to(source).as_posix():p.read_bytes() for p in sorted(source.rglob("*"))
               if p.is_file() and not any(part.startswith(".") for part in p.relative_to(source).parts)}
@@ -76,19 +76,30 @@ def prepare(vault, source, sid, label, system):
     root=organizers[by_dir["."]];visit(root["key"])
     if len(ordered)!=len(by_key):raise ValueError("来源结构有不可达节点")
     for i,n in enumerate(ordered):n["source_range"]=[i,i]
-    return {"status":"pending","source_id":sid,"source_label":label,"system_name":system,
+    result = {"status":"pending","source_id":sid,"source_label":label,"system_name":system,
             "source_format":"exercise-tree","atom_contract":"source-independent/v2",
             "inventory_sha256":inventory_digest({p:sha256_bytes(b) for p,b in inputs.items()}),
             "source_structure":{"status":"pending","reason":"待审核正文与组织顺序。","graph":{"nodes":ordered}},
             "nodes":{f:{"sha256":sha256_bytes(inputs[f]),"status":"pending","reason":"待逐段分类","pieces":[]} for f in md},
             "question_type_review":{},"question_type_links":[],"knowledge_bindings":{},"external_knowledge":{},"relations":[]}
+    if handoff_report is not None:
+        hdata = json.loads(Path(handoff_report).read_text(encoding="utf-8-sig"))
+        result["qtg_handoff"] = {
+            "schema_version": hdata.get("schema_version"),
+            "canvas_included": hdata.get("canvas_included", False),
+            "inventory_sha256": hdata.get("inventory_sha256"),
+            "summary": hdata.get("summary", {}),
+            "quality_audit": hdata.get("quality_audit", {}),
+        }
+    return result
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("vault");p.add_argument("source");p.add_argument("--source-id",required=True)
     p.add_argument("--label",required=True);p.add_argument("--system",required=True);p.add_argument("--out",type=Path,required=True)
-    a=p.parse_args();result=prepare(a.vault,a.source,a.source_id,a.label,a.system)
+    p.add_argument("--handoff",type=Path,help="Optional Question Type Graph handoff-report.json")
+    a=p.parse_args();result=prepare(a.vault,a.source,a.source_id,a.label,a.system,handoff_report=a.handoff)
     if a.out.exists():raise ValueError("待审清单已存在，拒绝覆盖")
     a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_bytes(json_bytes(result))
     print(json.dumps({"status":"pending","markdown":len(result['nodes']),"out":str(a.out)},ensure_ascii=False))

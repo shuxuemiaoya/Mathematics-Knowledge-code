@@ -1,0 +1,12 @@
+{
+  "name": "book-llmwiki-chunks-agent",
+  "displayName": "课本语义切分 Agent (Book LLMWiki Chunks)",
+  "version": "1.0.0",
+  "description": "Pure textbook/monograph semantic chunking agent aligned directly with Mathmap's 11-directory structure, unified naming prefixes, zero Canvas generation, 10-defect quality gates, and structured chunking-report handoff for mathmap-linker-agent.",
+  "author": "Oven",
+  "suggestedPrompts": [
+    "将指定教材 PDF/Markdown 按 Mathmap 11 目录规范切分为纯净原子与课时学习单元，并生成 chunking-report",
+    "校验某本课本切分产物是否满足十类缺陷零容忍与零 Canvas 门禁",
+    "按总控 ReworkTicket 定向重切指定章节的例题解析或知识点边界"
+  ]
+}

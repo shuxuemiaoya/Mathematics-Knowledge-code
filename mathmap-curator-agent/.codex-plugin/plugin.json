@@ -1,0 +1,26 @@
+{
+  "name": "mathmap-curator-agent",
+  "version": "1.1.0",
+  "description": "Audit, repair, and optimize the existing Mathmap knowledge graph vault across L3/L4/master Canvas updates, content/segmentation repair, bidirectional backlink synchronization, and filename/static YAML schema normalization.",
+  "author": {
+    "name": "Oven"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "MathMap Curator",
+    "shortDescription": "Audit, repair, link, normalize, and optimize Mathmap atoms and Canvases",
+    "longDescription": "Maintain and optimize an existing Mathmap knowledge graph vault without breaking mathmap-linker-agent provenance registries or manual edits. Provides four integrated skills: (1) mathmap-canvas-updater for L4 lesson canvases, L3 section concept maps with concept-ownership cards, and master canvas link sinking; (2) mathmap-content-repair for diagnosing and transactionally repairing segmentation issues, swallowed answers, section intros, conventions/tips, and exercise pages; (3) mathmap-link-optimizer for math-aware broken link auditing and cycle-free bidirectional YAML backlink synchronization; (4) mathmap-schema-normalizer for Q/A-bound answer filenames, source-aware atom/canvas prefixes, and static YAML metadata hygiene strictly orthogonal to Module 3 backlinks.",
+    "developerName": "Oven",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Run a read-only audit of this Mathmap chapter for segmentation errors, broken links, and missing Canvas concept cards.",
+      "Update the L4 and L3 Canvases for this chapter while preserving manual layouts and attaching verified concepts.",
+      "Preview and synchronize bidirectional YAML backlinks across Mathmap.",
+      "Audit and preview filename and static YAML metadata normalization across Mathmap without modifying managed backlink keys."
+    ]
+  }
+}

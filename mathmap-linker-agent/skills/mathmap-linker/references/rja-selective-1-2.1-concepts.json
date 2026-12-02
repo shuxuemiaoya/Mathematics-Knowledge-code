@@ -1,0 +1,57 @@
+[
+  {
+    "title": "两点确定一条直线",
+    "kp_file": "Mathmap/知识点/一点和一个方向确定一条直线.md",
+    "source": "高中选择性必修 第一册·人教A版数学",
+    "definition": "经过两个不同的点 $A, B$ 有且只有一条直线。直线 $AB$ 可由点 $A$ 和方向向量 $\\overrightarrow{AB}$ 唯一确定。"
+  },
+  {
+    "title": "直线的方向向量",
+    "kp_file": "Mathmap/知识点/一点和一个方向确定一条直线.md",
+    "reuse_existing": true
+  },
+  {
+    "title": "直线束",
+    "kp_file": "Mathmap/知识点/一点和一个方向确定一条直线.md",
+    "source": "高中选择性必修 第一册·人教A版数学",
+    "definition": "在平面直角坐标系中，经过同一个定点 $P$ 的所有直线组成一个直线束。束内有无数条直线，它们经过同一点，方向各不相同。"
+  },
+  {
+    "title": "直线的倾斜角",
+    "kp_file": "Mathmap/知识点/刻画直线的倾斜程度-倾斜角.md",
+    "reuse_existing": true
+  },
+  {
+    "title": "过两点的直线斜率公式",
+    "kp_file": "Mathmap/知识点/直线倾斜角与两点坐标关系的推导.md",
+    "source": "高中选择性必修 第一册·人教A版数学",
+    "definition": "在平面直角坐标系中，设经过两点 $P_1(x_1,y_1)$、$P_2(x_2,y_2)$ 的直线倾斜角为 $\\alpha$。若 $x_1\\ne x_2$，则该直线的斜率为\n\n$$\nk=\\tan\\alpha=\\frac{y_2-y_1}{x_2-x_1}.\n$$\n\n交换两点的顺序时，分子和分母同时变号，斜率不变。若 $x_1\\ne x_2$ 且 $y_1=y_2$，则直线水平，斜率为 $0$。若两点不同且 $x_1=x_2$，则直线垂直于 $x$ 轴，斜率不存在。"
+  },
+  {
+    "title": "直线的斜率",
+    "kp_file": "Mathmap/知识点/直线斜率的定义与两点斜率公式.md",
+    "reuse_existing": true
+  },
+  {
+    "title": "过两点的直线斜率公式",
+    "kp_file": "Mathmap/知识点/直线斜率的定义与两点斜率公式.md",
+    "reuse_existing": true
+  },
+  {
+    "title": "直线的斜率",
+    "kp_file": "Mathmap/知识点/直线斜率与方向向量的关系.md",
+    "reuse_existing": true
+  },
+  {
+    "title": "两条直线平行的斜率判定",
+    "kp_file": "Mathmap/知识点/两条直线平行的斜率判定.md",
+    "source": "高中选择性必修 第一册·人教A版数学",
+    "definition": "对于平面内两条不重合且斜率都存在的直线 $l_1,l_2$，设它们的斜率分别为 $k_1,k_2$，则\n\n$$\nl_1 \\parallel l_2 \\Longleftrightarrow k_1=k_2.\n$$\n\n若两条不重合的直线都垂直于 $x$ 轴，它们的倾斜角均为 $90^\\circ$，斜率均不存在，这两条直线仍互相平行。若两直线重合且斜率存在，则斜率也相等。利用斜率证明三点共线时常用到这一事实。"
+  },
+  {
+    "title": "两条直线垂直的斜率判定",
+    "kp_file": "Mathmap/知识点/线线垂直的判定.md",
+    "source": "高中选择性必修 第一册·人教A版数学",
+    "definition": "设平面内两条直线 $l_1,l_2$ 的斜率都存在，分别为 $k_1,k_2$，则\n\n$$\nl_1 \\perp l_2 \\Longleftrightarrow k_1 k_2=-1.\n$$\n\n若其中一条直线垂直于 $x$ 轴（倾斜角为 $90^\\circ$，斜率不存在），则两直线互相垂直当且仅当另一条直线的倾斜角为 $0^\\circ$（斜率为 $0$）。"
+  }
+]

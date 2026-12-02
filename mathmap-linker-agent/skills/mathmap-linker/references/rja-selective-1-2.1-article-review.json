@@ -1,0 +1,147 @@
+[
+  {
+    "kp_file": "Mathmap/知识点/一点和一个方向确定一条直线.md",
+    "article_sha256": "c3e1514ac41eb6caee4a238acec538a6d623a073c9d7fee30db608ad8d4b571a",
+    "focus": {
+      "text": "一点和一个方向确定一条直线。",
+      "excerpt": "两点确定一条直线，一点和一个方向也可以确定一条直线"
+    },
+    "concepts": [
+      {
+        "title": "一点和一个方向确定一条直线",
+        "category": "概念",
+        "excerpt": "两点确定一条直线，一点和一个方向也可以确定一条直线",
+        "source": "高中选择性必修 第一册·人教A版数学",
+        "definition": "给定一个点和一个方向，经过该点且具有该方向的直线唯一确定。"
+      },
+      {
+        "title": "两点确定一条直线",
+        "category": "概念",
+        "excerpt": "两点确定一条直线，一点和一个方向也可以确定一条直线",
+        "reuse_existing": true
+      },
+      {
+        "title": "直线的方向向量",
+        "category": "概念",
+        "excerpt": "设 $A, B$ 为直线上的两点，则 $\\overrightarrow{AB}$ 就是这条直线的方向向量",
+        "reuse_existing": true
+      },
+      {
+        "title": "直线束",
+        "category": "概念",
+        "excerpt": "它们组成一个直线束",
+        "reuse_existing": true
+      }
+    ]
+  },
+  {
+    "kp_file": "Mathmap/知识点/刻画直线的倾斜程度-倾斜角.md",
+    "article_sha256": "0c4340e69c67f21cfb0894d5838152fe98c040e5a6f2c32205113678d0c91f83",
+    "focus": {
+      "text": "$0^\\circ\\le\\alpha<180^\\circ$",
+      "excerpt": "0 ^ {\\circ} \\leqslant \\alpha <   1 8 0 ^ {\\circ}."
+    },
+    "concepts": [
+      {
+        "title": "直线的倾斜角",
+        "category": "概念",
+        "excerpt": "$x$ 轴正向与直线 $l$ 向上的方向之间所成的角",
+        "reuse_existing": true
+      }
+    ]
+  },
+  {
+    "kp_file": "Mathmap/知识点/直线倾斜角与两点坐标关系的推导.md",
+    "article_sha256": "d435bd71dfbd4f5e804f80241ddd72f3952bac1d8fb5233b5dc463a959b8b263",
+    "focus": {
+      "text": "$\\tan\\alpha=\\frac{y_2-y_1}{x_2-x_1}$（$x_1\\ne x_2$）",
+      "excerpt": "\\tan \\alpha = \\frac {y _ {2} - y _ {1}}{x _ {2} - x _ {1}}."
+    },
+    "concepts": [
+      {
+        "title": "两点坐标与直线倾斜角的关系式",
+        "category": "公式",
+        "excerpt": "\\tan \\alpha = \\frac {y _ {2} - y _ {1}}{x _ {2} - x _ {1}}.",
+        "source": "高中选择性必修 第一册·人教A版数学",
+        "definition": "设直线上两点为 $P_1(x_1,y_1)$、$P_2(x_2,y_2)$，且 $x_1\\ne x_2$。直线的倾斜角 $\\alpha$ 满足 $\\tan\\alpha=\\frac{y_2-y_1}{x_2-x_1}$。"
+      }
+    ]
+  },
+  {
+    "kp_file": "Mathmap/知识点/直线斜率的定义与两点斜率公式.md",
+    "article_sha256": "e510ebcb9ee5e5a99f8dc72310ff9e7848ee4f4e94b7219be901d037c54c9738",
+    "focus": {
+      "text": "$k=\\tan\\alpha$（$\\alpha\\ne90^\\circ$）",
+      "excerpt": "\\boxed {k = \\tan \\alpha .}\\tag{②}"
+    },
+    "concepts": [
+      {
+        "title": "直线的斜率",
+        "category": "概念",
+        "excerpt": "的正切值叫做这条直线的",
+        "reuse_existing": true
+      },
+      {
+        "title": "过两点的直线斜率公式",
+        "category": "公式",
+        "excerpt": "k = \\frac {y _ {2} - y _ {1}}{x _ {2} - x _ {1}}.",
+        "reuse_existing": true
+      }
+    ]
+  },
+  {
+    "kp_file": "Mathmap/知识点/直线斜率与方向向量的关系.md",
+    "article_sha256": "e0f9081dfb160e9ae9b776be47a82c5805c692131754dfb59b022cb70dd38825",
+    "focus": {
+      "text": "方向向量为 $(x,y)$ 时，$k=y/x$（$x\\ne0$）。",
+      "excerpt": "因此，若直线 $l$ 的斜率为 $k$，它的一个方向向量的坐标为 $(x, y)$（$x\\neq0$），则 $k=\\frac{y}{x}$"
+    },
+    "concepts": [
+      {
+        "title": "直线的方向向量",
+        "category": "概念",
+        "excerpt": "直线 $P_{1}P_{2}$ 上的向量 $\\overrightarrow{P_1P_2}$ 以及与它平行的非零向量都是直线的方向向量",
+        "reuse_existing": true
+      },
+      {
+        "title": "由方向向量求直线斜率",
+        "category": "公式",
+        "excerpt": "因此，若直线 $l$ 的斜率为 $k$，它的一个方向向量的坐标为 $(x, y)$（$x\\neq0$），则 $k=\\frac{y}{x}$",
+        "source": "高中选择性必修 第一册·人教A版数学",
+        "definition": "若直线的一个方向向量是 $(x,y)$，且 $x\\ne0$，则这条直线的斜率为 $k=\\frac{y}{x}$。"
+      }
+    ]
+  },
+  {
+    "kp_file": "Mathmap/知识点/两条直线平行的斜率判定.md",
+    "article_sha256": "b1aaa7552e12c045707d6150af48765b6ee4c2d624a611c188225dffef18896b",
+    "focus": {
+      "text": "两线不重合且斜率均存在时，$l_1\\parallel l_2\\iff k_1=k_2$。",
+      "excerpt": "l _ {1} / / l _ {2} \\Longleftrightarrow k _ {1} = k _ {2}."
+    },
+    "concepts": [
+      {
+        "title": "两条直线平行的斜率判定",
+        "category": "公式",
+        "excerpt": "l _ {1} / / l _ {2} \\Longleftrightarrow k _ {1} = k _ {2}.",
+        "reuse_existing": true
+      }
+    ]
+  },
+  {
+    "kp_file": "Mathmap/知识点/线线垂直的判定.md",
+    "article_sha256": "2114141ca938575bd278a2a8fe45666bd7974e3ce32be8bb67cf6e101c7d3f94",
+    "focus": {
+      "text": "斜率均存在时，$l_1\\perp l_2\\iff k_1k_2=-1$。",
+      "excerpt": "l _ {1} \\perp l _ {2} \\Longleftrightarrow k _ {1} k _ {2} = - 1."
+    },
+    "concepts": [
+      {
+        "title": "两条直线垂直的斜率判定",
+        "category": "公式",
+        "excerpt": "l _ {1} \\perp l _ {2} \\Longleftrightarrow k _ {1} k _ {2} = - 1.",
+        "reuse_existing": true
+      }
+    ]
+  }
+]

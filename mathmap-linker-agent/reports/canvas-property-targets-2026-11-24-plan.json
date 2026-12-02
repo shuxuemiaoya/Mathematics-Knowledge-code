@@ -1,0 +1,124 @@
+{
+  "applied": false,
+  "lesson_count": 833,
+  "link_changes": [
+    {
+      "after": [
+        "[[Mathmap/canvas/四层/人教A-必修第二册/canvas-复数的概念与数系扩充.canvas]]"
+      ],
+      "before": [
+        "[[Mathmap/canvas/三层/人教A-必修第二册/canvas-复数的概念.canvas]]"
+      ],
+      "path": "Mathmap/知识串联/人教A-必修第二册/第七章 复数/7.1 复数的概念/复数的概念与数系扩充.md"
+    },
+    {
+      "after": [
+        "[[Mathmap/canvas/四层/人教A-选择性必修第一册/canvas-直线的倾斜角与斜率.canvas]]"
+      ],
+      "before": [
+        "[[Mathmap/canvas/三层/人教A-选择性必修第一册/canvas-直线的倾斜角与斜率.canvas]]"
+      ],
+      "path": "Mathmap/知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/2.1 直线的倾斜角与斜率/直线的倾斜角与斜率.md"
+    },
+    {
+      "after": [
+        "[[Mathmap/canvas/四层/人教A-选择性必修第一册/canvas-直线与圆的位置关系.canvas]]"
+      ],
+      "before": [
+        "[[Mathmap/canvas/三层/人教A-选择性必修第一册/来源图谱/canvas-直线与圆、圆与圆的位置关系.canvas]]"
+      ],
+      "path": "Mathmap/知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/2.5 直线与圆、圆与圆的位置关系/用坐标法解决几何问题.md"
+    },
+    {
+      "after": [
+        "[[Mathmap/canvas/四层/人教A-选择性必修第一册/canvas-直线与圆的位置关系.canvas]]"
+      ],
+      "before": [
+        "[[Mathmap/canvas/三层/人教A-选择性必修第一册/来源图谱/canvas-直线与圆、圆与圆的位置关系.canvas]]"
+      ],
+      "path": "Mathmap/知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/2.5 直线与圆、圆与圆的位置关系/直线与圆的位置关系.md"
+    },
+    {
+      "after": [
+        "[[Mathmap/canvas/四层/人教A-选择性必修第三册/canvas-分类变量的概念与列联表.canvas]]"
+      ],
+      "before": [
+        "[[Mathmap/canvas/三层/人教A-选择性必修第三册/canvas-列联表与独立性检验.canvas]]"
+      ],
+      "path": "Mathmap/知识串联/人教A-选择性必修第三册/第八章 成对数据的统计分析/8.3 列联表与独立性检验/分类变量的概念与列联表.md"
+    }
+  ],
+  "mode": "dry-run",
+  "preexisting_registry_mismatches": [],
+  "properties_only": true,
+  "renames": {},
+  "source_ids": [
+    "bsd-7a",
+    "bsd-7b",
+    "bsd-8a",
+    "bsd-8b",
+    "gaozhong-bishuati-2026-b1",
+    "gaozhong-bishuati-2026-x1",
+    "gaozhong-bishuati-2026-x2",
+    "gaozhong-bishuati-2027-b1",
+    "gaozhong-bishuati-2027-x1",
+    "mst-conics-2026",
+    "rja-required-1",
+    "rja-required-2",
+    "rja-selective-1",
+    "rja-selective-2",
+    "rja-selective-3"
+  ],
+  "writes": [
+    {
+      "before_sha256": "f9e179c6201ad6d492fb5488e5a7f75d39a9f1fe67d97acf619b8146be917cfc",
+      "path": "Mathmap/知识串联/人教A-必修第二册/第七章 复数/7.1 复数的概念/复数的概念与数系扩充.md",
+      "sha256": "0e4cda6e299d0605350fc2c795e6533fc246e364c281130d1816afeb3d5c1118"
+    },
+    {
+      "before_sha256": "c9b2d03e6765d7a86538d0fb0cedb95524e23f84a94edcab97dc17fdc5aa76ca",
+      "path": "Mathmap/知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/2.1 直线的倾斜角与斜率/直线的倾斜角与斜率.md",
+      "sha256": "ea05a6b3766a0b24964061ecf1622e78605e251e1c826ff436e2ebdae72e57ba"
+    },
+    {
+      "before_sha256": "7475a713a6e277cae2d607c18d9975924eae10d963dbd73e3ed2eacad6f0545d",
+      "path": "Mathmap/知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/2.5 直线与圆、圆与圆的位置关系/用坐标法解决几何问题.md",
+      "sha256": "5c26b451142f2e294d733bc35de9b912b9d126bd3d1d5586924c723747374b71"
+    },
+    {
+      "before_sha256": "4cbdd35acc773acf1bf1125041239724cb0232320021c925633a5c472fd34f3f",
+      "path": "Mathmap/知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/2.5 直线与圆、圆与圆的位置关系/直线与圆的位置关系.md",
+      "sha256": "5f2c55dc461357896bef64577a064ad78ea505103b9ea1b17c60fee4bf6e0ba0"
+    },
+    {
+      "before_sha256": "05531bc6c9c0e29adfe9f3991c54c8ac84ca88c424141c215d131a18df95d5e3",
+      "path": "Mathmap/知识串联/人教A-选择性必修第三册/第八章 成对数据的统计分析/8.3 列联表与独立性检验/分类变量的概念与列联表.md",
+      "sha256": "1d9f009bd7103ffa05f8a04e3844aa779ba49dd1d3f96501d8944bd1a84deafb"
+    },
+    {
+      "before_sha256": "586be54ab8c3ae62962b19cad474bba5fc577526b93824f8e9a762d5dd387bb6",
+      "path": "Mathmap/.mathmap-linker/sources/rja-required-2.json",
+      "sha256": "8254479623813ef2910e946dcc0f64db2baebedbd811bb43878e84c49ab9f45f"
+    },
+    {
+      "before_sha256": "af6de8ce5aa28ce51b4fb8c91be5c864a95156498ecb4aec41b45402725d02c5",
+      "path": "Mathmap/.mathmap-linker/sources/rja-selective-1.json",
+      "sha256": "d4b96db3131a0eeb3866d1a5001862fcb5803c9d656ab2e50b5c2cc48eddb4e7"
+    },
+    {
+      "before_sha256": "07617c09dc10747de2f9cc7cb919102a2f25be4f19b355b347209cb9808f8297",
+      "path": "Mathmap/.mathmap-linker/sources/rja-selective-3.json",
+      "sha256": "59ef120dd6abf01c5a4726df872623525f12bf5a27a2fe381bab08282380ed14"
+    },
+    {
+      "before_sha256": "9a9e961eb1a71384e04f1d95f12d367e3c03589f2ffb61aad654b6889d12dd24",
+      "path": "Mathmap/.mathmap-linker/canvas-registry.json",
+      "sha256": "b1effab6f91f15b6b276addb74435c0ee46ef61604bfa2652310ab1e17d02524"
+    },
+    {
+      "before_sha256": "e03b58f027c6a80e2768c0841317237da0527382ad70fe5bab9079e87723c94b",
+      "path": "Mathmap/.mathmap-linker/import-registry.json",
+      "sha256": "fa6afe48db31b8ffb74fe5649d3a384fb49a1b620704ef07285f0d76aab21d60"
+    }
+  ]
+}

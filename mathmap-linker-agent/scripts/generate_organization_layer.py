@@ -44,18 +44,27 @@ def link(owner: Path, target: Path, label: str) -> str:
 
 def note_properties(path: Path) -> dict:
     text = path.read_text(encoding="utf-8-sig")
-    front = re.match(r"\A---\n(.*?)\n---(?:\n|$)", text, re.S)
+    front = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.S)
     if not front:
         raise ValueError(f"组织视图缺少来源属性：{path}")
     result = {}
-    for line in front[1].splitlines():
-        key, separator, value = line.partition(":")
-        if not separator:
-            continue
+    current = None
+    def scalar(value):
         try:
-            result[key] = json.loads(value)
+            return json.loads(value)
         except ValueError:
-            result[key] = value.strip()
+            return value.strip().removeprefix("'").removesuffix("'")
+    for line in front[1].splitlines():
+        field = re.match(r'^([^\s:]+):[ \t]*(.*)$', line)
+        item = re.match(r'^[ \t]+-[ \t]+(.*)$', line)
+        if field:
+            current, value = field.groups()
+            result[current] = scalar(value) if value else ''
+        elif item and current:
+            if result[current] == '':
+                result[current] = []
+            if isinstance(result[current], list):
+                result[current].append(scalar(item[1]))
     return result
 
 
@@ -87,6 +96,7 @@ class BookNavigation:
         self.root = root
         self.source_id = source_id
         self.registry = registry
+        self.complete_notes = None
         record_relative = Path(".mathmap-linker/sources") / f"{source_id}.json"
         keys = [
             Path(name) for name in registry["files"]
@@ -117,6 +127,7 @@ class BookNavigation:
                     raise ValueError(f"教材目录与归档校验记录不一致：{source_id}")
                 graph = json.loads(graph_bytes)
         self.nodes = {node["key"]: node for node in graph["nodes"]}
+        self.graph = graph
         if len(self.nodes) != len(graph["nodes"]):
             raise ValueError(f"教材目录包含重复节点：{source_id}")
         roots = [
@@ -177,6 +188,22 @@ class BookNavigation:
                 for view, (_, label) in VIEWS.items() if view in views]
 
     def pages(self) -> list[tuple[Path, bytes]]:
+        if self.record['review'].get('source_format') != 'exercise-tree':
+            from book_organization import build, render as render_complete
+            notes = self.complete_notes
+            if notes is None:
+                notes = {}
+                for folder in self.root.iterdir():
+                    if folder.is_dir() and not folder.name.startswith('.'):
+                        for path in folder.rglob('*.md'):
+                            name = (self.prefix / path.relative_to(self.root)).as_posix()
+                            notes[name] = path.read_text(encoding='utf-8-sig')
+            structure = build(self.record, self.graph, notes, self.prefix.as_posix())
+            existing = notes.get(structure['destination'])
+            page = render_complete(structure, existing)
+            from refine_knowledge import property_set
+            page = property_set(page, 'organization_contract', 'complete-book/v1')
+            return [(self.book_path, page.encode())]
         chapters = self.children(self.book)
         source_children = [n['key'] for n in chapters]
         if self.record['review'].get('source_format') == 'exercise-tree':
@@ -220,6 +247,14 @@ def compile_layer(root: Path, source_ids: list[str] | None = None) -> dict[Path,
     if missing:
         raise ValueError(f"来源未正式导入：{', '.join(sorted(missing))}")
     books = [BookNavigation(root, source_id, registry) for source_id in ids]
+    if any(book.record['review'].get('source_format') != 'exercise-tree' for book in books):
+        notes = {}
+        for folder in root.iterdir():
+            if folder.is_dir() and not folder.name.startswith('.'):
+                for path in folder.rglob('*.md'):
+                    notes[(books[0].prefix / path.relative_to(root)).as_posix()] = path.read_text(encoding='utf-8-sig')
+        for book in books:
+            book.complete_notes = notes
     index_props = {"id": "organization-layer:index", "node_type": "organizer", "organizer_role": "organization-index"}
     index_sections = ["## 书目\n\n" + "\n".join(f"- {link(INDEX, book.book_path, book.label)}" for book in books)]
     files = {INDEX: render(index_props, "组织层", index_sections)}

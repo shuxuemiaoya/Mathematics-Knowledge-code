@@ -93,7 +93,7 @@ class CanvasLayerTests(unittest.TestCase):
         baseline = refine.prepare(self.fx.vault, 'book-a')
         review = {'version': 1, 'kind': 'knowledge-refinement-review', 'status': 'passed', 'source_id': 'book-a',
                   'baseline_sha256': baseline['artifact_sha256'], 'operations': [
-                      {'action': 'keep', 'old_ids': [kid], 'reason': '保留完整定义，使用内容名称。',
+                      {'action': 'keep', 'review_method': 'llm', 'old_ids': [kid], 'reason': '保留完整定义，使用内容名称。',
                        'learning_objective': '理解恒等函数。', 'recommended_title': '恒等函数'}]}
         result = refine.RefinementPlan(self.fx.vault, baseline, review).result()
         refine.apply(self.fx.vault, result, self.fx.root / 'canvas-rename-backup')

@@ -19,6 +19,8 @@ from source_atom_boundaries import review_source_atoms
 import knowledge_contributions as contributions
 from atom_contract import (VERSION as ATOM_CONTRACT, LEGACY, ATOM_KINDS, NAMED_KINDS, EXERCISE_LEDGER,
     EXERCISE_ID, CLASSIFICATION_FIELDS, source_property, validate_content_title, validate_exercise_ledger)
+from concept_extraction import validate_concept_definition
+from lesson_exercise_organization import audit_lesson_exercise_organization
 
 
 def audit(vault, source_id, output='Mathmap', source=None):
@@ -31,6 +33,93 @@ def audit(vault, source_id, output='Mathmap', source=None):
     def check(ok, kind, **details):
         if not ok: errors.append(dict(kind=kind, **details))
     owned = [p for p, owners in state['owners'].items() if source_id in owners]
+    presentation = record.get('organization_presentation', {})
+    for path, entry in presentation.get('pages', {}).items():
+        page = local_path(vault, path)
+        check(page.is_file() and sha256_bytes(page.read_bytes()) == entry['sha256'],
+              'organization_presentation_changed', path=path)
+        if page.is_file():
+            rendered = body(page.read_text())
+            check(not re.search(r'^## (?:所属组织|相关练习组织（范围关联）)\s*$', rendered, re.M),
+                  'organization_in_mathematical_body', path=path)
+            if path.startswith(output + '/题型/'):
+                check(not re.search(r'^上级[：:]|^## (?:同一组织的其他视图|同一章节的其他视图)\s*$', rendered, re.M),
+                      'type_unrelated_body_navigation', path=path)
+    for path, lesson in record.get('lesson_presentation', {}).get('pages', {}).items():
+        page = local_path(vault, path)
+        check(path.startswith(output + '/知识串联/') and path in owned,
+              'lesson_presentation_scope', path=path)
+        check(page.is_file() and sha256_bytes(page.read_bytes()) == lesson['sha256'],
+              'lesson_presentation_changed', path=path)
+        check(lesson.get('review_method') == 'llm' and bool(lesson.get('reason')),
+              'lesson_missing_model_review', path=path)
+        if page.is_file():
+            text = body(page.read_text())
+            check(not re.search(r'^## (?:先修知识|本节例题与练习)\s*$', text, re.M),
+                  'lesson_legacy_presentation', path=path)
+            explanation = re.search(r'(?ms)^## 知识讲解\n(.*?)(?=^## |^<!-- BEGIN |\Z)', text)
+            for example in lesson.get('examples', []):
+                relative = quote(os.path.relpath(local_path(vault, example), page.parent), safe='/.-_')
+                check(explanation is not None and '![](' + relative + ')' in explanation[1],
+                      'lesson_example_outside_explanation', path=path, example=example)
+            for ex_err in audit_lesson_exercise_organization(vault, path, output=output):
+                errors.append(ex_err)
+    if neutral:
+        # Check chronological intro placement & exercise organization on all owned 知识串联 lesson units.
+        lesson_archive_nodes = None
+        unit_by_dest = {u['destination']: u for u in record['units'].values() if u.get('destination')}
+        unit_by_id = {u['id']: u for u in record['units'].values() if u.get('id')}
+        for path in owned:
+            if not path.startswith(output + '/知识串联/') or not path.endswith('.md'):
+                continue
+            page = local_path(vault, path)
+            if not page.is_file():
+                continue
+            raw_text = page.read_text(encoding='utf-8')
+            if 'organizer_role: "lesson-unit"' not in raw_text:
+                continue
+            for ex_err in audit_lesson_exercise_organization(vault, path, output=output):
+                if ex_err not in errors:
+                    errors.append(ex_err)
+            intro_match = re.search(r'(?ms)^## 情境引入与思考\n(.*?)(?=^## |\Z)', body(raw_text))
+            if not intro_match:
+                continue
+            kid_m = re.search(r'^knowledge_id:\s*"?(K[a-zA-Z0-9]+)"?', raw_text, re.M)
+            if not kid_m or kid_m.group(1) not in unit_by_id:
+                continue
+            if lesson_archive_nodes is None:
+                archive_path_tmp = target / f'.mathmap-linker/source-archives/{source_id}.zip'
+                if archive_path_tmp.is_file():
+                    with zipfile.ZipFile(archive_path_tmp) as zf:
+                        if 'book-graph.json' in zf.namelist():
+                            g = json.loads(zf.read('book-graph.json'))
+                            lesson_archive_nodes = {n.get('filename'): n for n in g.get('nodes', []) if n.get('filename')}
+                        else:
+                            lesson_archive_nodes = {}
+                else:
+                    lesson_archive_nodes = {}
+            def _primary_start(u):
+                pieces = [p for p in (u.get('original_pieces') or u.get('pieces') or []) if isinstance(p, dict) and not p.get('derived')]
+                if not pieces:
+                    pieces = [p for p in (u.get('original_pieces') or u.get('pieces') or []) if isinstance(p, dict)]
+                starts = [lesson_archive_nodes[p['file']]['source_range'][0]
+                          for p in pieces
+                          if p.get('file') in lesson_archive_nodes and lesson_archive_nodes[p['file']].get('source_range')]
+                return min(starts) if starts else None
+            k_start = _primary_start(unit_by_id[kid_m.group(1)])
+            if k_start is None:
+                continue
+            for em in re.finditer(r'!\[\]\(([^\n)]+)\)', intro_match.group(1)):
+                resolved = (page.parent / unquote(em.group(1)).partition('#')[0]).resolve()
+                if not resolved.is_relative_to(vault):
+                    continue
+                p_rel = resolved.relative_to(vault).as_posix()
+                p_unit = unit_by_dest.get(p_rel)
+                if p_unit and p_unit.get('kind') == 'problem':
+                    p_start = _primary_start(p_unit)
+                    if p_start is not None and p_start >= k_start:
+                        check(False, 'lesson_misplaced_intro_problem', path=path, problem=p_rel,
+                              problem_start=p_start, knowledge_start=k_start)
     for name in CONTENT_FOLDERS:
         check((target/name).is_dir(),'missing_content_folder',path=name)
     for path in owned:
@@ -58,12 +147,32 @@ def audit(vault, source_id, output='Mathmap', source=None):
     inventory = {f:sha256_bytes(data) for f,data in original.items()}
     check(inventory==record['input_inventory'],'source_archive_hashes')
     check(inventory_digest(inventory)==state['sources'][source_id]['inventory_sha256'],'source_inventory_digest')
+    book = record.get('book_organization')
+    if book:
+        structure = book['structure']
+        path = local_path(vault, structure['destination'])
+        check(book.get('version') == 1 and book.get('source_graph_sha256') == inventory.get('book-graph.json'),
+              'book_organization_source_binding')
+        check(path.is_file() and structure['destination'] in owned, 'book_organization_destination')
+        if path.is_file():
+            text = path.read_text()
+            headings = set(re.findall(r'^#{1,6} (.+)$', text, re.M))
+            expected_headings = {n['heading'] for n in structure['nodes'].values()}
+            expected_headings.update(n['heading'] for n in structure['indexes'])
+            check(expected_headings <= headings, 'book_organization_incomplete_hierarchy')
+            for node in [*structure['nodes'].values(), *structure['indexes']]:
+                for item in node['members']:
+                    check(local_path(vault, item['destination']).is_file(), 'book_member_missing', target=item['destination'])
+        for retired in book.get('retired', {}):
+            check(not local_path(vault, retired).exists() and retired not in state['files'],
+                  'book_navigation_fragment_restored', path=retired)
     md = {f:body(b.decode('utf-8-sig')) for f,b in original.items() if f.endswith('.md')}
     source_atom_reuse = None
     if record['review'].get('source_format') != 'exercise-tree':
         try:
             graph = archived_graph(record, original)
-            source_atom_reuse = review_source_atoms({n['key']: n for n in graph['nodes']}, record['review'], md, inventory)
+            source_atom_reuse = review_source_atoms({n['key']: n for n in graph['nodes']}, record['review'], md, inventory,
+                require_model_review=record.get('source_atom_reuse', {}).get('model_review_required', False))
             if 'source_atom_reuse' in record:
                 check(record['source_atom_reuse'] == source_atom_reuse, 'source_atom_reuse_changed')
                 for issue in source_atom_reuse['errors']:
@@ -114,8 +223,16 @@ def audit(vault, source_id, output='Mathmap', source=None):
                 props=note_properties(page)
                 check(not any(source_property(k) for k in props),'atom_source_bound_property',group=group)
                 rendered=body(page.read_text())
-                if unit['kind'] in {"knowledge", "concept_formula"}:
-                    check(record['source'] in rendered,'atom_missing_body_source',group=group)
+                if unit['kind']=='knowledge':
+                    check(not re.search(r'^#\s+', rendered, re.M), 'knowledge_body_has_title_heading', group=group)
+                    check(not re.search(r'^##\s+' + re.escape(record['source']) + r'\s*$', rendered, re.M),
+                          'knowledge_body_has_source_heading', group=group)
+                    check('## 定义摘录（来源原文）' not in rendered, 'knowledge_body_has_derived_extract_heading', group=group)
+                elif unit['kind']=='concept_formula':
+                    if record.get('concept_source_property') == '来源/v1':
+                        names = props.get('来源')
+                        check(isinstance(names, list) and bool(names) and record['source'] in names,
+                              'concept_missing_source_property', group=group)
                 else:
                     check(isinstance(props.get('来源'),list) and record['source'] in props['来源'],
                           'atom_missing_source_property',group=group)
@@ -171,13 +288,27 @@ def audit(vault, source_id, output='Mathmap', source=None):
                         check(isinstance(props.get('answer_ids'),list) and (expected_answers <= set(props['answer_ids'])
                               if record.get('question_dedup') or unit.get('question_binding') else set(props['answer_ids'])==expected_answers),
                               'question_answer_ids',group=group)
-        if unit['kind']=='concept_formula' and record.get('concept_presentation')=='source-variants-in-body/v1':
+        if unit['kind']=='concept_formula' and record.get('concept_presentation') in {'source-variants-in-body/v1', 'pure-body-multi-source-sections/v2'}:
             page=local_path(vault,unit['destination'])
             if page.is_file():
                 rendered=page.read_text()
                 front=rendered.split('---',2)[1] if rendered.startswith('---') else ''
                 check(not re.search(r'^source(?:_[a-z_]+)?:',front,re.M),'concept_source_bound_property',group=group)
-                check(f"## {record['source']}\n" in rendered,'concept_missing_source_wording',group=group)
+                from generate_organization_layer import note_properties
+                names = note_properties(page).get("来源")
+                if record.get("concept_source_property") == "来源/v1":
+                    check(isinstance(names, list) and bool(names)
+                          and all(isinstance(name, str) and bool(name.strip()) for name in names)
+                          and len(set(names)) == len(names) and record["source"] in names,
+                          "concept_missing_source_property", group=group)
+                if record.get('concept_presentation') == 'pure-body-multi-source-sections/v2':
+                    c_sources = names if isinstance(names, list) and names else [record['source']]
+                    c_issues = validate_concept_definition(unit['title'], body(rendered), c_sources, base_dir=page.parent)
+                    check(not c_issues, 'concept_definition_invalid', group=group, issues=c_issues)
+                    if len(c_sources) >= 2:
+                        check(f"## {record['source']}\n" in rendered, 'concept_missing_source_wording', group=group)
+                else:
+                    check(f"## {record['source']}\n" in rendered,'concept_missing_source_wording',group=group)
                 check(not re.search(r'^## (?:引用本原子|所属组织|相关原子|先修知识|后续知识)\s*$',body(rendered),re.M),'concept_generated_navigation',group=group)
         if unit['kind']=='answer':
             question=record['units'].get(unit['question'])

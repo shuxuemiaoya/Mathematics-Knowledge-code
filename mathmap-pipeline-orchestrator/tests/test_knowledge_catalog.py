@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Unit tests for the 4D multi-table scripts/knowledge_catalog.py generator."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ORCH_SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+if str(ORCH_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(ORCH_SCRIPTS))
+
+from knowledge_catalog import sync_catalog
+
+
+class TestKnowledgeCatalog(unittest.TestCase):
+    def test_catalog_lists_knowledge_series_only_and_preserves_org_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            mm = vault / "Mathmap"
+            (mm / "知识点").mkdir(parents=True)
+            (mm / "概念或公式/概念").mkdir(parents=True)
+            (mm / "组织层").mkdir(parents=True)
+            (mm / "题型/按章节分类/人教A-必修第一册/第一章").mkdir(parents=True)
+            (mm / "知识串联/人教A-必修第一册/第一章/1.1 集合").mkdir(parents=True)
+            (mm / "canvas/四层/人教A-必修第一册").mkdir(parents=True)
+
+            # Atom-layer notes that MUST NOT appear as catalog items
+            (mm / "知识点/知识点-只属于原子层.md").write_text("---\nid: K1\n---\n正文\n", encoding="utf-8")
+            (mm / "概念或公式/概念/概念-原子概念.md").write_text("---\nid: C1\n---\n定义\n", encoding="utf-8")
+
+            # Two lessons where alphabetical order differs from textbook order
+            (mm / "知识串联/人教A-必修第一册/第一章/1.1 集合/集合的表示方法.md").write_text(
+                '---\n'
+                'id: "book:lesson-1.1.2:unit"\n'
+                'organizer_role: "lesson-unit"\n'
+                'source: "测试教材"\n'
+                'source_organizer_key: "lesson-1.1.2"\n'
+                'knowledge_id: "K2"\n'
+                'knowledge_ids: ["K2"]\n'
+                'title: "集合的表示方法"\n'
+                'learning_objective: "掌握列举法与描述法。"\n'
+                '相关练习组织: ["[[Mathmap/题型/按章节分类/人教A-必修第一册/第一章/集合的表示方法练习.md]]"]\n'
+                'canvas: ["[[Mathmap/canvas/四层/人教A-必修第一册/canvas-集合的表示方法.canvas]]"]\n'
+                '---\n',
+                encoding="utf-8",
+            )
+            (mm / "知识串联/人教A-必修第一册/第一章/1.1 集合/集合的含义.md").write_text(
+                '---\n'
+                'id: "book:lesson-1.1.1:unit"\n'
+                'organizer_role: "lesson-unit"\n'
+                'source: "测试教材"\n'
+                'source_organizer_key: "lesson-1.1.1"\n'
+                'knowledge_id: "K1"\n'
+                'title: "集合的含义"\n'
+                'learning_objective: "理解元素与集合。"\n'
+                '---\n',
+                encoding="utf-8",
+            )
+            (mm / "题型/按章节分类/人教A-必修第一册/第一章/集合的表示方法练习.md").write_text(
+                "# 练习\n", encoding="utf-8"
+            )
+            (mm / "canvas/四层/人教A-必修第一册/canvas-集合的表示方法.canvas").write_text(
+                json.dumps({"nodes": [], "edges": []}), encoding="utf-8"
+            )
+            (mm / "组织层/人教A-必修第一册.md").write_text(
+                "# 测试教材\n\n## 第一章\n\n### 1.1 集合\n\n"
+                "- [集合的含义](../知识串联/人教A-必修第一册/第一章/1.1%20集合/集合的含义.md)\n"
+                "- [集合的表示方法](../知识串联/人教A-必修第一册/第一章/1.1%20集合/集合的表示方法.md)\n",
+                encoding="utf-8",
+            )
+
+            res = sync_catalog(vault)
+            self.assertEqual(res["status"], "updated")
+            self.assertEqual(res["summary"]["total_units"], 2)
+            self.assertEqual(res["summary"]["table_count"], 5)
+
+            text = (mm / "知识点清单.md").read_text(encoding="utf-8")
+            self.assertIn("[[Mathmap/知识串联/人教A-必修第一册/第一章/1.1 集合/集合的含义.md]]", text)
+            self.assertIn("[[Mathmap/知识串联/人教A-必修第一册/第一章/1.1 集合/集合的表示方法.md]]", text)
+            self.assertNotIn("知识点-只属于原子层", text)
+            self.assertNotIn("概念-原子概念", text)
+            self.assertLess(text.index("集合的含义"), text.index("集合的表示方法"))
+
+            # Idempotent re-run
+            rep = sync_catalog(vault)
+            self.assertEqual(rep["status"], "up_to_date")
+            self.assertFalse(rep["changed"])
+
+    def test_four_dim_five_tables_no_chapter_grouping_and_lossless_relations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            mm = vault / "Mathmap"
+            (mm / ".mathmap-linker").mkdir(parents=True)
+            (mm / "知识点").mkdir(parents=True)
+            (mm / "组织层").mkdir(parents=True)
+            (mm / "题型/按章节分类/书A/第一章 集合").mkdir(parents=True)
+            (mm / "题型/按题型分类/集合综合/来源说明/某教辅").mkdir(parents=True)
+            (mm / "知识串联/书A/第一章 集合/1.1 集合").mkdir(parents=True)
+            (mm / "知识串联/书B/第一章 集合/1.1 集合").mkdir(parents=True)
+            (mm / "canvas/三层/书A").mkdir(parents=True)
+            (mm / "canvas/四层/书A").mkdir(parents=True)
+
+            # Atomic file must never be linked or listed
+            (mm / "知识点/知识点-禁止列出.md").write_text("---\nid: K105\n---\n正文\n", encoding="utf-8")
+
+            # Ledger numbering
+            (mm / ".mathmap-linker/knowledge-number-ledger.json").write_text(
+                json.dumps(
+                    {
+                        "assignments": {
+                            "K101": {"number": 1, "status": "active"},
+                            "K102": {"number": 2, "status": "active"},
+                            "K103": {"number": 3, "status": "active"},
+                            "K104": {"number": 4, "status": "active"},
+                            "K105": {"number": 5, "status": "active"},
+                            "K106": {"number": 6, "status": "active"},
+                            "K107": {"number": 7, "status": "active"},
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            # Lesson with 5 KIDs + direct + scope exercise + topic exercise
+            (mm / "知识串联/书A/第一章 集合/1.1 集合/集合概念.md").write_text(
+                '---\n'
+                'id: "bookA:lesson-1.1.1:unit"\n'
+                'organizer_role: "lesson-unit"\n'
+                'source: "教材A"\n'
+                'source_organizer_key: "lesson-1.1.1"\n'
+                'knowledge_id: "K101"\n'
+                'knowledge_ids: ["K101", "K102", "K103", "K104", "K105"]\n'
+                'title: "集合概念"\n'
+                'learning_objective: "理解集合概念与性质。"\n'
+                '相关练习组织: ["[[Mathmap/题型/按章节分类/书A/第一章 集合/集合概念练习.md]]"]\n'
+                '相关练习组织（范围关联）: ["[[Mathmap/题型/按章节分类/书A/第一章 集合/习题1.1.md]]"]\n'
+                '被题型引用: ["[[Mathmap/题型/按题型分类/集合综合/元素与集合专题.md]]"]\n'
+                'canvas: ["[[Mathmap/canvas/四层/书A/canvas-集合概念.canvas]]"]\n'
+                '---\n',
+                encoding="utf-8",
+            )
+            # Modeling lesson + Reading extension + Summary unit
+            (mm / "知识串联/书A/第一章 集合/数学建模活动（学习单元）.md").write_text(
+                '---\n'
+                'id: "bookA:lesson-modeling-1:unit"\n'
+                'organizer_role: "lesson-unit"\n'
+                'source: "教材A"\n'
+                'source_organizer_key: "lesson-modeling-1"\n'
+                'knowledge_id: "K106"\n'
+                'knowledge_ids: ["K106"]\n'
+                'title: "数学建模实例"\n'
+                'learning_objective: "体验函数建模全过程。"\n'
+                '---\n',
+                encoding="utf-8",
+            )
+            (mm / "知识串联/书A/第一章 集合/阅读与思考 集合基数（学习单元）.md").write_text(
+                '---\n'
+                'id: "bookA:ext-1-card:unit"\n'
+                'organizer_role: "lesson-unit"\n'
+                'source: "教材A"\n'
+                'source_organizer_key: "ext-1-card"\n'
+                'knowledge_id: "K107"\n'
+                'knowledge_ids: ["K107"]\n'
+                'title: "阅读与思考 集合基数"\n'
+                'learning_objective: "了解有限集基数。"\n'
+                'canvas: ["[[Mathmap/canvas/三层/书A/canvas-阅读与思考 集合基数.canvas]]"]\n'
+                '---\n',
+                encoding="utf-8",
+            )
+            (mm / "知识串联/书A/第一章 集合/小结（学习单元）.md").write_text(
+                '---\n'
+                'id: "bookA:ext-1-summary:unit"\n'
+                'organizer_role: "lesson-unit"\n'
+                'source: "教材A"\n'
+                'source_organizer_key: "ext-1-summary"\n'
+                'knowledge_id: "K101"\n'
+                'knowledge_ids: ["K101"]\n'
+                'title: "小结"\n'
+                'learning_objective: "梳理全章知识框架。"\n'
+                '---\n',
+                encoding="utf-8",
+            )
+            # Book B shares K102 (M:N cross-system mapping in Table 5)
+            (mm / "知识串联/书B/第一章 集合/1.1 集合/集合初识.md").write_text(
+                '---\n'
+                'id: "bookB:lesson-1.1.1:unit"\n'
+                'organizer_role: "lesson-unit"\n'
+                'source: "教材B"\n'
+                'source_organizer_key: "lesson-1.1.1"\n'
+                'knowledge_id: "K102"\n'
+                'knowledge_ids: ["K102"]\n'
+                'title: "集合初识"\n'
+                'learning_objective: "认识集合含义。"\n'
+                '---\n',
+                encoding="utf-8",
+            )
+
+            # Exercise pages across mount statuses
+            (mm / "题型/按章节分类/书A/第一章 集合/集合概念练习.md").write_text(
+                '---\ntitle: "集合概念练习"\n---\n', encoding="utf-8"
+            )
+            (mm / "题型/按章节分类/书A/第一章 集合/习题1.1.md").write_text(
+                '---\ntitle: "习题1.1"\n---\n', encoding="utf-8"
+            )
+            (mm / "题型/按章节分类/书A/第一章 集合/复习参考题1.md").write_text(
+                '---\ntitle: "复习参考题1"\n---\n', encoding="utf-8"
+            )
+            (mm / "题型/按题型分类/集合综合/元素与集合专题.md").write_text(
+                '---\ntitle: "元素与集合专题"\nsystem_id: "guide-set"\n---\n', encoding="utf-8"
+            )
+            # Source overview doc under 来源说明 must be excluded from mountable Table 4
+            (mm / "题型/按题型分类/集合综合/来源说明/某教辅/来源与整理说明.md").write_text(
+                '---\ntitle: "来源与整理说明"\norganizer_role: "source-overview"\n---\n', encoding="utf-8"
+            )
+            (mm / "canvas/四层/书A/canvas-集合概念.canvas").write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+            (mm / "canvas/三层/书A/canvas-阅读与思考 集合基数.canvas").write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+            (mm / "组织层/书A.md").write_text(
+                "# 教材A\n\n## 第一章 集合\n\n### 1.1 集合\n\n"
+                "- [集合概念](../知识串联/书A/第一章%20集合/1.1%20集合/集合概念.md)\n"
+                "- [数学建模实例](../知识串联/书A/第一章%20集合/数学建模活动（学习单元）.md)\n"
+                "- [阅读与思考 集合基数](../知识串联/书A/第一章%20集合/阅读与思考%20集合基数（学习单元）.md)\n"
+                "- [小结](../知识串联/书A/第一章%20集合/小结（学习单元）.md)\n",
+                encoding="utf-8",
+            )
+
+            res = sync_catalog(vault)
+            self.assertEqual(res["status"], "updated")
+            self.assertEqual(res["summary"]["total_units"], 5)
+            self.assertEqual(res["summary"]["lesson_units"], 2)
+            self.assertEqual(res["summary"]["modeling_and_ext_units"], 2)
+            self.assertEqual(res["summary"]["summary_units"], 1)
+            self.assertEqual(res["summary"]["type_pages_in_vault"], 4)
+            self.assertEqual(res["summary"]["unmounted_type_pages"], 1)
+            self.assertEqual(res["summary"]["unique_kids"], 7)
+
+            text = (mm / "知识点清单.md").read_text(encoding="utf-8")
+
+            # Must have all 5 tables and ZERO chapter classification headings/columns
+            for h in ("## 表 1：", "## 表 2：", "## 表 3：", "## 表 4：", "## 表 5："):
+                self.assertIn(h, text)
+            self.assertNotIn("#### 第一章", text)
+            self.assertNotIn("##### 1.1", text)
+            self.assertNotIn("| 所属章节 |", text)
+
+            # Must never list/link atom files
+            self.assertNotIn("知识点-禁止列出", text)
+
+            # Split into sections to assert table-level separation
+            t2_start = text.index("## 表 2：")
+            t3_start = text.index("## 表 3：")
+            t4_start = text.index("## 表 4：")
+            t5_start = text.index("## 表 5：")
+            t2 = text[t2_start:t3_start]
+            t3 = text[t3_start:t4_start]
+            t4 = text[t4_start:t5_start]
+            t5 = text[t5_start:]
+
+            # Table 2 holds core lessons only
+            self.assertIn("集合概念", t2)
+            self.assertIn("集合初识", t2)
+            self.assertNotIn("数学建模实例", t2)
+            self.assertNotIn("阅读与思考 集合基数", t2)
+            self.assertEqual(t2.count("| # | 体系 | 单元代码 |"), 1)
+
+            # Table 3 holds summary, modeling & extension ordered by role: 小结 -> 建模 -> 阅读
+            t3_rows = t3[t3.index("\n| 1 |"):]
+            self.assertIn("小结", t3_rows)
+            self.assertIn("数学建模实例", t3_rows)
+            self.assertIn("阅读与思考 集合基数", t3_rows)
+            self.assertLess(t3_rows.index("章末小结"), t3_rows.index("数学建模"))
+            self.assertLess(t3_rows.index("数学建模"), t3_rows.index("阅读与思考"))
+
+            # Table 4 surfaces unmounted -> topic -> scope -> direct, excluding 来源与整理说明
+            t4_rows = t4[t4.index("\n| 1 |"):]
+            self.assertNotIn("来源与整理说明", t4_rows)
+            self.assertIn("复习参考题1", t4_rows)
+            self.assertIn("未挂载", t4_rows)
+            self.assertIn("元素与集合专题", t4_rows)
+            self.assertIn("按题型专题", t4_rows)
+            self.assertIn("仅范围关联", t4_rows)
+            self.assertIn("已直连", t4_rows)
+            self.assertLess(t4_rows.index("复习参考题1"), t4_rows.index("元素与集合专题"))
+            self.assertLess(t4_rows.index("元素与集合专题"), t4_rows.index("习题1.1"))
+            self.assertLess(t4_rows.index("习题1.1"), t4_rows.index("集合概念练习"))
+
+            # Table 5 preserves all 5 KIDs on 集合概念 without truncation + M:N shared K102
+            for k in ("K101", "K102", "K103", "K104", "K105", "K106", "K107"):
+                self.assertIn(f"`{k}`", t5)
+            k102_line = next(line for line in t5.splitlines() if "`K102`" in line)
+            self.assertIn("集合概念", k102_line)
+            self.assertIn("集合初识", k102_line)
+            self.assertIn("K#2", k102_line)
+
+
+if __name__ == "__main__":
+    unittest.main()

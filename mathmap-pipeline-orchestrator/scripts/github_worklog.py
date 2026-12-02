@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""Update Mathmap/工作记录.md strictly from commits verified pushed to GitHub.
+
+Unpushed local commits, uncommitted changes, and gitignored staging artifacts
+are NEVER recorded into 工作记录.md.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+STATE_MARKER_RE = re.compile(r"<!--\s*mathmap-github-worklog:\s*(\{.*?\})\s*-->", re.DOTALL)
+
+
+def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        check=check,
+    )
+
+
+def _resolve_remote_sha(repo: Path, remote: str, branch: str, *, offline: bool = False) -> str | None:
+    ref = f"refs/heads/{branch}"
+    if not offline:
+        proc = _git(repo, "ls-remote", remote, ref, check=False)
+        if proc.returncode != 0:
+            raise RuntimeError(f"Failed to query {remote} {ref}: {proc.stderr.strip()}")
+        for line in proc.stdout.splitlines():
+            parts = line.strip().split()
+            if len(parts) >= 2 and parts[1] == ref:
+                return parts[0]
+        return None
+    proc = _git(repo, "rev-parse", "--verify", f"refs/remotes/{remote}/{branch}", check=False)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip()
+
+
+def _ensure_commit_present(repo: Path, remote: str, branch: str, sha: str) -> None:
+    probe = _git(repo, "cat-file", "-e", f"{sha}^{{commit}}", check=False)
+    if probe.returncode != 0:
+        fetch = _git(repo, "fetch", remote, branch, check=False)
+        if fetch.returncode != 0:
+            raise RuntimeError(f"Commit {sha} missing locally and fetch failed: {fetch.stderr.strip()}")
+
+
+def _is_ancestor(repo: Path, old_sha: str, new_sha: str) -> bool:
+    proc = _git(repo, "merge-base", "--is-ancestor", old_sha, new_sha, check=False)
+    return proc.returncode == 0
+
+
+def _read_state(worklog_path: Path, remote: str, branch: str) -> dict[str, Any]:
+    default_state: dict[str, Any] = {
+        "schema_version": "github-worklog/v1",
+        "remote": remote,
+        "branch": branch,
+        "last_remote_sha": None,
+        "entries": [],
+    }
+    if not worklog_path.is_file():
+        return default_state
+    raw = worklog_path.read_text(encoding="utf-8", errors="ignore")
+    m = STATE_MARKER_RE.search(raw)
+    if not m:
+        return default_state
+    try:
+        loaded = json.loads(m.group(1))
+        if isinstance(loaded, dict):
+            return {
+                "schema_version": "github-worklog/v1",
+                "remote": str(loaded.get("remote") or remote),
+                "branch": str(loaded.get("branch") or branch),
+                "last_remote_sha": loaded.get("last_remote_sha"),
+                "entries": list(loaded.get("entries") or []),
+            }
+    except Exception:
+        pass
+    return default_state
+
+
+def _snapshot_from_tree(repo: Path, commit_sha: str) -> dict[str, Any]:
+    paths = [
+        line.strip()
+        for line in _git(repo, "ls-tree", "-r", "--name-only", commit_sha).stdout.splitlines()
+        if line.strip()
+    ]
+    counts: dict[str, int] = {
+        "total_files": len(paths),
+        "knowledge": 0,
+        "concept": 0,
+        "formula": 0,
+        "focus": 0,
+        "convention": 0,
+        "tip": 0,
+        "problem": 0,
+        "question": 0,
+        "answer": 0,
+        "lesson": 0,
+        "exercise_page": 0,
+        "organization_page": 0,
+        "canvas_l1": 0,
+        "canvas_l2": 0,
+        "canvas_l3": 0,
+        "canvas_l4": 0,
+        "attachments": 0,
+        "root_docs": 0,
+        "chunk_packages": set(),
+        "systems": set(),
+    }
+    for p in paths:
+        parts = Path(p).parts
+        if len(parts) >= 3 and parts[0] in ("高中", "初中", "小学") and parts[1] == "课本":
+            counts["chunk_packages"].add(parts[2])
+        if parts[0] != "Mathmap":
+            continue
+        if len(parts) == 2 and parts[1].endswith(".md"):
+            counts["root_docs"] += 1
+        elif p.startswith("Mathmap/知识点/attachments/") or "/attachments/" in p:
+            counts["attachments"] += 1
+        elif p.startswith("Mathmap/知识点/") and parts[-1].startswith("知识点-") and p.endswith(".md"):
+            counts["knowledge"] += 1
+        elif p.startswith("Mathmap/概念或公式/概念/") and p.endswith(".md"):
+            counts["concept"] += 1
+        elif p.startswith("Mathmap/概念或公式/公式/") and p.endswith(".md"):
+            counts["formula"] += 1
+        elif p.startswith("Mathmap/概念或公式/重点/") and p.endswith(".md"):
+            counts["focus"] += 1
+        elif p.startswith("Mathmap/约定与规定/") and p.endswith(".md"):
+            counts["convention"] += 1
+        elif p.startswith("Mathmap/小提示/") and p.endswith(".md"):
+            counts["tip"] += 1
+        elif p.startswith("Mathmap/问题袋/") and p.endswith(".md"):
+            counts["problem"] += 1
+        elif p.startswith("Mathmap/习题/解析/") and parts[-1].startswith("A") and p.endswith(".md"):
+            counts["answer"] += 1
+        elif p.startswith("Mathmap/习题/") and parts[-1].startswith("Q") and p.endswith(".md"):
+            counts["question"] += 1
+        elif p.startswith("Mathmap/知识串联/") and p.endswith(".md"):
+            counts["lesson"] += 1
+            if len(parts) >= 3:
+                counts["systems"].add(parts[2])
+        elif p.startswith("Mathmap/题型/") and p.endswith(".md"):
+            counts["exercise_page"] += 1
+        elif p.startswith("Mathmap/组织层/") and p.endswith(".md"):
+            counts["organization_page"] += 1
+        elif p.startswith("Mathmap/canvas/一层/") and p.endswith(".canvas"):
+            counts["canvas_l1"] += 1
+        elif p.startswith("Mathmap/canvas/二层/") and p.endswith(".canvas"):
+            counts["canvas_l2"] += 1
+        elif p.startswith("Mathmap/canvas/三层/") and p.endswith(".canvas"):
+            counts["canvas_l3"] += 1
+        elif p.startswith("Mathmap/canvas/四层/") and p.endswith(".canvas"):
+            counts["canvas_l4"] += 1
+
+    counts["canvas_total"] = (
+        counts["canvas_l1"] + counts["canvas_l2"] + counts["canvas_l3"] + counts["canvas_l4"]
+    )
+    counts["chunk_packages"] = sorted(counts["chunk_packages"])
+    counts["systems"] = sorted(counts["systems"])
+    return counts
+
+
+def _classify_path(rel_path: str) -> str:
+    parts = Path(rel_path).parts
+    if not parts:
+        return "其他"
+    if parts[0] == "Mathmap":
+        if len(parts) >= 2 and parts[1].startswith("."):
+            return "台账与归档 (.mathmap-linker)"
+        if len(parts) == 2 and parts[1].endswith(".md"):
+            return "规范与索引文档"
+        if len(parts) >= 2:
+            sub = parts[1]
+            if sub == "概念或公式" and len(parts) >= 3 and parts[2] in ("概念", "公式", "重点"):
+                return f"概念或公式/{parts[2]}"
+            return sub
+    if parts[0] in ("高中", "初中", "小学"):
+        return f"上游切分包 ({parts[0]})"
+    if parts[0].startswith(".obsidian"):
+        return "Obsidian 配置"
+    return "根目录文件"
+
+
+def _collect_diff_summary(
+    repo: Path,
+    old_sha: str | None,
+    new_sha: str,
+    worklog_rel: str,
+) -> dict[str, Any] | None:
+    base = old_sha if (old_sha and _is_ancestor(repo, old_sha, new_sha)) else EMPTY_TREE_SHA
+    raw_diff = _git(repo, "diff", "--name-status", "--no-renames", base, new_sha).stdout.splitlines()
+
+    changes: list[tuple[str, str]] = []
+    for line in raw_diff:
+        if not line.strip():
+            continue
+        parts = line.split("\t", 1)
+        if len(parts) != 2:
+            continue
+        status_code, path_str = parts[0][0], parts[1].strip()
+        if path_str == worklog_rel:
+            continue
+        changes.append((status_code, path_str))
+
+    if not changes:
+        return None
+
+    status_totals = Counter(st for st, _ in changes)
+    by_cat: dict[str, Counter[str]] = defaultdict(Counter)
+    cat_samples: dict[str, list[str]] = defaultdict(list)
+    chapters_touched: set[str] = set()
+    books_touched: set[str] = set()
+    docs_touched: list[str] = []
+
+    for st, p in changes:
+        cat = _classify_path(p)
+        by_cat[cat][st] += 1
+        parts = Path(p).parts
+        if p.startswith("Mathmap/知识串联/") and len(parts) >= 4:
+            books_touched.add(parts[2])
+            chapters_touched.add(f"{parts[2]} / {parts[3]}")
+        elif len(parts) >= 3 and parts[0] in ("高中", "初中", "小学") and parts[1] == "课本":
+            books_touched.add(parts[2])
+        elif cat in ("规范与索引文档", "根目录文件") and len(docs_touched) < 20:
+            docs_touched.append(f"{st}:{p}")
+        if "/attachments/" not in p and not p.startswith("Mathmap/.mathmap-linker/") and len(cat_samples[cat]) < 6:
+            cat_samples[cat].append(f"{st}:{Path(p).name}")
+
+    rev_range = f"{old_sha}..{new_sha}" if (old_sha and base != EMPTY_TREE_SHA) else new_sha
+    commits = [
+        line.strip()
+        for line in _git(
+            repo, "log", "--format=%h %ad %s", "--date=format:%Y-%m-%d %H:%M", rev_range
+        ).stdout.splitlines()
+        if line.strip()
+    ]
+
+    return {
+        "short_sha": new_sha[:7],
+        "full_sha": new_sha,
+        "prev_sha": None if base == EMPTY_TREE_SHA else base[:7],
+        "pushed_at": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M"),
+        "commits": commits[:20],
+        "total_changed": len(changes),
+        "added": status_totals.get("A", 0),
+        "modified": status_totals.get("M", 0),
+        "deleted": status_totals.get("D", 0),
+        "books_touched": sorted(books_touched),
+        "chapters_touched": sorted(chapters_touched),
+        "docs_touched": docs_touched,
+        "by_category": {
+            cat: {
+                "A": cnt.get("A", 0),
+                "M": cnt.get("M", 0),
+                "D": cnt.get("D", 0),
+                "samples": cat_samples[cat],
+            }
+            for cat, cnt in sorted(by_cat.items())
+        },
+    }
+
+
+def _render_worklog(
+    remote_url: str,
+    branch: str,
+    snapshot: dict[str, Any] | None,
+    state: dict[str, Any],
+) -> str:
+    lines: list[str] = [
+        "# Mathmap 工作记录（GitHub 已上传同步日志）",
+        "",
+        "> **记录铁律**：本文件**仅记录已成功上传（`git push`）至 GitHub 远程仓库的变更与资产快照**；所有未上传至 GitHub 的本地切分、测试、草稿及运行缓存（如 `.mathmap-runs/`）均**不记入**本文件。",
+        f"> - 目标仓库：`{remote_url}`（分支 `{branch}`）",
+        "",
+        "---",
+        "",
+    ]
+
+    entries: list[dict[str, Any]] = list(state.get("entries") or [])
+    if snapshot is None or not entries:
+        lines.extend(
+            [
+                "## 当前已上传 GitHub 金库总览快照",
+                "",
+                "| 指标类别 | 已上传数量 | 说明与核验状态 |",
+                "| :--- | :---: | :--- |",
+                "| 远程仓库同步状态 | **0 次已推送记录** | 当前远程分支尚未检测到已上传提交；未上传 GitHub 的本地工作暂不记入工作记录 |",
+                "",
+                "---",
+                "",
+                "## 已上传 GitHub 更新记录",
+                "",
+                "> 暂无已上传 GitHub 的同步记录。每次成功执行 `git push` 上传 GitHub 后，请运行（或由总控 Agent 自动执行）",
+                "> `python3 /Users/oven/Documents/Mathematics-Knowledge-code/mathmap-pipeline-orchestrator/scripts/github_worklog.py sync /Users/oven/Documents/miaomathmap`，",
+                "> 将自动依据远程已接收提交生成并追加本次上传更新明细。",
+                "",
+            ]
+        )
+    else:
+        snap_sha = str(state.get("last_remote_sha") or "")[:7]
+        lines.extend(
+            [
+                f"## 当前已上传 GitHub 金库总览快照（基于远程 `{branch}@{snap_sha}`）",
+                "",
+                "| 指标类别 | 已上传数量 | 说明与核验状态 |",
+                "| :--- | :---: | :--- |",
+                f"| 已上传教材/体系 | **{len(snapshot['systems'])}** | {', '.join(snapshot['systems']) or '—'} |",
+                f"| 上游切分包（`高中/` 等） | **{len(snapshot['chunk_packages'])}** | {', '.join(snapshot['chunk_packages']) or '—'} |",
+                f"| 知识点（`知识点/`） | **{snapshot['knowledge']}** | 全局独立原子笔记 |",
+                f"| 概念（`概念或公式/概念/`） | **{snapshot['concept']}** | 独立自洽概念卡片 |",
+                f"| 公式（`概念或公式/公式/`） | **{snapshot['formula']}** | 独立自洽公式与符号卡片 |",
+                f"| 唯一重点（`概念或公式/重点/`） | **{snapshot['focus']}** | 与知识点 1:1 绑定 |",
+                f"| 约定与规定 / 小提示 | **{snapshot['convention']} / {snapshot['tip']}** | 默认前提约定与教学边注/提示 |",
+                f"| 问题袋（`问题袋/`） | **{snapshot['problem']}** | 保留来源活动前缀 |",
+                f"| 习题与解析（`习题/` + `习题/解析/`） | **{snapshot['question']} / {snapshot['answer']}** | `Q...` 与 `A...-01` 绑定编号 |",
+                f"| 知识串联 / 题型 / 组织层 | **{snapshot['lesson']} / {snapshot['exercise_page']} / {snapshot['organization_page']}** | 课时串联、练习页与全书目录 |",
+                f"| 多层级 Canvas（`canvas/`） | **{snapshot['canvas_total']}** | L1 `{snapshot['canvas_l1']}` + L2 `{snapshot['canvas_l2']}` + L3 `{snapshot['canvas_l3']}` + L4 `{snapshot['canvas_l4']}` |",
+                f"| 图片附件（`attachments/`） | **{snapshot['attachments']}** | SHA-256 分桶原图 |",
+                f"| 已追踪总文件数 | **{snapshot['total_files']}** | 严格统计自已推送至 GitHub 的版本树 |",
+                "",
+                "---",
+                "",
+                "## 已上传 GitHub 更新记录（按最新推送倒序）",
+                "",
+            ]
+        )
+
+        for idx, ent in enumerate(entries):
+            rng = f"`{ent['prev_sha']}..{ent['short_sha']}`" if ent.get("prev_sha") else f"`{ent['short_sha']}`（首次推送全量基线）"
+            lines.extend(
+                [
+                    f"### [{ent['pushed_at']}] 上传批次 #{len(entries) - idx:03d} · {rng}",
+                    "",
+                    f"- **变更统计**：共 **{ent['total_changed']}** 个文件（新增 **+{ent['added']}** / 修改 **~{ent['modified']}** / 删除 **-{ent['deleted']}**）",
+                ]
+            )
+            if ent.get("note"):
+                lines.append(f"- **同步备注**：{ent['note']}")
+            if ent.get("books_touched"):
+                lines.append(f"- **涉及教材/切分包**：{', '.join(f'`{b}`' for b in ent['books_touched'])}")
+            if ent.get("chapters_touched"):
+                lines.append(f"- **涉及章节（{len(ent['chapters_touched'])}）**：{', '.join(ent['chapters_touched'])}")
+            if ent.get("docs_touched"):
+                lines.append(f"- **根目录/规范变更**：{', '.join(f'`{d}`' for d in ent['docs_touched'])}")
+            if ent.get("commits"):
+                lines.append("- **包含提交**：")
+                for cm in ent["commits"]:
+                    lines.append(f"  - `{cm}`")
+            lines.extend(
+                [
+                    "",
+                    "| 目录类别 | 新增 | 修改 | 删除 | 代表性变更条目 |",
+                    "| :--- | :---: | :---: | :---: | :--- |",
+                ]
+            )
+            for cat, stats in ent.get("by_category", {}).items():
+                samples = "、".join(f"`{s}`" for s in stats.get("samples", [])[:4]) or "—"
+                lines.append(f"| {cat} | {stats.get('A', 0)} | {stats.get('M', 0)} | {stats.get('D', 0)} | {samples} |")
+            lines.append("")
+
+    state_json = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
+    lines.append(f"<!-- mathmap-github-worklog: {state_json} -->")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def sync_worklog(
+    vault: Path,
+    *,
+    worklog_rel: str = "Mathmap/工作记录.md",
+    remote: str = "origin",
+    branch: str = "main",
+    note: str = "",
+    offline: bool = False,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    vault = vault.expanduser().resolve()
+    worklog_path = vault / worklog_rel
+    remote_url_proc = _git(vault, "remote", "get-url", remote, check=False)
+    remote_url = remote_url_proc.stdout.strip() if remote_url_proc.returncode == 0 else remote
+
+    remote_sha = _resolve_remote_sha(vault, remote, branch, offline=offline)
+    state = _read_state(worklog_path, remote, branch)
+
+    if remote_sha is None:
+        new_state = {
+            "schema_version": "github-worklog/v1",
+            "remote": remote,
+            "branch": branch,
+            "last_remote_sha": None,
+            "entries": [],
+        }
+        rendered = _render_worklog(remote_url, branch, None, new_state)
+        existing = worklog_path.read_text(encoding="utf-8") if worklog_path.is_file() else ""
+        changed = rendered != existing
+        if changed and not dry_run:
+            worklog_path.parent.mkdir(parents=True, exist_ok=True)
+            worklog_path.write_text(rendered, encoding="utf-8")
+        return {
+            "status": "cleared_unpushed",
+            "remote_sha": None,
+            "updated": changed,
+            "worklog": str(worklog_path),
+            "recorded_entries": 0,
+        }
+
+    _ensure_commit_present(vault, remote, branch, remote_sha)
+    if state.get("last_remote_sha") == remote_sha and worklog_path.is_file():
+        return {
+            "status": "up_to_date",
+            "remote_sha": remote_sha,
+            "updated": False,
+            "worklog": str(worklog_path),
+            "recorded_entries": len(state.get("entries", [])),
+        }
+
+    entry = _collect_diff_summary(vault, state.get("last_remote_sha"), remote_sha, worklog_rel)
+    if entry is None and state.get("entries") and worklog_path.is_file():
+        return {
+            "status": "up_to_date",
+            "remote_sha": state.get("last_remote_sha"),
+            "remote_head_sha": remote_sha,
+            "updated": False,
+            "new_entry_added": False,
+            "worklog": str(worklog_path),
+            "recorded_entries": len(state.get("entries", [])),
+        }
+    new_entries = list(state.get("entries") or [])
+    if entry is not None:
+        if note.strip():
+            entry["note"] = note.strip()
+        new_entries.insert(0, entry)
+
+    snapshot = _snapshot_from_tree(vault, remote_sha)
+    new_state = {
+        "schema_version": "github-worklog/v1",
+        "remote": remote,
+        "branch": branch,
+        "last_remote_sha": remote_sha,
+        "entries": new_entries,
+    }
+    rendered = _render_worklog(remote_url, branch, snapshot, new_state)
+    existing = worklog_path.read_text(encoding="utf-8") if worklog_path.is_file() else ""
+    changed = rendered != existing
+    if changed and not dry_run:
+        worklog_path.parent.mkdir(parents=True, exist_ok=True)
+        worklog_path.write_text(rendered, encoding="utf-8")
+
+    return {
+        "status": "synced",
+        "remote_sha": remote_sha,
+        "updated": changed,
+        "new_entry_added": entry is not None,
+        "worklog": str(worklog_path),
+        "recorded_entries": len(new_entries),
+        "snapshot": snapshot,
+    }
+
+
+def _git_push_non_interactive(vault: Path, remote: str, branch: str, *, dry_run: bool = False) -> subprocess.CompletedProcess[str]:
+    import os
+
+    env = dict(os.environ)
+    env.setdefault("GIT_TERMINAL_PROMPT", "0")
+    args = ["git", "-c", "core.quotePath=false", "-C", str(vault), "push"]
+    if dry_run:
+        args.append("--dry-run")
+    args.extend(["-u", remote, branch])
+    return subprocess.run(args, capture_output=True, text=True, check=False, env=env)
+
+
+def push_and_sync(
+    vault: Path,
+    *,
+    worklog_rel: str = "Mathmap/工作记录.md",
+    remote: str = "origin",
+    branch: str = "main",
+    note: str = "",
+    auto_commit: bool = True,
+    commit_message: str = "",
+    push_worklog: bool = True,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    vault = vault.expanduser().resolve()
+    committed_sha: str | None = None
+    dirty_lines = [ln for ln in _git(vault, "status", "--porcelain").stdout.splitlines() if ln.strip()]
+
+    if dry_run:
+        push_proc = _git_push_non_interactive(vault, remote, branch, dry_run=True)
+        return {
+            "status": "dry_run" if push_proc.returncode == 0 else "push_failed",
+            "would_auto_commit": bool(auto_commit and dirty_lines),
+            "push_returncode": push_proc.returncode,
+            "push_stdout": push_proc.stdout,
+            "push_stderr": push_proc.stderr,
+        }
+
+    if auto_commit and dirty_lines:
+        _git(vault, "add", "-A")
+        msg = commit_message.strip() or f"chore(vault): sync mathmap updates ({datetime.now(timezone.utc).astimezone().strftime('%Y-%m-%d %H:%M')})"
+        _git(vault, "commit", "-m", msg)
+        committed_sha = _git(vault, "rev-parse", "HEAD").stdout.strip()
+
+    push_proc = _git_push_non_interactive(vault, remote, branch, dry_run=False)
+    if push_proc.returncode != 0:
+        err = push_proc.stderr.strip() or push_proc.stdout.strip()
+        raise RuntimeError(
+            f"GitHub push failed (工作记录.md NOT updated per unpushed-exclusion contract): {err}"
+        )
+
+    res = sync_worklog(
+        vault,
+        worklog_rel=worklog_rel,
+        remote=remote,
+        branch=branch,
+        note=note,
+        offline=False,
+        dry_run=False,
+    )
+    res["push_succeeded"] = True
+    if committed_sha:
+        res["auto_committed_sha"] = committed_sha
+
+    worklog_pushed_sha: str | None = None
+    if push_worklog and res.get("updated"):
+        _git(vault, "add", worklog_rel)
+        wl_dirty = _git(vault, "status", "--porcelain", "--", worklog_rel).stdout.strip()
+        if wl_dirty:
+            short = str(res.get("remote_sha") or "")[:7]
+            _git(vault, "commit", "-m", f"docs(worklog): record github upload {short}")
+            wl_push = _git_push_non_interactive(vault, remote, branch, dry_run=False)
+            if wl_push.returncode != 0:
+                raise RuntimeError(f"Worklog follow-up push failed: {wl_push.stderr.strip()}")
+            worklog_pushed_sha = _git(vault, "rev-parse", "HEAD").stdout.strip()
+    if worklog_pushed_sha:
+        res["worklog_pushed_sha"] = worklog_pushed_sha
+    return res
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    for name in ("sync", "push"):
+        p = sub.add_parser(name)
+        p.add_argument("vault", type=Path)
+        p.add_argument("--worklog", default="Mathmap/工作记录.md")
+        p.add_argument("--remote", default="origin")
+        p.add_argument("--branch", default="main")
+        p.add_argument("--note", default="")
+        if name == "sync":
+            p.add_argument("--offline", action="store_true", help="Inspect cached refs/remotes/<remote>/<branch> without ls-remote")
+        else:
+            p.add_argument("--no-auto-commit", action="store_true", help="Do not auto-stage/commit dirty working tree before pushing")
+            p.add_argument("--commit-message", default="", help="Custom commit message when auto-committing")
+            p.add_argument("--no-push-worklog", action="store_true", help="Keep updated 工作记录.md local after pushing instead of pushing it cleanly")
+        p.add_argument("--dry-run", action="store_true")
+
+    args = parser.parse_args(argv)
+    if args.cmd == "sync":
+        out = sync_worklog(
+            args.vault,
+            worklog_rel=args.worklog,
+            remote=args.remote,
+            branch=args.branch,
+            note=args.note,
+            offline=args.offline,
+            dry_run=args.dry_run,
+        )
+    else:
+        out = push_and_sync(
+            args.vault,
+            worklog_rel=args.worklog,
+            remote=args.remote,
+            branch=args.branch,
+            note=args.note,
+            auto_commit=not args.no_auto_commit,
+            commit_message=args.commit_message,
+            push_worklog=not args.no_push_worklog,
+            dry_run=args.dry_run,
+        )
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

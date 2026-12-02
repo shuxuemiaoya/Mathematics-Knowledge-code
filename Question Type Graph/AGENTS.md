@@ -214,7 +214,8 @@ that agent while operating here.
   whose body digest still matches, and the coordinator should reapply those
   reviewed solutions without another manual copy/paste cycle.
 - Keep atomic questions off the structural Canvas.
-- Never generate Canvas for non-knowledge-point files (such as lesson exercises, practice banks, homework sheets, or test papers). Reject placeholder canvases containing only exercise-type grouping boxes (e.g., "一、单选题", "二、填空题") without knowledge concepts, semantic nodes, or connecting edges. Canvas generation must remain explicitly disabled (`output_policy.generate_canvas: false`) for exercise-only datasets.
+- Never generate Canvas for non-knowledge-point files (such as lesson exercises, practice banks, homework sheets, or test papers). Reject placeholder canvases containing only exercise-type grouping boxes (e.g., "一、单选题", "二、填空题") without knowledge concepts, semantic nodes, or connecting edges. Canvas generation defaults to disabled (`output_policy.generate_canvas: false`) across all new adapter drafts; all multi-level knowledge Canvas creation belongs exclusively to `mathmap-curator-agent`.
+- Upon passing `final-audit`, always emit `handoff-report.json` (`schema_version: "qtg-handoff-report/v1"`) and `handoff-report.md` in `staging_root` so `mathmap-linker-agent` and `mathmap-pipeline-orchestrator` can rapidly inspect hierarchy, question/answer counts, and inventory digests without rescanning.
 - Leave knowledge-point linking disabled until a later explicit stage.
 - Keep staging outside published vault roots and create no backup directories.
 - Use adapter-configured `answers.callout_title` for answer callouts rather than hardcoding publisher names.

@@ -54,7 +54,7 @@ description: 专职负责将刷题库、教师版与多层目录教辅专著进�
 7. `question-answer-matching`: 题目与答案自动精准匹配与审查
 8. `supplement-question-type-solutions`: 对权威答案缺失或仅有结果的项补充并人工确认实质性解析
 9. `question-type-markdown`: Markdown 格式美化与统一
-10. `question-type-canvas`: 仅在 profile 与已审阅 adapter 均启用时生成结构化 Obsidian Canvas
+10. `question-type-canvas`: **默认禁用（已移交 `mathmap-curator-agent`）**；教辅与刷题库严禁生成 Canvas，终审通过后自动输出 `staging_root/handoff-report.json` 与 `handoff-report.md` 交接给 `mathmap-linker-agent` 与总控 Agent
 11. `question-type-graph`: 总体流水线调度与控制
 
 交付时除终审外，再独立核对：每个 Q 只在生成导航笔记中嵌入一次、一级结构笔记

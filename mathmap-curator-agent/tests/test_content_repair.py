@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Unit tests for Module 2: content_audit.py and apply_repair.py."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+from apply_repair import execute_repair_plan
+from content_audit import run_content_audit
+from curator_core import get_yaml_map, sha256_text
+
+
+def _build_repair_vault(root: Path) -> Path:
+    mm = root / "Mathmap"
+    for d in [
+        "知识点",
+        "概念或公式",
+        "问题袋",
+        "小提示",
+        "习题/解析",
+        "知识串联/人教A/第二章/2.2 节",
+        "canvas/四层/人教A",
+        ".mathmap-linker/concept-ownership",
+    ]:
+        (mm / d).mkdir(parents=True, exist_ok=True)
+
+    (mm / "知识点" / "直线的点斜式与斜截式方程.md").write_text(
+        '---\nid: "K5e3a20f35fccf0"\nkind: "knowledge"\ntitle: "直线的点斜式与斜截式方程"\nknowledge_number: 353\nlearning_objective: "掌握点斜式"\n---\n'
+        '# 违规标题\n\n点斜式方程 $y - y_0 = k(x - x_0)$。\n\n思考\n\n点满足吗？\n',
+        encoding="utf-8",
+    )
+    (mm / "习题" / "Q070000001120.md").write_text(
+        '---\nid: "Q070000001120"\nkind: "question"\n---\n求直线点斜式方程。\n\n![](解析/A070000000125.md)\n',
+        encoding="utf-8",
+    )
+    (mm / "习题/解析" / "A070000000125.md").write_text(
+        '---\nid: "A070000000125"\nkind: "answer"\nquestion_id: "Q070000001120"\n来源: ["人教A"]\n---\n'
+        '> [!faq]- 人教A\n'
+        '> 解：代入得 $y-3=x+2$。\n'
+        '>\n'
+        '> 下面我们看点斜式的一种特殊情形：我们把方程 $y=kx+b$ 叫做直线的斜截式方程。\n'
+        '>\n'
+        '> 截距是距离吗？\n',
+        encoding="utf-8",
+    )
+    (mm / "知识串联/人教A/第二章/2.2 节/直线的点斜式与斜截式方程.md").write_text(
+        '---\n'
+        'id: "lesson-221"\n'
+        'organizer_role: "lesson-unit"\n'
+        'knowledge_id: "K5e3a20f35fccf0"\n'
+        'knowledge_ids: ["K5e3a20f35fccf0"]\n'
+        'title: "直线的点斜式与斜截式方程"\n'
+        '---\n'
+        '# 直线的点斜式与斜截式方程\n\n'
+        '## 知识讲解\n\n'
+        '![](../../../../知识点/直线的点斜式与斜截式方程.md)\n\n'
+        '这里有一段误留在课时页里的散落纯文本提示，应该抽成独立小提示。\n\n'
+        '### 例题\n\n'
+        '![](../../../../习题/Q070000001120.md)\n\n'
+        '## 本节练习\n\n'
+        '![](../../../../习题/Q070000001120.md)\n\n'
+        '<!-- BEGIN mathmap-knowledge-contribution:mst -->\n'
+        '## 教辅贡献\n'
+        '<!-- END mathmap-knowledge-contribution:mst -->\n',
+        encoding="utf-8",
+    )
+    (mm / "canvas/四层/人教A/canvas-直线的点斜式与斜截式方程.canvas").write_text(
+        json.dumps(
+            {
+                "nodes": [
+                    {"id": "1111111111111111", "type": "text", "text": "[[Mathmap/知识点/直线的点斜式与斜截式方程|直线的点斜式与斜截式方程]]", "x": 0, "y": 0, "width": 250, "height": 60}
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (mm / ".mathmap-linker/knowledge-number-ledger.json").write_text(
+        json.dumps({"version": 1, "next_number": 1200, "assignments": {"K5e3a20f35fccf0": {"number": 353, "status": "active"}}}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    (mm / ".mathmap-linker/import-registry.json").write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "files": {
+                    "Mathmap/习题/解析/A070000000125.md": sha256_text((mm / "习题/解析/A070000000125.md").read_text(encoding="utf-8"))
+                },
+                "owners": {},
+                "sources": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    return root
+
+
+class TestContentRepairModule(unittest.TestCase):
+    def test_content_audit_recalls_chapter_closure_issues(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_repair_vault(Path(tmp))
+            rep = run_content_audit(vault, scopes=["Mathmap/知识串联/人教A/第二章"])
+            self.assertEqual(rep["summary"]["answer_swallowed_candidates"], 1)
+            self.assertEqual(rep["summary"]["knowledge_issues"], 1)
+            self.assertEqual(rep["summary"]["lesson_issues"], 1)
+            ans_sigs = rep["answer_swallowed_candidates"][0]["signals"]
+            self.assertIn("definition_or_steps_phrase", ans_sigs)
+            self.assertIn("trailing_question_sentence", ans_sigs)
+            kp_issues = rep["knowledge_issues"][0]["issues"]
+            self.assertIn("knowledge_has_h1_heading", kp_issues)
+            self.assertIn("bare_activity_tag", kp_issues)
+            self.assertIn("missing_concept_ownership", kp_issues)
+
+    def test_apply_repair_requires_llm_review_and_dry_run_is_readonly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_repair_vault(Path(tmp))
+            bad_plan = {
+                "kind": "mathmap-curator-repair-plan",
+                "review_method": "regex",
+                "repair_id": "bad",
+                "reason": "test",
+                "operations": [],
+            }
+            with self.assertRaises(ValueError):
+                execute_repair_plan(vault, bad_plan, apply=False)
+
+            good_plan = {
+                "kind": "mathmap-curator-repair-plan",
+                "review_method": "llm",
+                "repair_id": "split-slope-intercept-20261126",
+                "reason": "拆出解析吞并的斜截式知识点与生活类比小提示，并修正原知识点名称",
+                "operations": [
+                    {
+                        "action": "create_atom",
+                        "kind": "knowledge",
+                        "title": "直线的斜截式方程",
+                        "learning_objective": "理解直线的斜截式方程及截距含义。",
+                        "body": "斜率为 $k$ 且过 $(0, b)$ 的直线方程为 $y = kx + b$，称为直线的斜截式方程。",
+                    },
+                    {
+                        "action": "create_atom",
+                        "kind": "tip",
+                        "title": "坡度与斜率类比",
+                        "类别": "生活类比",
+                        "tags": ["生活类比", "教材边注"],
+                        "来源": ["人教A"],
+                        "来源知识点": ["[[Mathmap/知识点/直线的斜截式方程.md]]"],
+                        "body": "日常生活中用坡度 $= \\frac{\\text{铅直高度}}{\\text{水平宽度}}$ 表示倾斜程度。",
+                    },
+                    {
+                        "action": "update_file",
+                        "path": "Mathmap/习题/解析/A070000000125.md",
+                        "replace_target": ">\n> 下面我们看点斜式的一种特殊情形：我们把方程 $y=kx+b$ 叫做直线的斜截式方程。\n>\n> 截距是距离吗？\n",
+                        "replace_with": "",
+                    },
+                    {
+                        "action": "embed_in_lesson",
+                        "lesson": "Mathmap/知识串联/人教A/第二章/2.2 节/直线的点斜式与斜截式方程.md",
+                        "target": "Mathmap/知识点/直线的斜截式方程.md",
+                        "heading": "### 直线的斜截式方程",
+                        "after_anchor": "![](../../../../习题/Q070000001120.md)",
+                    },
+                    {
+                        "action": "rename_atom",
+                        "old_path": "Mathmap/知识点/直线的点斜式与斜截式方程.md",
+                        "new_path": "Mathmap/知识点/直线的点斜式方程.md",
+                        "new_title": "直线的点斜式方程",
+                    },
+                ],
+            }
+
+            # Dry-run: must not touch files or consume ledger number
+            dry = execute_repair_plan(vault, good_plan, apply=False)
+            self.assertTrue(dry["dry_run"])
+            self.assertFalse((vault / "Mathmap/知识点/直线的斜截式方程.md").exists())
+            ledger_after_dry = json.loads((vault / "Mathmap/.mathmap-linker/knowledge-number-ledger.json").read_text())
+            self.assertEqual(ledger_after_dry["next_number"], 1200)
+
+            # Apply transactionally
+            applied = execute_repair_plan(vault, good_plan, apply=True, sync_registry=True)
+            self.assertFalse(applied["dry_run"])
+            self.assertTrue((vault / "Mathmap/知识点/直线的斜截式方程.md").is_file())
+            self.assertTrue((vault / "Mathmap/小提示/坡度与斜率类比.md").is_file())
+            self.assertTrue((vault / "Mathmap/知识点/直线的点斜式方程.md").is_file())
+            self.assertFalse((vault / "Mathmap/知识点/直线的点斜式与斜截式方程.md").exists())
+
+            # Lesson has new embed, updated knowledge_ids, and preserved contribution block
+            lesson_text = (vault / "Mathmap/知识串联/人教A/第二章/2.2 节/直线的点斜式与斜截式方程.md").read_text(encoding="utf-8")
+            self.assertIn("<!-- BEGIN mathmap-knowledge-contribution:mst -->", lesson_text)
+            self.assertIn("直线的斜截式方程", lesson_text)
+            ymap = get_yaml_map(lesson_text)
+            self.assertEqual(len(ymap["knowledge_ids"]), 2)
+
+            # Canvas reference was rewritten automatically by rename_atom
+            canvas_text = (vault / "Mathmap/canvas/四层/人教A/canvas-直线的点斜式与斜截式方程.canvas").read_text(encoding="utf-8")
+            self.assertIn("Mathmap/知识点/直线的点斜式方程|", canvas_text)
+
+            # Ledger incremented cleanly
+            ledger_after = json.loads((vault / "Mathmap/.mathmap-linker/knowledge-number-ledger.json").read_text())
+            self.assertEqual(ledger_after["next_number"], 1201)
+            # Backup and archive saved
+            self.assertTrue((vault / "Mathmap/.mathmap-linker/repairs/split-slope-intercept-20261126/plan.json").is_file())
+
+    def test_transaction_rolls_back_on_later_op_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_repair_vault(Path(tmp))
+            failing_plan = {
+                "kind": "mathmap-curator-repair-plan",
+                "review_method": "llm",
+                "repair_id": "failing-tx",
+                "reason": "verify rollback",
+                "operations": [
+                    {
+                        "action": "create_atom",
+                        "kind": "knowledge",
+                        "title": "临时知识点",
+                        "body": "完整数学内容 $a=b$。",
+                    },
+                    {
+                        "action": "update_file",
+                        "path": "Mathmap/习题/解析/A070000000125.md",
+                        "replace_target": "不存在的锚点文本",
+                        "replace_with": "",
+                    },
+                ],
+            }
+            with self.assertRaises(ValueError):
+                execute_repair_plan(vault, failing_plan, apply=True)
+            # First operation's created file must be rolled back
+            self.assertFalse((vault / "Mathmap/知识点/临时知识点.md").exists())
+            ledger_after = json.loads((vault / "Mathmap/.mathmap-linker/knowledge-number-ledger.json").read_text())
+            self.assertEqual(ledger_after["next_number"], 1200)
+
+    def test_content_audit_recalls_trailing_unextracted_question_in_knowledge(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mm = root / "Mathmap"
+            for sub in ("知识点", "概念或公式/公式", ".mathmap-linker/article-reviews", ".mathmap-linker/concept-ownership"):
+                (mm / sub).mkdir(parents=True, exist_ok=True)
+            kp = mm / "知识点/知识点-交集的概念与基本运算性质.md"
+            kp.write_text(
+                '---\nid: "K48fb147bce6c81"\nkind: "knowledge"\n---\n\n'
+                "由属于集合 $A$ 且属于集合 $B$ 的所有元素组成的集合称为交集。\n\n"
+                "[下列关系式成立吗](../概念或公式/公式/公式-交集的基本运算性质.md)？\n\n"
+                "(1) $A \\cap A = A$ ; (2) $A \\cap \\varnothing = \\varnothing$ .\n",
+                encoding="utf-8",
+            )
+            (mm / ".mathmap-linker/concept-ownership/K48fb147bce6c81.json").write_text(
+                json.dumps({"article_id": "K48fb147bce6c81"}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            bad = run_content_audit(root, scopes=["Mathmap/知识点/知识点-交集的概念与基本运算性质.md"])
+            self.assertEqual(bad["summary"]["knowledge_issues"], 1)
+            self.assertIn(
+                "trailing_unextracted_question:trailing_question_subitems",
+                bad["knowledge_issues"][0]["issues"],
+            )
+
+            kp.write_text(
+                '---\nid: "K48fb147bce6c81"\nkind: "knowledge"\n---\n\n'
+                "由属于集合 $A$ 且属于集合 $B$ 的所有元素组成的集合称为交集。\n",
+                encoding="utf-8",
+            )
+            clean = run_content_audit(root, scopes=["Mathmap/知识点/知识点-交集的概念与基本运算性质.md"])
+            self.assertEqual(clean["summary"]["knowledge_issues"], 0)
+            self.assertTrue(clean["gate_passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,27 @@
+{
+  "applied": false,
+  "lesson_count": 833,
+  "link_changes": [],
+  "mode": "dry-run",
+  "preexisting_registry_mismatches": [],
+  "properties_only": true,
+  "renames": {},
+  "source_ids": [
+    "bsd-7a",
+    "bsd-7b",
+    "bsd-8a",
+    "bsd-8b",
+    "gaozhong-bishuati-2026-b1",
+    "gaozhong-bishuati-2026-x1",
+    "gaozhong-bishuati-2026-x2",
+    "gaozhong-bishuati-2027-b1",
+    "gaozhong-bishuati-2027-x1",
+    "mst-conics-2026",
+    "rja-required-1",
+    "rja-required-2",
+    "rja-selective-1",
+    "rja-selective-2",
+    "rja-selective-3"
+  ],
+  "writes": []
+}

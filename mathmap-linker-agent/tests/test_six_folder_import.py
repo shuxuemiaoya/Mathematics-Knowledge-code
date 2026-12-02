@@ -200,6 +200,7 @@ class SixFolderImportTests(unittest.TestCase):
             self.assertNotIn("## 所属组织", rendered)
             self.assertNotIn("source:", rendered)
             self.assertNotIn("source_id:", rendered)
+            self.assertIn('来源: ["教材 A"]', rendered)
         summary = plan.outputs[plan.views[("root", "concept_formula")]].decode()
         self.assertLess(summary.index("单个公式"), summary.index("单个概念"))
         self.assertNotIn("引用本原子", plan.outputs[plan.units["c"]["destination"]].decode())
@@ -235,7 +236,8 @@ class SixFolderImportTests(unittest.TestCase):
         self.assertFalse(any(p.startswith("Mathmap/公式总结/") for p in plan.outputs))
         rendered = plan.outputs[plan.units["c"]["destination"]].decode()
         self.assertEqual(set(line.partition(":")[0] for line in rendered.split("---", 2)[1].strip().splitlines()),
-                         {"id", "kind", "title"})
+                         {"id", "kind", "title", "来源"})
+        self.assertIn('来源: ["教材 A"]', rendered)
         self.assertIn("## 教材 A", rendered)
         self.assertIn("定义：f(x)=x。", rendered)
         self.assertNotIn("引用本原子", rendered)
@@ -552,7 +554,7 @@ class SixFolderImportTests(unittest.TestCase):
         for filename in (w, c):
             content = body((self.source / filename).read_text())
             self.review["boundary_changes"][filename] = {
-                "sha256": sha256_bytes((self.source / filename).read_bytes()), "reason": "用户要求修复跨文件中断的同一解析。",
+                "sha256": sha256_bytes((self.source / filename).read_bytes()), "review_method": "llm", "reason": "用户要求修复跨文件中断的同一解析。",
                 "evidence": [{"start": 0, "end": len(content), "sha256": sha256_text(content)}],
             }
         self.seal()

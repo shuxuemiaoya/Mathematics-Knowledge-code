@@ -191,9 +191,7 @@ persist the final checks with `audit --overwrite`.
   physical line, preserve frozen raw and use reviewer-confirmed
   `reviewed_semantic_line_splits` with exact hierarchy-local Unicode columns,
   drift anchor, and PDF page/bbox before atomizing the packet.
-- Complete only when `final-audit-report.json` reports `status: passed` and the
-  independent ledger, duplicate-heading, Q/A1 parity, embed, disabled-output,
-  and representative source-versus-output checks all pass.
+- Complete only when `final-audit-report.json` reports `status: passed`, `handoff-report.json` + `handoff-report.md` are emitted for `mathmap-linker-agent` / `mathmap-pipeline-orchestrator`, `output_policy.generate_canvas` remains `false` (all Canvas generation belongs exclusively to `mathmap-curator-agent`), and the independent ledger, duplicate-heading, Q/A1 parity, embed, disabled-output, and representative source-versus-output checks all pass.
 - Never bypass a review gate by directly applying downstream components. Fix
   the owning review artifact and resume through the coordinator; compiler
   implementation hashes must invalidate stale descendants automatically.

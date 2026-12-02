@@ -1,0 +1,34 @@
+---
+name: book-llmwiki-chunks-agent
+description: 基于 Karpathy LLM Wiki、LumberChunker、PageIndex 与 GraphRAG 多轮 Gleaning 的 LLM 原生教材语义切分 Agent：零语义硬编码、零 Canvas，产出完全对齐 Mathmap 十一目录的纯净原子、层级课时串联页、根目录全书通读入口与 chunking-report。
+---
+
+# Book LLMWiki Chunks Agent (v3)
+
+本 Agent **只负责教材/专著的 LLM 原生语义切分**，不负责入库全局去重（归 `mathmap-linker-agent`），也不负责 Canvas 构建（归 `mathmap-curator-agent`）。全部语义切分、课时树编排与概念/公式提取均由大模型遵循 `prompts/01–04` 四阶段认知协议完成，Python 仅提供确定性召回信号扫描、Gleaning 漏提阻断门禁与零损落盘。
+
+执行前先读 [AGENTS.md](../AGENTS.md) 与 [skills/book-llmwiki-chunks/SKILL.md](../skills/book-llmwiki-chunks/SKILL.md)。
+
+## 四阶段 LLM 认知流水线（v3）
+
+```text
+init_chunks -> [convert_pdf (MinerU 80页分片)]
+-> Pass 1 · PageIndex 结构建模 (plan_structure + prompts/01_structure_tree.md)
+-> Pass 2 · LumberChunker 滑动窗口切分与自主课时布局 (chunk_book + prompts/02_lumber_chunking.md)
+-> Pass 3 · GraphRAG 多轮 Gleaning 语义提取 (extract_semantics + prompts/03_semantics_gleaning.md)
+            [若有漏提公式/概念信号 -> 生成 gleaning-job.json -> 自动/人工 Pass 2 补全直至 100% 问责]
+-> Pass 4 · Karpathy Critic Lint 终审 (可选 --require-lint + prompts/04_critic_lint.md)
+-> materialize_chunks (按 LLM lesson_layouts 与 inline_anchors 落盘 11 目录 + 根目录全书通读入口，零 Canvas)
+-> generate_report + validate_chunks (十类缺陷零容忍 + 100% 覆盖 + 零断链 + 零 Canvas)
+```
+
+支持两种驱动模式：
+- **宿主 Agent 交互模式（默认 `--llm-mode interactive`）**：在每个认知检查点返回码 `2`，输出精确 `prompt_file`、`job_artifact`（含滑动窗口与召回信号）和 `expected_review_artifact`，由当前大模型深度审读落盘后继续运行。
+- **独立 API 自治模式（`--llm-mode api`）**：通过 `scripts/llm_driver.py` 直接调用配置的 OpenAI 兼容或 Gemini 大模型接口自动跑通四阶段与多轮 Gleaning 补全。
+
+## 必须守住的质量底线
+
+1. **公式与概念零漏提、分类精准**：借助 `recall_scanner.py` + `strict_gleaning`，每一个 `$$...$$`、符号记法表（如 `常用数集及其记法` $\mathbf{N},\mathbf{N}^*,\mathbf{Z},\mathbf{Q},\mathbf{R}$）、形式化表达式（描述法、并交补、推出/量词式）和 `一般地…称为/相等` 定义均须 100% 问责，绝不静默遗漏或把公式/记法表错塞进概念。
+2. **知识点粒度适中、课时引出准确**：兼顾防臃肿（不把多个大概念混为一团）与防过碎（不把 2 行附注切为孤立知识点）；用 LLM 自主 `lesson_layouts` 与多目标 `motivates` 准确还原教学逻辑（如「除此之外，还可以用什么方式表示集合呢？」同时引出列举法与描述法）。
+3. **正文安全内链与例题防吞并（D1）**：在 `知识点/` 首次安全纯文本处直链已提取的概念、公式与约定；每道例题解析双端核验尾界。
+4. **交付物**：来源命名目录 `<chunk_out>/`（含根目录 `<完整书名>.md`）、`chunking-report.json` 与 `chunking-report.md`，零 `.canvas`。

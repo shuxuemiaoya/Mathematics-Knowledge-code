@@ -14,12 +14,13 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
-from generate_canvas_layer import component, digest, encoded, validate_canvas
+from generate_canvas_layer import SOURCE_STATE, component, digest, encoded, validate_canvas
 from generate_organization_layer import note_properties
 from link_to_mathmap import _atomic_write_bytes, _run_id
 from source_inventory import local_path
+from canvas_presentation import allocate_paths
 
-STATE = 'Mathmap/.mathmap-linker/source-canvas-registry.json'
+STATE = 'Mathmap/' + SOURCE_STATE
 ENTRY = 'Mathmap/canvas/来源Canvas索引.md'
 MD = re.compile(r'(!?\[[^\n]*?\])\(([^)]+)\)')
 
@@ -37,7 +38,8 @@ class SourceCanvasPlan:
         if self.state.get('version') != 1:
             raise ValueError('Unknown source Canvas registry version')
         self.counts, self.links, self.skipped = Counter(), Counter(), []
-        self.paths, self.notes, bundles = {}, {}, []
+        self.paths, self.notes, self.note_anchors, bundles = {}, {}, {}, []
+        published_owners = {path: sid for sid, info in self.state['sources'].items() for path in info['maps']}
         for sid, book in sources.items():
             book = local_path(self.vault, book)
             if sid not in registry['sources']:
@@ -74,12 +76,27 @@ class SourceCanvasPlan:
             entries += [(x, '二层') for x in index['chapter_maps']]
             entries += [(x, '三层') for x in index['section_maps']]
             indexed = []
+            naming = {}
+            graph_nodes = {n['key']: n for n in graph['nodes']}
+            previous_paths = self.state['sources'].get(sid, {}).get('origin_paths', {})
+            for entry, level in entries:
+                origin = (book / 'Canvas' / entry['path']).resolve()
+                key = entry.get('root_key')
+                title = record['review']['system_name'] if level == '一层' else graph_nodes[key]['title'] if key in graph_nodes else origin.stem
+                parents, cursor = [], graph_nodes.get(key, {}).get('parent_key', entry.get('chapter_key'))
+                while cursor:
+                    parents.append(graph_nodes[cursor]['title'])
+                    cursor = graph_nodes[cursor].get('parent_key')
+                base = 'Mathmap/canvas/一层' if level == '一层' else f'Mathmap/canvas/{level}/{system}/来源图谱'
+                naming[origin] = (base, title, parents)
+            named_paths = allocate_paths(naming)
             for entry, level in entries:
                 origin = local_path(self.vault, (book / 'Canvas' / entry['path']).relative_to(self.vault))
                 if not origin.is_relative_to(book / 'Canvas') or origin in self.paths:
                     raise ValueError('Invalid or duplicated bundle path')
-                target = f'Mathmap/canvas/{level}/{system}/来源图谱/{origin.name}'
-                if target in self.paths.values():
+                origin_name = origin.relative_to(self.vault).as_posix()
+                target = previous_paths.get(origin_name, named_paths[origin])
+                if target in self.paths.values() or published_owners.get(target, sid) != sid:
                     raise ValueError('Canvas destination collision: ' + target)
                 self.paths[origin] = target
                 indexed.append(origin)
@@ -89,6 +106,11 @@ class SourceCanvasPlan:
             # Current and frozen filename aliases share exact reviewed node keys.
             for node in old_graph['nodes'] + graph['nodes']:
                 targets = record['source_node_targets'].get(node['key'], [])
+                book_structure = record.get('book_organization', {}).get('structure', {})
+                organization = book_structure.get('nodes', {}).get(node['key'])
+                if node['layer'] == 'organizer' and organization:
+                    targets = [book_structure['destination']]
+                    self.note_anchors[book / node['filename']] = organization['heading']
                 if targets:
                     self.notes[book / node['filename']] = list(dict.fromkeys(targets))
             for folder in ('知识串联', '题型', '公式总结', '问题归类'):
@@ -117,21 +139,36 @@ class SourceCanvasPlan:
                         if len(destinations) != 1:
                             raise ValueError('Embedded file maps to multiple notes; review required')
                         node['file'] = destinations[0]
+                        if anchor:
+                            node['subpath'] = unquote(anchor)
                 validate_canvas(result, self.vault, self.desired_paths)
                 # Only link fields change; IDs, edges, geometry and all other metadata stay.
                 check = copy.deepcopy(result)
                 for prior, after in zip(original['nodes'], check['nodes']):
-                    for field in ('text', 'file'):
-                        if field in prior: after[field] = prior[field]
+                    for field in ('text', 'file', 'subpath'):
+                        if field in prior:
+                            after[field] = prior[field]
+                        else:
+                            after.pop(field, None)
                 if check != original:
                     raise ValueError('Unexpected non-link Canvas change')
-                self.put(target, encoded(result))
+                protection = self.state.get('preserved_edits', {}).get(target)
+                if protection:
+                    if protection['origin_sha256'] != digest(self.read(origin)):
+                        raise ValueError('Source update conflicts with personal Canvas edits: ' + target)
+                    prior = self.read(target)
+                    if prior is None:
+                        raise ValueError('Published Canvas manually removed: ' + target)
+                    self.outputs[target] = prior
+                else:
+                    self.put(target, encoded(result))
             maps = [self.paths[p] for p in indexed]
             previous = self.state['sources'].get(sid, {}).get('maps', [])
             if set(previous) - set(maps):
                 raise ValueError('Published Canvas removal requires reviewed migration')
             self.state['sources'][sid] = {'label': label, 'root': book.relative_to(self.vault).as_posix(),
-                'atlas': self.paths[book / 'Canvas/overview.canvas'], 'maps': maps,
+                'atlas': maps[0], 'maps': maps,
+                'origin_paths': {p.relative_to(self.vault).as_posix(): self.paths[p] for p in indexed},
                 'source_index_current': binding}
         lines = ['# 来源 Canvas', '', '保留课本原始画布的节点、连线与布局；链接已迁移。', '']
         for sid, info in sorted(self.state['sources'].items()):
@@ -170,7 +207,9 @@ class SourceCanvasPlan:
             targets = self.notes[source]
             self.links['mathmap_note'] += 1
             # Section anchors belong to the original source and may not survive splitting.
-            if sep:
+            if source in self.note_anchors:
+                anchor, sep = quote(self.note_anchors[source], safe=''), True
+            elif sep:
                 targets = [source.relative_to(self.vault).as_posix()]
         else:
             targets = [source.relative_to(self.vault).as_posix()]

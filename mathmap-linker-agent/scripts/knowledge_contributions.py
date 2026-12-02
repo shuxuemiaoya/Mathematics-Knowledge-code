@@ -29,10 +29,16 @@ def render(page):
             raise ValueError("共享知识的路径修补缺少原文哈希或范围无效")
         text = text[:start] + patch["replacement"] + text[end:]
         previous = start
+    redirects = page.get('reference_redirects')
+    if redirects:
+        from book_organization import rewrite
+        text = rewrite(text, page['reference_owner'], redirects)
     for sid, item in sorted(page["contributions"].items()):
         content = item["markdown"]
         if sha256_text(content) != item["sha256"]:
             raise ValueError("知识贡献正文哈希不一致")
+        if redirects:
+            content = rewrite(content, page['reference_owner'], redirects)
         text = text.rstrip() + f"\n\n<!-- BEGIN mathmap-knowledge-contribution:{sid} -->\n" + content + f"\n<!-- END mathmap-knowledge-contribution:{sid} -->\n"
     return text.encode()
 

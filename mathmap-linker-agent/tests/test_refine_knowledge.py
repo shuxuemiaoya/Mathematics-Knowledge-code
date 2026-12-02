@@ -41,7 +41,10 @@ class KnowledgeRefinementTests(unittest.TestCase):
         self.fixture.tearDown()
 
     def review(self, operations=None):
-        return {"version": 1, "kind": "knowledge-refinement-review", "status": "passed", "source_id": "book-a", "baseline_sha256": self.baseline["artifact_sha256"], "operations": operations or [{"action": "keep", "old_ids": [self.kid], "reason": "完整定义已核验，保留原文与来源。", "learning_objective": "掌握函数的定义"}]}
+        operations = operations or [{"action": "keep", "old_ids": [self.kid], "reason": "完整定义已核验，保留原文与来源。", "learning_objective": "掌握函数的定义"}]
+        for operation in operations:
+            operation.setdefault("review_method", "llm")
+        return {"version": 1, "kind": "knowledge-refinement-review", "status": "passed", "source_id": "book-a", "baseline_sha256": self.baseline["artifact_sha256"], "operations": operations}
 
     def compose(self, components, **extra):
         page = {"id": self.kid, "title": "函数的完整定义", "components": components, **extra}
@@ -127,12 +130,24 @@ class KnowledgeRefinementTests(unittest.TestCase):
     def test_reviewed_image_only_body_and_broken_tex_are_still_blocked(self):
         text = self.page["teaching_content"]
         start = text.index("![")
-        image = {"type": "current", "id": self.kid, "range": [start, len(text)], "sha256": refine.sha(text[start:])}
+        end = text.index(")", start) + 1
+        image = {"type": "current", "id": self.kid, "range": [start, end], "sha256": refine.sha(text[start:end])}
         with self.assertRaisesRegex(ValueError, "knowledge-media-caption-fragment"):
             refine.RefinementPlan(self.vault, self.baseline, self.compose([image]))
         self.assertEqual(refine.teaching_issues("计算："), ["knowledge-label-only-fragment"])
         self.assertEqual(refine.teaching_issues("结论是 $\\frac{a}{b$。"), ["knowledge-unclosed-tex-group"])
         self.assertEqual(refine.teaching_issues("对所有实数a，a+0=a。"), [])
+
+    def test_boundary_and_title_changes_need_model_review(self):
+        review = self.compose([{"type": "current", "id": self.kid, "sha256": self.page["teaching_sha256"]}])
+        review["operations"][0].pop("review_method")
+        with self.assertRaisesRegex(ValueError, "llm review"):
+            refine.RefinementPlan(self.vault, self.baseline, review)
+        renamed = self.review()
+        renamed["operations"][0].update(title="函数定义")
+        renamed["operations"][0].pop("review_method")
+        with self.assertRaisesRegex(ValueError, "llm review"):
+            refine.RefinementPlan(self.vault, self.baseline, renamed)
 
     def test_stale_source_and_forged_out_of_scope_plan_are_blocked(self):
         plan = refine.RefinementPlan(self.vault, self.baseline, self.review()).result()
@@ -150,7 +165,7 @@ class KnowledgeRefinementTests(unittest.TestCase):
         excerpt = self.raw.read_text().splitlines()[1]
         review = self.review()
         review["operations"].append({
-            "action": "new", "old_ids": [], "reason": "来源中有独立明确的变量范围说明，补入知识导航。",
+            "action": "new", "review_method": "llm", "old_ids": [], "reason": "来源中有独立明确的变量范围说明，补入知识导航。",
             "learning_objective": "识别这里使用的变量范围", "pages": [{
                 "id": "new:variable-domain", "template_id": self.kid,
                 "title": "变量范围", "source_order": [4, 0], "motivations": [],

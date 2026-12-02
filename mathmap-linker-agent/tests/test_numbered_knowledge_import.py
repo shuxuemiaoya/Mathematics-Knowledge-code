@@ -37,7 +37,7 @@ class NumberedKnowledgeImportTests(unittest.TestCase):
             excerpt = raw.read_text().splitlines()[1]
             components.insert(0, {"type": "raw", "file": str(raw), "line_range": [2, 2], "sha256": sha256_text(excerpt)})
         review = {"version": 1, "kind": "knowledge-refinement-review", "status": "passed", "source_id": "book-a", "baseline_sha256": baseline["artifact_sha256"], "operations": [
-            {"action": "composition", "old_ids": [kid], "reason": "定义和原文示例共同给出可独立复用的恒等对应知识。", "learning_objective": "根据定义识别自变量与函数值相等的对应。", "pages": [
+            {"action": "composition", "review_method": "llm", "old_ids": [kid], "reason": "定义和原文示例共同给出可独立复用的恒等对应知识。", "learning_objective": "根据定义识别自变量与函数值相等的对应。", "pages": [
                 {"id": kid, "title": "恒等函数的定义与示例", "components": components}]}]}
         plan = refine.RefinementPlan(fx.vault, baseline, review).result()
         refine.apply(fx.vault, plan, fx.root / "refinement-backup")

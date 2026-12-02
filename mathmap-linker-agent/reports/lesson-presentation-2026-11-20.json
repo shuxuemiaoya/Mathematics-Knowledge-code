@@ -1,0 +1,86 @@
+{
+  "kind": "lesson-presentation-repair-result",
+  "date": "2026-11-20",
+  "scope": "全部知识串联页面",
+  "vault": "/Users/oven/Documents/ovenmathmap",
+  "applied": true,
+  "baseline_sha256": "80037e72a97f77d5e337f62dcad2b81b6bfacecc318f7f832daaba1091b6bf05",
+  "plan_sha256": "73445d90bdc2321e65856d1cbc23b4f00dae070b7c5f6e92879d8dbe05b90822",
+  "summary": {
+    "example_embeds": 814,
+    "example_pages": 394,
+    "lessons": 579,
+    "prerequisite_pages": 132,
+    "unique_teaching_examples": 451,
+    "source_count": 9
+  },
+  "boundary_changes": 0,
+  "atom_content_changes": 0,
+  "public_files_added_or_deleted": 0,
+  "git_deleted_files": 0,
+  "git_out_of_scope_files": 0,
+  "legacy_prerequisite_or_mixed_sections_remaining": 0,
+  "teaching_example_refs_outside_explanation": 0,
+  "repeat_prepare_pending_lessons": 0,
+  "preserved": [
+    "知识点与Q/A/P原子正文",
+    "图片与Canvas",
+    "来源归档",
+    "手工分节及题型训练贡献"
+  ],
+  "backup": "/Users/oven/Documents/ovenmathmap/Mathmap/.mathmap-linker/backups/lesson-presentation-2026-11-20",
+  "tests": {
+    "passed": 188,
+    "failures": 0,
+    "additional_post_apply_migration_tests": 4
+  },
+  "source_audits": {
+    "rja-required-1": {
+      "before_errors": 442,
+      "after_errors": 442,
+      "newly_reported": []
+    },
+    "rja-required-2": {
+      "before_errors": 128,
+      "after_errors": 128,
+      "newly_reported": []
+    },
+    "rja-selective-1": {
+      "before_errors": 111,
+      "after_errors": 111,
+      "newly_reported": []
+    },
+    "rja-selective-3": {
+      "before_errors": 87,
+      "after_errors": 87,
+      "newly_reported": []
+    },
+    "rja-selective-2": {
+      "before_errors": 92,
+      "after_errors": 92,
+      "newly_reported": []
+    },
+    "bsd-7a": {
+      "before_errors": 132,
+      "after_errors": 132,
+      "newly_reported": []
+    },
+    "bsd-7b": {
+      "before_errors": 125,
+      "after_errors": 125,
+      "newly_reported": []
+    },
+    "bsd-8a": {
+      "before_errors": 138,
+      "after_errors": 138,
+      "newly_reported": []
+    },
+    "bsd-8b": {
+      "before_errors": 119,
+      "after_errors": 119,
+      "newly_reported": []
+    }
+  },
+  "known_limit": "9个来源在修复前已有1374项链接或登记等审计错误；修复后错误集合相同，无新增错误。未将本次排版修复扩大为这些历史问题的修复。",
+  "skill_validation": "技能YAML已通过系统Ruby YAML解析；quick_validate.py在当前Python缺少PyYAML，改以YAML解析及本地链接检查验证。"
+}

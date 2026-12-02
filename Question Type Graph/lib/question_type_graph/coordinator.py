@@ -12,6 +12,7 @@ from .canvas import build_canvas
 from .common import adapter_output_policy, ConfigurationError, load_json, load_profile, require_reviewed_adapter, safe_name, sha256_file, write_json_atomic, write_text_atomic
 from .content import apply_content, plan_content
 from .formatting import standardize_corpus
+from .handoff import write_handoff_report
 from .hierarchy import apply_hierarchy, plan_hierarchy
 from .inventory import build_adapter_draft, build_inventory, build_review_worksheet
 from .mineru import DEFAULT_ENV_FILE, convert as convert_pdf
@@ -59,6 +60,8 @@ def artifact_paths(profile: dict[str, Any]) -> dict[str, Path]:
         "graph_manifest": staging / "graph-manifest.json",
         "canvas": graph / safe_name(f"{profile['title']}.canvas", "graph.canvas"),
         "audit": staging / "final-audit-report.json",
+        "handoff_json": staging / "handoff-report.json",
+        "handoff_md": staging / "handoff-report.md",
     }
 
 
@@ -635,7 +638,27 @@ def _run_pipeline(profile_path: Path, args: argparse.Namespace) -> dict[str, Any
         [paths["audit"]],
         fingerprint=audit_fingerprint,
     )
-    return {**audit, "pipeline_state": str(paths["state"]), "graph_root": profile["paths"]["graph_root"]}
+    handoff_paths: dict[str, str] = {}
+    if audit["status"] == "passed":
+        write_handoff_report(
+            profile_path,
+            paths["hierarchy"],
+            paths["content"],
+            paths["answers"],
+            paths["audit"],
+            paths["handoff_json"],
+            paths["handoff_md"],
+        )
+        handoff_paths = {
+            "handoff_report": str(paths["handoff_json"]),
+            "handoff_markdown": str(paths["handoff_md"]),
+        }
+    return {
+        **audit,
+        **handoff_paths,
+        "pipeline_state": str(paths["state"]),
+        "graph_root": profile["paths"]["graph_root"],
+    }
 
 
 def run_pipeline(profile_path: Path, args: argparse.Namespace) -> dict[str, Any]:

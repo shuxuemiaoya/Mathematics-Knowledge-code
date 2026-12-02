@@ -143,9 +143,10 @@ class BookImport:
         self.source_atom_reuse = None
         self.source_boundary_errors = []
         if not self.exercise_tree:
-            self.source_atom_reuse = review_source_atoms(self.nodes, review, self.text, self.inventory)
-            self.warnings.extend(self.source_atom_reuse["issues"])
             inherited = previous and json_bytes(self.prior_record.get("review")) == json_bytes(review)
+            self.source_atom_reuse = review_source_atoms(self.nodes, review, self.text, self.inventory,
+                require_model_review=not inherited or self.prior_record.get("source_atom_reuse", {}).get("model_review_required", False))
+            self.warnings.extend(self.source_atom_reuse["issues"])
             if inherited:
                 self.warnings.extend({**item, "kind": "inherited_source_atom_boundary_change"}
                                      for item in self.source_atom_reuse["errors"])
@@ -160,6 +161,27 @@ class BookImport:
         self.neutral_atoms = self.atom_contract == ATOM_CONTRACT
         if self.prior_record.get("title_updates", {}).get("manual_conflicts"):
             raise ValueError("改名时发现原子页已有手工修改，须先审核并合并这些内容后重导")
+        if self.prior_record.get('canvas_links'):
+            if json_bytes(self.prior_record.get('review')) != json_bytes(self.review):
+                raise ValueError('Canvas 课时链接已登记，审核变化需要专项迁移')
+            self.units = self.prior_record['units']
+            self.coverage, self.assets = self.prior_record['coverage'], self.prior_record['assets']
+            self._replay_record_snapshot()
+            return
+        if self.prior_record.get('book_organization'):
+            if json_bytes(self.prior_record.get('review')) != json_bytes(self.review):
+                raise ValueError('全书组织结构已审核合并，来源审核变化需要专项迁移')
+            self.units = self.prior_record['units']
+            self.coverage, self.assets = self.prior_record['coverage'], self.prior_record['assets']
+            self._replay_record_snapshot()
+            return
+        if (self.prior_record.get("lesson_presentation") or self.prior_record.get("organization_presentation")) and not self.prior_record.get("knowledge_refinement"):
+            if json_bytes(self.prior_record.get("review")) != json_bytes(self.review):
+                raise ValueError("课时讲解顺序已审核修复，审核变化需要专项迁移")
+            self.units = self.prior_record["units"]
+            self.coverage, self.assets = self.prior_record["coverage"], self.prior_record["assets"]
+            self._replay_record_snapshot()
+            return
         if self.prior_record.get("knowledge_refinement"):
             self._replay_refinement()
             return
@@ -188,6 +210,8 @@ class BookImport:
         self._project_organizations()
         self._build_relations()
         self._render()
+        from repair_source_organization import project_import
+        project_import(self)
         self._merge_bound_questions()
         if self.exercise_tree:
             from exercise_integration import integrate
@@ -724,15 +748,20 @@ class BookImport:
             for qg in q_groups:
                 for kg in k_groups:
                     self._put_relation(qg, kg, "相关知识点", "相关习题")
-        for group, unit in self.units.items():
-            if unit["kind"] in {"question", "problem"} and not self.exercise_tree:
-                if unit["kind"] == "question" and self.sections[group].get("相关知识点"):
-                    continue
-                for owner in unit["owners"]:
-                    for knowledge in nearest(owner, "knowledge"):
-                        self._put_relation(group, knowledge, "本节相关知识（范围关联）",
-                                           "本节例题与练习" if unit["kind"] == "question" else "情境引入与思考")
+        def primary_range(u):
+            non_derived = [p for p in u.get("pieces", []) if not p.get("derived")]
+            chosen = non_derived or u.get("pieces", [])
+            ranges = [
+                self.file_nodes[p["file"]].get("source_range")
+                for p in chosen
+                if p.get("file") in self.file_nodes and self.file_nodes[p["file"]].get("source_range")
+            ]
+            if not ranges:
+                return None
+            return (min(r[0] for r in ranges), max(r[1] for r in ranges))
+
         dependency = []
+        explicit_problem_groups = set()
         for edge in self.review.get("relations", []):
             left, right = edge["from"], edge["to"]
             if left not in self.units or right not in self.units or not edge.get("evidence"):
@@ -743,8 +772,11 @@ class BookImport:
                 dependency.append((left, right))
                 self._put_relation(left, right, "后续知识", "先修知识")
             elif edge["type"] == "motivates":
+                explicit_problem_groups.add(left)
                 self._put_relation(left, right, "引出的知识", "情境引入与思考")
             elif edge["type"] == "follow_up":
+                explicit_problem_groups.add(left)
+                explicit_problem_groups.add(right)
                 self._put_relation(left, right, "后置问题", "前文依据")
             elif edge["type"] == "continuation":
                 self._put_relation(left, right, "后续说明", "前文依据")
@@ -754,6 +786,55 @@ class BookImport:
                 raise ValueError(f"未知审核关系: {edge['type']}")
         if _has_cycle(dependency):
             raise ValueError("先修知识形成循环")
+
+        for group, unit in self.units.items():
+            if unit["kind"] in {"question", "problem"} and not self.exercise_tree:
+                source_example = unit["kind"] == "question" and any(
+                    self.file_nodes[f].get("category") == "worked-example" for f in unit["sources"])
+                if unit["kind"] == "question" and self.sections[group].get("相关知识点"):
+                    if source_example:
+                        for knowledge in self.sections[group]["相关知识点"]:
+                            self.sections[knowledge]["讲解例题"].add(group)
+                            self.sections[knowledge]["相关习题"].discard(group)
+                    continue
+                if unit["kind"] == "problem" and group in explicit_problem_groups:
+                    continue
+                for owner in unit["owners"]:
+                    k_candidates = list(nearest(owner, "knowledge"))
+                    if unit["kind"] == "question":
+                        for knowledge in k_candidates:
+                            self._put_relation(group, knowledge, "本节相关知识（范围关联）",
+                                               "讲解例题（范围关联）" if source_example else "本节练习")
+                        continue
+                    # Under v2 (`self.neutral_atoms`), use primary (non-derived) source_range chronology
+                    # so post-KP reflections never get dumped into ## 情境引入与思考 and multi-KP sections
+                    # do not duplicate sibling problems across every lesson. Legacy sources replay unchanged.
+                    p_range = primary_range(unit) if self.neutral_atoms else None
+                    ranged_k = [(primary_range(self.units[k]), k) for k in k_candidates] if self.neutral_atoms else []
+                    ranged_k = [(r, k) for r, k in ranged_k if r is not None]
+                    if p_range is not None and ranged_k:
+                        ranged_k.sort(key=lambda item: (item[0][0], item[1]))
+                        p0, p1 = p_range
+                        if p0 < ranged_k[0][0][0]:
+                            target_k, role = ranged_k[0][1], "情境引入与思考"
+                        elif p0 >= ranged_k[-1][0][0]:
+                            target_k, role = ranged_k[-1][1], "后置问题"
+                        else:
+                            target_k, role = ranged_k[0][1], "后置问题"
+                            is_reflection = bool(re.match(r"^(?:回顾|反思)", unit.get("title", "")))
+                            for idx in range(len(ranged_k) - 1):
+                                kr_prev, k_prev = ranged_k[idx]
+                                kr_next, k_next = ranged_k[idx + 1]
+                                if kr_prev[0] <= p0 < kr_next[0]:
+                                    if kr_next[0] - p1 <= 1 and not is_reflection:
+                                        target_k, role = k_next, "情境引入与思考"
+                                    else:
+                                        target_k, role = k_prev, "后置问题"
+                                    break
+                        self._put_relation(group, target_k, "本节相关知识（范围关联）", role)
+                    else:
+                        for knowledge in k_candidates:
+                            self._put_relation(group, knowledge, "本节相关知识（范围关联）", "情境引入与思考")
 
     def _resolve(self, raw: str, owner: str):
         decoded = unquote(raw.strip().strip("<>"))
@@ -866,7 +947,7 @@ class BookImport:
                     a, b = correction["start"] - piece["start"], correction["end"] - piece["start"]
                     raw = raw[:a] + correction["replacement"] + raw[b:]
             if piece["derived"]:
-                if self.neutral_atoms and unit["kind"] in {"question", "answer", "problem"}:
+                if self.neutral_atoms and unit["kind"] in {"question", "answer", "problem", "knowledge", "concept_formula"}:
                     raw = "\n\n" + raw
                 else:
                     heading = ("上下文补充（来源原文）" if piece.get("context_role") == "context" else
@@ -974,17 +1055,33 @@ class BookImport:
                     self.outputs[owner] = rendered
                 continue
             if unit["kind"] == "concept_formula":
-                # A shared concept owns its identity, not one textbook's source.
-                # Each source's complete wording is a labeled body contribution.
-                properties = {"id": unit["id"], "kind": unit["kind"], "title": unit["title"]}
-                text = frontmatter(properties) + f"# {unit['title']}\n\n## {self.label}\n\n"
-                text += self._render_pieces(unit)
+                # Source display names are attribution in YAML `来源`, not concept identity.
+                # Single-source v2 concept bodies stay pure (no `#` title or `## source` heading);
+                # multi-source concepts add `## <source>` sections during cross-source merge.
+                properties = {"id": unit["id"], "kind": unit["kind"], "title": unit["title"],
+                    "来源": [self.label]}
+                body_content = self._render_pieces(unit).strip()
+                if self.neutral_atoms:
+                    body_lines = body_content.splitlines()
+                    while body_lines and (
+                        re.match(r"^#\s+" + re.escape(unit["title"]) + r"\s*$", body_lines[0].strip()) or
+                        re.match(r"^#{1,3}\s+" + re.escape(self.label) + r"\s*$", body_lines[0].strip()) or
+                        not body_lines[0].strip()
+                    ):
+                        body_lines.pop(0)
+                    text = frontmatter(properties) + "\n" + "\n".join(body_lines).strip() + "\n"
+                else:
+                    text = frontmatter(properties) + f"# {unit['title']}\n\n## {self.label}\n\n" + body_content + "\n"
                 self.outputs[owner] = text.encode()
                 continue
             if unit["kind"] == "knowledge" and "knowledge_number" in unit:
                 properties["knowledge_number"] = unit["knowledge_number"]
             if unit.get("learning_objective"):
                 properties["learning_objective"] = unit["learning_objective"]
+            prerequisites = self.sections[group].get("先修知识", set())
+            if prerequisites:
+                properties["先修知识"] = [f"[[{self.units[g]['destination']}]]" for g in
+                    sorted(prerequisites, key=lambda g: (self.units[g]["title"], g))]
             if unit["kind"] == "answer":
                 properties["question_id"] = self.units[unit["question"]]["id"]
             if unit["kind"] == "question":
@@ -1016,7 +1113,11 @@ class BookImport:
                     text += "\n## 原文校核记录\n\n" + "\n".join("- " + c["reason"] for c in revised) + "\n\n"
                 self.outputs[owner] = text.encode()
                 continue
-            text = frontmatter(properties) + f"# {unit['title']}\n\n"
+            if self.neutral_atoms and unit["kind"] == "knowledge":
+                # Pure v2 knowledge atoms omit `# Title` and single-source `## <source>` headings.
+                text = frontmatter(properties)
+            else:
+                text = frontmatter(properties) + f"# {unit['title']}\n\n"
             motivations = self.sections[group].get("情境引入与思考", set())
             if motivations:
                 ordered = sorted(motivations, key=lambda g: (
@@ -1029,11 +1130,34 @@ class BookImport:
                 text += "对应题目：" + link(owner, question["destination"], question["title"]) + "\n\n"
             if motivations:
                 text += "## " + ("知识讲解" if unit["kind"] in KNOWLEDGE_KINDS else "正文") + "\n\n"
-            if self.neutral_atoms and unit["kind"] in ATOM_KINDS:
+            if self.neutral_atoms and unit["kind"] in ATOM_KINDS and unit["kind"] != "knowledge":
                 text += f"{'###' if motivations else '##'} {self.label}\n\n"
-            text += self._render_pieces(unit)
+            piece_body = self._render_pieces(unit)
+            if self.neutral_atoms and unit["kind"] == "knowledge":
+                body_lines = piece_body.strip().splitlines()
+                while body_lines and (
+                    re.match(r"^#\s+" + re.escape(unit["title"]) + r"\s*$", body_lines[0].strip()) or
+                    re.match(r"^#{1,3}\s+" + re.escape(self.label) + r"\s*$", body_lines[0].strip()) or
+                    not body_lines[0].strip()
+                ):
+                    body_lines.pop(0)
+                text += "\n".join(body_lines).strip() + "\n\n"
+            else:
+                text += piece_body
+            examples = self.sections[group].get("讲解例题", set()) | self.sections[group].get("讲解例题（范围关联）", set())
             follow_ups = self.sections[group].get("后置问题", set())
-            if follow_ups:
+            if examples:
+                ordered_teaching = sorted(examples | follow_ups, key=lambda g: (
+                    min((self.file_nodes[p["file"]].get("source_range", [0])[0], p["start"])
+                        for p in self.units[g]["pieces"]), g))
+                previous_heading = None
+                for g in ordered_teaching:
+                    heading = "例题" if g in examples else "后置问题"
+                    if heading != previous_heading:
+                        text += f"\n### {heading}\n\n"
+                    text += link(owner, self.units[g]["destination"], "", embed=True) + "\n\n"
+                    previous_heading = heading
+            elif follow_ups:
                 ordered_fu = sorted(follow_ups, key=lambda g: (
                     min((self.file_nodes[p["file"]].get("source_range", [0])[0], p["start"])
                         for p in self.units[g]["pieces"]), g))
@@ -1049,7 +1173,7 @@ class BookImport:
             if unit["kind"] == "question" and not self.sections[group].get("解析"):
                 text += "## 解析\n\n本来源未提供本题解析。\n\n"
             for heading, targets in sorted(self.sections[group].items()):
-                if heading in {"对应题目", "情境引入与思考", "后置问题"}:
+                if heading in {"对应题目", "情境引入与思考", "后置问题", "先修知识", "讲解例题", "讲解例题（范围关联）"}:
                     continue
                 text += f"## {heading}\n\n" + "\n".join("- " + link(owner, self.units[t]["destination"], self.units[t]["title"])
                     for t in sorted(targets, key=lambda x: (self.units[x]["title"], x))) + "\n\n"
@@ -1140,7 +1264,8 @@ class BookImport:
         provenance = {"source_id": self.sid, "source": self.label, "input_inventory": self.inventory,
             "coverage": self.coverage, "units": self.units, "assets": self.assets,
             "source_node_targets": self.source_mapping, "review": self.review,
-            "concept_presentation": "source-variants-in-body/v1",
+            "concept_presentation": "pure-body-multi-source-sections/v2" if self.neutral_atoms else "source-variants-in-body/v1",
+            "concept_source_property": "来源/v1",
             "formula_organization": self.review.get("formula_organization", {"status": "not-in-source"}),
             "problem_classification": {"status": self.taxonomy.status,
                 "reason": (self.taxonomy.review or {}).get("reason"), "root": self.taxonomy.root_path,
