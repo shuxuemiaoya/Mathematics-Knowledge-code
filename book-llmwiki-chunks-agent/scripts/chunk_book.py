@@ -27,7 +27,6 @@ from chunks_core import (
     ANSWER_SWALLOW_RE,
     PROBLEM_SOLUTION_LEAK_RE,
     atomic_write_json,
-    detect_trailing_question_block,
     load_json,
     normalize_atom_ranges,
     normalize_source_lines,
@@ -353,15 +352,6 @@ def finalize_chunks(
                 errors.append({"gate": "D3_pseudo_knowledge", "local_id": lid, "detail": "knowledge_lacks_exposition"})
             granularity_advisories.extend(audit_kp_granularity(lid, atom.get("title", ""), raw_slice))
             clean_kp = strip_leading_activity_marker(raw_slice)
-            trailing_q = detect_trailing_question_block(clean_kp)
-            if trailing_q:
-                errors.append(
-                    {
-                        "gate": "D5_knowledge_trailing_unextracted_question",
-                        "local_id": lid,
-                        "detail": trailing_q,
-                    }
-                )
             if any(ACTIVITY_HEADING_RAW_RE.match(ln) for ln in clean_kp.splitlines()):
                 errors.append(
                     {

@@ -16,7 +16,7 @@
   "structure_final_sha256": "<sha256 of structure-final.json>",
   "raw_markdown_sha256": "<sha256>",
   "review_method": "llm",
-  "inline_heading_lines": [255, 293, 375],
+  "inline_heading_lines": [255, 293, 375],  // 仅限小节过渡短标题；严禁填入 ## 思考/探究/观察/问题 活动标题行！
   "atoms": ["... K / P / Q / A 仅声明 source_range 或 source_ranges，零改写正文 ..."],
   "conventions": ["... R 约定与规定 ..."],
   "tips": ["... T 小提示 ..."],
@@ -70,10 +70,12 @@
           "subtype": "formula",
           "title": "常用数集及其记法",
           "excerpt": "全体非负整数组成的集合称为非负整数集",
+          "source_atom_id": "LK_set_meaning",
           "covered_signal_ids": ["LK_set_meaning:SIG-F-10-12"],
           "definition": "非负整数集（自然数集）：$\\mathbf{N}$；正整数集：$\\mathbf{N}^*$ 或 $\\mathbf{N}_+$；整数集：$\\mathbf{Z}$；有理数集：$\\mathbf{Q}$；实数集：$\\mathbf{R}$。"
         }
       ],
+      "// 说明": "若某公式/运算性质由同课时的后置问题或引导问题（problem_atoms）引出，可将 source_atom_id 设为对应 LP_* ID 并从该 problem 正文摘录 excerpt，严禁把问题段倒吸进知识点。",
       "inline_anchors": [
         {"anchor_text": "非负整数集", "target_local_id": "LC_common_number_sets"}
       ],
@@ -110,6 +112,6 @@
   "status": "passed",
   "granularity_verdicts": [],
   "gleaning_verdict": "全部公式与概念召回信号均已 100% 问责且分类准确。",
-  "pedagogical_flow_verdict": "多目标引出关系与课时树结构完整无误。"
+  "pedagogical_flow_verdict": "已核对 transition_audit 与 knowledge_trailing_question_advisory，多目标引出关系完整且无后置思考倒灌进知识点。"
 }
 ```

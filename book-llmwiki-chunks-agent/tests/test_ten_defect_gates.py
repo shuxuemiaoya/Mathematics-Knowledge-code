@@ -437,7 +437,6 @@ class TestTenDefectGates(unittest.TestCase):
             with self.assertRaises(ValueError) as ctx:
                 finalize_chunks(staging / "structure-final.json", staging / "chunk-decisions.json", staging)
             msg = str(ctx.exception)
-            self.assertIn("D5_knowledge_trailing_unextracted_question", msg)
             self.assertIn("D5_knowledge_swallowed_activity_heading", msg)
             self.assertIn("D5_knowledge_cross_example_discontinuity", msg)
             self.assertIn("D5_activity_transition_dismissed_in_knowledge", msg)
@@ -574,6 +573,87 @@ class TestTenDefectGates(unittest.TestCase):
             self.assertTrue(prob_path.is_file())
             self.assertIn("下列关系式成立吗？", prob_path.read_text(encoding="utf-8"))
             self.assertNotIn("下列关系式成立吗", (out / "知识点/知识点-交集的概念与基本运算性质.md").read_text(encoding="utf-8"))
+
+            # (c) Guided inquiry unit ending with numbered questions surfaces advisory without false block
+            inq_md = "\n".join(
+                [
+                    "# 第一章",
+                    "## 探究与发现",
+                    "### 探究关系",
+                    "探索以下问题：",
+                    "1. 画出指数函数与对数函数图象。",
+                    "2. 上述对称结论对一般情形也成立吗？为什么？",
+                ]
+            ) + "\n"
+            r2 = root / "inq"
+            (r2 / "book.md").parent.mkdir(parents=True, exist_ok=True)
+            (r2 / "book.md").write_text(inq_md, encoding="utf-8")
+            p2 = init_chunks_profile(r2 / "book.md", r2 / "st", r2 / "out", source_id="inq-1", source_label="人教A版", system_name="人教A", subject_code="070")
+            atomic_write_json(
+                r2 / "st/structure-review.json",
+                {
+                    "schema_version": "chunks-structure-review/v1",
+                    "profile_sha256": sha256_file(r2 / "st/chunks-profile.json"),
+                    "raw_markdown_sha256": p2["raw_markdown_sha256"],
+                    "review_method": "llm",
+                    "excluded_ranges": [],
+                    "chapters": [
+                        {
+                            "key": "ch-1",
+                            "title": "第一章",
+                            "heading_lines": [1],
+                            "sections": [
+                                {
+                                    "key": "sec-1",
+                                    "title": "探究与发现",
+                                    "heading_lines": [2],
+                                    "lessons": [
+                                        {
+                                            "key": "l-1",
+                                            "title": "探究关系",
+                                            "learning_objective": "探究对称规律。",
+                                            "heading_lines": [3],
+                                            "content_range": [4, 6],
+                                        }
+                                    ],
+                                    "section_exercise_sets": [],
+                                }
+                            ],
+                        }
+                    ],
+                },
+            )
+            finalize_structure(r2 / "st/chunks-profile.json", r2 / "st/structure-review.json", r2 / "st")
+            atomic_write_json(
+                r2 / "st/chunk-decisions.json",
+                {
+                    "schema_version": "chunks-decisions/v2",
+                    "structure_final_sha256": sha256_file(r2 / "st/structure-final.json"),
+                    "raw_markdown_sha256": p2["raw_markdown_sha256"],
+                    "review_method": "llm",
+                    "inline_heading_lines": [],
+                    "atoms": [
+                        {
+                            "local_id": "LK_inq",
+                            "kind": "knowledge",
+                            "title": "互为反函数图象关系",
+                            "learning_objective": "掌握对称规律。",
+                            "scope_key": "sec-1",
+                            "lesson_key": "l-1",
+                            "placement": "teaching",
+                            "source_range": [4, 6],
+                            "role_spans": [{"role": "exposition", "source_range": [4, 6]}],
+                            "independence_review": {"subject": "closed", "can_study_independently": True},
+                        }
+                    ],
+                    "conventions": [],
+                    "tips": [],
+                },
+            )
+            cf_inq = finalize_chunks(r2 / "st/structure-final.json", r2 / "st/chunk-decisions.json", r2 / "st")
+            self.assertEqual(cf_inq["status"], "passed")
+            adv_kinds = [a["kind"] for a in cf_inq["granularity_advisories"]]
+            self.assertIn("knowledge_trailing_question_advisory", adv_kinds)
 
 
 if __name__ == "__main__":

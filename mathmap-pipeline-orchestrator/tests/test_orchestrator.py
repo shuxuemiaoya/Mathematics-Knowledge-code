@@ -199,45 +199,68 @@ class TestOrchestrator(unittest.TestCase):
             self.assertIn("被引用:", kp_text)
             self.assertIn("被画布引用:", kp_text)
 
-    def test_gate1_and_gate3_block_trailing_question_in_knowledge(self) -> None:
+    def test_gate1_and_gate3_block_swallowed_activity_while_keeping_inquiry_advisory(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             chunk_out = _produce_sample_chunk_package(root, source_id="rja-gate-tq")
             kp_file = chunk_out / "知识点/知识点-直线斜率的定义与两点斜率公式.md"
+            orig_kp_text = kp_file.read_text(encoding="utf-8")
+
+            from chunks_core import seal_artifact as _seal, sha256_file as _csha, sha256_text as _tsha
+            rep_path = chunk_out / "chunking-report.json"
+
+            def _reseal() -> None:
+                rep = json.loads(rep_path.read_text(encoding="utf-8"))
+                rel_kp = "知识点/知识点-直线斜率的定义与两点斜率公式.md"
+                rep["inventory"][rel_kp] = _csha(kp_file)
+                rep["book"]["inventory_sha256"] = _tsha(
+                    json.dumps(rep["inventory"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                )
+                rep_path.write_text(json.dumps(_seal(rep), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+            # 1. Guided inquiry/reading question at end MUST NOT falsely break Gate 1 or Gate 3
             kp_file.write_text(
-                kp_file.read_text(encoding="utf-8").rstrip()
-                + "\n\n下列关系式成立吗？\n\n(1) $k=\\tan\\alpha$。\n",
+                orig_kp_text.rstrip() + "\n\n1. 上述结论对任意角也成立吗？为什么？\n",
                 encoding="utf-8",
             )
-            # Re-seal inventory so Gate 1 evaluates v2_hygiene rather than inventory_drift alone
-            from chunks_core import sha256_file as _csha, sha256_text as _tsha
-            rep_path = chunk_out / "chunking-report.json"
-            rep = json.loads(rep_path.read_text(encoding="utf-8"))
-            rel_kp = "知识点/知识点-直线斜率的定义与两点斜率公式.md"
-            rep["inventory"][rel_kp] = _csha(kp_file)
-            rep["book"]["inventory_sha256"] = _tsha(
-                json.dumps(rep["inventory"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-            )
-            rep_path.write_text(json.dumps(rep, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            _reseal()
+            g1_ok = evaluate_gate1_chunks(chunk_out)
+            self.assertTrue(g1_ok["passed"], g1_ok)
 
-            g1 = evaluate_gate1_chunks(chunk_out)
-            self.assertFalse(g1["passed"])
-            err_details = [e.get("detail") for e in g1["audit"]["errors"]]
-            self.assertIn("knowledge_trailing_unextracted_question", err_details)
+            # 2. Swallowed `## 思考` activity heading inside 知识点/ MUST block Gate 1 and Gate 3
+            kp_file.write_text(
+                orig_kp_text.rstrip() + "\n\n## 思考\n\n下列关系式成立吗？\n\n(1) $k=\\tan\\alpha$。\n",
+                encoding="utf-8",
+            )
+            _reseal()
+            g1_bad = evaluate_gate1_chunks(chunk_out)
+            self.assertFalse(g1_bad["passed"])
+            err_details = [e.get("detail") for e in g1_bad["audit"]["errors"]]
+            self.assertIn("swallowed_activity_heading", err_details)
 
             vault = root / "vault"
             mm = vault / "Mathmap"
             (mm / ".mathmap-linker/concept-ownership").mkdir(parents=True)
             (mm / "知识点").mkdir(parents=True)
             vkp = mm / "知识点/知识点-交集.md"
+            (mm / ".mathmap-linker/concept-ownership/Ktest123.json").write_text('{"article_id": "Ktest123"}', encoding="utf-8")
+
+            # Inquiry unit with trailing question passes Gate 3 (surfaced as advisory)
             vkp.write_text(
-                '---\nid: "Ktest123"\nkind: "knowledge"\n---\n\n定义文本。\n\n下列关系式成立吗？\n\n(1) $A\\cap A=A$。\n',
+                '---\nid: "Ktest123"\nkind: "knowledge"\n---\n\n定义文本。\n\n1. 上述结论也成立吗？为什么？\n',
                 encoding="utf-8",
             )
-            (mm / ".mathmap-linker/concept-ownership/Ktest123.json").write_text('{"article_id": "Ktest123"}', encoding="utf-8")
-            g3 = evaluate_gate3_final(vault, system_name="人教A-必修第一册", scope="Mathmap/知识点/知识点-交集.md", expect_canvas=False)
-            self.assertFalse(g3["passed"])
-            codes = [b["code"] for b in g3["blocking_issues"]]
+            g3_ok = evaluate_gate3_final(vault, system_name="人教A-必修第一册", scope="Mathmap/知识点/知识点-交集.md", expect_canvas=False)
+            self.assertTrue(g3_ok["passed"], g3_ok)
+
+            # Swallowed ## 思考 activity heading blocks Gate 3
+            vkp.write_text(
+                '---\nid: "Ktest123"\nkind: "knowledge"\n---\n\n定义文本。\n\n## 思考\n\n下列关系式成立吗？\n',
+                encoding="utf-8",
+            )
+            g3_bad = evaluate_gate3_final(vault, system_name="人教A-必修第一册", scope="Mathmap/知识点/知识点-交集.md", expect_canvas=False)
+            self.assertFalse(g3_bad["passed"])
+            codes = [b["code"] for b in g3_bad["blocking_issues"]]
             self.assertIn("content_audit_issues", codes)
 
 

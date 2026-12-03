@@ -330,6 +330,27 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
     index = VaultIndex(vault, output_dir=output_dir)
     mm = index.mathmap_root
     ks_root = mm / "知识串联"
+    # New imports explicitly publish their active lesson set. Historical notes
+    # retained for references are preserved on disk, but are not extra courses.
+    active_by_source: dict[str, set[str]] = {}
+    for source_file in sorted((mm / ".mathmap-linker/sources").glob("*.json")):
+        source_record = json.loads(source_file.read_text(encoding="utf-8"))
+        if source_record.get("source_format") != "book-chunks-v2" or "active_lessons" not in source_record:
+            continue
+        source_id = source_record.get("source_id")
+        entries = source_record["active_lessons"]
+        if not isinstance(source_id, str) or not isinstance(entries, list):
+            raise ValueError(f"Invalid active lesson record: {source_file}")
+        active: set[str] = set()
+        for entry in entries:
+            value = entry.get("path") if isinstance(entry, dict) else None
+            if not isinstance(value, str):
+                raise ValueError(f"Active lesson has no path: {source_file}")
+            rel = value[len(output_dir) + 1:] if value.startswith(output_dir + "/") else value
+            if not rel.startswith("知识串联/") or ".." in Path(rel).parts:
+                raise ValueError(f"Active lesson escapes knowledge series: {value}")
+            active.add(rel)
+        active_by_source[source_id] = active
 
     systems: list[str] = []
     if ks_root.is_dir():
@@ -344,7 +365,10 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
             raw = abs_p.read_text(encoding="utf-8", errors="ignore")
             fm, _ = split_frontmatter(raw)
             ym = get_yaml_map(raw)
-            if ym.get("organizer_role") == "pure-navigation":
+            if ym.get("organizer_role") in ("pure-navigation", "source-exposition-view"):
+                continue
+            source_id = str(ym.get("source_id") or "")
+            if source_id in active_by_source and rel not in active_by_source[source_id]:
                 continue
             seq += 1
             unit_id = str(ym.get("id") or "")

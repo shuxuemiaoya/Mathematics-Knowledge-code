@@ -20,7 +20,7 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
 2. **Stage 1 · 派发上游切分**：
    - 教材知识流 → 调用 `book-llmwiki-chunks-agent` 切分并产出 `chunking-report.json/.md`；
    - 教辅题型流 → 调用 `question-type-graph-agent` 切分并产出 `handoff-report.json/.md`。
-3. **Stage 2 · Gate 1 切分验收（独立审查）**：运行 `scripts/quality_gate.py --stage chunks`，并由总控 LLM 抽读首/中/尾课时与代表性例题解析/概念/小提示/约定。
+3. **Stage 2 · Gate 1 切分验收（独立审查）**：运行 `scripts/quality_gate.py --stage chunks`，并由总控 LLM 抽读首/中/尾课时与代表性例题解析/知识点首尾边界/概念/小提示/约定（重点复核 D1 解析尾界、D5 后置思考未倒灌进知识点及 `knowledge_trailing_question_advisory`、`transition_audit` 提示项）。
    - 不通过（执行失误或单书配置不当）→ `pipeline_state.py reject` 签发 `ReworkTicket` 打回对应上游子 Agent 定向重做；
    - 不通过（子 Agent 核心代码不支持该新文档排版）→ 启动 Tier 2 适配升级流程（见下）。
 4. **Stage 3 · 派发零篡改入库**：调用 `mathmap-linker-agent` 读取 `chunking-report.json`（或 `handoff-report.json`）执行 `--dry-run` → `--apply` → 重复 `--dry-run` 幂等复验。

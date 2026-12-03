@@ -25,6 +25,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from curator_core import (
+    ACTIVITY_HEADING_RAW_RE,
     BARE_ACTIVITY_TAG_RE,
     CONTRIB_BLOCK_RE,
     DANGLING_REF_RE,
@@ -174,14 +175,15 @@ def _audit_knowledge(index: VaultIndex, rel: str) -> tuple[list[dict[str, Any]],
             issues.append("forbidden_navigation_heading")
         if BARE_ACTIVITY_TAG_RE.search(stripped):
             issues.append("bare_activity_tag")
-        # Verbatim textbook prose in `知识点/` may legitimately say "像这样..." or "例1中..."
-        # within the lesson context; record as non-blocking advisory while keeping strict
-        # dangling-ref blocking on standalone cards (`概念或公式/`, `约定与规定/`, `小提示/`).
+        if any(ACTIVITY_HEADING_RAW_RE.match(ln) for ln in lines):
+            issues.append("swallowed_activity_heading")
+        # Verbatim textbook prose in `知识点/` may legitimately say "像这样..." or end with guided
+        # inquiry steps (e.g. `探究与发现`, `阅读与思考`); recall as non-blocking advisories for LLM review.
         if DANGLING_REF_RE.search(mask_non_link_spans(stripped)):
             advisories.append("dangling_reference_candidate")
         trailing_q = _detect_trailing_question_block(stripped)
         if trailing_q:
-            issues.append(f"trailing_unextracted_question:{trailing_q}")
+            advisories.append(f"trailing_unextracted_question:{trailing_q}")
         issues.extend(validate_katex(stripped))
         bimgs = _broken_images(index, abs_p, stripped)
         if bimgs:

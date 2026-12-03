@@ -389,8 +389,8 @@ def validate_v2_body(kind: str, body: str, source_label: str | None = None) -> l
         if BARE_ACTIVITY_TAG_RE.search(text):
             issues.append("bare_activity_tag_line")
     if kind == "knowledge":
-        if detect_trailing_question_block(text):
-            issues.append("knowledge_trailing_unextracted_question")
+        if any(ACTIVITY_HEADING_RAW_RE.match(ln) for ln in text.splitlines()):
+            issues.append("swallowed_activity_heading")
     if kind in {"concept_formula", "focus", "convention", "tip"}:
         if DANGLING_REF_RE.search(text):
             issues.append("dangling_reference")

@@ -256,12 +256,28 @@ class TestContentRepairModule(unittest.TestCase):
                 json.dumps({"article_id": "K48fb147bce6c81"}, ensure_ascii=False),
                 encoding="utf-8",
             )
-            bad = run_content_audit(root, scopes=["Mathmap/知识点/知识点-交集的概念与基本运算性质.md"])
-            self.assertEqual(bad["summary"]["knowledge_issues"], 1)
+            # Heuristic trailing question is surfaced as non-blocking advisory for LLM review (no false positive on 探究/阅读)
+            adv = run_content_audit(root, scopes=["Mathmap/知识点/知识点-交集的概念与基本运算性质.md"])
+            self.assertEqual(adv["summary"]["knowledge_issues"], 0)
+            self.assertEqual(adv["advisory_counts"]["knowledge_advisories"], 1)
             self.assertIn(
                 "trailing_unextracted_question:trailing_question_subitems",
-                bad["knowledge_issues"][0]["issues"],
+                adv["knowledge_advisories"][0]["advisories"],
             )
+            self.assertTrue(adv["gate_passed"])
+
+            # Swallowed activity heading (## 思考) inside 知识点/ IS a hard blocking structural defect
+            kp.write_text(
+                '---\nid: "K48fb147bce6c81"\nkind: "knowledge"\n---\n\n'
+                "由属于集合 $A$ 且属于集合 $B$ 的所有元素组成的集合称为交集。\n\n"
+                "## 思考\n\n"
+                "下列关系式成立吗？\n",
+                encoding="utf-8",
+            )
+            bad = run_content_audit(root, scopes=["Mathmap/知识点/知识点-交集的概念与基本运算性质.md"])
+            self.assertEqual(bad["summary"]["knowledge_issues"], 1)
+            self.assertIn("swallowed_activity_heading", bad["knowledge_issues"][0]["issues"])
+            self.assertFalse(bad["gate_passed"])
 
             kp.write_text(
                 '---\nid: "K48fb147bce6c81"\nkind: "knowledge"\n---\n\n'
@@ -270,6 +286,7 @@ class TestContentRepairModule(unittest.TestCase):
             )
             clean = run_content_audit(root, scopes=["Mathmap/知识点/知识点-交集的概念与基本运算性质.md"])
             self.assertEqual(clean["summary"]["knowledge_issues"], 0)
+            self.assertEqual(clean["advisory_counts"]["knowledge_advisories"], 0)
             self.assertTrue(clean["gate_passed"])
 
 

@@ -16,6 +16,32 @@ from knowledge_catalog import sync_catalog
 
 
 class TestKnowledgeCatalog(unittest.TestCase):
+    def test_source_views_and_retained_legacy_notes_are_not_extra_teaching_units(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            mm = vault / "Mathmap"
+            series = mm / "知识串联/测试体系"
+            series.mkdir(parents=True)
+            for name, role in [("正式课时", "lesson-unit"), ("保留旧页", "lesson-unit"),
+                               ("教学片段", "source-exposition-view")]:
+                (series / (name + ".md")).write_text(
+                    '---\nsource_id: "source-a"\norganizer_role: "' + role +
+                    '"\nknowledge_id: "K1"\ntitle: "' + name + '"\n---\n', encoding="utf-8")
+            sources = mm / ".mathmap-linker/sources"
+            sources.mkdir(parents=True)
+            (sources / "source-a.json").write_text(json.dumps({
+                "source_id": "source-a", "source_format": "book-chunks-v2",
+                "active_lessons": [{"path": "Mathmap/知识串联/测试体系/正式课时.md"}],
+            }, ensure_ascii=False), encoding="utf-8")
+            result = sync_catalog(vault)
+            text = (mm / "知识点清单.md").read_text(encoding="utf-8")
+            self.assertEqual(result["summary"]["total_units"], 1)
+            self.assertIn("正式课时", text)
+            self.assertNotIn("保留旧页", text)
+            self.assertNotIn("教学片段", text)
+            self.assertTrue((series / "保留旧页.md").is_file())
+            self.assertFalse(sync_catalog(vault)["changed"])
+
     def test_catalog_lists_knowledge_series_only_and_preserves_org_order(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)

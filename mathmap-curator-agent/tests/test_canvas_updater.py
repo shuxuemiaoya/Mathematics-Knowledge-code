@@ -523,6 +523,67 @@ class TestCanvasModule(unittest.TestCase):
             rep = batch_attach_concepts(vault, scopes=["Mathmap/canvas/四层/人教A/canvas-平行判定.canvas"], apply=False)
             self.assertEqual(rep["canvases_to_update"], 0)
 
+    def test_l2_direct_extension_unit_links_without_canvas_pass_audit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            mm = vault / "Mathmap"
+            chap_dir = mm / "知识串联/人教A/第一章 集合"
+            chap_dir.mkdir(parents=True, exist_ok=True)
+            (mm / "canvas/二层/人教A").mkdir(parents=True, exist_ok=True)
+            (mm / "canvas/三层/人教A/canvas-1.1 节.canvas").write_text(
+                serialize_canvas(
+                    {
+                        "nodes": [
+                            {"id": "1000000000000010", "type": "text", "text": "[[Mathmap/知识点/平行判定|平行判定]]", "x": 0, "y": 0, "width": 260, "height": 60}
+                        ],
+                        "edges": [],
+                        "mathmap": {"contract": "knowledge-canvas/v1", "level": "三层", "source_id": "rja-1"},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (chap_dir / "1.1 节（学习单元）.md").write_text(
+                '---\nkind: "lesson-unit"\ncanvas:\n  - "[[Mathmap/canvas/三层/人教A/canvas-1.1 节.canvas]]"\n---\n# 1.1\n',
+                encoding="utf-8",
+            )
+            (chap_dir / "阅读与思考 集合中元素的个数（学习单元）.md").write_text(
+                '---\nkind: "lesson-unit"\n---\n# 阅读与思考\n',
+                encoding="utf-8",
+            )
+            (chap_dir / "小结（学习单元）.md").write_text(
+                '---\nkind: "lesson-unit"\n---\n# 小结\n',
+                encoding="utf-8",
+            )
+            l2_rel = "Mathmap/canvas/二层/人教A/canvas-第一章.canvas"
+            (mm.parent / l2_rel).write_text(
+                serialize_canvas(
+                    {
+                        "nodes": [
+                            {
+                                "id": "5148e76838ce10c4",
+                                "type": "text",
+                                "text": (
+                                    "# 第一章\n"
+                                    "[1.1 节](../../%E4%B8%89%E5%B1%82/%E4%BA%BA%E6%95%99A/canvas-1.1%20%E8%8A%82.canvas)\n"
+                                    "[阅读与思考 集合中元素的个数](../../../%E7%9F%A5%E8%AF%86%E4%B8%B2%E8%81%94/%E4%BA%BA%E6%95%99A/%E7%AC%AC%E4%B8%80%E7%AB%A0%20%E9%9B%86%E5%90%88/%E9%98%85%E8%AF%BB%E4%B8%8E%E6%80%9D%E8%80%83%20%E9%9B%86%E5%90%88%E4%B8%AD%E5%85%83%E7%B4%A0%E7%9A%84%E4%B8%AA%E6%95%B0%EF%BC%88%E5%AD%A6%E4%B9%A0%E5%8D%95%E5%85%83%EF%BC%89.md)\n"
+                                    "[第一章 小结](../../../%E7%9F%A5%E8%AF%86%E4%B8%B2%E8%81%94/%E4%BA%BA%E6%95%99A/%E7%AC%AC%E4%B8%80%E7%AB%A0%20%E9%9B%86%E5%90%88/%E5%B0%8F%E7%BB%93%EF%BC%88%E5%AD%A6%E4%B9%A0%E5%8D%95%E5%85%83%EF%BC%89.md)\n"
+                                ),
+                                "x": 0,
+                                "y": -220,
+                                "width": 700,
+                                "height": 200,
+                            }
+                        ],
+                        "edges": [],
+                        "mathmap": {"contract": "knowledge-canvas/v1", "level": "二层", "source_id": "rja-1"},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            aud = run_audit(vault, scopes=[l2_rel, "Mathmap/知识串联/人教A/第一章 集合"])
+            self.assertEqual(aud["canvases_with_issues"], 0, aud)
+            self.assertEqual(aud["lesson_property_findings_count"], 0, aud)
+
 
 if __name__ == "__main__":
     unittest.main()

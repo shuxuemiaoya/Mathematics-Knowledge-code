@@ -286,6 +286,24 @@ def audit_kp_granularity(
                 ),
             }
         )
+
+    from chunks_core import detect_trailing_question_block, strip_leading_activity_marker
+
+    trailing_q = detect_trailing_question_block(strip_leading_activity_marker(body_text))
+    if trailing_q:
+        advisories.append(
+            {
+                "kind": "knowledge_trailing_question_advisory",
+                "knowledge_local_id": kp_local_id,
+                "title": kp_title,
+                "signal_type": trailing_q,
+                "advice": (
+                    "Knowledge body ends with a trailing question/subitem prompt. LLM Critic should verify "
+                    "whether this belongs to an inquiry/reading extension unit or is an unextracted 思考/探究 "
+                    "post-problem belonging in 问题袋/."
+                ),
+            }
+        )
     return advisories
 
 

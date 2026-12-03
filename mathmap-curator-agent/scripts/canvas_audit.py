@@ -44,6 +44,11 @@ HASH_OR_ID_SUFFIX_RE = re.compile(r"(?:--[A-Za-z0-9]{6,}|--[0-9]{4,}|_[0-9a-f]{8
 SECTION_PRACTICE_SPLIT_RE = re.compile(
     r"(?m)^##\s+(?:本节练习|本节练习与巩固|本课练习|课后练习|练习与巩固|练习)\b"
 )
+EXTENSION_UNIT_TOKENS = ("阅读与思考", "小结", "探究与发现", "文献阅读", "信息技术应用", "数学建模")
+
+
+def _is_extension_organizer_rel(rel: str) -> bool:
+    return category_of(rel) == "知识串联" and any(tok in Path(rel).stem for tok in EXTENSION_UNIT_TOKENS)
 
 
 def _lesson_has_leading_problem(index: VaultIndex, lesson_rel: str) -> bool:
@@ -234,12 +239,14 @@ def audit_single_canvas(
         if overlaps:
             issues.append({"code": "node_overlaps", "count": len(overlaps), "pairs": overlaps[:10]})
 
-    # High-layer purity: 总图/一层/二层 keep only structural/navigation nodes (no atom .md links/embeds)
+    # High-layer purity: 总图/一层/二层 keep only structural/navigation nodes (no atom .md links/embeds);
+    # Layer 2 may link directly to chapter-level extension organizer notes (e.g. 阅读与思考 / 小结) without Canvas.
     if level in ("总图", "一层", "二层") and not is_source_mirror:
         forbidden_atoms = [
             {"node_id": nid, "target": rel}
             for nid, rels in sorted(node_md_rels.items())
             for rel in rels
+            if not (level == "二层" and _is_extension_organizer_rel(rel))
         ]
         if forbidden_atoms:
             issues.append(
@@ -343,7 +350,7 @@ def audit_lesson_canvas_properties(index: VaultIndex, scopes: list[str] | None) 
             continue
         canvas_refs = [r for r in extract_yaml_links(fm, exclude_keys=set()) if r.source_zone == "yaml:canvas"]
         if not canvas_refs:
-            if ymap.get("organizer_role") == "lesson-unit":
+            if ymap.get("organizer_role") == "lesson-unit" and not _is_extension_organizer_rel(rel):
                 findings.append({"lesson": rel, "code": "missing_canvas_property"})
             continue
         parts = Path(rel).parts

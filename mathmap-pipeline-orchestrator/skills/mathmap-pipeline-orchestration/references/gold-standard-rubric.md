@@ -6,7 +6,7 @@
 
 1. **上游或中游非法出现 `.canvas`**：`book-llmwiki-chunks-agent`、`Question Type Graph`、`mathmap-linker-agent` 产出目录内发现任何 `.canvas` 文件。
 2. **Linker 篡改上游切分正文**：`mathmap-linker-agent` 导入结果出现任意 `chunk_body_mutated` 或未启用 `preserve-chunks-verbatim/v1`。
-3. **十类缺陷（D1–D10）未清零**：解析吞并新概念/知识点/思考、课时页残留散落纯文本、后置问题跨课时重复倾倒、概念/公式含 `方程(2)`/`上式`/`如图` 残缺指代或 KaTeX 报错、知识点缺唯一 `重点-*.md`。
+3. **十类缺陷（D1–D10）未清零**：解析吞并新概念/知识点/思考（D1）、`知识点/` 剥离活动标题或跨例题吞并后置 `思考`/`探究` 问题（D5）、课时页残留散落纯文本（D4）、后置问题跨课时重复倾倒、概念/公式含 `方程(2)`/`上式`/`如图` 残缺指代或 KaTeX 报错、知识点缺唯一 `重点-*.md`。
 4. **存在断链或嵌入成环**：正文 Markdown 链接、Wikilink、图片路径或 Canvas 节点目标存在任意断裂或循环嵌入。
 5. **非幂等或 Git 意外删除**：重跑只读预检产生非零改动，或 `git status --porcelain` 检出目标白名单外的新增 `deleted` 文件。
 
