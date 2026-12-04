@@ -22,7 +22,23 @@ STAGES = (
     "stage8_github_publish",
 )
 CORE_STAGES = STAGES[:7]
+RUN_MODES: dict[str, tuple[str, ...]] = {
+    "full-import": CORE_STAGES,
+    "reimport-migration": CORE_STAGES,
+    "chapter-repair": ("stage5_curator_govern", "stage6_gate3_final"),
+    "canvas-refresh": ("stage5_curator_govern", "stage6_gate3_final"),
+}
 MAX_REWORK_ROUNDS = 3
+
+
+def default_run_dir(vault: Path, run_id: str) -> Path:
+    """Return canonical per-vault run directory `<vault>/.mathmap-runs/<run_id>`."""
+    return vault.expanduser().resolve() / ".mathmap-runs" / run_id
+
+
+def _required_core_stages(state: dict[str, Any]) -> tuple[str, ...]:
+    mode = str(state.get("mode") or "full-import")
+    return RUN_MODES.get(mode, CORE_STAGES)
 
 
 def _now_iso() -> str:
@@ -56,13 +72,24 @@ def init_run(
     source: str,
     route: str,
     target_vault: str,
+    mode: str = "full-import",
     max_rework_rounds: int = MAX_REWORK_ROUNDS,
 ) -> dict[str, Any]:
+    if mode not in RUN_MODES:
+        raise ValueError(f"Unknown run mode: {mode}. Expected one of {sorted(RUN_MODES)}")
     run_dir = run_dir.expanduser().resolve()
     sp = _state_path(run_dir)
     if sp.is_file():
         raise FileExistsError(f"Run state already exists: {sp}")
-    stages_map = {s: {"status": "pending", "artifact": None, "rework_rounds": 0} for s in CORE_STAGES}
+    active_core = set(RUN_MODES[mode])
+    stages_map = {
+        s: {
+            "status": "pending" if s in active_core else "not_applicable",
+            "artifact": None,
+            "rework_rounds": 0,
+        }
+        for s in CORE_STAGES
+    }
     # Agent 5 (mathmap-beautifier-agent) is disabled by default; only activated after Gate 3 upon user confirmation.
     stages_map["stage7_optional_beautify"] = {
         "status": "disabled_by_default",
@@ -81,17 +108,19 @@ def init_run(
         "rework_rounds": 0,
     }
     state = {
-        "schema_version": "orchestrator-state/v1",
+        "schema_version": "orchestrator-state/v2",
         "run_dir": str(run_dir),
         "created_at": _now_iso(),
         "updated_at": _now_iso(),
         "status": "active",
+        "mode": mode,
         "source": source,
         "route": route,
         "target_vault": target_vault,
         "max_rework_rounds": max_rework_rounds,
         "beautifier_enabled": False,
         "stages": stages_map,
+        "shards": {},
         "rework_tickets": [],
         "adaptation_proposals": [],
     }
@@ -103,24 +132,90 @@ def load_state(run_dir: Path) -> dict[str, Any]:
     return json.loads(_state_path(run_dir).read_text(encoding="utf-8"))
 
 
-def advance_stage(run_dir: Path, stage: str, *, artifact: str | None = None, summary: dict[str, Any] | None = None) -> dict[str, Any]:
+def _recompute_post_core_status(state: dict[str, Any]) -> str:
+    """Compute overall pipeline status once all CORE_STAGES have passed."""
+    opt = state["stages"].get("stage7_optional_beautify", {})
+    opt_status = opt.get("status", "disabled_by_default")
+    if opt.get("enabled") and opt_status != "passed":
+        return "awaiting_optional_beautification"
+    if opt_status == "disabled_by_default":
+        return "completed_prompt_beautify"
+
+    pub = state["stages"].get("stage8_github_publish", {})
+    pub_status = pub.get("status", "awaiting_user_confirmation")
+    if pub_status == "awaiting_user_confirmation":
+        return "completed_prompt_github"
+    if pub.get("enabled") and pub_status != "passed":
+        return "awaiting_github_publish"
+    return "completed"
+
+
+def advance_stage(
+    run_dir: Path,
+    stage: str,
+    *,
+    artifact: str | None = None,
+    summary: dict[str, Any] | None = None,
+    force: bool = False,
+) -> dict[str, Any]:
     if stage not in STAGES:
         raise ValueError(f"Unknown stage: {stage}")
     state = load_state(run_dir)
+    req_core = _required_core_stages(state)
+    if not force:
+        if state.get("status") == "awaiting_tier2_adaptation_approval":
+            raise RuntimeError(
+                "Cannot advance stage while status is 'awaiting_tier2_adaptation_approval'; "
+                "approve the pending Tier 2 adaptation proposal first."
+            )
+        if stage in CORE_STAGES:
+            if stage not in req_core:
+                raise RuntimeError(f"Stage '{stage}' is not applicable in run mode '{state.get('mode', 'full-import')}'")
+            idx = req_core.index(stage)
+            unmet = [s for s in req_core[:idx] if state["stages"][s]["status"] != "passed"]
+            if unmet:
+                raise RuntimeError(
+                    f"Cannot advance '{stage}' before prerequisite core stages pass: {', '.join(unmet)}"
+                )
+            if stage == "stage1_upstream_cut":
+                shards = state.get("shards") or {}
+                incomplete_shards = [sid for sid, rec in shards.items() if rec.get("status") != "passed"]
+                if incomplete_shards:
+                    raise RuntimeError(
+                        f"Cannot advance 'stage1_upstream_cut' while shards are incomplete: {', '.join(incomplete_shards)}"
+                    )
+        elif stage == "stage7_optional_beautify":
+            unmet = [s for s in req_core if state["stages"][s]["status"] != "passed"]
+            if unmet:
+                raise RuntimeError(f"Cannot advance Stage 7 before core stages pass: {', '.join(unmet)}")
+        elif stage == "stage8_github_publish":
+            unmet = [s for s in req_core if state["stages"][s]["status"] != "passed"]
+            if unmet:
+                raise RuntimeError(f"Cannot advance Stage 8 before core stages pass: {', '.join(unmet)}")
+
+    now = _now_iso()
     state["stages"][stage]["status"] = "passed"
     state["stages"][stage]["artifact"] = artifact
-    state["stages"][stage]["completed_at"] = _now_iso()
+    state["stages"][stage]["completed_at"] = now
     if summary is not None:
         state["stages"][stage]["summary"] = summary
-    if all(state["stages"][s]["status"] == "passed" for s in CORE_STAGES):
-        opt = state["stages"].get("stage7_optional_beautify", {})
-        if opt.get("enabled") and opt.get("status") != "passed":
-            state["status"] = "awaiting_optional_beautification"
-        elif opt.get("status") == "disabled_by_default":
-            state["status"] = "completed_prompt_beautify"
-        else:
-            state["status"] = "completed"
-    state["updated_at"] = _now_iso()
+
+    # Auto-resolve any open rework tickets targeting this stage now that it passed
+    for ticket in state.get("rework_tickets", []):
+        if ticket.get("stage") == stage and ticket.get("status") == "open":
+            ticket["status"] = "resolved"
+            ticket["resolved_at"] = now
+            t_path = run_dir.expanduser().resolve() / f"{ticket['ticket_id']}.json"
+            if t_path.is_file():
+                _atomic_write_json(t_path, ticket)
+
+    if all(state["stages"][s]["status"] == "passed" for s in req_core):
+        state["status"] = _recompute_post_core_status(state)
+    elif state.get("status") == "rework_in_progress":
+        still_open = any(t.get("status") == "open" for t in state.get("rework_tickets", []))
+        if not still_open:
+            state["status"] = "active"
+    state["updated_at"] = now
     _atomic_write_json(_state_path(run_dir), state)
     return state
 
@@ -146,8 +241,8 @@ def configure_optional_beautify(
         state["status"] = "awaiting_optional_beautification"
     else:
         opt["status"] = "skipped_by_user"
-        if all(state["stages"][s]["status"] == "passed" for s in CORE_STAGES):
-            state["status"] = "completed"
+        if all(state["stages"][s]["status"] == "passed" for s in _required_core_stages(state)):
+            state["status"] = _recompute_post_core_status(state)
     state["updated_at"] = _now_iso()
     _atomic_write_json(_state_path(run_dir), state)
     return state
@@ -178,10 +273,66 @@ def configure_github_publish(
         state["status"] = "completed" if pub["status"] == "passed" else "awaiting_github_publish"
     else:
         pub["status"] = "skipped_by_user"
-        if all(state["stages"][s]["status"] == "passed" for s in CORE_STAGES):
-            state["status"] = "completed"
+        if all(state["stages"][s]["status"] == "passed" for s in _required_core_stages(state)):
+            state["status"] = _recompute_post_core_status(state)
     state["updated_at"] = _now_iso()
     _atomic_write_json(_state_path(run_dir), state)
+    return state
+
+
+def register_adaptation_proposal(
+    run_dir: Path,
+    proposal_rel_path: str,
+    *,
+    tier: str,
+) -> dict[str, Any] | None:
+    """Sync a newly created adaptation proposal into state.json when state exists."""
+    sp = _state_path(run_dir)
+    if not sp.is_file():
+        return None
+    state = load_state(run_dir)
+    proposals = state.setdefault("adaptation_proposals", [])
+    if proposal_rel_path not in proposals:
+        proposals.append(proposal_rel_path)
+    if tier == "tier-2-core-code":
+        state["status"] = "awaiting_tier2_adaptation_approval"
+    state["updated_at"] = _now_iso()
+    _atomic_write_json(sp, state)
+    return state
+
+
+def record_proposal_approval(
+    run_dir: Path,
+    proposal_id: str,
+    *,
+    approver: str = "user",
+) -> dict[str, Any] | None:
+    """Sync Tier 2 proposal approval into state.json and release block when no pending Tier 2 proposals remain."""
+    sp = _state_path(run_dir)
+    if not sp.is_file():
+        return None
+    state = load_state(run_dir)
+    prop_dir = run_dir.expanduser().resolve() / "adaptations"
+    still_pending = False
+    if prop_dir.is_dir():
+        for pf in sorted(prop_dir.glob("proposal-*.json")):
+            try:
+                pdata = json.loads(pf.read_text(encoding="utf-8"))
+                if pdata.get("approval_status") == "pending_user_confirmation":
+                    still_pending = True
+                    break
+            except Exception:
+                continue
+    state["last_approved_proposal"] = {
+        "proposal_id": proposal_id,
+        "approved_by": approver,
+        "approved_at": _now_iso(),
+    }
+    if not still_pending and state.get("status") == "awaiting_tier2_adaptation_approval":
+        has_open_rework = any(t.get("status") == "open" for t in state.get("rework_tickets", []))
+        state["status"] = "rework_in_progress" if has_open_rework else "active"
+    state["updated_at"] = _now_iso()
+    _atomic_write_json(sp, state)
     return state
 
 
@@ -236,6 +387,78 @@ def reject_stage(
     return ticket
 
 
+def register_shards(run_dir: Path, shards: list[dict[str, Any]]) -> dict[str, Any]:
+    """Register chapter/section shards for parallel Stage 1 upstream chunking."""
+    state = load_state(run_dir)
+    shard_map = state.setdefault("shards", {})
+    now = _now_iso()
+    for item in shards:
+        sid = str(item.get("shard_id") or "").strip()
+        if not sid:
+            raise ValueError("Each shard entry must specify a non-empty 'shard_id'")
+        shard_map[sid] = {
+            "shard_id": sid,
+            "label": str(item.get("label") or sid),
+            "line_range": item.get("line_range"),
+            "status": "pending",
+            "artifact": None,
+            "rework_rounds": 0,
+            "error": None,
+            "created_at": now,
+            "updated_at": now,
+        }
+    state["updated_at"] = now
+    _atomic_write_json(_state_path(run_dir), state)
+    return shard_summary(run_dir)
+
+
+def update_shard(
+    run_dir: Path,
+    shard_id: str,
+    *,
+    status: str,
+    artifact: str | None = None,
+    error: str | None = None,
+) -> dict[str, Any]:
+    """Update status of a single shard without resetting sibling shards."""
+    if status not in {"pending", "in_progress", "passed", "failed"}:
+        raise ValueError(f"Invalid shard status: {status}")
+    state = load_state(run_dir)
+    shards = state.setdefault("shards", {})
+    if shard_id not in shards:
+        raise KeyError(f"Unknown shard_id: {shard_id}")
+    rec = shards[shard_id]
+    now = _now_iso()
+    rec["status"] = status
+    if artifact is not None:
+        rec["artifact"] = artifact
+    rec["error"] = error if status == "failed" else None
+    if status == "failed":
+        rec["rework_rounds"] = int(rec.get("rework_rounds", 0)) + 1
+    elif status == "passed":
+        rec["completed_at"] = now
+    rec["updated_at"] = now
+    state["updated_at"] = now
+    _atomic_write_json(_state_path(run_dir), state)
+    return rec
+
+
+def shard_summary(run_dir: Path) -> dict[str, Any]:
+    """Return aggregated status of registered shards."""
+    state = load_state(run_dir)
+    shards = state.get("shards") or {}
+    counts: dict[str, int] = {"pending": 0, "in_progress": 0, "passed": 0, "failed": 0}
+    for rec in shards.values():
+        st = rec.get("status", "pending")
+        counts[st] = counts.get(st, 0) + 1
+    return {
+        "total_shards": len(shards),
+        "all_passed": bool(shards) and counts.get("passed", 0) == len(shards),
+        "counts": counts,
+        "shards": shards,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -245,6 +468,7 @@ def main(argv: list[str] | None = None) -> int:
     p_init.add_argument("--source", required=True)
     p_init.add_argument("--route", required=True)
     p_init.add_argument("--target-vault", required=True)
+    p_init.add_argument("--mode", default="full-import", choices=sorted(RUN_MODES.keys()))
 
     p_st = sub.add_parser("status")
     p_st.add_argument("run_dir", type=Path)
@@ -253,6 +477,7 @@ def main(argv: list[str] | None = None) -> int:
     p_adv.add_argument("run_dir", type=Path)
     p_adv.add_argument("--stage", required=True, choices=STAGES)
     p_adv.add_argument("--artifact")
+    p_adv.add_argument("--force", action="store_true", help="Bypass prerequisite order and Tier-2 lock checks")
 
     p_rej = sub.add_parser("reject")
     p_rej.add_argument("run_dir", type=Path)
@@ -277,13 +502,34 @@ def main(argv: list[str] | None = None) -> int:
     p_g.add_argument("--branch", default="main")
     p_g.add_argument("--artifact")
 
+    p_sh_init = sub.add_parser("init-shards")
+    p_sh_init.add_argument("run_dir", type=Path)
+    p_sh_init.add_argument("--spec", type=Path, help="JSON file containing a list of shard objects")
+    p_sh_init.add_argument("--shard", action="append", default=[], help="Inline shard spec as '<shard_id>[:<label>]'")
+
+    p_sh_upd = sub.add_parser("shard-update")
+    p_sh_upd.add_argument("run_dir", type=Path)
+    p_sh_upd.add_argument("shard_id")
+    p_sh_upd.add_argument("--status", required=True, choices=["pending", "in_progress", "passed", "failed"])
+    p_sh_upd.add_argument("--artifact")
+    p_sh_upd.add_argument("--error")
+
+    p_sh_st = sub.add_parser("shard-status")
+    p_sh_st.add_argument("run_dir", type=Path)
+
     args = parser.parse_args(argv)
     if args.cmd == "init":
-        out = init_run(args.run_dir, source=args.source, route=args.route, target_vault=args.target_vault)
+        out = init_run(
+            args.run_dir,
+            source=args.source,
+            route=args.route,
+            target_vault=args.target_vault,
+            mode=args.mode,
+        )
     elif args.cmd == "status":
         out = load_state(args.run_dir)
     elif args.cmd == "advance":
-        out = advance_stage(args.run_dir, args.stage, artifact=args.artifact)
+        out = advance_stage(args.run_dir, args.stage, artifact=args.artifact, force=args.force)
     elif args.cmd == "beautify":
         if args.enable == args.skip:
             parser.error("Specify exactly one of --enable or --skip")
@@ -298,6 +544,22 @@ def main(argv: list[str] | None = None) -> int:
             branch=args.branch,
             artifact=args.artifact,
         )
+    elif args.cmd == "init-shards":
+        shard_items: list[dict[str, Any]] = []
+        if args.spec:
+            loaded = json.loads(args.spec.read_text(encoding="utf-8-sig"))
+            shard_items.extend(loaded if isinstance(loaded, list) else loaded.get("shards", []))
+        for raw in args.shard:
+            if ":" in raw:
+                sid, lbl = raw.split(":", 1)
+            else:
+                sid, lbl = raw, raw
+            shard_items.append({"shard_id": sid.strip(), "label": lbl.strip()})
+        out = register_shards(args.run_dir, shard_items)
+    elif args.cmd == "shard-update":
+        out = update_shard(args.run_dir, args.shard_id, status=args.status, artifact=args.artifact, error=args.error)
+    elif args.cmd == "shard-status":
+        out = shard_summary(args.run_dir)
     else:
         out = reject_stage(
             args.run_dir,

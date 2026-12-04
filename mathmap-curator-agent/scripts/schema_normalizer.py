@@ -415,6 +415,45 @@ def _sync_all_metadata(
     out_prefix = f"{idx.output_dir}/"
     vrel_rename_map = {f"{out_prefix}{old}": f"{out_prefix}{new}" for old, new in rename_map.items()}
 
+    registry_path = linker / "import-registry.json"
+    pre_registered = json.loads(registry_path.read_text(encoding="utf-8")).get("files", {}) if registry_path.is_file() else {}
+    idx.load_atom_ids()
+
+    def sync_reviewed_knowledge_binding(data: dict[str, Any]) -> bool:
+        changed = False
+        for key in ("knowledge_path", "kp_file"):
+            if data.get(key) in vrel_rename_map:
+                data[key] = vrel_rename_map[data[key]]
+                changed = True
+        recorded_body_hash = data.get("article_sha256")
+        kid = str(data.get("knowledge_id") or "")
+        old_rel = idx.id_to_rel.get(kid)
+        if not recorded_body_hash or not old_rel:
+            return changed
+        old_abs = idx.mathmap_root / old_rel
+        old_bytes = tx.record.modified.get(old_abs.resolve())
+        if old_bytes is None:
+            return changed
+        old_vrel = f"{idx.output_dir}/{old_rel}"
+        if pre_registered.get(old_vrel) != cc.sha256_bytes(old_bytes):
+            raise ValueError("Cannot refresh reviewed body binding over registry drift: " + old_vrel)
+        new_rel = rename_map.get(old_rel, old_rel)
+        new_abs = idx.mathmap_root / new_rel
+        old_text = old_bytes.decode("utf-8")
+        _, old_body = cc.split_frontmatter(old_text)
+        _, new_body = cc.split_frontmatter(new_abs.read_text(encoding="utf-8"))
+        if recorded_body_hash != cc.sha256_text(old_body.strip()):
+            raise ValueError("Cannot refresh stale article body review: " + old_vrel)
+        expected, _ = rewrite_markdown_document(old_text, old_abs, new_abs, idx, rename_map, new_stem_counts)
+        _, expected_body = cc.split_frontmatter(expected)
+        if expected_body.strip() != new_body.strip():
+            raise ValueError("Reviewed body change exceeds mechanical link rewrite: " + old_vrel)
+        new_hash = cc.sha256_text(new_body.strip())
+        if new_hash != recorded_body_hash:
+            data["article_sha256"] = new_hash
+            changed = True
+        return changed
+
     # 1. exercise-number-ledger.json
     ex_ledger_path = linker / "exercise-number-ledger.json"
     if answer_renames and ex_ledger_path.is_file():
@@ -465,7 +504,11 @@ def _sync_all_metadata(
                 data = json.loads(jf.read_text(encoding="utf-8"))
             except Exception:
                 continue
-            changed = False
+            changed = sync_reviewed_knowledge_binding(data)
+            focus = data.get("focus")
+            if isinstance(focus, dict) and focus.get("path") in vrel_rename_map:
+                focus["path"] = vrel_rename_map[focus["path"]]
+                changed = True
             for c in data.get("concepts", []):
                 if isinstance(c, dict) and isinstance(c.get("path"), str):
                     if c["path"] in vrel_rename_map:
@@ -483,7 +526,7 @@ def _sync_all_metadata(
                 data = json.loads(jf.read_text(encoding="utf-8"))
             except Exception:
                 continue
-            changed = False
+            changed = sync_reviewed_knowledge_binding(data)
             focus = data.get("focus")
             if isinstance(focus, dict) and isinstance(focus.get("path"), str):
                 if focus["path"] in vrel_rename_map:
@@ -639,6 +682,7 @@ def run_normalizer(
 ) -> dict[str, Any]:
     """Plan and optionally transactionally apply filename & static YAML normalization."""
     idx = cc.VaultIndex(vault, output_dir=output_dir)
+    idx.load_atom_ids()  # Preserve pre-mutation identity paths for hash-bound metadata refresh.
 
     ans_renames: list[sa.RenamePlanItem] = []
     atom_renames: list[sa.RenamePlanItem] = []

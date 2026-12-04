@@ -334,6 +334,26 @@ class BookChunksImport:
             self.local_path_to_global_path[ex["path"]] = f"{self.output}/{ex['path']}"
         org_rel = self.chunk_report["organization_page"]["path"]
         self.local_path_to_global_path[org_rel] = f"{self.output}/{org_rel}"
+        reader = self.chunk_report.get("full_book_reader") or {}
+        self.reader_paths = [reader["root_path"], *reader.get("chapter_paths", [])] if reader.get("root_path") else []
+        if len(set(self.reader_paths)) != len(self.reader_paths):
+            raise ValueError("Duplicate full-book reader path")
+        for reader_rel in self.reader_paths:
+            if reader_rel not in self.inputs or not reader_rel.endswith(".md"):
+                raise ValueError("Declared full-book reader is missing: " + reader_rel)
+            self.local_path_to_global_path[reader_rel] = f"{self.output}/{reader_rel}"
+
+        self.exposition_view_records = self.chunk_report.get("exposition_views", [])
+        view_ids = set()
+        for view in self.exposition_view_records:
+            rel, local_id, parent = view["path"], view["local_id"], view["knowledge_local_id"]
+            if (rel in self.local_path_to_global_path or rel not in self.inputs or not rel.endswith(".md")
+                    or local_id in view_ids or local_id in self.local_id_to_global_id
+                    or view.get("kind") != "exposition-view" or view.get("organizer_role") != "source-exposition-view"
+                    or self.units.get(parent, {}).get("kind") != "knowledge"):
+                raise ValueError("Invalid or colliding exposition view / parent knowledge identity")
+            view_ids.add(local_id)
+            self.local_path_to_global_path[rel] = f"{self.output}/{rel}"
 
         # Stage all non-Markdown attachments into their exact container hash pools
         for rel, data in self.inputs.items():
@@ -352,6 +372,10 @@ class BookChunksImport:
         for ex in self.chunk_report["exercise_pages"]:
             self._render_passthrough_organizer(ex["path"], role="exercise-page", meta=ex)
         self._render_passthrough_organizer(org_rel, role="organization-layer", meta=self.chunk_report["organization_page"])
+        for reader_rel in self.reader_paths:
+            self._render_passthrough_organizer(reader_rel, role="source-reader", meta={})
+        for view in self.exposition_view_records:
+            self._render_passthrough_organizer(view["path"], role="exposition-view", meta=view)
 
         # Pass D: Write `.mathmap-linker/concept-ownership/<KID>.json` & `article-reviews/<KID>.json`
         for local_kid, co in self.chunk_report.get("concept_ownership", {}).items():
@@ -591,12 +615,36 @@ class BookChunksImport:
             props["question_id"] = unit["question_global_id"]
             props["来源"] = [self.label]
 
+        if kind == "problem":
+            for opt_key in ("source_activity_label", "optional"):
+                if opt_key in src_props:
+                    props[opt_key] = src_props[opt_key]
         ok, reason = verify_verbatim_body(src_body.strip(), rewritten_body)
         if not ok:
             self.errors.append({"kind": "chunk_body_mutated", "path": dst_path, "reason": reason})
-        preserved = (self.migration_data or {}).get("preserved_properties", {}).get(dst_path, {})
-        props = {**props, **{k: preserved[k] for k in sorted(preserved) if k not in props}}
-        self.outputs[dst_path] = (_render_frontmatter(props) + rewritten_body + "\n").encode("utf-8")
+        current_local = (self.migration_data or {}).get("current_local_data", {}).get(lid)
+        if current_local:
+            envelope = current_local.get("envelope")
+            if envelope:
+                rewritten_body = envelope["prefix"] + rewritten_body + envelope["suffix"]
+                props["来源"] = current_local["sources"]
+            for fragment in current_local["protected_fragments"]:
+                from reviewed_chunks_migration import rebase_protected_fragment
+                fragment = rebase_protected_fragment(fragment, current_local["old_path"], dst_path,
+                                                     (self.migration_data or {}).get("reviewed_redirects", {}))
+                if fragment not in rewritten_body:
+                    rewritten_body += "\n\n" + fragment
+        old_front = (self.migration_data or {}).get("preserved_frontmatter", {}).get(dst_path)
+        if current_local:
+            old_front = current_local["frontmatter"]
+        if old_front is not None:
+            from reviewed_chunks_migration import render_preserved_frontmatter
+            front = render_preserved_frontmatter(props, old_front)
+        else:
+            preserved = (self.migration_data or {}).get("preserved_properties", {}).get(dst_path, {})
+            props = {**props, **{k: preserved[k] for k in sorted(preserved) if k not in props}}
+            front = _render_frontmatter(props)
+        self.outputs[dst_path] = (front + rewritten_body + "\n").encode("utf-8")
 
     def _render_passthrough_organizer(self, src_rel: str, *, role: str, meta: dict[str, Any]) -> None:
         dst_path = self.local_path_to_global_path[src_rel]
@@ -660,9 +708,34 @@ class BookChunksImport:
                 "title": self.system,
             }
 
-        preserved = (self.migration_data or {}).get("preserved_properties", {}).get(dst_path, {})
-        props = {**props, **{k: preserved[k] for k in sorted(preserved) if k not in props}}
-        self.outputs[dst_path] = (_render_frontmatter(props) + rewritten_body + "\n").encode("utf-8")
+        if role == "exposition-view":
+            gkid = self.local_id_to_global_id[meta["knowledge_local_id"]]
+            props = {
+                "id": f"{self.sid}:{meta['local_id']}", "node_type": "organizer", "view": "knowledge",
+                "organizer_role": "source-exposition-view", "knowledge_id": gkid, "knowledge_ids": [gkid],
+                "lesson_key": meta["lesson_key"], "source_id": self.sid, "system_name": self.system,
+                "source": self.label, "title": meta.get("title") or src_props.get("title") or Path(src_rel).stem,
+            }
+        if role == "source-reader":
+            props = {k: v for k, v in src_props.items() if k != "local_id"}
+            props["id"] = f"{self.sid}:{src_props.get('local_id', src_rel)}"
+            for key, value in list(props.items()):
+                if isinstance(value, list):
+                    props[key] = self._remap_yaml_wikilink_list(value)
+                elif isinstance(value, str) and value.startswith("[["):
+                    props[key] = self._remap_yaml_wikilink_scalar(value)
+        envelope = (self.migration_data or {}).get("organizer_envelopes", {}).get(dst_path)
+        if envelope:
+            rewritten_body = envelope["prefix"] + rewritten_body + envelope["suffix"]
+        old_front = (self.migration_data or {}).get("preserved_frontmatter", {}).get(dst_path)
+        if old_front is not None:
+            from reviewed_chunks_migration import render_preserved_frontmatter
+            front = render_preserved_frontmatter(props, old_front)
+        else:
+            preserved = (self.migration_data or {}).get("preserved_properties", {}).get(dst_path, {})
+            props = {**props, **{k: preserved[k] for k in sorted(preserved) if k not in props}}
+            front = _render_frontmatter(props)
+        self.outputs[dst_path] = (front + rewritten_body + "\n").encode("utf-8")
 
     def _write_provenance_and_indexes(self, org_rel: str) -> None:
         # Archive original chunks package verbatim (including chunking-report.json/.md)
@@ -711,6 +784,13 @@ class BookChunksImport:
         }
         if self.migration_data:
             provenance["chunks_migration"] = self.migration_data
+        provenance["active_lessons"] = self._active_lesson_manifest()
+        provenance["exposition_views"] = self._exposition_manifest()
+        if self.reader_paths:
+            provenance["full_book_reader"] = {
+                "root_path": self.local_path_to_global_path[self.reader_paths[0]],
+                "chapter_paths": [self.local_path_to_global_path[p] for p in self.reader_paths[1:]],
+            }
         self.outputs[f"{self.output}/.mathmap-linker/sources/{self.sid}.json"] = _json_bytes(provenance)
 
         # Update Mathmap/索引.md bounded block
@@ -766,6 +846,8 @@ class BookChunksImport:
             f"{self.output}/{EXERCISE_LEDGER}",
         } | self.shared_merge_paths
 
+        reviewed_overwrites = {p: r["sha256"] for p, r in (self.migration_data or {}).get("reviewed_current_versions", {}).items()}
+        reviewed_overwrites.update((self.migration_data or {}).get("metadata_baselines", {}))
         for path, data in self.outputs.items():
             abs_p = local_path(self.vault, path)
             cur_bytes = abs_p.read_bytes() if abs_p.is_file() else None
@@ -773,7 +855,7 @@ class BookChunksImport:
             self.expected[path] = cur_sha
             if cur_bytes == data:
                 continue
-            if cur_bytes is not None and path not in allowed_shared:
+            if cur_bytes is not None and path not in allowed_shared and reviewed_overwrites.get(path) != cur_sha:
                 reg_sha = self.state["files"].get(path)
                 owners = set(self.state["owners"].get(path, []))
                 if reg_sha != cur_sha:
@@ -791,6 +873,21 @@ class BookChunksImport:
             self.state["files"][path] = sha256_bytes(data)
             self.state["owners"][path] = sorted(set(self.state["owners"].get(path, [])) | {self.sid})
 
+    def _active_lesson_manifest(self) -> list[dict[str, Any]]:
+        return [{"path": self.local_path_to_global_path[entry["path"]],
+                 "sha256": sha256_bytes(self.outputs[self.local_path_to_global_path[entry["path"]]])}
+                for entry in self.chunk_report["lessons"]]
+
+    def _exposition_manifest(self) -> list[dict[str, Any]]:
+        return [{"local_id": entry["local_id"],
+                 "lesson_key": entry.get("lesson_key"),
+                 "source_ranges": entry.get("source_ranges", []),
+                 "source_body_sha256": entry.get("source_body_sha256", entry.get("body_sha256")),
+                 "path": self.local_path_to_global_path[entry["path"]],
+                 "sha256": sha256_bytes(self.outputs[self.local_path_to_global_path[entry["path"]]]),
+                 "knowledge_id": self.local_id_to_global_id[entry["knowledge_local_id"]]}
+                for entry in self.exposition_view_records]
+
     def report(self) -> dict[str, Any]:
         changed = [p for p, b in self.outputs.items() if self.expected.get(p) != sha256_bytes(b)]
         return {
@@ -800,6 +897,9 @@ class BookChunksImport:
             "naming_policy": NAMING_POLICY_PREFIXED_BOUND,
             "body_immutability_policy": VERBATIM_POLICY,
             "canvas_generated": False,
+            "system_name": self.system,
+            "active_lessons": self._active_lesson_manifest(),
+            "exposition_views": self._exposition_manifest(),
             "canvas_handoff": "mathmap-curator-agent",
             "mode": "dry-run",
             "applied": False,

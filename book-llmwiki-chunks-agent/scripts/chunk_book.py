@@ -45,6 +45,9 @@ from recall_scanner import (
     scan_lines_for_signals,
 )
 
+from exercise_layouts import validate_exercise_layouts
+from teaching_excerpts import validate_knowledge_contexts, validate_teaching_excerpts, knowledge_body
+
 PRIMARY_KINDS = {"knowledge", "problem", "question", "answer"}
 PROMPTS_DIR = Path(__file__).resolve().parents[1] / "prompts"
 
@@ -117,6 +120,7 @@ def _validate_lesson_layouts(
     tips: list[dict[str, Any]],
     alias_to_canon: dict[str, str],
     errors: list[dict[str, Any]],
+    exposition_views=None, replaced_knowledge_ids=(), consumed_tips=(),
 ) -> dict[str, list[dict[str, Any]]]:
     """Validate optional LLM-authored hierarchical lesson layouts (`H2`/`H3`/`H4` + `embed`)."""
     if not lesson_layouts:
@@ -129,7 +133,7 @@ def _validate_lesson_layouts(
         a["canonical_local_id"]
         for a in enriched_atoms
         if a["kind"] in {"knowledge", "problem", "question"}
-    } | {t["local_id"] for t in tips}
+    } | {t["local_id"] for t in tips} | {v["local_id"] for v in (exposition_views or [])}
 
     # Expected non-practice primary atoms per lesson
     expected_by_lesson: dict[str, set[str]] = defaultdict(set)
@@ -137,10 +141,17 @@ def _validate_lesson_layouts(
         lk = a.get("lesson_key")
         if not lk:
             continue
+        if a["kind"] == "knowledge" and a["local_id"] in replaced_knowledge_ids:
+            continue
         if a["kind"] in {"knowledge", "problem"} or (
             a["kind"] == "question" and a.get("question_role") != "lesson-practice"
         ):
             expected_by_lesson[lk].add(a["canonical_local_id"])
+
+    for v in exposition_views or []:
+        expected_by_lesson[v["lesson_key"]].add(v["local_id"])
+    for use in consumed_tips:
+        expected_by_lesson[use["lesson_key"]].add(use["tip_local_id"])
 
     normalized: dict[str, list[dict[str, Any]]] = {}
     for l_key, blocks in lesson_layouts.items():
@@ -241,6 +252,8 @@ def finalize_chunks(
     k_ids: set[str] = set()
     normalized_atoms: list[dict[str, Any]] = []
     granularity_advisories: list[dict[str, Any]] = []
+
+    contexts = validate_knowledge_contexts(atoms, lines, excluded_set, errors)
 
     for atom in atoms:
         lid = atom.get("local_id")
@@ -377,6 +390,8 @@ def finalize_chunks(
                 errors.append({"gate": "D1_answer_swallow_suspect", "local_id": lid, "detail": "answer_slice_contains_exposition_or_next_example_cue"})
 
         norm_atom = dict(atom)
+        if kind == "knowledge":
+            norm_atom["context_source_ranges"] = contexts.get(lid, [])
         norm_atom["source_range"] = list(atom_ranges[0])
         norm_atom["source_ranges"] = atom_ranges
         normalized_atoms.append(norm_atom)
@@ -386,6 +401,16 @@ def finalize_chunks(
             qlid = atom.get("question_local_id")
             if qlid not in q_ids:
                 errors.append({"gate": "qa_binding", "local_id": atom.get("local_id"), "detail": f"unknown_question_local_id:{qlid}"})
+
+    teaching = validate_teaching_excerpts(
+        dec, normalized_atoms, dec.get("tips", []), lines, excluded_set, strip_heading_lines, errors, structure=sf
+    )
+
+    for atom in normalized_atoms:
+        if (atom.get("kind") == "knowledge" and atom.get("context_source_ranges")
+                and atom["local_id"] not in teaching["approved_knowledge_ids"]):
+            errors.append({"gate": "D5_source_context_presentation", "local_id": atom["local_id"],
+                           "detail": "contextual_complete_knowledge_requires_source_only_teaching_views"})
 
     def _prev_nonempty_line(line_num: int) -> int | None:
         idx = line_num - 1
@@ -400,6 +425,8 @@ def finalize_chunks(
             continue
         klid = k_atom["local_id"]
         k_segs = k_atom["source_ranges"]
+        if klid in teaching["approved_knowledge_ids"]:
+            continue  # only exact, source-ordered, fully audited teaching views justify interruption
         for seg_s, seg_e in k_segs:
             prev_ln = _prev_nonempty_line(seg_s)
             if prev_ln is not None and prev_ln in excluded_set and ACTIVITY_HEADING_RAW_RE.match(lines[prev_ln - 1]):
@@ -440,6 +467,13 @@ def finalize_chunks(
                         "detail": f"gap_{prev_e}_{next_s}_crosses_activity_heading_lines_{activity_gap[:5]}",
                     }
                 )
+
+    for ln, tid in teaching["exclusive_coverage"].items():
+        if ln in covered_by_primary:
+            errors.append({"gate":"coverage_overlap", "local_id":tid, "line":ln, "detail":"exclusive_tip_already_owned_by_primary"})
+        else:
+            covered_by_primary[ln]=tid
+            covered_kind_by_line[ln]="tip"
 
     missing_lines = [
         ln for ln in range(1, total_lines + 1)
@@ -511,6 +545,10 @@ def finalize_chunks(
     for t in tips:
         alias_to_canon[t["local_id"]] = t["local_id"]
 
+    exercise_layouts = validate_exercise_layouts(
+        dec.get("exercise_layouts"), enriched_atoms, alias_to_canon, sf, lines, errors, excluded_set
+    )
+
     # Validate optional LLM-authored lesson_layouts
     normalized_layouts = _validate_lesson_layouts(
         dec.get("lesson_layouts"),
@@ -518,6 +556,9 @@ def finalize_chunks(
         tips,
         alias_to_canon,
         errors,
+        exposition_views=teaching["views"],
+        replaced_knowledge_ids=teaching["approved_knowledge_ids"],
+        consumed_tips=teaching["tip_consumptions"],
     )
 
     # Audit pedagogical transition signals (questions inside knowledge prose that may be motivating prompts!)
@@ -583,6 +624,11 @@ def finalize_chunks(
             "conventions": conventions,
             "tips": tips,
             "lesson_layouts": normalized_layouts,
+            "exposition_views": teaching["views"],
+            "tip_consumptions": teaching["tip_consumptions"],
+            "exclusive_tip_coverage": {str(n): tid for n, tid in teaching["exclusive_coverage"].items()},
+            "teaching_excerpt_audit": teaching["audit"],
+            "exercise_layouts": exercise_layouts,
             "granularity_advisories": granularity_advisories,
             "transition_audit": {
                 "unaccounted_count": len(unaccounted_transitions),

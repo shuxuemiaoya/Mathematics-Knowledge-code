@@ -115,3 +115,17 @@
   "pedagogical_flow_verdict": "已核对 transition_audit 与 knowledge_trailing_question_advisory，多目标引出关系完整且无后置思考倒灌进知识点。"
 }
 ```
+
+## 5. 原习题分组与原栏目元数据
+
+`chunk-decisions.json.exercise_layouts[page_key]` 可为节习题集、章习题集或 `<lesson_key>:practice` 声明有序块。`heading` 必须带 `level`（2/3/4）、与冻结源一致的 `text` 和准确 `source_line`；`embed` 只引用该页 Q 的 local ID。所有题目恰好一次且保持源序；禁止用脚本猜测“复习巩固”等分组边界。
+
+P 可保留 `source_activity_label`（例如原书 `文献阅读与数学写作*`）与 `source_activity_optional`（星号所示可选性）；用于文件名前缀的 `activity_prefix` 不含星号。标题与可选性分别透传至 Markdown、结构报告及下游。
+
+## 6. 完整 K 的独立性与课堂源序
+
+同一数学目标被活动或例题穿插时，完整 K 身份可以保留，但必须在 `teaching_excerpts` 中逐项声明 `LX...`、父 `knowledge_local_id`、`lesson_key`、显式 `source_ranges`、精确 `source_sha256` 及审读理由，并在 `lesson_layouts` 的真实源位置引用。每个视图不能跨 P/Q/A 或活动标题，全部父 K 有效源行由视图及已绑定提示恰好覆盖一次，且完整父 K 不再同时嵌入该课。缺少完整证据继续触发最新 D5。
+
+纯方法旁注可以通过 `tip_consumptions` 声明 `tip_local_id`、`knowledge_local_id`、`lesson_key`、`source_ownership`（`knowledge-owned` / `exclusive`）、`source_ranges`、`source_excerpt` / `source_sha256`、`tip_body_sha256` 及理由。独占 T 只能消费尚无其他主干归属、属于该课范围的纯提示源行；不能作为吞并活动、漏盖正文或提前呈现后文的途径。
+
+若独立 K 缺少只在前置 P 中出现的必要条件，只允许 `context_source_ranges` 从同课同 scope 的明确 P 精确复制既定前提或完整公式块：`source_parent_problem_id`、`source_range`、Unicode 码点 `[start,end)` 的 `char_range`、完全相同的 `excerpt` / `excerpt_sha256`、`role: givens` 和理由。`independence_review.context_required` 与 `required_context_sha256` 同步声明。上下文不得含设问、活动标题、改写或补造条件；不参加主干覆盖。语义提取与完整 K 落盘共用严格切片。课堂用不带复制上下文的源讲解视图，让原 P 前提只出现一次。

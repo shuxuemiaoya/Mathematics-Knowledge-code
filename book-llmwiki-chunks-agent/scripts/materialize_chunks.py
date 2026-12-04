@@ -43,20 +43,38 @@ from chunks_core import (
     wrap_answer_callout,
 )
 
-# Protected spans that inline link injection MUST NEVER modify
+from exercise_layouts import render_exercise_body
+from source_ordered_book import navigation_body, reader_blocks
+from teaching_excerpts import knowledge_body, source_lines
+
+# Protected spans that inline link injection MUST NEVER modify (excluding OCR circled footnote tags like $^{①}$)
 _PROTECTED_SPAN_RE = re.compile(
     r"```[\s\S]*?```"
     r"|(?<!\\)\$\$[\s\S]*?(?<!\\)\$\$"
-    r"|(?<![\\$])\$(?!\$)[^$\n]+?(?<!\\)\$"
+    r"|(?<![\\$])\$(?!\$)(?!\s*\^?\{?[①②③④⑤⑥⑦⑧⑨]\}?\s*\$)[^$\n]+?(?<!\\)\$"
     r"|`[^`\n]+`"
     r"|!?\[[^\]]*\]\([^)\n]+\)"
     r"|!?\[\[[^\]\n]+\]\]"
 )
 
 
+def _strip_declared_footnote_lines(body: str, anchors: list[dict[str, Any]]) -> str:
+    """Remove footnote/marginalia lines declared for promotion into separate Concept/Tip atoms."""
+    drop_exact = {
+        line.strip()
+        for anc in anchors
+        for line in (anc.get("strip_footnote_lines") or [])
+        if str(line).strip()
+    }
+    if not drop_exact:
+        return body
+    kept = [ln for ln in body.splitlines() if ln.strip() not in drop_exact and ln.lstrip("> ").strip() not in drop_exact]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
+
+
 def inject_safe_inline_links(
     body: str,
-    anchors: list[dict[str, str]],
+    anchors: list[dict[str, Any]],
     *,
     from_rel: str,
     atom_paths: dict[str, str],
@@ -64,7 +82,7 @@ def inject_safe_inline_links(
     """Safely link the first prose occurrence (outside math/code/existing links) of each LLM-declared anchor."""
     if not anchors:
         return body, 0
-    current = body
+    current = _strip_declared_footnote_lines(body, anchors)
     injected = 0
     seen_targets: set[str] = set()
 
@@ -88,11 +106,12 @@ def inject_safe_inline_links(
         if pos < len(current):
             parts.append((False, current[pos:]))
 
+        label = str(anc.get("display_text") or term).strip()
         replaced = False
         rebuilt: list[str] = []
         for is_prot, seg in parts:
             if not is_prot and not replaced and term in seg:
-                link_md = rel_md_link(from_rel, target_rel, term, embed=False)
+                link_md = rel_md_link(from_rel, target_rel, label, embed=False)
                 rebuilt.append(seg.replace(term, link_md, 1))
                 replaced = True
                 injected += 1
@@ -182,6 +201,29 @@ def materialize_chunks(
     for tip in cf.get("tips", []):
         _register_path(tip["local_id"], prefixed_atom_filename("tip", tip["title"]))
 
+    # Teaching views share one mathematical K identity. They are contextual
+    # source projections, never additional atoms or independently numbered K.
+    lesson_dirs = {}
+    for chapter in sf["chapters"]:
+        chapter_dir = safe_component(chapter["title"])
+        for section in chapter.get("sections", []):
+            for lesson in section.get("lessons", []):
+                lesson_dirs[lesson["key"]] = f"知识串联/{system_name}/{chapter_dir}/{safe_component(section['title'])}"
+        for extension in chapter.get("extension_units", []):
+            lesson_dirs[extension["key"]] = f"知识串联/{system_name}/{chapter_dir}"
+    primary_by_id = {a["local_id"]: a for a in cf["atoms"]}
+    view_by_id = {}
+    view_numbers = defaultdict(int)
+    for view in cf.get("exposition_views", []):
+        parent = primary_by_id[view["knowledge_local_id"]]
+        view_numbers[parent["local_id"]] += 1
+        name = safe_component(view.get("title") or parent["title"])
+        filename = f"讲解-{name}-{view_numbers[parent['local_id']]:02d}.md"
+        destination = lesson_dirs[view["lesson_key"]] + "/讲解片段/" + filename
+        _register_path(view["local_id"], destination)
+        alias_to_canon[view["local_id"]] = view["local_id"]
+        view_by_id[view["local_id"]] = view
+
     # Index relations for YAML properties
     prereqs_of: dict[str, list[str]] = defaultdict(list)
     motivates_from: dict[str, list[str]] = defaultdict(list)
@@ -240,7 +282,9 @@ def materialize_chunks(
             skip_lines=skip_lines,
             strip_heading_prefix_lines=strip_hdr_lines,
         )
-        if kind in {"knowledge", "problem"}:
+        if kind == "knowledge":
+            raw_body = knowledge_body(a, lines, skip_lines=skip_lines, strip_heading_prefix_lines=strip_hdr_lines)
+        elif kind == "problem":
             raw_body = strip_leading_activity_marker(raw_body)
         container = ATOM_CONTAINERS[kind]
         pool_container = "习题/解析" if kind == "answer" else container
@@ -302,7 +346,13 @@ def materialize_chunks(
                 "来源": [source_label],
                 "solution_status": "provided" if ans_ids else "not-in-source",
             }
-            final_body = body_rewritten.strip()
+            final_body, q_inj = inject_safe_inline_links(
+                body_rewritten.strip(),
+                inline_anchors_by_kp.get(cid, []),
+                from_rel=rel_path,
+                atom_paths=atom_paths,
+            )
+            total_inline_links_injected += q_inj
             if ans_list:
                 embeds = "\n\n".join(rel_md_link(rel_path, atom_paths[x["canonical_local_id"]], "", embed=True) for x in ans_list)
                 final_body = f"{final_body}\n\n{embeds}"
@@ -315,10 +365,26 @@ def materialize_chunks(
                 "question_local_id": a["question_canonical_id"],
                 "来源": [source_label],
             }
-            final_body = wrap_answer_callout(body_rewritten, source_label)
+            linked_ans, a_inj = inject_safe_inline_links(
+                body_rewritten.strip(),
+                inline_anchors_by_kp.get(cid, []),
+                from_rel=rel_path,
+                atom_paths=atom_paths,
+            )
+            total_inline_links_injected += a_inj
+            final_body = wrap_answer_callout(linked_ans, source_label)
         else:
             continue
 
+        activity_metadata = {
+            key: a[key] for key in (
+                "source_activity_label", "source_activity_optional",
+                "source_activity_heading_line", "source_activity_pdf_page"
+            ) if kind == "problem" and key in a
+        }
+        for key in ("source_activity_label", "source_activity_optional"):
+            if key in activity_metadata:
+                props[key] = activity_metadata[key]
         full_text = render_frontmatter(props) + final_body + "\n"
         atomic_write_text(output_root / rel_path, full_text)
         atom_records.append(
@@ -330,8 +396,11 @@ def materialize_chunks(
                 "path": rel_path,
                 "source_range": a["source_range"],
                 "source_ranges": atom_ranges,
+                "source_primary_lines": sorted(source_lines(a, lines, skip_lines)),
+                "context_source_ranges": a.get("context_source_ranges", []),
                 "learning_objective": a.get("learning_objective"),
                 "activity_prefix": a.get("activity_prefix"),
+                **activity_metadata,
                 "question_local_id": a.get("question_canonical_id") if kind == "answer" else None,
                 "answer_local_ids": props.get("answer_local_ids") if kind == "question" else None,
                 "knowledge_local_ids": props.get("knowledge_local_ids") if kind == "question" else None,
@@ -485,6 +554,28 @@ def materialize_chunks(
             }
         )
 
+    exposition_view_records = []
+    for view in cf.get("exposition_views", []):
+        vid = view["local_id"]
+        parent = alias_to_canon[view["knowledge_local_id"]]
+        rel_path = atom_paths[vid]
+        raw_body = slice_source_ranges(lines, view["source_ranges"], skip_lines=skip_lines,
+                                       strip_heading_prefix_lines=strip_hdr_lines)
+        body, attachments = rewrite_images_into_pool(raw_body, source_md_dir=raw_md_dir,
+            chunk_out=output_root, note_rel_path=rel_path, container_dir=f"知识串联/{system_name}")
+        body, _ = inject_safe_inline_links(body.strip(), inline_anchors_by_kp.get(parent, []),
+                                          from_rel=rel_path, atom_paths=atom_paths)
+        props = {"local_id": vid, "node_type": "organizer", "view": "knowledge",
+                 "organizer_role": "source-exposition-view", "source_id": source_id,
+                 "system_name": system_name, "source": source_label,
+                 "lesson_key": view["lesson_key"], "knowledge_local_id": parent,
+                 "knowledge_local_ids": [parent], "来源知识点": [_wiki_local(atom_paths[parent])]}
+        text = render_frontmatter(props) + body.strip() + "\n"
+        atomic_write_text(output_root / rel_path, text)
+        exposition_view_records.append({**view, "path": rel_path, "knowledge_local_id": parent,
+            "file_sha256": sha256_text(text), "body_sha256": sha256_text(body.strip()),
+            "attachments": attachments})
+
     # 6. Assemble Lesson Units (`知识串联/`), Lesson Practice & Source Exercise Sets (`题型/按章节分类/`), and `组织层/<体系名>.md`
     atoms_by_lesson: dict[str, list[dict[str, Any]]] = defaultdict(list)
     atoms_by_scope: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -552,7 +643,7 @@ def materialize_chunks(
                     "classification_dimension": "source_group",
                     "member_question_local_ids": ex_q_ids,
                 }
-                ex_body = "\n\n".join(rel_md_link(ex_rel, atom_paths[qid], "", embed=True) for qid in ex_q_ids)
+                ex_body = render_exercise_body(ex_rel, ex_q_ids, atom_paths, (cf.get("exercise_layouts") or {}).get(ex_set["key"]))
                 ex_text = render_frontmatter(ex_props) + ex_body + "\n"
                 atomic_write_text(output_root / ex_rel, ex_text)
                 exercise_page_records.append(
@@ -604,7 +695,7 @@ def materialize_chunks(
                         "所属组织": [f"[[{org_rel}#{sec['title']}]]"],
                         "相关知识组织": [_wiki_local(l_rel)],
                     }
-                    p_body = "\n\n".join(rel_md_link(practice_rel, atom_paths[qid], "", embed=True) for qid in p_q_ids)
+                    p_body = render_exercise_body(practice_rel, p_q_ids, atom_paths, (cf.get("exercise_layouts") or {}).get(l_key + ":practice"))
                     p_text = render_frontmatter(p_props) + p_body + "\n"
                     atomic_write_text(output_root / practice_rel, p_text)
                     exercise_page_records.append(
@@ -640,7 +731,11 @@ def materialize_chunks(
                         elif blk["type"] == "embed":
                             eid = blk["local_id"]
                             body_blocks.append(rel_md_link(l_rel, atom_paths[eid], "", embed=True))
-                            if eid in tip_ids_set:
+                            if eid in view_by_id:
+                                seen_first_kp = True
+                                teaching_seq_meta.append({"role": "knowledge-excerpt", "local_id": eid,
+                                    "knowledge_local_id": view_by_id[eid]["knowledge_local_id"]})
+                            elif eid in tip_ids_set:
                                 teaching_seq_meta.append({"role": "tip", "local_id": eid})
                             elif eid in atom_by_cid:
                                 obj = atom_by_cid[eid]
@@ -775,6 +870,21 @@ def materialize_chunks(
             for a in e_atoms:
                 if a["kind"] in {"knowledge", "problem", "question"}:
                     e_blocks.append(rel_md_link(e_rel, atom_paths[a["canonical_local_id"]], "", embed=True))
+            e_sequence = [{"role": a["kind"], "local_id": a["canonical_local_id"]} for a in e_atoms if a["kind"] in {"knowledge", "problem", "question"}]
+            if (cf.get("lesson_layouts") or {}).get(e_key):
+                e_blocks, e_sequence = [f"# {e_title}"], []
+                for block in cf["lesson_layouts"][e_key]:
+                    if block["type"] == "heading":
+                        e_blocks.append("#" * block["level"] + " " + block["text"])
+                    else:
+                        eid = block["local_id"]
+                        e_blocks.append(rel_md_link(e_rel, atom_paths[eid], "", embed=True))
+                        entry = {"local_id": eid, "role": "knowledge-excerpt" if eid in view_by_id else
+                                 ("tip" if any(t["local_id"] == eid for t in cf.get("tips", [])) else
+                                  next(a["kind"] for a in cf["atoms"] if a["canonical_local_id"] == eid))}
+                        if eid in view_by_id:
+                            entry["knowledge_local_id"] = view_by_id[eid]["knowledge_local_id"]
+                        e_sequence.append(entry)
             e_props = {
                 "local_id": f"lesson:{e_key}",
                 "node_type": "organizer",
@@ -802,7 +912,7 @@ def materialize_chunks(
                     "section": None,
                     "is_extension": True,
                     "knowledge_local_ids": e_kps,
-                    "teaching_sequence": [{"role": a["kind"], "local_id": a["canonical_local_id"]} for a in e_atoms],
+                    "teaching_sequence": e_sequence,
                     "practice_page_path": None,
                     "scope_exercise_paths": [],
                     "file_sha256": sha256_text(e_text),
@@ -832,7 +942,7 @@ def materialize_chunks(
                 "classification_dimension": "source_group",
                 "member_question_local_ids": cex_q_ids,
             }
-            cex_body = "\n\n".join(rel_md_link(cex_rel, atom_paths[qid], "", embed=True) for qid in cex_q_ids)
+            cex_body = render_exercise_body(cex_rel, cex_q_ids, atom_paths, (cf.get("exercise_layouts") or {}).get(cex["key"]))
             cex_text = render_frontmatter(cex_props) + cex_body + "\n"
             atomic_write_text(output_root / cex_rel, cex_text)
             exercise_page_records.append(
@@ -858,7 +968,7 @@ def materialize_chunks(
         "source": source_label,
         "title": system_name,
     }
-    org_body = "\n".join(org_lines).strip()
+    org_body = navigation_body(sf, cf["atoms"], lesson_records, exercise_page_records, atom_paths, org_rel)
     org_text = render_frontmatter(org_props) + org_body + "\n"
     atomic_write_text(output_root / org_rel, org_text)
 
@@ -952,6 +1062,11 @@ def materialize_chunks(
                 if cex_path:
                     ch_blocks.append(rel_md_link(ch_reader_rel, cex_path, item["title"], embed=True))
 
+        ch_blocks, prefix_blocks = reader_blocks(
+            ch, cf["atoms"], lesson_records, exercise_page_records, atom_paths, ch_reader_rel, reader_root_rel
+        )
+        root_reader_blocks.extend(prefix_blocks)
+
         ch_reader_props = {
             "local_id": f"reader:{source_id}:{ch['key']}",
             "node_type": "book-reader",
@@ -997,6 +1112,10 @@ def materialize_chunks(
             "atoms": atom_records,
             "lessons": lesson_records,
             "exercise_pages": exercise_page_records,
+            "exercise_layouts": cf.get("exercise_layouts") or {},
+            "exposition_views": exposition_view_records,
+            "tip_consumptions": cf.get("tip_consumptions") or [],
+            "teaching_excerpt_audit": cf.get("teaching_excerpt_audit") or [],
             "organization_page": {
                 "path": org_rel,
                 "file_sha256": sha256_text(org_text),

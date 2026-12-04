@@ -342,21 +342,26 @@ class TestCanvasModule(unittest.TestCase):
                 backup_dir=mm / ".mathmap-linker/repairs/full-ext/backup",
             )
             self.assertTrue(res["applied"])
-            self.assertTrue((mm / "canvas/三层/人教A/canvas-阅读与思考 解析几何起源.canvas").is_file())
-            self.assertTrue((mm / "canvas/三层/人教A/canvas-第二章 小结.canvas").is_file())
+            # Extension & summary units MUST link directly from L2 without creating L3 Canvases
+            self.assertFalse((mm / "canvas/三层/人教A/canvas-阅读与思考 解析几何起源.canvas").exists())
+            self.assertFalse((mm / "canvas/三层/人教A/canvas-第二章 小结.canvas").exists())
+            l2_text = (mm / "canvas/二层/人教A/canvas-第二章.canvas").read_text(encoding="utf-8")
+            self.assertIn("%E9%98%85%E8%AF%BB%E4%B8%8E%E6%80%9D%E8%80%83", l2_text)
+            self.assertIn("%E5%B0%8F%E7%BB%93", l2_text)
 
             # Repeat dry-run strictly 0 changes
             repeat = build_full_scope_canvases(vault, "人教A", apply=False)
             self.assertEqual(repeat["canvases_to_write"], 0)
             self.assertEqual(repeat["lessons_to_update"], 0)
 
-            # Extension unit canvases & lesson properties pass canvas_audit cleanly
+            # L2/L3/L4 generated canvases & lesson properties pass canvas_audit cleanly
             caudit = run_audit(
                 vault,
                 scopes=[
                     "Mathmap/知识串联/人教A",
-                    "Mathmap/canvas/三层/人教A/canvas-阅读与思考 解析几何起源.canvas",
-                    "Mathmap/canvas/三层/人教A/canvas-第二章 小结.canvas",
+                    "Mathmap/canvas/二层/人教A/canvas-第二章.canvas",
+                    "Mathmap/canvas/三层/人教A/canvas-2.1 节.canvas",
+                    "Mathmap/canvas/四层/人教A/canvas-平行判定.canvas",
                 ],
             )
             self.assertTrue(caudit["gate_passed"], caudit)
@@ -584,6 +589,301 @@ class TestCanvasModule(unittest.TestCase):
             self.assertEqual(aud["canvases_with_issues"], 0, aud)
             self.assertEqual(aud["lesson_property_findings_count"], 0, aud)
 
+    def test_l2_minimalist_chapter_canvas_build_and_audit_guards(self) -> None:
+        from canvas_updater import build_chapter_canvas_update
+        from curator_core import VaultIndex
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            mm = vault / "Mathmap"
+            (mm / "canvas/一层").mkdir(parents=True, exist_ok=True)
+            (mm / "canvas/二层/人教A").mkdir(parents=True, exist_ok=True)
+            (mm / "canvas/三层/人教A").mkdir(parents=True, exist_ok=True)
+            (mm / "题型/按章节分类/人教A/第二章").mkdir(parents=True, exist_ok=True)
+            (mm / "题型/按章节分类/人教A/第二章/复习参考题2.md").write_text("# 复习参考题2\n", encoding="utf-8")
+            l1_abs = mm / "canvas/一层/canvas-人教A.canvas"
+            l1_abs.write_text(serialize_canvas({"nodes": [], "edges": [], "mathmap": {"level": "一层"}}), encoding="utf-8")
+            l3_abs = mm / "canvas/三层/人教A/canvas-节.canvas"
+            l3_data = {
+                "nodes": [
+                    {"id": "a100000000000001", "type": "text", "text": "[[Mathmap/知识点/平行判定|平行判定]]\n![[Mathmap/概念或公式/平行斜率公式|平行斜率公式]]", "x": 400, "y": 200, "width": 330, "height": 200},
+                ],
+                "edges": [],
+                "mathmap": {"contract": "knowledge-canvas/v1", "level": "三层", "source_id": "rja-test"},
+            }
+            l3_abs.write_text(serialize_canvas(l3_data), encoding="utf-8")
+            l2_abs = mm / "canvas/二层/人教A/canvas-第二章.canvas"
+
+            index = VaultIndex(vault)
+            data, changes = build_chapter_canvas_update(
+                index,
+                title="第二章",
+                section_entries=[("2.1 节", l3_abs, l3_data)],
+                extension_entries=[],
+                canvas_abs=l2_abs,
+                parent_canvas_abs=l1_abs,
+                chapter_exercise_rel="题型/按章节分类/人教A/第二章/复习参考题2.md",
+                chapter_themes=[{"title": "直线", "sections": ["2.1 节"], "sequential": False}],
+                source_id="rja-test",
+            )
+            self.assertTrue(changes)
+            l2_abs.write_text(serialize_canvas(data), encoding="utf-8")
+
+            # Verify minimalist top-down invariants: zero groups, zero colors, zero embeds, arrowless hierarchy edges
+            self.assertFalse(any(n.get("type") == "group" or n.get("color") for n in data["nodes"]))
+            self.assertFalse(any("![[" in str(n.get("text", "")) for n in data["nodes"]))
+            self.assertTrue(any("Mathmap/知识点/平行判定|" in str(n.get("text", "")) for n in data["nodes"]))
+            self.assertTrue(any("复习参考题2" in str(n.get("text", "")) for n in data["nodes"]))
+            self.assertTrue(data["edges"])
+            self.assertTrue(all(e.get("fromSide") == "bottom" and e.get("toSide") == "top" and e.get("toEnd") == "none" for e in data["edges"]))
+
+            # Passes canvas_audit cleanly and repeat run is strictly idempotent
+            aud = run_audit(vault, scopes=["Mathmap/canvas/二层/人教A/canvas-第二章.canvas"])
+            self.assertTrue(aud["gate_passed"], aud)
+            _, changes2 = build_chapter_canvas_update(
+                VaultIndex(vault),
+                title="第二章",
+                section_entries=[("2.1 节", l3_abs, l3_data)],
+                extension_entries=[],
+                canvas_abs=l2_abs,
+                parent_canvas_abs=l1_abs,
+                chapter_exercise_rel="题型/按章节分类/人教A/第二章/复习参考题2.md",
+                chapter_themes=[{"title": "直线", "sections": ["2.1 节"], "sequential": False}],
+                source_id="rja-test",
+            )
+            self.assertEqual(changes2, [])
+
+            # Audit MUST block group/color decoration, embeds, and forbidden concept links on L2
+            bad = json.loads(l2_abs.read_text(encoding="utf-8"))
+            bad["nodes"].append({"id": "b100000000000001", "type": "group", "label": "分组", "color": "5", "x": -100, "y": 500, "width": 300, "height": 200})
+            bad["nodes"].append({"id": "b100000000000002", "type": "text", "text": "![[Mathmap/概念或公式/平行斜率公式|平行斜率公式]]", "x": 900, "y": 500, "width": 300, "height": 120})
+            l2_abs.write_text(serialize_canvas(bad), encoding="utf-8")
+            bad_aud = run_audit(vault, scopes=["Mathmap/canvas/二层/人教A/canvas-第二章.canvas"])
+            self.assertFalse(bad_aud["gate_passed"])
+            self.assertIn("l2_non_minimal_decoration", bad_aud["issue_summary"])
+            self.assertIn("l2_embed_forbidden", bad_aud["issue_summary"])
+            self.assertIn("higher_layer_forbidden_atom_link", bad_aud["issue_summary"])
+
+    def test_l4_and_l3_dx250_dy60_grid_tips_and_consolidated_portals(self) -> None:
+        from canvas_updater import build_chapter_canvas_update, build_section_canvas_update
+        from curator_core import VaultIndex
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = _build_fixture_vault(Path(tmp))
+            mm = vault / "Mathmap"
+            (mm / "canvas/一层").mkdir(parents=True, exist_ok=True)
+            (mm / "canvas/二层/人教A").mkdir(parents=True, exist_ok=True)
+            (mm / "canvas/三层/人教A").mkdir(parents=True, exist_ok=True)
+            (mm / "小提示").mkdir(parents=True, exist_ok=True)
+            (mm / "习题/解析").mkdir(parents=True, exist_ok=True)
+            (mm / "题型/按章节分类/人教A/第二章").mkdir(parents=True, exist_ok=True)
+            (mm / "概念或公式/重点").mkdir(parents=True, exist_ok=True)
+            (mm / "小提示/小提示-数轴辅助.md").write_text("---\ntitle: \"小提示-数轴辅助\"\n---\n\n可在数轴上标出区间。\n", encoding="utf-8")
+            (mm / "习题/解析/A070000000001-01.md").write_text(
+                "---\ntitle: \"A070000000001-01\"\n---\n\n> [!faq]- 人教A\n> 解：参见 [[Mathmap/小提示/小提示-数轴辅助|小提示-数轴辅助]]。\n",
+                encoding="utf-8",
+            )
+            (mm / "习题/Q070000000001.md").write_text(
+                "---\ntitle: \"Q070000000001\"\n---\n\n已知两直线斜率相等。\n\n![](解析/A070000000001-01.md)\n",
+                encoding="utf-8",
+            )
+            (mm / "知识点/前置定义.md").write_text(
+                "---\nid: \"K00000000000001\"\ntitle: \"前置定义\"\n---\n\n集合定义。\n",
+                encoding="utf-8",
+            )
+            (mm / "概念或公式/重点/重点-前置定义.md").write_text(
+                "---\nid: \"C00000000000001\"\ntitle: \"重点-前置定义\"\n---\n\n确定性、互异性、无序性。\n",
+                encoding="utf-8",
+            )
+            (mm / "概念或公式/重点/重点-垂直判定.md").write_text(
+                "---\nid: \"C22222222222222\"\ntitle: \"重点-垂直判定\"\n---\n\n斜率之积为 $-1$。\n",
+                encoding="utf-8",
+            )
+            (mm / "知识点/垂直判定.md").write_text(
+                "---\nid: \"K22222222222222\"\ntitle: \"垂直判定\"\n先修知识:\n  - \"[[Mathmap/知识点/平行判定|平行判定]]\"\n---\n\n两条直线垂直。\n",
+                encoding="utf-8",
+            )
+            for kid, cid, title_c, path_c in (
+                ("K00000000000001", "C00000000000001", "重点-前置定义", "Mathmap/概念或公式/重点/重点-前置定义.md"),
+                ("K22222222222222", "C22222222222222", "重点-垂直判定", "Mathmap/概念或公式/重点/重点-垂直判定.md"),
+            ):
+                (mm / ".mathmap-linker/concept-ownership" / f"{kid}.json").write_text(
+                    json.dumps(
+                        {
+                            "knowledge_id": kid,
+                            "concepts": [{"id": cid, "title": title_c, "path": path_c}],
+                        },
+                        ensure_ascii=False,
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
+
+            lesson_abs = mm / "知识串联/人教A/第二章/2.1 节/平行判定.md"
+            l4_abs = mm / "canvas/四层/人教A/canvas-平行判定.canvas"
+            l3_abs = mm / "canvas/三层/人教A/canvas-直线的判定.canvas"
+            l2_abs = mm / "canvas/二层/人教A/canvas-第二章.canvas"
+            l2_abs.write_text(serialize_canvas({"nodes": [], "edges": [], "mathmap": {"level": "二层"}}), encoding="utf-8")
+            l1_abs = mm / "canvas/一层/canvas-人教A.canvas"
+            l1_abs.write_text(serialize_canvas({"nodes": [], "edges": [], "mathmap": {"level": "一层"}}), encoding="utf-8")
+            (mm / "题型/按章节分类/人教A/第二章/复习参考题2.md").write_text("# 复习参考题2\n", encoding="utf-8")
+
+            # Add second KP inside ## 知识讲解 (before ## 本节练习) to test intra-lesson prereq + dx=250 + tip via A*
+            orig_lesson = lesson_abs.read_text(encoding="utf-8")
+            lesson_abs.write_text(
+                orig_lesson.replace(
+                    "## 本节练习",
+                    "![](../../../../知识点/垂直判定.md)\n\n## 本节练习",
+                ),
+                encoding="utf-8",
+            )
+            index = VaultIndex(vault)
+            l4_data, _ = build_lesson_canvas_update(index, lesson_abs, l4_abs, parent_canvas_abs=l3_abs)
+            left_n = next(n for n in l4_data["nodes"] if "问题袋/思考-平行条件" in n["text"])
+            kp1_n = next(n for n in l4_data["nodes"] if "Mathmap/知识点/平行判定|" in n["text"])
+            kp2_n = next(n for n in l4_data["nodes"] if "Mathmap/知识点/垂直判定|" in n["text"])
+            q_n = next(n for n in l4_data["nodes"] if "Q070000000001|" in n["text"])
+            tip_n = next(n for n in l4_data["nodes"] if "小提示-数轴辅助|" in n["text"])
+
+            # Verify strict dx = 250 across columns & dy = 60 vertically
+            self.assertEqual(kp1_n["x"] - (left_n["x"] + left_n["width"]), 250)
+            self.assertEqual(q_n["x"] - (kp1_n["x"] + kp1_n["width"]), 250)
+            self.assertEqual(tip_n["x"] - (q_n["x"] + q_n["width"]), 250)
+            self.assertEqual(kp2_n["y"] - (kp1_n["y"] + kp1_n["height"]), 60)
+            self.assertTrue(any(e["fromNode"] == kp1_n["id"] and e["toNode"] == kp2_n["id"] for e in l4_data["edges"]))
+
+            # L3 consolidates [课时详图] inside # title card, supports embedded foundational KP premise, dx = 250, passes audit
+            l4_abs.write_text(serialize_canvas(l4_data), encoding="utf-8")
+            l3_data, _ = build_section_canvas_update(
+                index,
+                "2.1 节",
+                [lesson_abs],
+                l3_abs,
+                system_name="人教A",
+                parent_canvas_abs=l2_abs,
+                l4_canvas_map={lesson_abs: l4_abs},
+                section_exercise_rel="题型/按章节分类/人教A/第二章/习题2.1.md",
+                section_spec={"opening_premise": "Mathmap/知识点/前置定义.md"},
+            )
+            l3_abs.write_text(serialize_canvas(l3_data), encoding="utf-8")
+            l3_title = next(n for n in l3_data["nodes"] if str(n["text"]).lstrip().startswith("# "))
+            self.assertIn("课时详图：", l3_title["text"])
+            self.assertEqual(sum(1 for n in l3_data["nodes"] if "课时详图：" in str(n["text"])), 1)
+            self.assertFalse(any("Q070000000001" in str(n["text"]) or "小提示" in str(n["text"]) for n in l3_data["nodes"]))
+
+            prem_n = next(n for n in l3_data["nodes"] if n["text"].startswith("![[Mathmap/知识点/前置定义"))
+            l3_kp1 = next(n for n in l3_data["nodes"] if "Mathmap/知识点/平行判定|" in n["text"])
+            l3_kp2 = next(n for n in l3_data["nodes"] if "Mathmap/知识点/垂直判定|" in n["text"])
+            self.assertEqual(l3_kp1["x"] - (prem_n["x"] + prem_n["width"]), 250)
+            self.assertEqual(l3_kp2["x"] - (l3_kp1["x"] + l3_kp1["width"]), 250)
+
+            aud = run_audit(vault, scopes=["Mathmap/canvas/三层/人教A/canvas-直线的判定.canvas"])
+            self.assertEqual(aud["canvases_with_issues"], 0, aud)
+
+            # L2 chapter_spec: dx = 50 leaf gap + Row 4 bidirectional arrow + clean audit
+            l2_data, _ = build_chapter_canvas_update(
+                VaultIndex(vault),
+                title="第二章",
+                section_entries=[("2.1 节", l3_abs, l3_data)],
+                extension_entries=[],
+                canvas_abs=l2_abs,
+                parent_canvas_abs=l1_abs,
+                chapter_exercise_rel="题型/按章节分类/人教A/第二章/复习参考题2.md",
+                chapter_spec={
+                    "themes": [{"title": "直线", "sections": ["2.1 节"]}],
+                    "sections": {
+                        "2.1 节": {
+                            "core_kps": ["Mathmap/知识点/前置定义.md", "Mathmap/知识点/平行判定.md"],
+                            "aliases": {
+                                "Mathmap/知识点/前置定义.md": "集合含义",
+                                "Mathmap/知识点/平行判定.md": "平行判定",
+                            },
+                            "paired_cards": [
+                                {
+                                    "parent_kp": "Mathmap/知识点/平行判定.md",
+                                    "target": "Mathmap/知识点/垂直判定.md",
+                                    "alias": "垂直判定",
+                                    "bidirectional": True,
+                                }
+                            ],
+                        }
+                    },
+                },
+            )
+            l2_abs.write_text(serialize_canvas(l2_data), encoding="utf-8")
+            c_a = next(n for n in l2_data["nodes"] if "前置定义|" in str(n["text"]))
+            c_b = next(n for n in l2_data["nodes"] if "平行判定|" in str(n["text"]))
+            c_r4 = next(n for n in l2_data["nodes"] if "垂直判定|" in str(n["text"]))
+            self.assertEqual(c_b["x"] - (c_a["x"] + c_a["width"]), 50)
+            self.assertEqual(c_r4["y"] - c_b["y"], 130)
+            self.assertTrue(any(e["fromNode"] == c_b["id"] and e["toNode"] == c_r4["id"] and e.get("fromEnd") == "arrow" and e.get("toEnd") == "arrow" for e in l2_data["edges"]))
+            aud_l2 = run_audit(vault, scopes=["Mathmap/canvas/二层/人教A/canvas-第二章.canvas"])
+            self.assertEqual(aud_l2["canvases_with_issues"], 0, aud_l2)
+
+
+    def test_l3_audit_skips_section_exercise_only_when_no_lesson_scope_exercise(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mm = root / "Mathmap"
+            for sub in (
+                "知识点",
+                "概念或公式/重点",
+                "问题袋",
+                "习题",
+                "题型/按章节分类/人教A/第六章",
+                "知识串联/人教A/数学探究 用向量法研究三角形的性质/用向量法研究三角形的性质",
+                "知识串联/人教A/第六章/6.1 平面向量的概念",
+                ".mathmap-linker/concept-ownership",
+            ):
+                (mm / sub).mkdir(parents=True, exist_ok=True)
+            (mm / "知识点/知识点-用向量法证明勾股定理.md").write_text(
+                '---\nid: "K_inq"\nkind: "knowledge"\ntitle: "用向量法证明勾股定理"\n---\n正文。\n',
+                encoding="utf-8",
+            )
+            (mm / "知识点/知识点-向量的概念.md").write_text(
+                '---\nid: "K_vec"\nkind: "knowledge"\ntitle: "向量的概念"\n---\n正文。\n',
+                encoding="utf-8",
+            )
+            (mm / "问题袋/情境引入-向量探究引入.md").write_text(
+                '---\nid: "P_inq"\nkind: "problem"\n---\n引入。\n',
+                encoding="utf-8",
+            )
+            (mm / "习题/Q070000000001.md").write_text(
+                '---\nid: "Q070000000001"\nkind: "question"\n---\n题干。\n',
+                encoding="utf-8",
+            )
+            (mm / "题型/按章节分类/人教A/第六章/习题6.1.md").write_text(
+                '---\nid: "ex61"\norganizer_role: "source-exercise-page"\n---\n![](../../../../习题/Q070000000001.md)\n',
+                encoding="utf-8",
+            )
+            # Inquiry unit genuinely has NO section exercise -> L3 audit must pass
+            (mm / "知识串联/人教A/数学探究 用向量法研究三角形的性质/用向量法研究三角形的性质/用向量法研究三角形的性质.md").write_text(
+                '---\nid: "L_inq"\norganizer_role: "lesson-unit"\nsource_id: "rja-2"\nsource_organizer_key: "lesson-inquiry-1"\n'
+                'knowledge_ids: ["K_inq"]\ntitle: "用向量法研究三角形的性质"\n---\n\n'
+                '## 知识讲解\n\n![](../../../../问题袋/情境引入-向量探究引入.md)\n\n![](../../../../知识点/知识点-用向量法证明勾股定理.md)\n',
+                encoding="utf-8",
+            )
+            # Regular 6.1 lesson DOES declare 相关练习组织（范围关联） -> L3 audit must still require 习题6.1 on L3
+            (mm / "知识串联/人教A/第六章/6.1 平面向量的概念/向量的概念.md").write_text(
+                '---\nid: "L_61"\norganizer_role: "lesson-unit"\nsource_id: "rja-2"\nsource_organizer_key: "lesson-6.1.1"\n'
+                'knowledge_ids: ["K_vec"]\ntitle: "向量的概念"\n'
+                '相关练习组织（范围关联）: ["[[Mathmap/题型/按章节分类/人教A/第六章/习题6.1.md]]"]\n---\n\n'
+                '## 知识讲解\n\n![](../../../../问题袋/情境引入-向量探究引入.md)\n\n![](../../../../知识点/知识点-向量的概念.md)\n',
+                encoding="utf-8",
+            )
+            res = build_full_scope_canvases(root, "人教A", apply=True, backup_dir=root / "bak")
+            self.assertTrue(res["applied"])
+            aud = run_audit(root)
+            self.assertTrue(aud["gate_passed"], aud)
+
+            # Remove 习题6.1 card from L3 6.1 canvas and confirm audit still catches it
+            l3_61_abs = mm / "canvas/三层/人教A/canvas-平面向量的概念.canvas"
+            l3_61 = json.loads(l3_61_abs.read_text(encoding="utf-8"))
+            l3_61["nodes"] = [n for n in l3_61["nodes"] if "习题6.1" not in str(n.get("text", ""))]
+            l3_61_abs.write_text(serialize_canvas(l3_61), encoding="utf-8")
+            aud_fail = run_audit(root, scopes=["Mathmap/canvas/三层/人教A/canvas-平面向量的概念.canvas"])
+            self.assertFalse(aud_fail["gate_passed"])
+            self.assertIn("l3_missing_section_exercise", aud_fail["issue_summary"])
 
 if __name__ == "__main__":
     unittest.main()

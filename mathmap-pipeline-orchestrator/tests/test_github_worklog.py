@@ -151,6 +151,59 @@ class TestGithubWorklog(unittest.TestCase):
             self.assertEqual(pub_state["stages"]["stage8_github_publish"]["status"], "passed")
             self.assertEqual(pub_state["status"], "completed")
 
+    def test_preflight_blocks_unexpected_deletions_and_forbidden_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            kp = vault / "Mathmap/知识点/知识点-集合.md"
+            kp.write_text("定义\n", encoding="utf-8")
+            _git(vault, "add", "-A")
+            _git(vault, "commit", "-m", "init")
+            push_and_sync(vault, branch="main")
+
+            # 1. Deleting a tracked file without planned_deletions MUST block pre-push auto-commit
+            kp.unlink()
+            with self.assertRaises(RuntimeError) as ctx:
+                push_and_sync(vault, branch="main")
+            self.assertIn("unexpected deletions", str(ctx.exception))
+
+            # Allowing the exact planned deletion succeeds cleanly
+            res = push_and_sync(vault, branch="main", planned_deletions=["Mathmap/知识点/知识点-集合.md"])
+            self.assertTrue(res["push_succeeded"])
+
+            # 2. Leaked .mathmap-runs/ cache file MUST block pre-push auto-commit
+            leak = vault / ".mathmap-runs/run-1/state.json"
+            leak.parent.mkdir(parents=True)
+            leak.write_text("{}", encoding="utf-8")
+            with self.assertRaises(RuntimeError) as ctx2:
+                push_and_sync(vault, branch="main")
+            self.assertIn("forbidden staging/secret files", str(ctx2.exception))
+
+    def test_worklog_followup_push_failure_rolls_back_local_worklog_commit(self) -> None:
+        from unittest.mock import patch
+        import github_worklog as gw
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            (vault / "Mathmap/知识点/知识点-函数.md").write_text("函数\n", encoding="utf-8")
+
+            real_push = gw._git_push_non_interactive
+            call_count = {"n": 0}
+
+            def flaky_push(v: Path, remote: str, branch: str, *, dry_run: bool = False):
+                call_count["n"] += 1
+                if call_count["n"] == 1:
+                    return real_push(v, remote, branch, dry_run=dry_run)
+                return subprocess.CompletedProcess([], 1, stdout="", stderr="simulated network failure")
+
+            with patch.object(gw, "_git_push_non_interactive", side_effect=flaky_push):
+                with self.assertRaises(RuntimeError) as ctx:
+                    push_and_sync(vault, branch="main")
+            self.assertIn("rolled back local worklog commit", str(ctx.exception))
+            # Local HEAD must still be the pushed business commit (not an unpushed docs(worklog) commit)
+            head_msg = _git(vault, "log", "-1", "--pretty=%s")
+            self.assertNotIn("docs(worklog)", head_msg)
+            self.assertEqual((vault / "Mathmap/工作记录.md").read_text(encoding="utf-8"), "stale local-only text\n")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -60,6 +60,15 @@ EXAMPLE_BOUNDARY_RE = re.compile(
     r"(?:^\s*(?:#{1,6}\s*)?(?:例\s*[0-9０-９]+|解[：:]|证明[：:]|练习|习题\s*\d|复习参考题)\b)"
 )
 
+# 7. Inline Footnote / Marginalia Annotation signals (e.g. Q57 `素数 ①`, A57 `②这个方法就是“举反例”`,
+#    KP `①此时，如果 q 不成立…`, or post-solution figure tip `还可以利用…直观表示`)
+INLINE_FOOTNOTE_CUE_RE = re.compile(
+    r"(?:\$\^\{?[①②③④⑤⑥]\}?\$|"
+    r"^\s*(?:>\s*)?[①②③④⑤⑥]\s*\S|"
+    r"这个方法就是|"
+    r"还可以利用.{1,20}直观表示)"
+)
+
 
 def _clip(text: str, limit: int = 110) -> str:
     s = re.sub(r"\s+", " ", text.strip())
@@ -85,6 +94,7 @@ def scan_lines_for_signals(
         "tip_analogy_signals": [],
         "pedagogical_transition_signals": [],
         "example_boundary_signals": [],
+        "footnote_annotation_signals": [],
     }
 
     in_display_math = False
@@ -217,6 +227,16 @@ def scan_lines_for_signals(
                 }
             )
 
+        if INLINE_FOOTNOTE_CUE_RE.search(s):
+            signals["footnote_annotation_signals"].append(
+                {
+                    "signal_id": f"SIG-FN-{ln}",
+                    "line_range": [ln, ln],
+                    "cue": "inline_footnote_or_marginal_tip",
+                    "snippet": _clip(s),
+                }
+            )
+
     return signals
 
 
@@ -238,6 +258,18 @@ def scan_knowledge_body_signals(
             row["signal_id"] = f"{knowledge_local_id}:{item['signal_id']}"
             prefixed.append(row)
         out[bucket] = prefixed
+    return out
+
+
+def scan_atom_footnote_signals(body_text: str, atom_local_id: str) -> list[dict[str, Any]]:
+    """Scan a question/answer/problem atom body for superscript footnotes or marginal tips."""
+    body_lines = body_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    raw = scan_lines_for_signals(body_lines, 1, len(body_lines))
+    out: list[dict[str, Any]] = []
+    for item in raw.get("footnote_annotation_signals", []):
+        row = dict(item)
+        row["signal_id"] = f"{atom_local_id}:{item['signal_id']}"
+        out.append(row)
     return out
 
 

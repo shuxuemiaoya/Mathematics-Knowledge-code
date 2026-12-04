@@ -22,3 +22,15 @@
 | `relations` | array | 已审核的 `prerequisite`/`motivates`/`derives`/`continuation`/`uses_convention`/`has_tip`/`practices`/`has_answer` 关系与原文证据 |
 | `quality_audit` | object | `validate_chunks.py` 输出的十类缺陷检查、覆盖率、零 Canvas 与零断链结论 |
 | `inventory` | object | `<chunk_out>` 内所有产物文件（除报告自身）的相对路径 → `sha256` 映射 |
+
+## 源序呈现与原栏目交接字段
+
+- `exercise_layouts`：LLM 逐页声明的有序 `heading` / `embed` 块；标题包含冻结源 `source_line`，Q 引用使用规范 local ID。所有该页 Q 恰好一次，顺序与原书一致。分组只改变组织页，不改题目正文或数学身份。
+- `full_book_reader`：根入口 `root_path`、按章入口 `chapter_paths` 与文件摘要。导引置于第一章之前，扩展学习单元按冻结源位置穿插，已由课时引用的章前/节前 P 不再重复嵌入。
+- `exposition_views`：仅为 `知识串联/` 的源讲解呈现视图，不属于 `atoms`，不新增 K/C/H，不参加概念归并。每条含 `local_id`（LX）、`knowledge_local_id`（完整父 K）、`lesson_key`、`path`、`source_ranges`、`source_sha256` / `source_body_sha256`、`source_line_numbers`、`file_sha256`、`body_sha256` 与 `attachments`。下游可显示这些原文视图，但数学归属仍指向父 K。
+- `tip_consumptions`：显式记录已绑定 T 消费的源行、原文/卡片摘要、课时及 `source_ownership`。`knowledge-owned` 消费父 K 的课堂显示覆盖；`exclusive` 消费尚未归属其他主干原子的纯提示源行。两种消费都必须在实际课时原位嵌入。
+- `teaching_excerpt_audit`：每个受影响 K 的源行数、呈现行数、视图/提示 ID 与实际课时源位置序列。完整父 K 不能再与其视图同时嵌入课堂；每视图恰好一次，覆盖不能有缺口或重复。
+- `atoms` 中可包含 K 的 `context_source_ranges`，其来源仅限同课时、同 scope 的明确 P。上下文保存多行 `source_range`、Unicode 字符半开 `char_range`、精确 `excerpt` / `excerpt_sha256` 和必要条件审核；它不参与主干覆盖。完整 K 语义证据与落盘使用同一严格切片。课时显示不带这些复制前提的 LX，避免重复原 P。
+- 原栏目 P 透传 `source_activity_label` 和 `source_activity_optional`；`阅读与思考`、`文献阅读与数学写作` 等原栏目身份应保持，不统一改称探究。
+
+Linker 与 Curator 消费 `exposition_views` 时必须作为父 K 的组织呈现内容处理，不得把 LX 升为独立数学知识点，不得从报告重新推断、切分或改写正文。报告仍保持 `canvas_included: false`；Canvas 只由 Curator 负责。

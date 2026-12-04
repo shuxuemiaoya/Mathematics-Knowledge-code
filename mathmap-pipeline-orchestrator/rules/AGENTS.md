@@ -1,6 +1,6 @@
 # MathMap Pipeline Orchestrator Safety & Governance Rules
 
-本总控插件启用期间，必须无条件遵守以下六条治理红线：
+本总控插件启用期间，必须无条件遵守以下八条治理红线：
 
 1. **严格分级自治红线（Tier 1 vs Tier 2）**：
    - 调度子 Agent、运行门禁审计、打回子 Agent 重做特定范围、调整单书适配配置（profile/adapter）属于 **Tier 1**，可全自动执行闭环；

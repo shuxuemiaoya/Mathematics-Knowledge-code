@@ -38,6 +38,8 @@ ANSWER_LEGACY_STEM_RE = re.compile(r"^A(\d{3})(\d{9})$")
 
 # Longest-first source activity labels for `问题袋/`
 PROBLEM_SOURCE_PREFIXES: tuple[str, ...] = (
+    "阅读与思考",
+    "文献阅读与数学写作",
     "综合与实践",
     "回顾与思考",
     "思考·交流",

@@ -15,7 +15,6 @@ import os
 import re
 import sys
 import tempfile
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -459,12 +458,11 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
     direct_linked_units = sum(1 for r in records if r["direct_type_links"])
     unmounted_tx = sum(1 for p in tx_pages if p["mount_status"] == "未挂载")
     canvas_total = sum(1 for _ in (mm / "canvas").rglob("*.canvas")) if (mm / "canvas").is_dir() else 0
-    date_str = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
 
     lines: list[str] = [
         "# Mathmap 知识点清单（四维正交多表 · 知识串联与题型挂载索引）",
         "",
-        f"> **定位与四维模型（{date_str}）**：本清单列举的是 **`{output_dir}/知识串联/` 中的全部课时、建模、拓展与小结单元（绝不列举原子层 `知识点/`、`概念或公式/` 文件）**。",
+        f"> **定位与四维模型**：本清单列举的是 **`{output_dir}/知识串联/` 中的全部课时、建模、拓展与小结单元（绝不列举原子层 `知识点/`、`概念或公式/` 文件）**。",
         "> 经维度分析，本清单的数据实质包含 **4 个独立正交维度**：**① 教材与来源体系**、**② 单元教学功能角色**（正课课时 / 章末小结 / 数学建模与拓展探究）、**③ 单元语义与 1:N / M:N 覆盖 KID**、**④ 题型与画布挂载关系**（直连 / 范围关联 / 按题型专题 / 未挂载）。",
         "> 为避免按教材章节切碎或单格压缩丢失关系，本清单**不按章节分类**，而是将四维数据正交拆分为下方 **5 张连续二维表格**。",
         "",
@@ -489,17 +487,14 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
         sys_direct = sum(1 for r in sys_recs if r["direct_type_links"])
         sys_kids = len({k for r in sys_recs for k in r["kids"]})
         sys_canvas_dir = mm / "canvas"
-        sys_canvas_cnt = (
-            sum(
-                1
-                for tier in ("一层", "二层", "三层", "四层")
-                if (sys_canvas_dir / tier).is_dir()
-                for c in (sys_canvas_dir / tier).rglob("*.canvas")
-                if sys_name in c.as_posix()
-            )
-            if sys_canvas_dir.is_dir()
-            else 0
-        )
+        sys_canvas_cnt = 0
+        if sys_canvas_dir.is_dir():
+            if (sys_canvas_dir / "一层" / f"canvas-{sys_name}.canvas").is_file():
+                sys_canvas_cnt += 1
+            for tier in ("二层", "三层", "四层", "五层", "六层"):
+                tier_sys_dir = sys_canvas_dir / tier / sys_name
+                if tier_sys_dir.is_dir():
+                    sys_canvas_cnt += sum(1 for c in tier_sys_dir.rglob("*.canvas") if c.is_file())
         org_rel = f"组织层/{sys_name}.md"
         org_cell = _md_link("组织层目录", org_rel) if (mm / org_rel).is_file() else "—"
         lines.append(

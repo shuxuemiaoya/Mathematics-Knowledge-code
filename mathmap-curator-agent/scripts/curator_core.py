@@ -85,7 +85,7 @@ PROVENANCE_EXTENSIONS: frozenset[str] = frozenset({".json", ".zip", ".jsonl", ".
 
 FRONTMATTER_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---(?:[ \t]*\r?\n|\Z)", re.S)
 WIKI_LINK_RE = re.compile(r"(!?)\[\[([^\n]+?)\]\]")
-MD_LINK_RE = re.compile(r"(!?)\[((?:\\.|[^\]\n\[])*)\]\(([^)\n]+)\)")
+MD_LINK_RE = re.compile(r"(!?)\[((?:\\.|[^\[\]\\\n])*)\]\(([^)\n]+)\)")
 CONTRIB_BLOCK_RE = re.compile(
     r"(<!-- BEGIN mathmap-knowledge-contribution:[^\n]+? -->.*?<!-- END mathmap-knowledge-contribution:[^\n]+? -->)",
     re.S,

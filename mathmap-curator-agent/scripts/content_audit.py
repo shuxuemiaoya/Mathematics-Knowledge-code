@@ -82,6 +82,28 @@ def _detect_trailing_question_block(body: str) -> str | None:
     return None
 
 
+SUPERSCRIPT_FOOTNOTE_CUE_RE = re.compile(r"\$\^\{?[①②③④⑤⑥⑦⑧⑨]\}?\$")
+FOOTNOTE_EXPLANATION_LINE_RE = re.compile(
+    r"(?m)^\s*(?:>\s*)?(?:\$\^?\{?[①②③④⑤⑥⑦⑧⑨]\}?\$|[①②③④⑤⑥⑦⑧⑨])\s*[^\d\s\.\)）]"
+)
+
+
+def _detect_unextracted_footnote_cue(index: VaultIndex, abs_p: Path, body: str) -> str | None:
+    """Detect inline superscript footnotes (`$^{①}$`) or unextracted footnote lines needing 概念/小提示 extraction."""
+    if FOOTNOTE_EXPLANATION_LINE_RE.search(body):
+        return "footnote_explanation_line"
+    if SUPERSCRIPT_FOOTNOTE_CUE_RE.search(body):
+        linked_cats = {
+            category_of(res.rel_to_mathmap)
+            for ref in extract_body_links(body)
+            for res in [index.resolve_link(abs_p, ref)]
+            if res.status == "md" and res.rel_to_mathmap
+        }
+        if not (linked_cats & {"概念或公式", "小提示", "约定与规定"}):
+            return "unlinked_superscript_footnote_term"
+    return None
+
+
 def _collect_target_rels(index: VaultIndex, scopes: list[str] | None, follow_lessons: bool) -> set[str]:
     selected: set[str] = {
         rel for rel in index.md_rels if path_in_scope(rel, scopes, index.output_dir)
@@ -184,6 +206,9 @@ def _audit_knowledge(index: VaultIndex, rel: str) -> tuple[list[dict[str, Any]],
         trailing_q = _detect_trailing_question_block(stripped)
         if trailing_q:
             advisories.append(f"trailing_unextracted_question:{trailing_q}")
+        fn_cue = _detect_unextracted_footnote_cue(index, abs_p, stripped)
+        if fn_cue:
+            advisories.append(f"unextracted_footnote:{fn_cue}")
         issues.extend(validate_katex(stripped))
         bimgs = _broken_images(index, abs_p, stripped)
         if bimgs:
@@ -324,15 +349,31 @@ def run_content_audit(
         "convention_and_tip_issues": [],
     }
     knowledge_advisories: list[dict[str, Any]] = []
+    footnote_advisories: list[dict[str, Any]] = []
 
     for rel in targets:
         cat = category_of(rel)
         if cat == "习题/解析":
             buckets["answer_swallowed_candidates"].extend(_audit_answer(index, rel))
+            abs_p = index.mathmap_root / rel
+            _, body = split_frontmatter(abs_p.read_text(encoding="utf-8", errors="ignore"))
+            fn_cue = _detect_unextracted_footnote_cue(index, abs_p, body.strip())
+            if fn_cue:
+                footnote_advisories.append({"file": rel, "category": cat, "cue": fn_cue})
+        elif cat == "习题":
+            abs_p = index.mathmap_root / rel
+            _, body = split_frontmatter(abs_p.read_text(encoding="utf-8", errors="ignore"))
+            fn_cue = _detect_unextracted_footnote_cue(index, abs_p, body.strip())
+            if fn_cue:
+                footnote_advisories.append({"file": rel, "category": cat, "cue": fn_cue})
         elif cat == "知识点":
             k_iss, k_adv = _audit_knowledge(index, rel)
             buckets["knowledge_issues"].extend(k_iss)
             knowledge_advisories.extend(k_adv)
+            for item in k_adv:
+                for adv_code in item.get("advisories", []):
+                    if adv_code.startswith("unextracted_footnote:"):
+                        footnote_advisories.append({"file": rel, "category": cat, "cue": adv_code.split(":", 1)[1]})
         elif cat == "知识串联":
             buckets["lesson_issues"].extend(_audit_lesson(index, rel))
         elif cat == "问题袋":
@@ -350,8 +391,12 @@ def run_content_audit(
         "follow_lessons": follow_lessons,
         "audited_files": len(targets),
         "summary": counts,
-        "advisory_counts": {"knowledge_advisories": len(knowledge_advisories)},
+        "advisory_counts": {
+            "knowledge_advisories": len(knowledge_advisories),
+            "footnote_advisories": len(footnote_advisories),
+        },
         "knowledge_advisories": knowledge_advisories,
+        "footnote_advisories": footnote_advisories,
         **buckets,
     }
 

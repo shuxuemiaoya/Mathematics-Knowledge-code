@@ -300,7 +300,7 @@ class ReviewedChunksMigrationTests(unittest.TestCase):
             migration.plan(self.vault, baseline, review)
         self.assertEqual(before, self.snapshot())
 
-    def test_complex_yaml_replacement_fails_closed(self):
+    def test_multiline_yaml_replacement_preserves_raw_custom_block(self):
         text = (self.vault / OLD_K).read_text().replace('教师标签: ["保留"]', '教师标签:\n  - "保留"')
         put(self.vault, OLD_K, text)
         registry_path = self.vault / 'Mathmap/.mathmap-linker/import-registry.json'
@@ -308,8 +308,10 @@ class ReviewedChunksMigrationTests(unittest.TestCase):
         registry['files'][OLD_K] = sha(text)
         registry_path.write_bytes(packed(registry))
         baseline, review = self.baseline_review()
-        with self.assertRaisesRegex(ValueError, 'Multiline'):
-            migration.plan(self.vault, baseline, review)
+        proposal = migration.plan(self.vault, baseline, review)
+        migration.apply(self.vault, proposal, self.root / 'backup')
+        self.assertIn('教师标签:\n  - \"保留\"', (self.vault / NEW_K).read_text())
+        self.assertEqual(BookChunksImport(self.vault, self.chunks).report()['summary']['update'], 0)
 
     def test_shared_keep_retains_complete_bytes_and_multiline_teacher_yaml(self):
         text = (self.vault / OLD_K).read_text().replace('教师标签: ["保留"]', '教师标签:\n  - "保留"')

@@ -3,14 +3,25 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
+import io
 import json
 import re
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 from typing import Any
 
-TEXTBOOK_CUES = re.compile(r"(?:教科书|教材|必修|选择性必修|人教|北师大|苏教|湘教|沪教|思考|探究|观察|一般地)")
-EXERCISE_CUES = re.compile(r"(?:必刷题|刷基础|刷提升|题型[一二三四五六七八九十0-9]|同步讲义|专题\d+|真题汇编|试卷|【单选题】|【解析】|【答案】|老唐说题|一数|培优)")
+TEXTBOOK_CUES = re.compile(r"(?:教科书|电子课本|教材|必修|选择性必修|人教|北师大|苏教|湘教|沪教|思考|探究|观察|一般地)")
+EXERCISE_CUES = re.compile(
+    r"(?:必刷题|刷基础|刷提升|刷题|五三|53|题型[一二三四五六七八九十0-9]|同步讲义|同步练习|课时练|作业本|专题\d+|真题汇编|【单选题】|【解析】|【答案】|老唐说题|一数|培优|典例)"
+)
+EXAM_PAPER_CUES = re.compile(r"(?:试卷|真题卷|月考|期中|期末|模拟卷|联考|高考试题|一模|二模|三模|测试卷|验收卷)")
+
+TEXTBOOK_FILENAME_STRONG = re.compile(r"(?:电子课本|教科书|教材)")
+EXERCISE_FILENAME_STRONG = re.compile(r"(?:必刷题|刷题|题型|五三|53|同步练习|同步讲义|课时练|作业本|培优|专题|习题集|老唐说题|一数|讲义)")
+EXAM_FILENAME_STRONG = re.compile(r"(?:试卷|真题|月考|期中|期末|模拟卷|联考|高考试题|一模|二模|三模|测试卷)")
 
 
 def _sha256_file(path: Path) -> str:
@@ -19,6 +30,46 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _peek_docx_text(path: Path, limit: int = 12000) -> str:
+    try:
+        with zipfile.ZipFile(path) as zf:
+            xml_bytes = zf.read("word/document.xml")
+        root = ET.fromstring(xml_bytes)
+        parts = [t.strip() for t in root.itertext() if t and t.strip()]
+        return "\n".join(parts)[:limit]
+    except Exception:
+        return ""
+
+
+def _peek_pdf_text(path: Path, limit: int = 12000) -> str:
+    # Optional lightweight inspection using whichever PDF library is available locally.
+    try:
+        import fitz  # type: ignore
+
+        chunks: list[str] = []
+        with fitz.open(path) as doc:
+            for page in doc[:6]:
+                chunks.append(page.get_text("text"))
+                if sum(len(c) for c in chunks) >= limit:
+                    break
+        return "\n".join(chunks)[:limit]
+    except Exception:
+        pass
+    try:
+        from pypdf import PdfReader  # type: ignore
+
+        with contextlib.redirect_stderr(io.StringIO()):
+            reader = PdfReader(str(path), strict=False)
+            chunks = []
+            for page in reader.pages[:6]:
+                chunks.append(page.extract_text() or "")
+                if sum(len(c) for c in chunks) >= limit:
+                    break
+        return "\n".join(chunks)[:limit]
+    except Exception:
+        return ""
 
 
 def triage_source(source: Path, *, force_route: str | None = None) -> dict[str, Any]:
@@ -31,8 +82,14 @@ def triage_source(source: Path, *, force_route: str | None = None) -> dict[str, 
     file_kind = "directory" if source.is_dir() else source.suffix.lower().lstrip(".")
     file_sha = _sha256_file(source) if source.is_file() else None
 
-    if source.is_file() and source.suffix.lower() in {".md", ".txt"}:
-        sample_text = source.read_text(encoding="utf-8-sig", errors="ignore")[:12000]
+    if source.is_file():
+        suf = source.suffix.lower()
+        if suf in {".md", ".txt"}:
+            sample_text = source.read_text(encoding="utf-8-sig", errors="ignore")[:12000]
+        elif suf == ".docx":
+            sample_text = _peek_docx_text(source)
+        elif suf == ".pdf":
+            sample_text = _peek_pdf_text(source)
     elif source.is_dir():
         mds = sorted(source.rglob("*.md"))[:5]
         sample_text = "\n".join(p.read_text(encoding="utf-8-sig", errors="ignore")[:2500] for p in mds)
@@ -40,21 +97,41 @@ def triage_source(source: Path, *, force_route: str | None = None) -> dict[str, 
     combined = f"{name_text}\n{sample_text}"
     tb_hits = len(TEXTBOOK_CUES.findall(combined))
     ex_hits = len(EXERCISE_CUES.findall(combined))
+    exam_hits = len(EXAM_PAPER_CUES.findall(combined))
+
+    strong_exam_name = bool(EXAM_FILENAME_STRONG.search(name_text))
+    strong_ex_name = bool(EXERCISE_FILENAME_STRONG.search(name_text))
+    strong_tb_name = bool(TEXTBOOK_FILENAME_STRONG.search(name_text))
 
     if force_route:
         route = force_route
+    elif strong_exam_name and not strong_ex_name:
+        route = "exam-paper"
+    elif strong_ex_name:
+        # Exercise/supplementary book filenames take strict precedence over publisher/grade tokens like "必修"/"人教"
+        route = "exercise-question-type"
+    elif exam_hits >= 2 and exam_hits >= ex_hits and not strong_tb_name:
+        route = "exam-paper"
     elif ex_hits >= 3 and ex_hits > tb_hits:
         route = "exercise-question-type"
     elif tb_hits >= 2 and ex_hits >= 4:
         route = "hybrid-review-required"
-    else:
+    elif strong_tb_name or (tb_hits >= 2 and ex_hits == 0):
         route = "textbook-knowledge"
+    elif ex_hits >= 1 and tb_hits == 0:
+        route = "exercise-question-type"
+    else:
+        # Never blindly default ambiguous/opaque sources to textbook-knowledge (protects Canvas red line)
+        route = "review-required"
 
     if route == "textbook-knowledge":
         upstream_agent = "book-llmwiki-chunks-agent"
         canvas_eligible = True
     elif route == "exercise-question-type":
         upstream_agent = "question-type-graph-agent"
+        canvas_eligible = False
+    elif route == "exam-paper":
+        upstream_agent = "exam-paper-parser-agent"
         canvas_eligible = False
     else:
         upstream_agent = "review-required"
@@ -65,12 +142,22 @@ def triage_source(source: Path, *, force_route: str | None = None) -> dict[str, 
         "source_path": str(source),
         "file_kind": file_kind,
         "source_sha256": file_sha,
-        "signals": {"textbook_cue_hits": tb_hits, "exercise_cue_hits": ex_hits},
+        "sample_inspected": bool(sample_text.strip()),
+        "signals": {
+            "textbook_cue_hits": tb_hits,
+            "exercise_cue_hits": ex_hits,
+            "exam_paper_cue_hits": exam_hits,
+            "strong_textbook_filename": strong_tb_name,
+            "strong_exercise_filename": strong_ex_name,
+            "strong_exam_filename": strong_exam_name,
+        },
         "route": route,
         "dispatch_plan": {
             "stage1_upstream_agent": upstream_agent,
             "stage3_linker_agent": "mathmap-linker-agent",
             "stage5_curator_agent": "mathmap-curator-agent",
+            "stage7_beautifier_agent": "mathmap-beautifier-agent",
+            "beautifier_enabled_by_default": False,
             "canvas_eligible": canvas_eligible,
             "canvas_owner": "mathmap-curator-agent" if canvas_eligible else "prohibited-non-knowledge",
         },
@@ -80,7 +167,10 @@ def triage_source(source: Path, *, force_route: str | None = None) -> dict[str, 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--force-route", choices=["textbook-knowledge", "exercise-question-type", "hybrid-review-required"])
+    parser.add_argument(
+        "--force-route",
+        choices=["textbook-knowledge", "exercise-question-type", "exam-paper", "hybrid-review-required", "review-required"],
+    )
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     report = triage_source(args.source, force_route=args.force_route)

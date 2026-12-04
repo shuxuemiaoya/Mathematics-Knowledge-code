@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Safe, manual-layout-preserving Canvas updater for Mathmap (v4 in-node embed spec).
+"""Safe, manual-layout-preserving Canvas updater for Mathmap (v5 minimalist L2 + in-node L3/L4 spec).
 
 Layer contract:
-- High layers (`mathmap.canvas`, `一层`, `二层`): pure hierarchy/navigation nodes only; never attach
-  or embed `重点`, `概念`, or `公式` cards.
+- Top layers (`mathmap.canvas`, `一层`): pure hierarchy/navigation nodes only; zero `.md` atom links/embeds.
+- Chapter layer (`二层`): minimalist top-down chapter diagram replicating the textbook `小结`
+  knowledge-structure chart — at most 3 top-bar cards (title with lower-level links, return to L1,
+  optional `复习参考题`), pure white cards (zero `group` frames, zero decorative `color`, zero
+  `![[...]]` embeds), concise short-label core concept cards (`2–8` chars) linked to `三层`
+  Canvases and key `知识点/` notes, using clean arrowless hierarchy lines (`toEnd: "none"`) and
+  preserving special textbook arrows (e.g. vertical bidirectional `↕`) where specified.
 - Bottom two layers (`三层`, `四层`): skeleton nodes come exclusively from `知识串联/` links
   (plus title / return-to-parent / practice headers). No standalone external `概念或公式/` cards;
   instead embed verified `重点` (and at most 1 concise non-redundant `公式`, `<=2` lines and
@@ -46,6 +51,18 @@ from curator_core import (
     path_in_scope,
     split_frontmatter,
 )
+
+# Canonical Canvas geometry & minimalist spacing invariants (verified against Ch1 manual edits & Ch2 benchmarks)
+CANVAS_COL_GAP_DX = 250       # Horizontal gap between connected columns on L3/L4 (fromSide: right -> toSide: left)
+CANVAS_SIBLING_DY = 60        # Vertical gap between sibling cards in the same column/branch on L3/L4
+CANVAS_THEME_ROW_DY = 180     # Vertical gap separating distinct thematic branches on L4
+CANVAS_KP_WIDTH = 330
+CANVAS_LEAF_WIDTH = 250
+CANVAS_LEAF_HEIGHT = 60
+L2_LEAF_GAP_DX = 50           # Horizontal gap between Row 3 core concept chips on L2
+L2_SECTION_GAP_DX = 64
+L2_DOMAIN_GAP_DX = 96
+L2_ROW_STEPS = (170, 154, 130)  # Row1(64)->Row2(dy=106)->Row3(56,dy=90)->Row4(56,dy=74) => 130/300/454/584
 
 
 def _overlaps(a: dict[str, Any], b: dict[str, Any], pad: int = 12) -> bool:
@@ -134,7 +151,7 @@ def _parse_lesson_structure(index: VaultIndex, lesson_abs: Path) -> dict[str, An
                 practice_rel = res.rel_to_mathmap
                 break
 
-    # Walk teaching links in exact reading order, grouping into (leading_problems, kp, trailing_items)
+    # Walk teaching links in exact reading order, grouping into (leading_problems, kp, trailing_items, kp_tips, item_tips)
     items: list[tuple[str, str]] = []  # (cat, rel)
     seen: set[str] = set()
     for ref in extract_body_links(teaching_body):
@@ -143,7 +160,20 @@ def _parse_lesson_structure(index: VaultIndex, lesson_abs: Path) -> dict[str, An
             continue
         rel = res.rel_to_mathmap
         cat = category_of(rel)
-        if cat not in ("问题袋", "知识点", "习题"):
+        if cat == "知识串联":
+            view_yaml = get_yaml_map((index.mathmap_root / rel).read_text(encoding="utf-8"))
+            if view_yaml.get("organizer_role") == "source-exposition-view":
+                index.load_atom_ids()
+                mapped = getattr(index, "source_exposition_views", {}).get(rel)
+                if not mapped:
+                    kids = view_yaml.get("knowledge_id") or view_yaml.get("knowledge_ids") or []
+                    kids = kids if isinstance(kids, list) else [kids]
+                    if len(kids) == 1:
+                        mapped = index.id_to_rel.get(kids[0])
+                if not mapped or category_of(mapped) != "知识点":
+                    raise ValueError("Exposition view lacks a resolvable global knowledge identity: " + rel)
+                rel, cat = mapped, "知识点"
+        if cat not in ("问题袋", "知识点", "习题", "小提示"):
             continue
         if rel in seen:
             continue
@@ -154,10 +184,10 @@ def _parse_lesson_structure(index: VaultIndex, lesson_abs: Path) -> dict[str, An
     rows: list[dict[str, Any]] = []
     pending_problems: list[str] = []
     current_row: dict[str, Any] | None = None
+    last_example_rel: str | None = None
 
     for cat, rel in items:
         if cat == "问题袋":
-            # Check if problem explicitly motivates a knowledge point coming next vs follow-up
             p_text = (index.mathmap_root / rel).read_text(encoding="utf-8", errors="ignore")
             p_fm, _ = split_frontmatter(p_text)
             motivates = [
@@ -167,26 +197,77 @@ def _parse_lesson_structure(index: VaultIndex, lesson_abs: Path) -> dict[str, An
             ]
             if current_row is None or any(m and m != current_row["knowledge"] for m in motivates):
                 pending_problems.append(rel)
+                last_example_rel = None
             else:
                 current_row["right"].append(("问题袋", rel))
+                last_example_rel = None
         elif cat == "知识点":
-            current_row = {"left": pending_problems, "knowledge": rel, "right": []}
+            current_row = {
+                "left": pending_problems,
+                "knowledge": rel,
+                "right": [],
+                "tips": [],
+                "item_tips": {},
+            }
             rows.append(current_row)
             pending_problems = []
+            last_example_rel = None
         elif cat == "习题":
             if current_row is None:
-                current_row = {"left": pending_problems, "knowledge": None, "right": [("习题", rel)]}
+                current_row = {
+                    "left": pending_problems,
+                    "knowledge": None,
+                    "right": [("习题", rel)],
+                    "tips": [],
+                    "item_tips": {},
+                }
                 rows.append(current_row)
                 pending_problems = []
             else:
                 current_row["right"].append(("习题", rel))
+            last_example_rel = rel
+        elif cat == "小提示":
+            if current_row is not None:
+                if last_example_rel:
+                    current_row["item_tips"].setdefault(last_example_rel, []).append(rel)
+                else:
+                    current_row["tips"].append(rel)
 
     if pending_problems:
         if rows:
             for p in pending_problems:
                 rows[-1]["right"].append(("问题袋", p))
         else:
-            rows.append({"left": pending_problems, "knowledge": None, "right": []})
+            rows.append({"left": pending_problems, "knowledge": None, "right": [], "tips": [], "item_tips": {}})
+
+    # Also discover tips directly referenced inside teaching examples (`习题/Q*.md`) or their answers (`解析/A*.md`)
+    for row in rows:
+        attached_tips: set[str] = set(row["tips"]) | {t for ts in row["item_tips"].values() for t in ts}
+        for r_cat, ex_rel in row["right"]:
+            if r_cat != "习题":
+                continue
+            q_abs = index.mathmap_root / ex_rel
+            q_text = q_abs.read_text(encoding="utf-8", errors="ignore")
+            _, q_body = split_frontmatter(q_text)
+            q_targets = [index.resolve_link(q_abs, ref) for ref in extract_body_links(q_body)]
+            for res in q_targets:
+                if res.status == "md" and res.rel_to_mathmap:
+                    if category_of(res.rel_to_mathmap) == "小提示" and res.rel_to_mathmap not in attached_tips:
+                        row["item_tips"].setdefault(ex_rel, []).append(res.rel_to_mathmap)
+                        attached_tips.add(res.rel_to_mathmap)
+                    elif category_of(res.rel_to_mathmap) == "习题/解析":
+                        a_abs = index.mathmap_root / res.rel_to_mathmap
+                        _, a_body = split_frontmatter(a_abs.read_text(encoding="utf-8", errors="ignore"))
+                        for a_ref in extract_body_links(a_body):
+                            a_res = index.resolve_link(a_abs, a_ref)
+                            if (
+                                a_res.status == "md"
+                                and a_res.rel_to_mathmap
+                                and category_of(a_res.rel_to_mathmap) == "小提示"
+                                and a_res.rel_to_mathmap not in attached_tips
+                            ):
+                                row["item_tips"].setdefault(ex_rel, []).append(a_res.rel_to_mathmap)
+                                attached_tips.add(a_res.rel_to_mathmap)
 
     title = str(ymap.get("title") or lesson_abs.stem)
     source_id = str(ymap.get("source_id") or "")
@@ -380,6 +461,9 @@ def _attach_concepts_to_data(
     index: VaultIndex,
     canvas_abs: Path,
     data: dict[str, Any],
+    *,
+    protected_geometry_ids: set[str] | None = None,
+    require_generated_evidence: bool = False,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Normalize L3/L4 KPs to embed verified 重点/concise 公式 internally and drop standalone concept boxes.
 
@@ -394,6 +478,8 @@ def _attach_concepts_to_data(
     if level not in ("三层", "四层") or "来源图谱" in parts:
         return data, []
 
+    from canvas_manifest import reviewed_manual_references
+    reviewed_references = reviewed_manual_references(index, canvas_abs, data)
     index.load_atom_ids()
     nodes: list[dict[str, Any]] = [dict(n) for n in data.get("nodes", [])]
     edges: list[dict[str, Any]] = [dict(e) for e in data.get("edges", [])]
@@ -417,7 +503,23 @@ def _attach_concepts_to_data(
     removed_ids: set[str] = set()
     for n in nodes:
         nid = str(n.get("id", ""))
+        if nid in reviewed_references:
+            continue
+        if (require_generated_evidence and n.get("type") in ("text", "file")
+                and node_cats.get(nid) == {"概念或公式"} and (nid in edge_endpoints or n.get("type") == "file")):
+            changes.append({"kind": "blocked_unproven_manual_concept", "node_id": nid})
+            continue
         if n.get("type") == "text" and node_cats.get(nid) == {"概念或公式"} and nid not in edge_endpoints:
+            if require_generated_evidence:
+                remainder = re.sub(r"!?\[\[[^\]]*\]\]|!?\[[^\]]*\]\([^)]*\)", "", str(n.get("text", ""))).strip()
+                allowed_keys = {"id", "type", "text", "x", "y", "width", "height", "mathmap_file", "mathmap_atom_id"}
+                targets = set(node_rels.get(nid, []))
+                metadata_target = _resolved_rel(index, str(n.get("mathmap_file", "")))
+                generated = (len(targets) == 1 and metadata_target in targets
+                    and index.rel_to_id.get(metadata_target) == str(n.get("mathmap_atom_id", "")))
+                if (remainder or not generated or set(n) - allowed_keys):
+                    changes.append({"kind": "blocked_unproven_manual_concept", "node_id": nid})
+                    continue
             removed_ids.add(nid)
             changes.append({"kind": "removed_standalone_concept", "node_id": nid, "targets": sorted(set(node_rels.get(nid, [])))})
 
@@ -429,6 +531,10 @@ def _attach_concepts_to_data(
         rels = node_rels.get(nid, [])
         kp_rels = [r for r in rels if category_of(r) == "知识点"]
         if not kp_rels:
+            continue
+        # Respect L3 pure embedded foundational-KP premise cards (`![[Mathmap/知识点/...]]` without `[[...]]`)
+        ntext = str(n.get("text", "")).strip()
+        if level == "三层" and ntext.startswith("![[") and not re.search(r"(?<!!)\[\[", ntext):
             continue
         # Respect manual in-node curation whenever a KP node already contains a 概念或公式 link/embed
         if any(category_of(r) == "概念或公式" for r in rels):
@@ -445,9 +551,10 @@ def _attach_concepts_to_data(
         embed_lines = [_embed_wikilink(index, item["rel"]) for item in embeds]
         n["text"] = f"{base_text}\n" + "\n".join(embed_lines)
         other_nodes = [m for m in kept_nodes if m is not n]
-        new_w, new_h = _fit_kp_size(n, 330, _kp_default_height(len(embeds)), other_nodes)
-        n["width"] = new_w
-        n["height"] = new_h
+        if protected_geometry_ids is None or nid not in protected_geometry_ids:
+            new_w, new_h = _fit_kp_size(n, 330, _kp_default_height(len(embeds)), other_nodes)
+            n["width"] = new_w
+            n["height"] = new_h
         changes.append(
             {
                 "kind": "innode_embed",
@@ -457,10 +564,84 @@ def _attach_concepts_to_data(
             }
         )
 
-    updated: dict[str, Any] = {"nodes": kept_nodes, "edges": edges}
-    if "mathmap" in data:
-        updated["mathmap"] = data["mathmap"]
+    updated: dict[str, Any] = dict(data)
+    updated["nodes"], updated["edges"] = kept_nodes, edges
     return updated, changes
+
+
+def _kp_prereq_rels(index: VaultIndex, kp_rel: str) -> list[str]:
+    kp_abs = index.mathmap_root / kp_rel
+    kp_text = kp_abs.read_text(encoding="utf-8", errors="ignore")
+    fm, _ = split_frontmatter(kp_text)
+    out: list[str] = []
+    for ref in extract_yaml_links(fm, exclude_keys=set()):
+        if ref.source_zone != "yaml:先修知识":
+            continue
+        res = index.resolve_link(kp_abs, ref)
+        if res.status == "md" and res.rel_to_mathmap and res.rel_to_mathmap != kp_rel:
+            out.append(res.rel_to_mathmap)
+    return out
+
+
+def _topological_kp_layers(
+    index: VaultIndex,
+    kp_rels: list[str],
+    explicit_edges: list[tuple[str, str]] | None = None,
+) -> tuple[list[list[str]], list[tuple[str, str]]]:
+    """Group section KPs into acyclic topological columns using YAML `先修知识` or LLM DAG edges."""
+    kp_set = set(kp_rels)
+    edges: list[tuple[str, str]] = []
+    seen_e: set[tuple[str, str]] = set()
+
+    if explicit_edges is not None:
+        raw_edges = [(s, d) for s, d in explicit_edges if s in kp_set and d in kp_set and s != d]
+    else:
+        raw_edges = []
+        for kr in kp_rels:
+            for pre in _kp_prereq_rels(index, kr):
+                if pre in kp_set and pre != kr:
+                    raw_edges.append((pre, kr))
+
+    adj: dict[str, list[str]] = {k: [] for k in kp_rels}
+    def _reaches(src: str, dst: str) -> bool:
+        stack, vis = [src], set()
+        while stack:
+            cur = stack.pop()
+            if cur == dst:
+                return True
+            if cur in vis:
+                continue
+            vis.add(cur)
+            stack.extend(adj.get(cur, []))
+        return False
+
+    for s, d in raw_edges:
+        if (s, d) in seen_e or _reaches(d, s):
+            continue
+        seen_e.add((s, d))
+        edges.append((s, d))
+        adj[s].append(d)
+
+    parents: dict[str, list[str]] = {k: [] for k in kp_rels}
+    for s, d in edges:
+        parents[d].append(s)
+
+    rank: dict[str, int] = {}
+    def _depth(k: str) -> int:
+        if k in rank:
+            return rank[k]
+        ps = parents[k]
+        rank[k] = (max(_depth(p) for p in ps) + 1) if ps else 0
+        return rank[k]
+
+    for k in kp_rels:
+        _depth(k)
+
+    max_col = max(rank.values(), default=0)
+    columns: list[list[str]] = [[] for _ in range(max_col + 1)]
+    for k in kp_rels:
+        columns[rank[k]].append(k)
+    return [c for c in columns if c], edges
 
 
 def build_lesson_canvas_update(
@@ -468,8 +649,15 @@ def build_lesson_canvas_update(
     lesson_abs: Path,
     canvas_abs: Path,
     parent_canvas_abs: Path | None = None,
+    preserve_manual_layout: bool = False,
+    lesson_spec: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Create or incrementally update an L4 lesson Canvas from a lesson Markdown note."""
+    """Create or incrementally update an L4 lesson Canvas from a lesson Markdown note.
+
+    Standard spacing: `dx = 250px` across columns (`left -> KP -> right1 -> right2 tips`),
+    `dy = 60px` vertically between sibling cards, multi-column attachment for example/KP `小提示`,
+    and optional LLM `lesson_spec` topological DAG columns & causal edges.
+    """
     canvas_rel = canvas_abs.resolve().relative_to(index.mathmap_root).as_posix()
     if is_forbidden_canvas_target(canvas_rel):
         raise ValueError(f"Forbidden Canvas target per AGENTS.md boundary: {canvas_rel}")
@@ -494,7 +682,9 @@ def build_lesson_canvas_update(
 
     used_ids = {str(n.get("id", "")) for n in nodes} | {str(e.get("id", "")) for e in edges}
     existing_edges = {(str(e.get("fromNode")), str(e.get("toNode"))) for e in edges}
-    data_cur: dict[str, Any] = {"nodes": nodes, "edges": edges}
+    protected_ids = {str(n.get("id", "")) for n in nodes} if preserve_manual_layout else None
+    data_cur: dict[str, Any] = dict(data) if canvas_abs.is_file() else {}
+    data_cur.update({"nodes": nodes, "edges": edges})
     if mm:
         data_cur["mathmap"] = mm
 
@@ -536,14 +726,23 @@ def build_lesson_canvas_update(
         by_rel.setdefault(practice_rel, []).append(pnode)
         changes.append({"kind": "practice_card", "target": practice_rel, "node_id": pid})
 
-    # 4. Body rows: left (problems) -> center (knowledge) -> right (examples / follow-ups)
+    # 4. Body flow: standardized dx = 250px horizontally, dy = 60px sibling spacing
+    index.load_atom_ids()
+
+    def _kp_reserved_h(kp_rel: str) -> int:
+        kid = index.rel_to_id.get(kp_rel)
+        if not kid:
+            return 200
+        embeds = _select_innode_embeds(index, kid)
+        return _kp_default_height(len(embeds)) if embeds else 200
+
     def _ensure_card(rel: str, desired_x: int, desired_y: int) -> dict[str, Any]:
         if rel in by_rel:
             return by_rel[rel][0]
         nid = allocate_canvas_id(used_ids, seed=f"card:{canvas_rel}:{rel}")
         is_kp = category_of(rel) == "知识点"
-        card_w = 330 if is_kp else 250
-        card_h = 200 if is_kp else 60
+        card_w = CANVAS_KP_WIDTH if is_kp else CANVAS_LEAF_WIDTH
+        card_h = _kp_reserved_h(rel) if is_kp else CANVAS_LEAF_HEIGHT
         px, py = _find_non_overlapping_pos(desired_x, desired_y, card_w, card_h, nodes)
         node: dict[str, Any] = {
             "id": nid,
@@ -559,45 +758,121 @@ def build_lesson_canvas_update(
         changes.append({"kind": "content_card", "target": rel, "node_id": nid})
         return node
 
-    def _ensure_edge(src_id: str, dst_id: str) -> None:
+    def _ensure_edge(src_id: str, dst_id: str, from_side: str = "right", to_side: str = "left", label: str | None = None) -> None:
         if (src_id, dst_id) in existing_edges or src_id == dst_id:
             return
         eid = allocate_canvas_id(used_ids, seed=f"edge:{src_id}:{dst_id}")
-        edges.append({"id": eid, "fromNode": src_id, "fromSide": "right", "toNode": dst_id, "toSide": "left"})
+        eobj: dict[str, Any] = {"id": eid, "fromNode": src_id, "fromSide": from_side, "toNode": dst_id, "toSide": to_side}
+        if label:
+            eobj["label"] = label
+        edges.append(eobj)
         existing_edges.add((src_id, dst_id))
         changes.append({"kind": "edge", "from": src_id, "to": dst_id, "edge_id": eid})
 
-    row_y = 200
-    for row in lesson["rows"]:
-        kp_rel = row["knowledge"]
-        kp_node: dict[str, Any] | None = None
-        if kp_rel:
-            kp_node = _ensure_card(kp_rel, 450, row_y)
-            anchor_y = int(round(float(kp_node["y"])))
-        else:
-            anchor_y = row_y
+    def _stack_ys(center_y: float, count: int, item_h: int = CANVAS_LEAF_HEIGHT, dy: int = CANVAS_SIBLING_DY) -> list[int]:
+        if count <= 0:
+            return []
+        total_h = count * item_h + (count - 1) * dy
+        top_y = int(round(center_y - total_h / 2.0))
+        return [top_y + i * (item_h + dy) for i in range(count)]
 
-        # Left problems
-        left_list = row["left"]
-        for i, p_rel in enumerate(left_list):
-            offset = (i - (len(left_list) - 1) / 2.0) * 90
-            p_node = _ensure_card(p_rel, -36, int(round(anchor_y + offset)))
-            if kp_node:
-                _ensure_edge(str(p_node["id"]), str(kp_node["id"]))
+    # Support optional LLM-authored multi-hop lesson topology (`columns` + `edges`)
+    if isinstance(lesson_spec, dict) and lesson_spec.get("columns"):
+        spec_nodes: dict[str, dict[str, Any]] = {}
+        cur_x = int(lesson_spec.get("start_x", -50))
+        base_cy = float(lesson_spec.get("center_y", 260))
+        for col_items in lesson_spec["columns"]:
+            rels = [str(r) for r in col_items if r]
+            if not rels:
+                continue
+            is_kp_col = any(category_of(r) == "知识点" for r in rels)
+            col_w = CANVAS_KP_WIDTH if is_kp_col else CANVAS_LEAF_WIDTH
+            item_h = 180 if is_kp_col else CANVAS_LEAF_HEIGHT
+            ys = _stack_ys(base_cy, len(rels), item_h=item_h, dy=CANVAS_SIBLING_DY)
+            for rel, cy in zip(rels, ys):
+                spec_nodes[rel] = _ensure_card(rel, cur_x, cy)
+            cur_x += col_w + CANVAS_COL_GAP_DX
+        for ed in lesson_spec.get("edges") or []:
+            s_rel, d_rel = str(ed.get("from", "")), str(ed.get("to", ""))
+            if s_rel in spec_nodes and d_rel in spec_nodes:
+                _ensure_edge(
+                    str(spec_nodes[s_rel]["id"]),
+                    str(spec_nodes[d_rel]["id"]),
+                    from_side=str(ed.get("fromSide") or "right"),
+                    to_side=str(ed.get("toSide") or "left"),
+                    label=(str(ed["label"]) if ed.get("label") else None),
+                )
+    else:
+        left_x = -50
+        kp_x = left_x + CANVAS_LEAF_WIDTH + CANVAS_COL_GAP_DX      # 450
+        right1_x = kp_x + CANVAS_KP_WIDTH + CANVAS_COL_GAP_DX       # 1030
+        right2_x = right1_x + CANVAS_LEAF_WIDTH + CANVAS_COL_GAP_DX # 1530
 
-        # Right examples / follow-ups
-        right_list = row["right"]
-        for i, (_, r_rel) in enumerate(right_list):
-            offset = (i - (len(right_list) - 1) / 2.0) * 110
-            r_node = _ensure_card(r_rel, 845, int(round(anchor_y + offset)))
-            if kp_node:
-                _ensure_edge(str(kp_node["id"]), str(r_node["id"]))
+        row_y = 140
+        row_kp_nodes: list[tuple[str, dict[str, Any]]] = []
+        for row in lesson["rows"]:
+            kp_rel = row["knowledge"]
+            kp_node: dict[str, Any] | None = None
+            kp_h = 200 if kp_rel else CANVAS_LEAF_HEIGHT
+            if kp_rel:
+                kp_node = _ensure_card(kp_rel, kp_x, row_y)
+                anchor_y = int(round(float(kp_node["y"])))
+                kp_h = int(round(float(kp_node.get("height", 200))))
+                row_kp_nodes.append((kp_rel, kp_node))
+            else:
+                anchor_y = row_y
 
-        # Advance row_y generously to accommodate tall in-node embedded KP cards (up to 265px)
-        row_y = max(row_y + 280, anchor_y + 280)
+            center_y = anchor_y + kp_h / 2.0
+
+            # Left problems (`dy = 60`, `dx = 250`)
+            left_list = row["left"]
+            left_ys = _stack_ys(center_y, len(left_list))
+            for p_rel, ly in zip(left_list, left_ys):
+                p_node = _ensure_card(p_rel, left_x, ly)
+                if kp_node:
+                    _ensure_edge(str(p_node["id"]), str(kp_node["id"]))
+
+            # Right column 1: examples / follow-ups / KP-level tips (`dx = 250`, `dy = 60`)
+            r1_items: list[tuple[str, str]] = list(row["right"]) + [("小提示", tr) for tr in row.get("tips", [])]
+            r1_ys = _stack_ys(center_y, len(r1_items))
+            max_bottom = anchor_y + kp_h
+            for ly in left_ys:
+                max_bottom = max(max_bottom, ly + CANVAS_LEAF_HEIGHT)
+            for (_, r_rel), ry in zip(r1_items, r1_ys):
+                r_node = _ensure_card(r_rel, right1_x, ry)
+                r_actual_y = int(round(float(r_node["y"])))
+                max_bottom = max(max_bottom, r_actual_y + int(round(float(r_node.get("height", CANVAS_LEAF_HEIGHT)))))
+                if kp_node:
+                    _ensure_edge(str(kp_node["id"]), str(r_node["id"]))
+                # Right column 2: example-linked 小提示 (`dx = 250`)
+                attached_tips = row.get("item_tips", {}).get(r_rel, [])
+                if attached_tips:
+                    r2_center = r_actual_y + float(r_node.get("height", CANVAS_LEAF_HEIGHT)) / 2.0
+                    for tr, ty2 in zip(attached_tips, _stack_ys(r2_center, len(attached_tips))):
+                        t_node = _ensure_card(tr, right2_x, ty2)
+                        max_bottom = max(max_bottom, int(round(float(t_node["y"]))) + CANVAS_LEAF_HEIGHT)
+                        _ensure_edge(str(r_node["id"]), str(t_node["id"]))
+
+            row_y = max(row_y + kp_h, max_bottom) + CANVAS_SIBLING_DY
+
+        # Connect intra-lesson KP prerequisite edges cleanly (`bottom->top` if stacked, else `right->left`)
+        kp_node_map = dict(row_kp_nodes)
+        for kp_rel, kp_node in row_kp_nodes:
+            for pre_rel in _kp_prereq_rels(index, kp_rel):
+                pre_node = kp_node_map.get(pre_rel)
+                if not pre_node:
+                    continue
+                same_col = abs(float(pre_node["x"]) - float(kp_node["x"])) < 80
+                if same_col:
+                    _ensure_edge(str(pre_node["id"]), str(kp_node["id"]), from_side="bottom", to_side="top")
+                else:
+                    _ensure_edge(str(pre_node["id"]), str(kp_node["id"]))
 
     # 5. Embed verified focus / concise non-dup formula inside each knowledge card (and remove standalone boxes)
-    final_data, concept_changes = _attach_concepts_to_data(index, canvas_abs, data_cur)
+    final_data, concept_changes = _attach_concepts_to_data(
+        index, canvas_abs, data_cur, protected_geometry_ids=protected_ids,
+        require_generated_evidence=preserve_manual_layout,
+    )
     changes.extend(concept_changes)
     return final_data, changes
 
@@ -695,13 +970,22 @@ def build_section_canvas_update(
     l4_canvas_map: dict[Path, Path] | None = None,
     section_exercise_rel: str | None = None,
     section_intro_rel: str | None = None,
+    section_spec: dict[str, Any] | None = None,
     source_id: str = "",
+    preserve_manual_layout: bool = False,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Create or incrementally update an L3 section Canvas following references/section-canvas.md."""
+    """Create or incrementally update an L3 section Canvas following references/section-canvas.md.
+
+    - Consolidates `[课时详图：...]` links cleanly inside the `# section` title card.
+    - Strips lesson-level worked examples & `小提示` so L3 focuses purely on section premise + KP DAG.
+    - Places connected columns at `dx = 250px` horizontal gap and stacks siblings at `dy = 60px`
+      vertical gap using either LLM-authored `section_spec` columns/edges or `先修知识` DAG layering.
+    """
     canvas_rel = canvas_abs.resolve().relative_to(index.mathmap_root).as_posix()
     if is_forbidden_canvas_target(canvas_rel):
         raise ValueError(f"Forbidden Canvas target per AGENTS.md boundary: {canvas_rel}")
 
+    index.load_atom_ids()
     changes: list[dict[str, Any]] = []
     if canvas_abs.is_file():
         data = json.loads(canvas_abs.read_text(encoding="utf-8"))
@@ -719,16 +1003,27 @@ def build_section_canvas_update(
 
     used_ids = {str(n.get("id", "")) for n in nodes} | {str(e.get("id", "")) for e in edges}
     existing_edges = {(str(e.get("fromNode")), str(e.get("toNode"))) for e in edges}
-    data_cur: dict[str, Any] = {"nodes": nodes, "edges": edges}
+    protected_ids = {str(n.get("id", "")) for n in nodes} if preserve_manual_layout else None
+    data_cur: dict[str, Any] = dict(data) if canvas_abs.is_file() else {}
+    data_cur.update({"nodes": nodes, "edges": edges})
     if mm:
         data_cur["mathmap"] = mm
     by_rel = _canvas_node_targets(index, canvas_abs, data_cur)
 
-    # 1. Header: Section title card
+    # 1. Header: Section title card (consolidating L4 `课时详图` portal links directly inside)
     if not any(n.get("type") == "text" and str(n.get("text", "")).lstrip().startswith("# ") for n in nodes):
         tid = allocate_canvas_id(used_ids, seed=f"l3-title:{canvas_rel}")
-        tx, ty = _find_non_overlapping_pos(0, -240, 700, 130, nodes)
-        nodes.append({"id": tid, "type": "text", "text": f"# {section_title}\n\n{system_name}", "x": tx, "y": ty, "width": 700, "height": 130})
+        header_lines = [f"# {section_title}"]
+        if l4_canvas_map:
+            for l_abs in lesson_abs_list:
+                l4_abs = l4_canvas_map.get(l_abs)
+                if l4_abs:
+                    header_lines.append(_canvas_portal_link(canvas_abs, l4_abs, f"课时详图：{l_abs.stem}"))
+        else:
+            header_lines.extend(["", system_name])
+        title_h = max(130, min(260, 74 + 26 * max(0, len(header_lines) - 1)))
+        tx, ty = _find_non_overlapping_pos(0, -240, 700, title_h, nodes)
+        nodes.append({"id": tid, "type": "text", "text": "\n".join(header_lines), "x": tx, "y": ty, "width": 700, "height": title_h})
         changes.append({"kind": "title_card", "node_id": tid})
 
     # 2. Header: Return to L2 chapter canvas
@@ -747,7 +1042,7 @@ def build_section_canvas_update(
         by_rel.setdefault(section_exercise_rel, []).append(enode)
         changes.append({"kind": "section_exercise_card", "target": section_exercise_rel, "node_id": eid})
 
-    # Collect unique knowledge points across lessons in reading order
+    # Collect unique knowledge points & section-level intro across lessons in reading order
     kp_rels: list[str] = []
     seen_kps: set[str] = set()
     intro_target_kp: str | None = None
@@ -771,109 +1066,634 @@ def build_section_canvas_update(
     if section_intro_rel is None and fallback_intro is not None:
         section_intro_rel, intro_target_kp = fallback_intro
 
-    # 4. Body start: Section-level scenario intro
+    def _norm_sec_rel(raw: Any) -> str:
+        val = str(raw or "").strip()
+        prefix = f"{index.output_dir}/"
+        return val[len(prefix):] if val.startswith(prefix) else val
+
+    # Optional LLM section_spec overrides (`opening_premise`, `included_kps`, `columns`, `edges`)
+    intro_is_embedded_kp = False
+    intro_embed_syntax = "md"
+    if isinstance(section_spec, dict):
+        if section_spec.get("included_kps"):
+            kp_rels = [_norm_sec_rel(r) for r in section_spec["included_kps"] if str(r).strip()]
+        op = section_spec.get("opening_premise")
+        if op == "none":
+            section_intro_rel = None
+        elif isinstance(op, str) and op.strip():
+            section_intro_rel = _norm_sec_rel(op)
+            intro_is_embedded_kp = category_of(section_intro_rel) == "知识点"
+            intro_embed_syntax = "wiki" if intro_is_embedded_kp else "md"
+            if intro_is_embedded_kp and section_intro_rel in kp_rels:
+                kp_rels = [r for r in kp_rels if r != section_intro_rel]
+        elif isinstance(op, dict) and op.get("rel"):
+            section_intro_rel = _norm_sec_rel(op["rel"])
+            intro_embed_syntax = str(op.get("embed_syntax") or ("wiki" if category_of(section_intro_rel) == "知识点" else "md"))
+            intro_is_embedded_kp = category_of(section_intro_rel) == "知识点"
+            if intro_is_embedded_kp and section_intro_rel in kp_rels:
+                kp_rels = [r for r in kp_rels if r != section_intro_rel]
+            if op.get("target_kp"):
+                intro_target_kp = _norm_sec_rel(op["target_kp"])
+
+    # Determine topological DAG columns & edges (`dx = 250px`, `dy = 60px`)
+    explicit_pairs: list[tuple[str, str]] | None = None
+    explicit_edge_meta: dict[tuple[str, str], dict[str, Any]] = {}
+    if isinstance(section_spec, dict) and isinstance(section_spec.get("edges"), list):
+        explicit_pairs = []
+        for ed in section_spec["edges"]:
+            sr, dr = _norm_sec_rel(ed.get("from", "")), _norm_sec_rel(ed.get("to", ""))
+            if sr and dr:
+                explicit_pairs.append((sr, dr))
+                explicit_edge_meta[(sr, dr)] = dict(ed)
+
+    if isinstance(section_spec, dict) and isinstance(section_spec.get("columns"), list) and section_spec["columns"]:
+        columns = [[_norm_sec_rel(r) for r in col if _norm_sec_rel(r) in set(kp_rels)] for col in section_spec["columns"]]
+        columns = [c for c in columns if c]
+        listed = {r for col in columns for r in col}
+        remaining = [r for r in kp_rels if r not in listed]
+        if remaining:
+            columns.append(remaining)
+        _, dag_edges = _topological_kp_layers(index, kp_rels, explicit_edges=explicit_pairs)
+    else:
+        columns, dag_edges = _topological_kp_layers(index, kp_rels, explicit_edges=explicit_pairs)
+
+    def _kp_box_h(kp_rel: str) -> int:
+        kid = index.rel_to_id.get(kp_rel)
+        if not kid:
+            return 160
+        embeds = _select_innode_embeds(index, kid)
+        return _kp_default_height(len(embeds)) if embeds else 160
+
+    # Compute column X coordinates separated strictly by `dx = 250px`
+    kp_start_x = 350 if section_intro_rel else 260
+    intro_w = 485 if intro_is_embedded_kp else 320
+    intro_h = 240 if intro_is_embedded_kp else 120
+    intro_x = kp_start_x - CANVAS_COL_GAP_DX - intro_w
+
+    # Determine vertical centering based on tallest column
+    col_heights = [
+        sum(_kp_box_h(kr) for kr in col) + CANVAS_SIBLING_DY * max(0, len(col) - 1)
+        for col in columns
+    ]
+    mid_y = max(300.0, 80.0 + (max(col_heights, default=200) / 2.0))
+
+    # 4. Body start: Section-level scenario intro / embedded foundational KP premise
     intro_node: dict[str, Any] | None = None
     if section_intro_rel:
         if section_intro_rel in by_rel:
             intro_node = by_rel[section_intro_rel][0]
         else:
             iid = allocate_canvas_id(used_ids, seed=f"l3-intro:{section_intro_rel}")
-            ix, iy = _find_non_overlapping_pos(-180, 200, 320, 120, nodes)
-            rel_img = os.path.relpath(index.mathmap_root / section_intro_rel, canvas_abs.parent).replace(os.sep, "/")
-            intro_node = {"id": iid, "type": "text", "text": f"![]({quote(rel_img, safe='/.-_')})", "x": ix, "y": iy, "width": 320, "height": 120}
+            ix, iy = _find_non_overlapping_pos(intro_x, int(round(mid_y - intro_h / 2.0)), intro_w, intro_h, nodes)
+            if intro_embed_syntax == "wiki":
+                intro_text = _embed_wikilink(index, section_intro_rel)
+            else:
+                rel_img = os.path.relpath(index.mathmap_root / section_intro_rel, canvas_abs.parent).replace(os.sep, "/")
+                intro_text = f"![]({quote(rel_img, safe='/.-_')})"
+            intro_node = {"id": iid, "type": "text", "text": intro_text, "x": ix, "y": iy, "width": intro_w, "height": intro_h}
             nodes.append(intro_node)
             by_rel.setdefault(section_intro_rel, []).append(intro_node)
             changes.append({"kind": "section_intro_card", "target": section_intro_rel, "node_id": iid})
 
-    # 5. Body backbone: KPs in horizontal columns with prerequisite edges
+    # 5. Body backbone: KPs stacked at `dy = 60px` within topological columns separated by `dx = 250px`
     kp_nodes: dict[str, dict[str, Any]] = {}
-    col_x = 260
-    for kp_rel in kp_rels:
-        if kp_rel in by_rel:
-            kp_nodes[kp_rel] = by_rel[kp_rel][0]
-        else:
-            nid = allocate_canvas_id(used_ids, seed=f"l3-kp:{canvas_rel}:{kp_rel}")
-            px, py = _find_non_overlapping_pos(col_x, 200, 330, 200, nodes)
-            knode = {
-                "id": nid,
-                "type": "text",
-                "text": _card_wikilink(index, kp_rel),
-                "mathmap_file": f"{index.output_dir}/{kp_rel}",
-                "x": px,
-                "y": py,
-                "width": 330,
-                "height": 200,
-            }
-            index.load_atom_ids()
-            if index.rel_to_id.get(kp_rel):
-                knode["mathmap_atom_id"] = index.rel_to_id[kp_rel]
-            nodes.append(knode)
-            by_rel.setdefault(kp_rel, []).append(knode)
-            kp_nodes[kp_rel] = knode
-            changes.append({"kind": "kp_card", "target": kp_rel, "node_id": nid})
-        col_x += 360
+    col_x = kp_start_x
+    for col in columns:
+        total_h = sum(_kp_box_h(kr) for kr in col) + CANVAS_SIBLING_DY * max(0, len(col) - 1)
+        cur_y = max(0, int(round(mid_y - total_h / 2.0)))
+        for kp_rel in col:
+            kh = _kp_box_h(kp_rel)
+            if kp_rel in by_rel:
+                kp_nodes[kp_rel] = by_rel[kp_rel][0]
+            else:
+                nid = allocate_canvas_id(used_ids, seed=f"l3-kp:{canvas_rel}:{kp_rel}")
+                px, py = _find_non_overlapping_pos(col_x, cur_y, CANVAS_KP_WIDTH, kh, nodes)
+                knode = {
+                    "id": nid,
+                    "type": "text",
+                    "text": _card_wikilink(index, kp_rel),
+                    "mathmap_file": f"{index.output_dir}/{kp_rel}",
+                    "x": px,
+                    "y": py,
+                    "width": CANVAS_KP_WIDTH,
+                    "height": kh,
+                }
+                if index.rel_to_id.get(kp_rel):
+                    knode["mathmap_atom_id"] = index.rel_to_id[kp_rel]
+                nodes.append(knode)
+                by_rel.setdefault(kp_rel, []).append(knode)
+                kp_nodes[kp_rel] = knode
+                changes.append({"kind": "kp_card", "target": kp_rel, "node_id": nid})
+                cur_y = py + kh + CANVAS_SIBLING_DY
+        col_x += CANVAS_KP_WIDTH + CANVAS_COL_GAP_DX
 
-    edge_target_kp = intro_target_kp if (intro_target_kp and intro_target_kp in kp_nodes) else (kp_rels[0] if kp_rels else None)
-    if intro_node and edge_target_kp and edge_target_kp in kp_nodes:
-        s_id, d_id = str(intro_node["id"]), str(kp_nodes[edge_target_kp]["id"])
-        has_existing_intro_edge = any(
-            str(e.get("fromNode")) == s_id and str(e.get("label", "")) == "引出"
-            for e in edges
-        )
-        if not has_existing_intro_edge and (s_id, d_id) not in existing_edges:
-            eid = allocate_canvas_id(used_ids, seed=f"l3-edge:{s_id}:{d_id}")
-            from_side, to_side = ("right", "left") if not kp_rels or edge_target_kp == kp_rels[0] else ("bottom", "bottom")
-            edges.append({"id": eid, "fromNode": s_id, "fromSide": from_side, "toNode": d_id, "toSide": to_side, "label": "引出"})
-            existing_edges.add((s_id, d_id))
-            changes.append({"kind": "edge", "from": s_id, "to": d_id, "edge_id": eid})
+    # Connect opening intro/premise -> initial KPs
+    intro_targets: list[str] = []
+    if isinstance(section_spec, dict) and isinstance(section_spec.get("intro_targets"), list):
+        intro_targets = [_norm_sec_rel(r) for r in section_spec["intro_targets"] if _norm_sec_rel(r) in kp_nodes]
+    elif intro_node and columns:
+        # Connect to first topological layer (or specific intro_target_kp when DAG root unavailable)
+        if columns[0]:
+            intro_targets = list(columns[0])
+        elif intro_target_kp and intro_target_kp in kp_nodes:
+            intro_targets = [intro_target_kp]
+    if intro_node and intro_targets:
+        s_id = str(intro_node["id"])
+        for tgt in intro_targets:
+            d_id = str(kp_nodes[tgt]["id"])
+            if (s_id, d_id) not in existing_edges and s_id != d_id:
+                eid = allocate_canvas_id(used_ids, seed=f"l3-edge:{s_id}:{d_id}")
+                eobj: dict[str, Any] = {"id": eid, "fromNode": s_id, "fromSide": "right", "toNode": d_id, "toSide": "left"}
+                edges.append(eobj)
+                existing_edges.add((s_id, d_id))
+                changes.append({"kind": "edge", "from": s_id, "to": d_id, "edge_id": eid})
 
-    # Evidence-backed prerequisite edges from KP YAML `先修知识`
-    for kp_rel in kp_rels:
-        kp_text = (index.mathmap_root / kp_rel).read_text(encoding="utf-8", errors="ignore")
-        fm, _ = split_frontmatter(kp_text)
-        for ref in extract_yaml_links(fm, exclude_keys=set()):
-            if ref.source_zone != "yaml:先修知识":
-                continue
-            res = index.resolve_link(index.mathmap_root / kp_rel, ref)
-            if res.rel_to_mathmap and res.rel_to_mathmap in kp_nodes and res.rel_to_mathmap != kp_rel:
-                s_id = str(kp_nodes[res.rel_to_mathmap]["id"])
-                d_id = str(kp_nodes[kp_rel]["id"])
-                if (s_id, d_id) not in existing_edges:
-                    eid = allocate_canvas_id(used_ids, seed=f"l3-prereq:{s_id}:{d_id}")
-                    edges.append({"id": eid, "fromNode": s_id, "fromSide": "right", "toNode": d_id, "toSide": "left", "label": "先修推导"})
-                    existing_edges.add((s_id, d_id))
-                    changes.append({"kind": "prereq_edge", "from": s_id, "to": d_id, "edge_id": eid})
+    # Connect topological KP -> KP edges cleanly (respecting vertical `bottom->top` for same column, else `right->left`)
+    for s_rel, d_rel in dag_edges:
+        if s_rel not in kp_nodes or d_rel not in kp_nodes:
+            continue
+        sn, dn = kp_nodes[s_rel], kp_nodes[d_rel]
+        s_id, d_id = str(sn["id"]), str(dn["id"])
+        if (s_id, d_id) in existing_edges:
+            continue
+        meta = explicit_edge_meta.get((s_rel, d_rel), {})
+        same_col = abs(float(sn["x"]) - float(dn["x"])) < 80
+        f_side = str(meta.get("fromSide") or ("bottom" if same_col else "right"))
+        t_side = str(meta.get("toSide") or ("top" if same_col else "left"))
+        eid = allocate_canvas_id(used_ids, seed=f"l3-prereq:{s_id}:{d_id}")
+        eobj = {"id": eid, "fromNode": s_id, "fromSide": f_side, "toNode": d_id, "toSide": t_side}
+        if meta.get("label"):
+            eobj["label"] = str(meta["label"])
+        edges.append(eobj)
+        existing_edges.add((s_id, d_id))
+        changes.append({"kind": "prereq_edge", "from": s_id, "to": d_id, "edge_id": eid})
 
-    # 6. L4 lesson canvas portal cards below top bar
-    if l4_canvas_map:
-        portal_x = 0
-        for l_abs in lesson_abs_list:
-            l4_abs = l4_canvas_map.get(l_abs)
-            if not l4_abs:
-                continue
-            l4_rel = l4_abs.resolve().relative_to(index.mathmap_root).as_posix()
-            if l4_rel in by_rel:
-                continue
-            pid = allocate_canvas_id(used_ids, seed=f"l3-portal:{l4_rel}")
-            px, py = _find_non_overlapping_pos(portal_x, 20, 320, 64, nodes)
-            pnode = {
-                "id": pid,
-                "type": "text",
-                "text": _canvas_portal_link(canvas_abs, l4_abs, f"课时详图：{l_abs.stem}"),
-                "x": px,
-                "y": py,
-                "width": 320,
-                "height": 64,
-            }
-            nodes.append(pnode)
-            by_rel.setdefault(l4_rel, []).append(pnode)
-            changes.append({"kind": "l4_portal", "target": l4_rel, "node_id": pid})
-            portal_x += 360
-
-    # 7. Attach verified focus & concept cards beneath each KP
-    final_data, concept_changes = _attach_concepts_to_data(index, canvas_abs, data_cur)
+    # 6. Attach verified focus & concept cards beneath each KP (preserving L3 opening premise embeds)
+    final_data, concept_changes = _attach_concepts_to_data(
+        index, canvas_abs, data_cur, protected_geometry_ids=protected_ids,
+        require_generated_evidence=preserve_manual_layout,
+    )
     changes.extend(concept_changes)
     return final_data, changes
+
+
+def _clean_kp_display_label(rel: str) -> str:
+    stem = Path(rel).stem
+    return re.sub(r"^知识点[-—–：:]\s*", "", stem) or stem
+
+
+def _extract_l3_kp_graph(
+    index: VaultIndex,
+    l3_abs: Path,
+    l3_data: dict[str, Any],
+) -> tuple[list[str], list[tuple[str, str, dict[str, Any]]]]:
+    """Extract ordered `知识点/` rels and directed KP->KP edges from an L3 section Canvas."""
+    node_kp: dict[str, str] = {}
+    kp_pos: dict[str, tuple[float, float]] = {}
+    for nid, ref in extract_canvas_links(l3_data):
+        res = index.resolve_link(l3_abs, ref)
+        if res.status == "md" and res.rel_to_mathmap and category_of(res.rel_to_mathmap) == "知识点":
+            node_kp.setdefault(nid, res.rel_to_mathmap)
+    for n in l3_data.get("nodes", []):
+        nid = str(n.get("id", ""))
+        if nid in node_kp:
+            kp_pos[node_kp[nid]] = (float(n.get("x", 0)), float(n.get("y", 0)))
+
+    kp_order = sorted(kp_pos.keys(), key=lambda r: (kp_pos[r][0], kp_pos[r][1], r))
+    kp_edges: list[tuple[str, str, dict[str, Any]]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for e in l3_data.get("edges", []):
+        s_rel = node_kp.get(str(e.get("fromNode", "")))
+        d_rel = node_kp.get(str(e.get("toNode", "")))
+        if not s_rel or not d_rel or s_rel == d_rel or (s_rel, d_rel) in seen_pairs:
+            continue
+        seen_pairs.add((s_rel, d_rel))
+        meta: dict[str, Any] = {}
+        if e.get("fromEnd") == "arrow":
+            meta["fromEnd"] = "arrow"
+        if e.get("toEnd") is not None:
+            meta["toEnd"] = e.get("toEnd")
+        if e.get("label") and str(e.get("label")) != "先修推导":
+            meta["label"] = str(e.get("label"))
+        kp_edges.append((s_rel, d_rel, meta))
+    return kp_order, kp_edges
+
+
+def _discover_chapter_review_exercise(
+    index: VaultIndex,
+    system_name: str,
+    chapter_name: str,
+) -> str | None:
+    """Locate chapter-level `复习参考题*.md` under `题型/按章节分类/<system>/<chapter>/`."""
+    ex_dir = index.mathmap_root / "题型/按章节分类" / system_name / chapter_name
+    if not ex_dir.is_dir():
+        return None
+    for cand in sorted(ex_dir.glob("*.md")):
+        if "复习" in cand.stem:
+            return cand.resolve().relative_to(index.mathmap_root).as_posix()
+    return None
+
+
+def _short_kp_alias(rel: str, max_len: int = 8) -> str:
+    label = _clean_kp_display_label(rel)
+    if len(label) <= max_len:
+        return label
+    for sep in ("与", "的", "及", "（", "("):
+        if sep in label:
+            head = label.split(sep, 1)[0].strip()
+            if 2 <= len(head) <= max_len:
+                return head
+    return label[:max_len]
+
+
+def _estimate_compact_card_width(label: str, min_w: int = 110, max_w: int = 220) -> int:
+    longest = max((len(line) for line in label.splitlines()), default=len(label))
+    return max(min_w, min(max_w, 48 + longest * 18))
+
+
+def build_chapter_canvas_update(
+    index: VaultIndex,
+    *,
+    title: str,
+    section_entries: list[tuple[str, Path, dict[str, Any] | None]],
+    extension_entries: list[tuple[str, Path]],
+    canvas_abs: Path,
+    parent_canvas_abs: Path | None = None,
+    chapter_exercise_rel: str | None = None,
+    chapter_themes: list[dict[str, Any]] | None = None,
+    chapter_spec: dict[str, Any] | None = None,
+    source_id: str = "",
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Create or incrementally update a minimalist top-down L2 chapter Canvas.
+
+    Follows `references/chapter-canvas.md` (textbook `小结` knowledge-structure diagram style):
+    - Top bar: at most 3 cards (title + lower links, return to L1, optional `复习参考题`).
+    - Pure white cards: zero `group` boxes, zero decorative `color`, zero `![[...]]` embeds.
+    - Body: top-down symmetric tree (`Row 1 optional macro themes -> Row 2 section L3 portals ->
+      Row 3 concise short-label core 知识点 cards -> optional Row 4 bidirectional/paired cards`)
+      with canonical `dx = 50` leaf gap and `dy = 106/90/74` tier spacing.
+    - Hierarchy edges default to clean arrowless lines (`fromEnd="none", toEnd="none"`); explicit
+      arrow styles (e.g. vertical bidirectional `↕`) are honored from `chapter_spec`.
+    - Preserves all existing manual node IDs, coordinates, dimensions, texts, and edges.
+    """
+    canvas_rel = canvas_abs.resolve().relative_to(index.mathmap_root).as_posix()
+    if is_forbidden_canvas_target(canvas_rel):
+        raise ValueError(f"Forbidden Canvas target per AGENTS.md boundary: {canvas_rel}")
+
+    changes: list[dict[str, Any]] = []
+    if canvas_abs.is_file():
+        data = json.loads(canvas_abs.read_text(encoding="utf-8"))
+        nodes: list[dict[str, Any]] = [dict(n) for n in data.get("nodes", [])]
+        edges: list[dict[str, Any]] = [dict(e) for e in data.get("edges", [])]
+        mm = data.get("mathmap")
+    else:
+        nodes, edges = [], []
+        mm = {
+            "contract": "knowledge-canvas/v1",
+            "level": "二层",
+            "scope_key": f"二层:{title}",
+            "source_id": source_id,
+        }
+
+    used_ids = {str(n.get("id", "")) for n in nodes} | {str(e.get("id", "")) for e in edges}
+    existing_edges = {(str(e.get("fromNode")), str(e.get("toNode"))) for e in edges}
+    data_cur: dict[str, Any] = dict(data) if canvas_abs.is_file() else {}
+    data_cur.update({"nodes": nodes, "edges": edges})
+    if mm:
+        data_cur["mathmap"] = mm
+    by_rel = _canvas_node_targets(index, canvas_abs, data_cur)
+    index.load_atom_ids()
+
+    # 1. Top bar card 1: Chapter title + ordered links to sections (L3 Canvas) and extension/summary units
+    title_node = next(
+        (n for n in nodes if n.get("type") == "text" and str(n.get("text", "")).lstrip().startswith("# ")),
+        None,
+    )
+    if title_node is None:
+        tid = allocate_canvas_id(used_ids, seed=f"l2-title:{canvas_rel}")
+        header_lines = [f"# {title}"]
+        for sec_label, sec_l3_abs, _ in section_entries:
+            header_lines.append(_canvas_portal_link(canvas_abs, sec_l3_abs, sec_label))
+        for ext_label, ext_abs in extension_entries:
+            header_lines.append(_canvas_portal_link(canvas_abs, ext_abs, ext_label))
+        title_h = max(130, min(320, 64 + 24 * len(header_lines)))
+        tx, ty = _find_non_overlapping_pos(0, -220, 700, title_h, nodes)
+        title_node = {
+            "id": tid,
+            "type": "text",
+            "text": "\n".join(header_lines) + "\n",
+            "x": tx,
+            "y": ty,
+            "width": 700,
+            "height": title_h,
+        }
+        nodes.append(title_node)
+        changes.append({"kind": "title_card", "node_id": tid})
+    title_id = str(title_node.get("id", ""))
+
+    # 2. Top bar card 2: Return to L1 book atlas
+    if parent_canvas_abs is not None and not any("返回上层" in str(n.get("text", "")) for n in nodes):
+        rid = allocate_canvas_id(used_ids, seed=f"l2-return:{canvas_rel}")
+        rx, ry = _find_non_overlapping_pos(780, -220, 380, 100, nodes)
+        nodes.append(
+            {
+                "id": rid,
+                "type": "text",
+                "text": _format_return_link(canvas_abs, parent_canvas_abs),
+                "x": rx,
+                "y": ry,
+                "width": 380,
+                "height": 100,
+            }
+        )
+        changes.append({"kind": "return_card", "node_id": rid})
+
+    # 3. Top bar card 3 (optional): Chapter review exercise (`复习参考题`)
+    if chapter_exercise_rel and chapter_exercise_rel not in by_rel:
+        ex_id = allocate_canvas_id(used_ids, seed=f"l2-review:{chapter_exercise_rel}")
+        ex_x, ex_y = _find_non_overlapping_pos(1220, -220, 330, 60, nodes)
+        ex_node = {
+            "id": ex_id,
+            "type": "text",
+            "text": _card_wikilink(index, chapter_exercise_rel),
+            "x": ex_x,
+            "y": ex_y,
+            "width": 330,
+            "height": 60,
+        }
+        nodes.append(ex_node)
+        by_rel.setdefault(chapter_exercise_rel, []).append(ex_node)
+        changes.append({"kind": "chapter_review_card", "target": chapter_exercise_rel, "node_id": ex_id})
+
+    # 4. Top-down symmetric tree replicating textbook 小结 knowledge-structure diagram
+    spec_themes = (
+        chapter_spec.get("themes")
+        if isinstance(chapter_spec, dict) and chapter_spec.get("themes") is not None
+        else chapter_themes
+    )
+    section_overrides: dict[str, dict[str, Any]] = (
+        dict(chapter_spec.get("sections", {}))
+        if isinstance(chapter_spec, dict) and isinstance(chapter_spec.get("sections"), dict)
+        else {}
+    )
+    has_themes = bool(spec_themes)
+    title_bottom = int(round(float(title_node["y"]) + float(title_node["height"])))
+    body_top = max(130, title_bottom + 70)
+    row1_y = body_top
+    row2_y = row1_y + L2_ROW_STEPS[0] if has_themes else body_top
+    row3_y = row2_y + L2_ROW_STEPS[1]
+    row4_y = row3_y + L2_ROW_STEPS[2]
+    leaf_gap = L2_LEAF_GAP_DX
+    section_gap = 60
+    domain_gap = 100
+
+    def _norm_rel(raw: str) -> str:
+        text = str(raw or "").strip()
+        prefix = f"{index.output_dir}/"
+        return text[len(prefix):] if text.startswith(prefix) else text
+
+    def _body_portal_for(rel: str) -> dict[str, Any] | None:
+        for cand in by_rel.get(rel, []):
+            if str(cand.get("id", "")) != title_id:
+                return cand
+        return None
+
+    def _add_edge(
+        s_node: dict[str, Any],
+        d_node: dict[str, Any],
+        *,
+        from_side: str = "bottom",
+        to_side: str = "top",
+        label: str | None = None,
+        from_end: str = "none",
+        to_end: str = "none",
+        seed_prefix: str = "l2-edge",
+    ) -> None:
+        s_id, d_id = str(s_node["id"]), str(d_node["id"])
+        if s_id == d_id or (s_id, d_id) in existing_edges:
+            return
+        eid = allocate_canvas_id(used_ids, seed=f"{seed_prefix}:{s_id}:{d_id}")
+        eobj: dict[str, Any] = {
+            "id": eid,
+            "fromNode": s_id,
+            "fromSide": from_side,
+            "toNode": d_id,
+            "toSide": to_side,
+            "fromEnd": from_end,
+            "toEnd": to_end,
+        }
+        if label:
+            eobj["label"] = label
+        edges.append(eobj)
+        existing_edges.add((s_id, d_id))
+        changes.append({"kind": "edge", "from": s_id, "to": d_id, "edge_id": eid})
+
+    def _ensure_l2_kp_card(kp_rel: str, short_label: str, x: int, y: int, lw: int, lh: int) -> dict[str, Any]:
+        if kp_rel in by_rel:
+            return by_rel[kp_rel][0]
+        kid = allocate_canvas_id(used_ids, seed=f"l2-kp:{canvas_rel}:{kp_rel}")
+        kx, ky = _find_non_overlapping_pos(x, y, lw, lh, nodes)
+        target = f"{index.output_dir}/{kp_rel[:-3] if kp_rel.endswith('.md') else kp_rel}"
+        knode: dict[str, Any] = {
+            "id": kid,
+            "type": "text",
+            "text": f"[[{target}|{short_label}]]",
+            "mathmap_file": f"{index.output_dir}/{kp_rel}",
+            "x": kx,
+            "y": ky,
+            "width": lw,
+            "height": lh,
+        }
+        if index.rel_to_id.get(kp_rel):
+            knode["mathmap_atom_id"] = index.rel_to_id[kp_rel]
+        nodes.append(knode)
+        by_rel.setdefault(kp_rel, []).append(knode)
+        changes.append({"kind": "kp_card", "target": kp_rel, "node_id": kid})
+        return knode
+
+    # Determine domain boundaries for slightly wider gap between top-level themes
+    sec_to_theme_idx: dict[str, int] = {}
+    if spec_themes:
+        for t_i, th in enumerate(spec_themes):
+            for s in th.get("sections", []):
+                sec_to_theme_idx[str(s)] = t_i
+
+    cur_x = 0
+    prev_theme_idx: int | None = None
+    sec_nodes_by_label: dict[str, dict[str, Any]] = {}
+    sec_x_spans: dict[str, tuple[int, int]] = {}
+    title_text_nodes: dict[str, dict[str, Any]] = {}
+
+    for sec_label, sec_l3_abs, staged_l3_data in section_entries:
+        t_idx = sec_to_theme_idx.get(sec_label)
+        if prev_theme_idx is not None:
+            cur_x += domain_gap if (t_idx != prev_theme_idx) else section_gap
+        prev_theme_idx = t_idx
+
+        l3_rel = sec_l3_abs.resolve().relative_to(index.mathmap_root).as_posix()
+        l3_data = staged_l3_data
+        if l3_data is None and sec_l3_abs.is_file():
+            try:
+                l3_data = json.loads(sec_l3_abs.read_text(encoding="utf-8"))
+            except Exception:
+                l3_data = None
+
+        sec_ov = section_overrides.get(sec_label, {})
+        if not isinstance(sec_ov, dict):
+            sec_ov = {}
+
+        # Extract concise core KPs for Row 3 (capped at 4 in automated mode, or exact LLM spec list)
+        kp_order: list[str] = []
+        if sec_ov.get("core_kps") is not None:
+            kp_order = [_norm_rel(k) for k in sec_ov.get("core_kps", []) if str(k).strip()]
+            core_kps = kp_order
+        else:
+            if isinstance(l3_data, dict):
+                kp_order, _ = _extract_l3_kp_graph(index, sec_l3_abs, l3_data)
+            core_kps = kp_order[:4]
+
+        orientation = str(sec_ov.get("orientation") or "horizontal").strip().lower()
+        custom_aliases: dict[str, str] = (
+            {_norm_rel(k): str(v) for k, v in sec_ov.get("aliases", {}).items()}
+            if isinstance(sec_ov.get("aliases"), dict)
+            else {}
+        )
+        sec_w = max(240, min(280, _estimate_compact_card_width(sec_label, min_w=240, max_w=280)))
+        leaf_specs: list[tuple[str, str, int, int]] = []
+        for kp_rel in core_kps:
+            short_label = custom_aliases.get(kp_rel) or _short_kp_alias(kp_rel)
+            if orientation == "vertical":
+                lw, lh = 55, max(90, 28 * len(short_label) + 12)
+            else:
+                lw = _estimate_compact_card_width(short_label, min_w=110, max_w=160)
+                lh = 56
+            leaf_specs.append((kp_rel, short_label, lw, lh))
+
+        leaves_total_w = (
+            sum(w for _, _, w, _ in leaf_specs) + leaf_gap * max(0, len(leaf_specs) - 1)
+            if leaf_specs
+            else sec_w
+        )
+        span_w = max(sec_w, leaves_total_w)
+        sec_start_x = cur_x
+        sec_end_x = cur_x + span_w
+        sec_center_x = (sec_start_x + sec_end_x) // 2
+
+        # Row 2: Section portal card centered over its leaves
+        sec_node = _body_portal_for(l3_rel)
+        if sec_node is None:
+            sid = allocate_canvas_id(used_ids, seed=f"l2-sec:{canvas_rel}:{l3_rel}")
+            sx, sy = _find_non_overlapping_pos(sec_center_x - sec_w // 2, row2_y, sec_w, 64, nodes)
+            sec_node = {
+                "id": sid,
+                "type": "text",
+                "text": _canvas_portal_link(canvas_abs, sec_l3_abs, sec_label),
+                "x": sx,
+                "y": sy,
+                "width": sec_w,
+                "height": 64,
+            }
+            nodes.append(sec_node)
+            by_rel.setdefault(l3_rel, []).append(sec_node)
+            changes.append({"kind": "section_portal", "target": l3_rel, "node_id": sid})
+        sec_nodes_by_label[sec_label] = sec_node
+        sec_x_spans[sec_label] = (sec_start_x, sec_end_x)
+
+        # Row 3: Concise short-label core KP cards centered horizontally under section card (`dx = 50`)
+        row3_nodes_by_rel: dict[str, dict[str, Any]] = {}
+        lx = sec_center_x - leaves_total_w // 2
+        for kp_rel, short_label, lw, lh in leaf_specs:
+            knode = _ensure_l2_kp_card(kp_rel, short_label, lx, row3_y, lw, lh)
+            row3_nodes_by_rel[kp_rel] = knode
+            _add_edge(sec_node, knode, from_side="bottom", to_side="top", from_end="none", to_end="none", seed_prefix="l2-sec-kp")
+            lx += lw + leaf_gap
+
+        # Optional Row 4: Paired / bidirectional cards (e.g. 列举法↔描述法, 子集↔真子集, 全称↔存在)
+        for pair in sec_ov.get("paired_cards", []):
+            if not isinstance(pair, dict):
+                continue
+            p_rel = _norm_rel(pair.get("parent_kp", ""))
+            t_rel = _norm_rel(pair.get("target", ""))
+            p_node = row3_nodes_by_rel.get(p_rel) or (by_rel[p_rel][0] if p_rel in by_rel else None)
+            if not p_node or not t_rel:
+                continue
+            t_alias = str(pair.get("alias") or "").strip() or _short_kp_alias(t_rel)
+            tw = _estimate_compact_card_width(t_alias, min_w=110, max_w=160)
+            p_center = int(round(float(p_node["x"]) + float(p_node["width"]) / 2.0))
+            r4_node = _ensure_l2_kp_card(t_rel, t_alias, p_center - tw // 2, row4_y, tw, 56)
+            bidir = bool(pair.get("bidirectional"))
+            directed = bool(pair.get("directed"))
+            _add_edge(
+                p_node,
+                r4_node,
+                from_side="bottom",
+                to_side="top",
+                from_end="arrow" if bidir else "none",
+                to_end="arrow" if (bidir or directed) else "none",
+                label=str(pair.get("label") or "").strip() or None,
+                seed_prefix="l2-row4-pair",
+            )
+
+        cur_x = sec_end_x
+
+    # 5. Row 1: Optional top-level macro themes (from 小结知识结构图)
+    if spec_themes:
+        theme_nodes: list[dict[str, Any]] = []
+        for th in spec_themes:
+            th_title = str(th.get("title", "")).strip()
+            if not th_title:
+                continue
+            th_text = f"### {th_title}"
+            existing_th = next((n for n in nodes if n.get("type") == "text" and str(n.get("text", "")).strip() == th_text), None)
+            sec_list = [s for s in th.get("sections", []) if s in sec_nodes_by_label]
+            if existing_th is None:
+                th_w = _estimate_compact_card_width(th_title, min_w=180, max_w=260)
+                if sec_list:
+                    x_min = min(sec_x_spans[s][0] for s in sec_list)
+                    x_max = max(sec_x_spans[s][1] for s in sec_list)
+                    tx_pos = (x_min + x_max - th_w) // 2
+                else:
+                    tx_pos = 0
+                th_id = allocate_canvas_id(used_ids, seed=f"l2-theme:{canvas_rel}:{th_title}")
+                tx, ty = _find_non_overlapping_pos(tx_pos, row1_y, th_w, 64, nodes)
+                existing_th = {"id": th_id, "type": "text", "text": th_text, "x": tx, "y": ty, "width": th_w, "height": 64}
+                nodes.append(existing_th)
+                changes.append({"kind": "theme_card", "title": th_title, "node_id": th_id})
+            theme_nodes.append(existing_th)
+            title_text_nodes[th_title] = existing_th
+            for s in sec_list:
+                _add_edge(existing_th, sec_nodes_by_label[s], from_side="bottom", to_side="top", from_end="none", to_end="none", seed_prefix="l2-theme-sec")
+        for a_th, b_th in zip(theme_nodes, theme_nodes[1:]):
+            _add_edge(a_th, b_th, from_side="right", to_side="left", from_end="none", to_end="none", seed_prefix="l2-theme-link")
+
+    # 6. Optional explicit cross-links specified by LLM `chapter_spec.edges`
+    if isinstance(chapter_spec, dict):
+        def _resolve_spec_node(key: str) -> dict[str, Any] | None:
+            norm = _norm_rel(key)
+            if norm in by_rel:
+                return by_rel[norm][0]
+            if key in sec_nodes_by_label:
+                return sec_nodes_by_label[key]
+            return title_text_nodes.get(key)
+
+        for e_spec in chapter_spec.get("edges", []):
+            if not isinstance(e_spec, dict):
+                continue
+            sn = _resolve_spec_node(str(e_spec.get("from") or ""))
+            dn = _resolve_spec_node(str(e_spec.get("to") or ""))
+            if sn and dn:
+                _add_edge(
+                    sn,
+                    dn,
+                    from_side=str(e_spec.get("from_side") or "bottom"),
+                    to_side=str(e_spec.get("to_side") or "top"),
+                    from_end=str(e_spec.get("from_end") or "none"),
+                    to_end=str(e_spec.get("to_end") or "none"),
+                    label=str(e_spec.get("label") or "").strip() or None,
+                    seed_prefix="l2-spec-edge",
+                )
+
+    return data_cur, changes
 
 
 def build_hierarchy_canvas_update(
@@ -902,7 +1722,8 @@ def build_hierarchy_canvas_update(
         mm = {"contract": "knowledge-canvas/v1", "level": level_label, "scope_key": f"{level_label}:{title}", "source_id": source_id}
 
     used_ids = {str(n.get("id", "")) for n in nodes} | {str(e.get("id", "")) for e in edges}
-    data_cur: dict[str, Any] = {"nodes": nodes, "edges": edges}
+    data_cur: dict[str, Any] = dict(data) if canvas_abs.is_file() else {}
+    data_cur.update({"nodes": nodes, "edges": edges})
     if mm:
         data_cur["mathmap"] = mm
     by_rel = _canvas_node_targets(index, canvas_abs, data_cur)
@@ -993,15 +1814,25 @@ def build_full_scope_canvases(
     backup_dir: Path | None = None,
     sync_registry: bool = False,
     sync_lesson_props: bool = True,
+    preserve_manual_layout: bool = False,
+    active_lesson_manifest: dict[str, Any] | None = None,
+    layout_spec: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build/update full L4 -> L3 -> L2 -> L1 Canvas hierarchy + canvas/索引.md for a formal textbook."""
     vault = vault.resolve()
+    if preserve_manual_layout and active_lesson_manifest is None:
+        raise ValueError("Safe full-scope requires a source-active lesson manifest")
     index = VaultIndex(vault, output_dir=output_dir)
     index.load_atom_ids()
 
     ks_root = index.mathmap_root / "知识串联" / system_name
     if not ks_root.is_dir():
         raise FileNotFoundError(f"Textbook 知识串联 directory not found (non-knowledge sources cannot build Canvas): {ks_root}")
+
+    from canvas_manifest import validate_active_lesson_manifest
+    active_paths, exposition_views = validate_active_lesson_manifest(index, system_name, active_lesson_manifest)
+    index.source_exposition_views = exposition_views
+    consumed_active_paths: set[Path] = set()
 
     ch_rank, sec_rank, rel_rank = _load_org_rank_maps(index, system_name)
 
@@ -1026,7 +1857,8 @@ def build_full_scope_canvases(
             key=lambda p: (sec_rank.get((ch_dir.name, p.name), 10**9), _nat_sort_key(p.name), p.name),
         )
         for sec_dir in sec_dirs:
-            lessons = sorted((p for p in sec_dir.glob("*.md") if p.is_file()), key=_lesson_sort_key)
+            lessons = sorted((p for p in sec_dir.glob("*.md") if p.is_file() and (active_paths is None or p.resolve() in active_paths)), key=_lesson_sort_key)
+            consumed_active_paths.update(p.resolve() for p in lessons)
             if lessons:
                 sections_map[sec_dir.name] = lessons
                 if not source_id:
@@ -1035,13 +1867,17 @@ def build_full_scope_canvases(
         ext_units: list[Path] = []
         for ext_md in sorted((p for p in ch_dir.glob("*.md") if p.is_file()), key=_lesson_sort_key):
             ymap = get_yaml_map(ext_md.read_text(encoding="utf-8", errors="ignore"))
-            if ymap.get("organizer_role") == "lesson-unit":
+            if ymap.get("organizer_role") == "lesson-unit" and (active_paths is None or ext_md.resolve() in active_paths):
                 ext_units.append(ext_md)
+                consumed_active_paths.add(ext_md.resolve())
                 if not source_id:
                     source_id = str(ymap.get("source_id") or "")
         if sections_map or ext_units:
             chapters[ch_dir.name] = sections_map
             chapter_extensions[ch_dir.name] = ext_units
+
+    if active_paths is not None and consumed_active_paths != active_paths:
+        raise ValueError("Active lesson manifest contains undiscovered hierarchy paths: " + str(sorted(str(p) for p in active_paths - consumed_active_paths)))
 
     if not chapters:
         raise ValueError(f"No lesson units found under {ks_root} (filter={chapter_filter})")
@@ -1049,6 +1885,27 @@ def build_full_scope_canvases(
     staged_canvases: dict[Path, str] = {}
     staged_lessons: dict[Path, str] = {}
     summary_items: list[dict[str, Any]] = []
+    preservation_conflicts: list[dict[str, Any]] = []
+
+    def record_preservation_conflicts(path, changes):
+        blocked = [change for change in changes if change.get("kind") == "blocked_unproven_manual_concept"]
+        if blocked:
+            preservation_conflicts.append({"canvas": path.relative_to(index.mathmap_root).as_posix(), "manual_nodes": blocked})
+    lesson_specs = (
+        dict(layout_spec.get("lesson_specs", {}))
+        if isinstance(layout_spec, dict) and isinstance(layout_spec.get("lesson_specs"), dict)
+        else {}
+    )
+    section_specs = (
+        dict(layout_spec.get("section_specs", {}))
+        if isinstance(layout_spec, dict) and isinstance(layout_spec.get("section_specs"), dict)
+        else {}
+    )
+    chapter_specs = (
+        dict(layout_spec.get("chapter_specs", {}))
+        if isinstance(layout_spec, dict) and isinstance(layout_spec.get("chapter_specs"), dict)
+        else {}
+    )
 
     l1_abs = index.mathmap_root / "canvas/一层" / f"canvas-{_clean_canvas_label(system_name)}.canvas"
     l2_entries: list[tuple[str, Path]] = []
@@ -1056,11 +1913,11 @@ def build_full_scope_canvases(
     for ch_name, sec_map in chapters.items():
         l2_abs = index.mathmap_root / "canvas/二层" / system_name / f"canvas-{_clean_canvas_label(ch_name)}.canvas"
         l2_entries.append((ch_name, l2_abs))
-        l3_entries: list[tuple[str, Path]] = []
+        l3_section_entries: list[tuple[str, Path, dict[str, Any] | None]] = []
+        l3_extension_entries: list[tuple[str, Path]] = []
 
         for sec_name, lessons in sec_map.items():
             l3_abs = index.mathmap_root / "canvas/三层" / system_name / f"canvas-{_clean_canvas_label(sec_name)}.canvas"
-            l3_entries.append((sec_name, l3_abs))
             l4_map: dict[Path, Path] = {}
             sec_ex_rel: str | None = None
 
@@ -1068,9 +1925,11 @@ def build_full_scope_canvases(
             for l_abs in lessons:
                 l4_abs = index.mathmap_root / "canvas/四层" / system_name / f"canvas-{_clean_canvas_label(l_abs.stem)}.canvas"
                 l4_map[l_abs] = l4_abs
+                l_raw = l_abs.read_text(encoding="utf-8", errors="ignore")
+                l_ymap = get_yaml_map(l_raw)
                 # Discover section exercise set from first lesson's scope-related exercise YAML
                 if sec_ex_rel is None:
-                    l_fm, _ = split_frontmatter(l_abs.read_text(encoding="utf-8", errors="ignore"))
+                    l_fm, _ = split_frontmatter(l_raw)
                     for ref in extract_yaml_links(l_fm, exclude_keys=set()):
                         if ref.source_zone == "yaml:相关练习组织（范围关联）":
                             res = index.resolve_link(l_abs, ref)
@@ -1078,7 +1937,17 @@ def build_full_scope_canvases(
                                 sec_ex_rel = res.rel_to_mathmap
                                 break
 
-                l4_data, l4_changes = build_lesson_canvas_update(index, l_abs, l4_abs, parent_canvas_abs=l3_abs)
+                l_title = str(l_ymap.get("title") or l_abs.stem)
+                l4_spec = lesson_specs.get(l_abs.stem) or lesson_specs.get(l_title)
+                l4_data, l4_changes = build_lesson_canvas_update(
+                    index,
+                    l_abs,
+                    l4_abs,
+                    parent_canvas_abs=l3_abs,
+                    lesson_spec=l4_spec,
+                    preserve_manual_layout=preserve_manual_layout,
+                )
+                record_preservation_conflicts(l4_abs, l4_changes)
                 l4_text = serialize_canvas(l4_data)
                 old_l4 = l4_abs.read_text(encoding="utf-8") if l4_abs.is_file() else ""
                 if l4_changes and l4_text != old_l4:
@@ -1101,43 +1970,35 @@ def build_full_scope_canvases(
                 parent_canvas_abs=l2_abs,
                 l4_canvas_map=l4_map,
                 section_exercise_rel=sec_ex_rel,
+                section_spec=section_specs.get(sec_name),
                 source_id=source_id,
+                preserve_manual_layout=preserve_manual_layout,
             )
+            l3_section_entries.append((sec_name, l3_abs, l3_data))
+            record_preservation_conflicts(l3_abs, l3_changes)
             l3_text = serialize_canvas(l3_data)
             old_l3 = l3_abs.read_text(encoding="utf-8") if l3_abs.is_file() else ""
             if l3_changes and l3_text != old_l3:
                 staged_canvases[l3_abs] = l3_text
                 summary_items.append({"level": "三层", "canvas": l3_abs.relative_to(index.mathmap_root).as_posix(), "changes": len(l3_changes)})
 
-        # Chapter-level extension units (e.g. 阅读与思考 / 探究与发现 / 小结) -> L3 Canvas + YAML sync
+        # Chapter-level extension/summary units (e.g. 阅读与思考 / 探究与发现 / 小结):
+        # never generate L3 Canvases; link L2 directly to the 知识串联 lesson-unit .md note.
         for ext_abs in chapter_extensions.get(ch_name, []):
             ext_label = _extension_canvas_label(ch_name, ext_abs.stem)
-            ext_l3_abs = index.mathmap_root / "canvas/三层" / system_name / f"canvas-{ext_label}.canvas"
-            l3_entries.append((ext_label, ext_l3_abs))
-            ext_data, ext_changes = build_lesson_canvas_update(index, ext_abs, ext_l3_abs, parent_canvas_abs=l2_abs)
-            if isinstance(ext_data.get("mathmap"), dict):
-                ext_data["mathmap"]["level"] = "三层"
-            ext_text = serialize_canvas(ext_data)
-            old_ext = ext_l3_abs.read_text(encoding="utf-8") if ext_l3_abs.is_file() else ""
-            if ext_changes and ext_text != old_ext:
-                staged_canvases[ext_l3_abs] = ext_text
-                summary_items.append({"level": "三层", "canvas": ext_l3_abs.relative_to(index.mathmap_root).as_posix(), "changes": len(ext_changes)})
+            l3_extension_entries.append((ext_label, ext_abs))
 
-            if sync_lesson_props:
-                c_vault_rel = f"{output_dir}/{ext_l3_abs.relative_to(index.mathmap_root).as_posix()}"
-                updated_ext = _sync_lesson_canvas_property(ext_abs, c_vault_rel)
-                if updated_ext is not None:
-                    staged_lessons[ext_abs] = updated_ext
-
-        # L2 chapter
-        l2_data, l2_changes = build_hierarchy_canvas_update(
+        # L2 chapter (minimalist textbook-summary structure diagram)
+        ch_review_rel = _discover_chapter_review_exercise(index, system_name, ch_name)
+        l2_data, l2_changes = build_chapter_canvas_update(
             index,
-            level_label="二层",
             title=ch_name,
-            subtitle=system_name,
-            child_entries=l3_entries,
+            section_entries=l3_section_entries,
+            extension_entries=l3_extension_entries,
             canvas_abs=l2_abs,
             parent_canvas_abs=l1_abs,
+            chapter_exercise_rel=ch_review_rel,
+            chapter_spec=chapter_specs.get(ch_name),
             source_id=source_id,
         )
         l2_text = serialize_canvas(l2_data)
@@ -1178,7 +2039,7 @@ def build_full_scope_canvases(
     # Pre-commit validation across staged canvases (treating newly staged canvases as existing)
     for c_abs in staged_canvases:
         index.canvas_rels.add(c_abs.relative_to(index.mathmap_root).as_posix())
-    validation_errors: list[dict[str, Any]] = []
+    validation_errors: list[dict[str, Any]] = list(preservation_conflicts)
     for c_abs, c_text in staged_canvases.items():
         errs = validate_canvas_payload(index, c_abs, json.loads(c_text))
         if errs:
@@ -1188,6 +2049,10 @@ def build_full_scope_canvases(
         "mode": "full-scope",
         "system_name": system_name,
         "chapter_filter": chapter_filter,
+        "preserve_manual_layout": preserve_manual_layout,
+        "active_lesson_count": len(active_paths) if active_paths is not None else None,
+        "exposition_view_count": len(exposition_views),
+        "reviewed_manual_reference_count": sum(len(v) for v in index.manual_reference_nodes.values()),
         "dry_run": not apply,
         "canvases_to_write": len(staged_canvases),
         "lessons_to_update": len(staged_lessons),
@@ -1231,11 +2096,18 @@ def batch_attach_concepts(
     apply: bool = False,
     backup_dir: Path | None = None,
     sync_registry: bool = False,
+    preserve_manual_layout: bool = False,
+    active_lesson_manifest: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Migrate/update scoped non-source-mirror L3/L4 canvases to in-node focus/concise formula embeds."""
     vault = vault.resolve()
+    if preserve_manual_layout and not scopes:
+        raise ValueError("Safe concept migration requires explicit source scopes")
     index = VaultIndex(vault, output_dir=output_dir)
     index.load_atom_ids()
+    if active_lesson_manifest is not None:
+        from canvas_manifest import validate_active_lesson_manifest
+        validate_active_lesson_manifest(index, active_lesson_manifest.get("system_name"), active_lesson_manifest)
 
     tx = TransactionManager(vault, backup_dir, output_dir=output_dir) if (apply and backup_dir) else None
     scanned = 0
@@ -1263,7 +2135,15 @@ def batch_attach_concepts(
                 errors.append({"canvas": crel, "error": str(exc)})
                 continue
 
-            new_data, changes = _attach_concepts_to_data(index, canvas_abs, old_data)
+            new_data, changes = _attach_concepts_to_data(
+                index, canvas_abs, old_data,
+                protected_geometry_ids={str(n.get("id", "")) for n in old_data.get("nodes", [])} if preserve_manual_layout else None,
+                require_generated_evidence=preserve_manual_layout,
+            )
+            blocked = [change for change in changes if change.get("kind") == "blocked_unproven_manual_concept"]
+            if blocked:
+                errors.append({"canvas": crel, "manual_preservation_conflicts": blocked})
+                continue
             if not changes:
                 continue
 
@@ -1329,11 +2209,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--canvas", type=Path, help="Target .canvas path (required unless batch-attach-concepts / full-scope)")
     parser.add_argument("--system", help="Textbook system_name under 知识串联/ (required for --mode full-scope)")
     parser.add_argument("--chapter", help="Optional chapter folder filter for --mode full-scope")
+    parser.add_argument("--preserve-manual-layout", action="store_true", help="Preserve existing node geometry and migrate only proven generated concept boxes")
+    parser.add_argument("--lesson-manifest", type=Path, help="Hash-bound active lesson/view JSON inventory for full-scope")
     parser.add_argument("--no-sync-lesson-props", action="store_true", help="Skip updating YAML canvas property on lessons")
     parser.add_argument("--scope", action="append", dest="scopes", help="Optional scope filter for batch-attach-concepts")
     parser.add_argument("--lesson", type=Path, help="Lesson .md path (required for --mode lesson)")
     parser.add_argument("--parent-canvas", type=Path, help="Optional parent .canvas for return link")
     parser.add_argument("--mapping", type=Path, help="Reviewed old->new JSON mapping (required for --mode master-links)")
+    parser.add_argument("--layout-spec", type=Path, help="Optional LLM layout-spec JSON for --mode full-scope / lesson")
     parser.add_argument("--apply", action="store_true", help="Write changes (default is read-only dry-run)")
     parser.add_argument("--backup", type=Path, help="Backup directory (required with --apply)")
     parser.add_argument("--sync-registry", action="store_true", help="Update matching .mathmap-linker hashes")
@@ -1341,6 +2224,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     vault = args.vault.resolve()
+    layout_spec: dict[str, Any] | None = None
+    if args.layout_spec:
+        layout_spec = json.loads(args.layout_spec.read_text(encoding="utf-8"))
+
     if args.mode == "full-scope":
         if not args.system:
             parser.error("--system is required for --mode full-scope")
@@ -1355,6 +2242,9 @@ def main(argv: list[str] | None = None) -> int:
             backup_dir=args.backup,
             sync_registry=args.sync_registry,
             sync_lesson_props=not args.no_sync_lesson_props,
+            preserve_manual_layout=args.preserve_manual_layout,
+            active_lesson_manifest=json.loads(args.lesson_manifest.read_text(encoding="utf-8")) if args.lesson_manifest else None,
+            layout_spec=layout_spec,
         )
         if args.report:
             args.report.parent.mkdir(parents=True, exist_ok=True)
@@ -1372,6 +2262,8 @@ def main(argv: list[str] | None = None) -> int:
             apply=args.apply,
             backup_dir=args.backup,
             sync_registry=args.sync_registry,
+            preserve_manual_layout=args.preserve_manual_layout,
+            active_lesson_manifest=json.loads(args.lesson_manifest.read_text(encoding="utf-8")) if args.lesson_manifest else None,
         )
         if args.report:
             args.report.parent.mkdir(parents=True, exist_ok=True)
@@ -1382,6 +2274,10 @@ def main(argv: list[str] | None = None) -> int:
     if not args.canvas:
         parser.error("--canvas is required for this mode")
     index = VaultIndex(vault, output_dir=args.output)
+    if args.lesson_manifest:
+        from canvas_manifest import validate_active_lesson_manifest
+        manifest = json.loads(args.lesson_manifest.read_text(encoding="utf-8"))
+        validate_active_lesson_manifest(index, manifest.get("system_name"), manifest)
 
     canvas_abs = args.canvas if args.canvas.is_absolute() else (vault / args.canvas)
     canvas_abs = canvas_abs.resolve()
@@ -1393,12 +2289,23 @@ def main(argv: list[str] | None = None) -> int:
         parent_abs = None
         if args.parent_canvas:
             parent_abs = args.parent_canvas if args.parent_canvas.is_absolute() else (vault / args.parent_canvas)
-        new_data, changes = build_lesson_canvas_update(index, lesson_abs.resolve(), canvas_abs, parent_abs)
+        new_data, changes = build_lesson_canvas_update(
+            index,
+            lesson_abs.resolve(),
+            canvas_abs,
+            parent_abs,
+            lesson_spec=layout_spec,
+            preserve_manual_layout=args.preserve_manual_layout,
+        )
     elif args.mode == "attach-concepts":
         if not canvas_abs.is_file():
             raise FileNotFoundError(f"Canvas not found: {canvas_abs}")
         old_data = json.loads(canvas_abs.read_text(encoding="utf-8"))
-        new_data, changes = _attach_concepts_to_data(index, canvas_abs, old_data)
+        new_data, changes = _attach_concepts_to_data(
+            index, canvas_abs, old_data,
+            protected_geometry_ids={str(n.get("id", "")) for n in old_data.get("nodes", [])} if args.preserve_manual_layout else None,
+            require_generated_evidence=args.preserve_manual_layout,
+        )
     else:
         if not args.mapping:
             parser.error("--mapping is required for --mode master-links")
@@ -1415,6 +2322,9 @@ def main(argv: list[str] | None = None) -> int:
 
     validation_errors = validate_canvas_payload(index, canvas_abs, new_data)
     new_validation_errors = [e for e in validation_errors if e not in pre_existing_errors]
+    manual_conflicts = [change for change in changes if change.get("kind") == "blocked_unproven_manual_concept"]
+    if manual_conflicts:
+        new_validation_errors.append("manual_preservation_conflicts:" + str(manual_conflicts))
     new_text = serialize_canvas(new_data)
     old_text = canvas_abs.read_text(encoding="utf-8") if canvas_abs.is_file() else ""
     changed = bool(changes) and (new_text != old_text)

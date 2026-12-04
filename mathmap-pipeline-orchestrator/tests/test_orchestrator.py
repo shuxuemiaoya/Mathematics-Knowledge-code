@@ -2,6 +2,7 @@
 """Unit tests and full 5-agent end-to-end sandbox integration test for mathmap-pipeline-orchestrator."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -14,7 +15,8 @@ CHUNKS_SCRIPTS = REPO_ROOT / "book-llmwiki-chunks-agent/scripts"
 LINKER_SCRIPTS = REPO_ROOT / "mathmap-linker-agent/scripts"
 LINKER_TESTS = REPO_ROOT / "mathmap-linker-agent/tests"
 CURATOR_SCRIPTS = REPO_ROOT / "mathmap-curator-agent/scripts"
-for p in (ORCH_SCRIPTS, CHUNKS_SCRIPTS, LINKER_SCRIPTS, LINKER_TESTS, CURATOR_SCRIPTS):
+BEAUTIFIER_SCRIPTS = REPO_ROOT / "mathmap-beautifier-agent/scripts"
+for p in (ORCH_SCRIPTS, CHUNKS_SCRIPTS, LINKER_SCRIPTS, LINKER_TESTS, CURATOR_SCRIPTS, BEAUTIFIER_SCRIPTS):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -23,8 +25,25 @@ from backlink_sync import run_backlink_sync
 from canvas_updater import build_full_scope_canvases
 from import_book_chunks import BookChunksImport
 from intake_triage import triage_source
-from pipeline_state import advance_stage, configure_optional_beautify, init_run, load_state, reject_stage
-from quality_gate import evaluate_gate1_chunks, evaluate_gate2_linker, evaluate_gate3_final
+from pipeline_state import (
+    advance_stage,
+    configure_github_publish,
+    configure_optional_beautify,
+    default_run_dir,
+    init_run,
+    load_state,
+    register_shards,
+    reject_stage,
+    shard_summary,
+    update_shard,
+)
+from quality_gate import (
+    evaluate_gate1_chunks,
+    evaluate_gate2_linker,
+    evaluate_gate3_final,
+    evaluate_gate4_beautify,
+    validate_layout_spec,
+)
 from test_import_book_chunks import _produce_sample_chunk_package
 
 
@@ -181,10 +200,15 @@ class TestOrchestrator(unittest.TestCase):
             self.assertEqual(final_state["status"], "completed_prompt_beautify")
             self.assertEqual(final_state["stages"]["stage7_optional_beautify"]["status"], "disabled_by_default")
 
-            # When user declines optional beautification, pipeline cleanly completes
-            closed_state = configure_optional_beautify(run_dir, enabled=False)
+            # When user declines optional beautification, pipeline transitions to Stage 8 GitHub publish confirmation
+            post_beautify = configure_optional_beautify(run_dir, enabled=False)
+            self.assertEqual(post_beautify["status"], "completed_prompt_github")
+            self.assertEqual(post_beautify["stages"]["stage7_optional_beautify"]["status"], "skipped_by_user")
+
+            # When user declines GitHub publish, pipeline cleanly completes
+            closed_state = configure_github_publish(run_dir, enabled=False)
             self.assertEqual(closed_state["status"], "completed")
-            self.assertEqual(closed_state["stages"]["stage7_optional_beautify"]["status"], "skipped_by_user")
+            self.assertEqual(closed_state["stages"]["stage8_github_publish"]["status"], "skipped_by_user")
 
             # Spot-check gold-standard properties on sandbox output
             self.assertTrue((mm / "知识点/知识点-直线斜率的定义与两点斜率公式.md").is_file())
@@ -192,12 +216,27 @@ class TestOrchestrator(unittest.TestCase):
             self.assertTrue((mm / "小提示/小提示-坡度与锐角直线斜率的生活类比.md").is_file())
             self.assertTrue((mm / "约定与规定/约定-倾斜角为90°的直线没有斜率.md").is_file())
             self.assertTrue((mm / "canvas/一层/canvas-人教A-选择性必修第一册.canvas").is_file())
-            self.assertTrue((mm / "canvas/二层/人教A-选择性必修第一册/canvas-直线和圆的方程.canvas").is_file())
+            l2_path = mm / "canvas/二层/人教A-选择性必修第一册/canvas-直线和圆的方程.canvas"
+            self.assertTrue(l2_path.is_file())
+            l2_json = json.loads(l2_path.read_text(encoding="utf-8"))
+            self.assertFalse(any(n.get("type") == "group" or n.get("color") for n in l2_json["nodes"]))
+            self.assertFalse(any("![[" in str(n.get("text", "")) for n in l2_json["nodes"]))
+            self.assertTrue(any("Mathmap/知识点/知识点-直线斜率的定义与两点斜率公式|" in str(n.get("text", "")) for n in l2_json["nodes"]))
             self.assertTrue((mm / "canvas/三层/人教A-选择性必修第一册/canvas-直线的倾斜角与斜率.canvas").is_file())
             self.assertTrue((mm / "canvas/四层/人教A-选择性必修第一册/canvas-直线的倾斜角与斜率.canvas").is_file())
             kp_text = (mm / "知识点/知识点-直线斜率的定义与两点斜率公式.md").read_text(encoding="utf-8")
             self.assertIn("被引用:", kp_text)
             self.assertIn("被画布引用:", kp_text)
+
+            # Gate 3 MUST block non-minimal L2 decoration (group/color) or embeds
+            bad_l2 = dict(l2_json)
+            bad_l2["nodes"] = list(l2_json["nodes"]) + [
+                {"id": "deadbeef00000001", "type": "group", "label": "装饰框", "color": "5", "x": 0, "y": 500, "width": 300, "height": 200}
+            ]
+            l2_path.write_text(json.dumps(bad_l2, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
+            g3_bad = evaluate_gate3_final(vault, system_name="人教A-选择性必修第一册", expect_canvas=True)
+            self.assertFalse(g3_bad["passed"])
+            self.assertTrue(any(b.get("code") == "canvas_audit_failed" for b in g3_bad["blocking_issues"]))
 
     def test_gate1_and_gate3_block_swallowed_activity_while_keeping_inquiry_advisory(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -247,21 +286,350 @@ class TestOrchestrator(unittest.TestCase):
 
             # Inquiry unit with trailing question passes Gate 3 (surfaced as advisory)
             vkp.write_text(
-                '---\nid: "Ktest123"\nkind: "knowledge"\n---\n\n定义文本。\n\n1. 上述结论也成立吗？为什么？\n',
+                '---\nid: "Ktest123"\nkind: "knowledge"\ntitle: "交集"\nknowledge_number: 1\nlearning_objective: "理解交集定义。"\n---\n\n定义文本。\n\n1. 上述结论也成立吗？为什么？\n',
                 encoding="utf-8",
             )
             g3_ok = evaluate_gate3_final(vault, system_name="人教A-必修第一册", scope="Mathmap/知识点/知识点-交集.md", expect_canvas=False)
             self.assertTrue(g3_ok["passed"], g3_ok)
+            self.assertIn("content_advisories", g3_ok)
+            self.assertIn("footnote_advisories", g3_ok)
 
             # Swallowed ## 思考 activity heading blocks Gate 3
             vkp.write_text(
-                '---\nid: "Ktest123"\nkind: "knowledge"\n---\n\n定义文本。\n\n## 思考\n\n下列关系式成立吗？\n',
+                '---\nid: "Ktest123"\nkind: "knowledge"\ntitle: "交集"\nknowledge_number: 1\nlearning_objective: "理解交集定义。"\n---\n\n定义文本。\n\n## 思考\n\n下列关系式成立吗？\n',
                 encoding="utf-8",
             )
             g3_bad = evaluate_gate3_final(vault, system_name="人教A-必修第一册", scope="Mathmap/知识点/知识点-交集.md", expect_canvas=False)
             self.assertFalse(g3_bad["passed"])
             codes = [b["code"] for b in g3_bad["blocking_issues"]]
             self.assertIn("content_audit_issues", codes)
+
+    def test_intake_triage_pdf_safety_and_exam_routing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Supplementary PDF whose name also includes "必修" MUST route to exercise-question-type (no Canvas!)
+            ex_pdf = root / "高中必刷题_必修第一册.pdf"
+            ex_pdf.write_bytes(b"%PDF-1.4 dummy")
+            r_ex = triage_source(ex_pdf)
+            self.assertEqual(r_ex["route"], "exercise-question-type")
+            self.assertEqual(r_ex["dispatch_plan"]["stage1_upstream_agent"], "question-type-graph-agent")
+            self.assertFalse(r_ex["dispatch_plan"]["canvas_eligible"])
+
+            # Exam paper PDF MUST route to exam-paper-parser-agent (no Canvas!)
+            exam_pdf = root / "2026高一期末数学试卷.pdf"
+            exam_pdf.write_bytes(b"%PDF-1.4 dummy")
+            r_exam = triage_source(exam_pdf)
+            self.assertEqual(r_exam["route"], "exam-paper")
+            self.assertEqual(r_exam["dispatch_plan"]["stage1_upstream_agent"], "exam-paper-parser-agent")
+            self.assertFalse(r_exam["dispatch_plan"]["canvas_eligible"])
+
+            # Opaque/unknown PDF MUST NOT default to textbook-knowledge with Canvas enabled
+            unk_pdf = root / "scan_001.pdf"
+            unk_pdf.write_bytes(b"%PDF-1.4 dummy")
+            r_unk = triage_source(unk_pdf)
+            self.assertEqual(r_unk["route"], "review-required")
+            self.assertFalse(r_unk["dispatch_plan"]["canvas_eligible"])
+
+            # Textbook PDF routes cleanly to book-llmwiki-chunks-agent
+            tb_pdf = root / "【人教版】高中必修第一册电子课本.pdf"
+            tb_pdf.write_bytes(b"%PDF-1.4 dummy")
+            r_tb = triage_source(tb_pdf)
+            self.assertEqual(r_tb["route"], "textbook-knowledge")
+            self.assertTrue(r_tb["dispatch_plan"]["canvas_eligible"])
+
+    def test_qtg_gate1_disk_canvas_scan_and_gate2_exercise_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stage_dir = root / "qtg_stage"
+            graph_dir = root / "qtg_graph"
+            stage_dir.mkdir()
+            graph_dir.mkdir()
+
+            handoff = {
+                "schema_version": "qtg-handoff-report/v1",
+                "canvas_included": False,
+                "graph_root": str(graph_dir),
+                "quality_audit": {"status": "passed"},
+                "summary": {"questions": 10},
+            }
+            (stage_dir / "handoff-report.json").write_text(json.dumps(handoff), encoding="utf-8")
+
+            # Clean QTG staging passes Gate 1
+            g1_ok = evaluate_gate1_chunks(stage_dir)
+            self.assertTrue(g1_ok["passed"], g1_ok)
+            self.assertEqual(g1_ok["source_kind"], "exercise-tree")
+
+            # Rogue .canvas on disk under graph_root MUST block Gate 1 even if JSON claims canvas_included=False
+            (graph_dir / "illegal.canvas").write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+            g1_bad = evaluate_gate1_chunks(stage_dir)
+            self.assertFalse(g1_bad["passed"])
+            self.assertEqual(g1_bad["recommended_rework_agent"], "question-type-graph-agent")
+            self.assertTrue(any(b["code"] == "zero_canvas_violation" for b in g1_bad["blocking_issues"]))
+
+            # Gate 2 supports QTG exercise-tree linker result without book-chunks-v2 verbatim policy
+            vault = root / "vault"
+            src_dir = vault / "Mathmap/.mathmap-linker/sources"
+            src_dir.mkdir(parents=True)
+            (src_dir / "qtg-demo.json").write_text(
+                json.dumps({"source_id": "qtg-demo", "source_format": "exercise-tree", "units": {}}),
+                encoding="utf-8",
+            )
+            linker_res = root / "qtg-linker.json"
+            linker_res.write_text(
+                json.dumps(
+                    {
+                        "source_id": "qtg-demo",
+                        "source_format": "exercise-tree",
+                        "qtg_handoff": {"canvas_included": False},
+                        "errors": [],
+                        "conflicts": [],
+                        "changes": [{"destination": "Mathmap/习题/Q070000000001.md"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            g2_ok = evaluate_gate2_linker(linker_res, vault, "qtg-demo")
+            self.assertTrue(g2_ok["passed"], g2_ok)
+            self.assertEqual(g2_ok["source_format"], "exercise-tree")
+
+            # Canvas destination in exercise-tree linker changes MUST block Gate 2
+            linker_res.write_text(
+                json.dumps(
+                    {
+                        "source_id": "qtg-demo",
+                        "source_format": "exercise-tree",
+                        "errors": [],
+                        "conflicts": [],
+                        "changes": [{"destination": "Mathmap/canvas/三层/bad.canvas"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            g2_bad = evaluate_gate2_linker(linker_res, vault, "qtg-demo")
+            self.assertFalse(g2_bad["passed"])
+            self.assertTrue(any(b["code"] == "linker_generated_canvas" for b in g2_bad["blocking_issues"]))
+
+    def test_gate3_real_canvas_lesson_properties_manifest_and_ledgers(self) -> None:
+        """Non-mock integration test: Gate 3 MUST catch missing lesson canvas property, support active_lesson_manifest, and audit ledgers."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            vault = root / "sandbox_vault"
+            mm = vault / "Mathmap"
+            mm.mkdir(parents=True)
+
+            chunk_out = _produce_sample_chunk_package(root, source_id="rja-real-gate3")
+            BookChunksImport(vault, chunk_out, output="Mathmap").apply()
+            build_full_scope_canvases(
+                vault,
+                "人教A-选择性必修第一册",
+                apply=True,
+                backup_dir=mm / ".mathmap-linker/repairs/g3-canvas/backup",
+                sync_registry=True,
+            )
+            run_backlink_sync(
+                vault,
+                apply=True,
+                backup_dir=mm / ".mathmap-linker/repairs/g3-bl/backup",
+                sync_registry=True,
+            )
+
+            # 1. Passing real active_lesson_manifest MUST NOT raise TypeError against real canvas_audit.run_audit
+            lesson_path = next((mm / "知识串联/人教A-选择性必修第一册").rglob("*.md"))
+            lesson_rel = lesson_path.relative_to(mm).as_posix()
+            manifest = {
+                "schema_version": "curator-active-lessons/v1",
+                "source_id": "rja-real-gate3",
+                "system_name": "人教A-选择性必修第一册",
+                "lessons": [{"path": f"Mathmap/{lesson_rel}", "sha256": hashlib.sha256(lesson_path.read_bytes()).hexdigest()}],
+                "exposition_views": [],
+                "manual_reference_nodes": [],
+            }
+            g3_manifest_ok = evaluate_gate3_final(
+                vault,
+                system_name="人教A-选择性必修第一册",
+                active_lesson_manifest=manifest,
+                expect_canvas=True,
+            )
+            self.assertTrue(g3_manifest_ok["passed"], g3_manifest_ok)
+            self.assertTrue(g3_manifest_ok["ledger_audit"]["knowledge_ledger_checked"])
+
+            # 2. Removing `canvas:` property from lesson MUST be caught by Gate 3 (no longer silently skipped!)
+            orig_lesson = lesson_path.read_text(encoding="utf-8")
+            stripped_lesson = "\n".join(ln for ln in orig_lesson.splitlines() if not ln.startswith("canvas:")) + "\n"
+            lesson_path.write_text(stripped_lesson, encoding="utf-8")
+            g3_missing_prop = evaluate_gate3_final(vault, system_name="人教A-选择性必修第一册", expect_canvas=True)
+            self.assertFalse(g3_missing_prop["passed"])
+            self.assertIn("missing_canvas_property", g3_missing_prop["canvas_audit"]["issue_summary"])
+
+            # Restore lesson, then remove an active article-review JSON -> Gate 3 ledger check MUST block and zero out 20 pts
+            lesson_path.write_text(orig_lesson, encoding="utf-8")
+            ar_file = next((mm / ".mathmap-linker/article-reviews").glob("K*.json"))
+            ar_file.unlink()
+            g3_bad_ledger = evaluate_gate3_final(vault, system_name="人教A-选择性必修第一册", expect_canvas=True)
+            self.assertFalse(g3_bad_ledger["passed"])
+            self.assertEqual(g3_bad_ledger["score_breakdown"]["verbatim_and_ledgers_20"], 0)
+            self.assertTrue(any(b["code"] == "missing_article_review" for b in g3_bad_ledger["blocking_issues"]))
+
+    def test_state_guards_proposal_sync_and_real_test_execution(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp) / "run"
+            init_run(run_dir, source="/tmp/book.pdf", route="textbook-knowledge", target_vault="/tmp/v")
+
+            # Skipping prerequisite stages MUST raise RuntimeError
+            with self.assertRaises(RuntimeError):
+                advance_stage(run_dir, "stage2_gate1_chunks")
+
+            advance_stage(run_dir, "stage0_triage")
+            ticket = reject_stage(
+                run_dir,
+                "stage1_upstream_cut",
+                target_agent="book-llmwiki-chunks-agent",
+                reason="核心解析器缺口",
+                failed_scope="ch1",
+                acceptance_criteria=["补齐能力并通过单测"],
+                root_cause_type="subagent-core-gap",
+            )
+            self.assertEqual(ticket["status"], "open")
+            self.assertEqual(load_state(run_dir)["status"], "awaiting_tier2_adaptation_approval")
+
+            # Advancing while Tier 2 approval is pending MUST be blocked
+            with self.assertRaises(RuntimeError):
+                advance_stage(run_dir, "stage1_upstream_cut")
+
+            # Create Tier 2 proposal executing a real test command via run_tests=True
+            prop = create_proposal(
+                run_dir,
+                target_agent="question-type-graph-agent",
+                tier="tier-2-core-code",
+                root_cause="测试真实单测执行与状态同步",
+                patch_summary="最小补丁",
+                affected_files=["scripts/demo.py"],
+                test_command="python3 -c \"print('ok')\"",
+                run_tests=True,
+                test_cwd=Path(tmp),
+            )
+            self.assertTrue(prop["verification"]["executed_by_tool"])
+            self.assertEqual(prop["verification"]["returncode"], 0)
+            self.assertTrue(Path(prop["verification"]["log_path"]).is_file())
+            self.assertIn(f"adaptations/{prop['proposal_id']}.json", load_state(run_dir)["adaptation_proposals"])
+
+            # Approving proposal MUST update both JSON and Markdown, and unlock state.json
+            approve_proposal(run_dir, prop["proposal_id"], approver="oven")
+            md_text = (run_dir / "adaptations" / f"{prop['proposal_id']}.md").read_text(encoding="utf-8")
+            self.assertIn("approved_by_user", md_text)
+            self.assertIn("oven", md_text)
+            self.assertEqual(load_state(run_dir)["status"], "rework_in_progress")
+
+            # Now advancing stage1 succeeds and auto-resolves the open rework ticket
+            st_after = advance_stage(run_dir, "stage1_upstream_cut", artifact="chunking-report.json")
+            self.assertEqual(st_after["rework_tickets"][0]["status"], "resolved")
+            self.assertEqual(st_after["status"], "active")
+
+    def test_run_modes_and_shard_parallel_tracking(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            vault = root / "vault"
+            # 1. chapter-repair mode skips stages 0-4 and only requires stage5 + stage6
+            repair_dir = default_run_dir(vault, "2026-12-03-ch2-repair")
+            st = init_run(repair_dir, source="vault", route="textbook-knowledge", target_vault=str(vault), mode="chapter-repair")
+            self.assertEqual(st["stages"]["stage0_triage"]["status"], "not_applicable")
+            self.assertEqual(st["stages"]["stage5_curator_govern"]["status"], "pending")
+            with self.assertRaises(RuntimeError):
+                advance_stage(repair_dir, "stage0_triage")
+            advance_stage(repair_dir, "stage5_curator_govern")
+            st_g3 = advance_stage(repair_dir, "stage6_gate3_final")
+            self.assertEqual(st_g3["status"], "completed_prompt_beautify")
+
+            # 2. Sharded Stage 1 blocks advancing stage1_upstream_cut until every shard passes
+            full_dir = default_run_dir(vault, "2026-12-03-full-book")
+            init_run(full_dir, source="book.pdf", route="textbook-knowledge", target_vault=str(vault), mode="full-import")
+            advance_stage(full_dir, "stage0_triage")
+            register_shards(full_dir, [{"shard_id": "ch1", "label": "第一章"}, {"shard_id": "ch2", "label": "第二章"}])
+            update_shard(full_dir, "ch1", status="passed", artifact="ch1.json")
+            update_shard(full_dir, "ch2", status="failed", error="D1 defect")
+            self.assertFalse(shard_summary(full_dir)["all_passed"])
+            with self.assertRaises(RuntimeError):
+                advance_stage(full_dir, "stage1_upstream_cut")
+            # Retrying only ch2 unblocks Stage 1 without resetting ch1
+            update_shard(full_dir, "ch2", status="passed", artifact="ch2.json")
+            self.assertTrue(shard_summary(full_dir)["all_passed"])
+            st_ok = advance_stage(full_dir, "stage1_upstream_cut", artifact="merged/chunking-report.json")
+            self.assertEqual(st_ok["stages"]["stage1_upstream_cut"]["status"], "passed")
+
+    def test_layout_spec_validation_advisory_disposition_catalog_and_beautify_gate(self) -> None:
+        # Layout spec red-line check: extension units MUST NOT be scheduled for L3/L4 Canvas
+        bad_spec = {"section_specs": {"阅读与思考 集合中元素的个数": {"columns": []}}}
+        v_bad = validate_layout_spec(bad_spec)
+        self.assertFalse(v_bad["valid"])
+        self.assertEqual(v_bad["errors"][0]["code"], "forbidden_extension_section_canvas")
+
+        good_spec = {
+            "chapter_specs": {"第一章": {"sections": ["1.1"], "themes": [], "edges": []}},
+            "section_specs": {"1.1 集合的概念": {"columns": [], "edges": []}},
+            "lesson_specs": {"集合的含义": {"columns": [], "edges": []}},
+        }
+        self.assertTrue(validate_layout_spec(good_spec)["valid"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            vault = root / "vault"
+            mm = vault / "Mathmap"
+            mm.mkdir(parents=True)
+
+            chunk_out = _produce_sample_chunk_package(root, source_id="rja-b2-gate")
+            BookChunksImport(vault, chunk_out, output="Mathmap").apply()
+            build_full_scope_canvases(
+                vault,
+                "人教A-选择性必修第一册",
+                apply=True,
+                backup_dir=mm / ".mathmap-linker/repairs/b2-canvas/backup",
+                sync_registry=True,
+            )
+            run_backlink_sync(
+                vault,
+                apply=True,
+                backup_dir=mm / ".mathmap-linker/repairs/b2-bl/backup",
+                sync_registry=True,
+            )
+
+            # Gate 3 --check-catalog blocks before catalog sync, then passes after sync_catalog
+            g3_stale_cat = evaluate_gate3_final(
+                vault,
+                system_name="人教A-选择性必修第一册",
+                layout_spec=good_spec,
+                check_catalog_sync=True,
+                expect_canvas=True,
+            )
+            self.assertFalse(g3_stale_cat["passed"])
+            self.assertTrue(any(b["code"] == "knowledge_catalog_out_of_sync" for b in g3_stale_cat["blocking_issues"]))
+
+            from knowledge_catalog import sync_catalog
+
+            sync_catalog(vault)
+            g3_fresh_cat = evaluate_gate3_final(
+                vault,
+                system_name="人教A-选择性必修第一册",
+                layout_spec=good_spec,
+                require_advisory_review=True,
+                check_catalog_sync=True,
+                expect_canvas=True,
+            )
+            self.assertTrue(g3_fresh_cat["passed"], g3_fresh_cat)
+
+            # Stage 7 Gate 4 beautify: dry-run detects un-beautified notes, passes after real beautification apply
+            from beautify_mathmap import run_mathmap_beautification
+
+            run_mathmap_beautification(
+                vault,
+                theme="minimal-callout",
+                system_name="人教A-选择性必修第一册",
+                apply=True,
+                backup_dir=mm / ".mathmap-linker/repairs/b2-beautify/backup",
+                sync_registry=True,
+            )
+            g4 = evaluate_gate4_beautify(vault, theme="minimal-callout", system_name="人教A-选择性必修第一册")
+            self.assertTrue(g4["passed"], g4)
+            self.assertTrue(g4["idempotent"])
 
 
 if __name__ == "__main__":

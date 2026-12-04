@@ -7,7 +7,7 @@ Checks:
 - JSON integrity, duplicate IDs, and dangling edge endpoints.
 - Broken file/text links and missing heading anchors inside Canvas nodes.
 - Non-group node bounding-box overlaps.
-- High-layer purity (`总图`/`一层`/`二层` keep only navigation/structure nodes; no `.md` atom embeds).
+- High-layer purity (`总图`/`一层` keep only navigation nodes with zero `.md` atom links; `二层` follows the minimalist chapter-map contract: zero `group`/`color`/embeds, allowing only L3 Canvas portals, extension/summary `知识串联/`, chapter `复习参考题`, and plain `知识点/` skeleton links from L3).
 - Bottom two layers (`三层`/`四层`) skeleton purity (no standalone external `概念或公式/` boxes)
   and in-node focus embed completeness inside `知识点` cards.
 - Missing section intro (`情境引入-*`) or whole-section exercise link on L3 canvases.
@@ -49,6 +49,17 @@ EXTENSION_UNIT_TOKENS = ("阅读与思考", "小结", "探究与发现", "文献
 
 def _is_extension_organizer_rel(rel: str) -> bool:
     return category_of(rel) == "知识串联" and any(tok in Path(rel).stem for tok in EXTENSION_UNIT_TOKENS)
+
+
+def _is_chapter_review_exercise_rel(rel: str) -> bool:
+    return category_of(rel) == "题型" and "复习" in Path(rel).stem
+
+
+def _is_allowed_l2_md_rel(rel: str) -> bool:
+    return category_of(rel) == "知识点" or _is_extension_organizer_rel(rel) or _is_chapter_review_exercise_rel(rel)
+
+
+EMBED_SYNTAX_RE = re.compile(r"!\[\[|!\[[^\]]*\]\(")
 
 
 def _lesson_has_leading_problem(index: VaultIndex, lesson_rel: str) -> bool:
@@ -93,6 +104,39 @@ def _build_l4_to_lesson_intro_map(index: VaultIndex) -> dict[str, bool]:
     return mapping
 
 
+def _lesson_has_section_exercise(index: VaultIndex, lesson_rel: str) -> bool:
+    """Return True if a lesson links to a section-level 习题/复习 exercise page in YAML."""
+    lesson_abs = index.mathmap_root / lesson_rel
+    text = lesson_abs.read_text(encoding="utf-8", errors="ignore")
+    fm, _ = split_frontmatter(text)
+    for ref in extract_yaml_links(fm, exclude_keys=set()):
+        if ref.source_zone == "yaml:相关练习组织（范围关联）":
+            res = index.resolve_link(lesson_abs, ref)
+            if res.status == "md" and res.rel_to_mathmap and category_of(res.rel_to_mathmap) == "题型":
+                return True
+    return False
+
+
+def _build_l4_to_lesson_exercise_map(index: VaultIndex) -> dict[str, bool]:
+    mapping: dict[str, bool] = {}
+    for rel in sorted(index.md_rels):
+        if category_of(rel) != "知识串联":
+            continue
+        abs_p = index.mathmap_root / rel
+        text = abs_p.read_text(encoding="utf-8", errors="ignore")
+        fm, _ = split_frontmatter(text)
+        has_ex: bool | None = None
+        for ref in extract_yaml_links(fm, exclude_keys=set()):
+            if ref.source_zone != "yaml:canvas":
+                continue
+            res = index.resolve_link(abs_p, ref)
+            if res.status == "canvas" and res.rel_to_mathmap:
+                if has_ex is None:
+                    has_ex = _lesson_has_section_exercise(index, rel)
+                mapping[res.rel_to_mathmap] = mapping.get(res.rel_to_mathmap, False) or has_ex
+    return mapping
+
+
 def _boxes_overlap(a: dict[str, Any], b: dict[str, Any], margin: int = 0) -> bool:
     ax1, ay1 = float(a.get("x", 0)), float(a.get("y", 0))
     ax2, ay2 = ax1 + float(a.get("width", 0)), ay1 + float(a.get("height", 0))
@@ -117,6 +161,7 @@ def audit_single_canvas(
     index: VaultIndex,
     canvas_rel: str,
     l4_intro_map: dict[str, bool] | None = None,
+    l4_exercise_map: dict[str, bool] | None = None,
 ) -> dict[str, Any]:
     abs_p = index.mathmap_root / canvas_rel
     issues: list[dict[str, Any]] = []
@@ -148,6 +193,8 @@ def audit_single_canvas(
     edges = data.get("edges", [])
     level = _canvas_level(canvas_rel, data)
     is_source_mirror = "来源图谱" in Path(canvas_rel).parts
+    from canvas_manifest import reviewed_manual_references
+    reviewed_references = reviewed_manual_references(index, abs_p, data)
 
     # ID uniqueness & endpoint integrity
     node_ids: set[str] = set()
@@ -164,6 +211,7 @@ def audit_single_canvas(
         issues.append({"code": "duplicate_node_ids", "detail": sorted(set(dup_node_ids))})
 
     edge_ids: set[str] = set()
+    outgoing_edges: dict[str, set[str]] = {}
     for e in edges:
         eid = str(e.get("id", ""))
         if not eid or eid in edge_ids:
@@ -173,6 +221,8 @@ def audit_single_canvas(
         fn, tn = str(e.get("fromNode", "")), str(e.get("toNode", ""))
         if fn not in node_ids or tn not in node_ids:
             issues.append({"code": "dangling_edge_endpoint", "edge_id": eid, "fromNode": fn, "toNode": tn})
+        else:
+            outgoing_edges.setdefault(fn, set()).add(tn)
 
     # Detect placeholder group-only canvas (AGENTS.md boundary)
     non_group = [n for n in nodes if n.get("type") != "group"]
@@ -182,6 +232,8 @@ def audit_single_canvas(
 
     # Links & semantic inventory
     linked_kps: list[tuple[str, str]] = []  # (node_id, kp_rel)
+    node_has_embed_kp: set[str] = set()
+    node_has_plain_kp: set[str] = set()
     linked_concepts: set[str] = set()
     node_cats: dict[str, set[str]] = {}
     node_concepts: dict[str, set[str]] = {}
@@ -217,6 +269,10 @@ def audit_single_canvas(
             node_md_rels.setdefault(nid, []).append(res.rel_to_mathmap)
             if cat == "知识点":
                 linked_kps.append((nid, res.rel_to_mathmap))
+                if ref.is_embed:
+                    node_has_embed_kp.add(nid)
+                else:
+                    node_has_plain_kp.add(nid)
             elif cat == "概念或公式":
                 linked_concepts.add(res.rel_to_mathmap)
                 node_concepts.setdefault(nid, set()).add(res.rel_to_mathmap)
@@ -224,6 +280,17 @@ def audit_single_canvas(
                 has_section_intro = True
             elif cat == "题型" and ("习题" in Path(res.rel_to_mathmap).stem or "复习" in Path(res.rel_to_mathmap).stem):
                 has_section_exercise = True
+
+    # On L3 section maps, a pure embedded foundational-KP card (`![[Mathmap/知识点/...]]` without `[[...]]`)
+    # that connects downstream into the section's KP DAG serves as an explicit premise intro (e.g. 1.5),
+    # and does not require repeating an extra in-node 重点 embed.
+    l3_embedded_kp_premise_nodes: set[str] = set()
+    if level == "三层" and not is_source_mirror:
+        kp_node_ids = {nid for nid, _ in linked_kps}
+        for nid in node_has_embed_kp - node_has_plain_kp:
+            if outgoing_edges.get(nid, set()) & kp_node_ids:
+                l3_embedded_kp_premise_nodes.add(nid)
+                has_section_intro = True
 
     # Non-group node overlap check (skip huge master canvas O(N^2) only if > 800 nodes; still fast in Python < 0.3s for <= 800)
     if len(non_group) <= 600:
@@ -239,14 +306,17 @@ def audit_single_canvas(
         if overlaps:
             issues.append({"code": "node_overlaps", "count": len(overlaps), "pairs": overlaps[:10]})
 
-    # High-layer purity: 总图/一层/二层 keep only structural/navigation nodes (no atom .md links/embeds);
-    # Layer 2 may link directly to chapter-level extension organizer notes (e.g. 阅读与思考 / 小结) without Canvas.
+    # High-layer purity:
+    # - 总图/一层: pure navigation nodes only (zero .md atom links/embeds).
+    # - 二层 (minimalist chapter map): allows plain 知识点/ skeleton links (from L3), extension/summary
+    #   知识串联/ links, and chapter 复习参考题 entry; forbids 概念或公式/重点/问题袋/普通习题, embeds,
+    #   group frames, and decorative node colors.
     if level in ("总图", "一层", "二层") and not is_source_mirror:
         forbidden_atoms = [
             {"node_id": nid, "target": rel}
             for nid, rels in sorted(node_md_rels.items())
             for rel in rels
-            if not (level == "二层" and _is_extension_organizer_rel(rel))
+            if not (level == "二层" and _is_allowed_l2_md_rel(rel))
         ]
         if forbidden_atoms:
             issues.append(
@@ -256,13 +326,40 @@ def audit_single_canvas(
                     "items": forbidden_atoms[:15],
                 }
             )
+        if level == "二层":
+            embed_nodes = [
+                str(n.get("id", ""))
+                for n in nodes
+                if n.get("type") == "text" and EMBED_SYNTAX_RE.search(str(n.get("text", "")))
+            ]
+            if embed_nodes:
+                issues.append(
+                    {
+                        "code": "l2_embed_forbidden",
+                        "count": len(embed_nodes),
+                        "node_ids": embed_nodes[:15],
+                    }
+                )
+            deco_items = [
+                {"node_id": str(n.get("id", "")), "reason": "group" if n.get("type") == "group" else f"color:{n.get('color')}"}
+                for n in nodes
+                if n.get("type") == "group" or n.get("color")
+            ]
+            if deco_items:
+                issues.append(
+                    {
+                        "code": "l2_non_minimal_decoration",
+                        "count": len(deco_items),
+                        "items": deco_items[:15],
+                    }
+                )
 
     # Bottom two layers (三层/四层): skeleton-only external nodes + in-node focus embed inside 知识点 nodes
     if level in ("三层", "四层") and not is_source_mirror:
         standalone_concepts = [
             {"node_id": nid, "concept": crel}
             for nid, cats in sorted(node_cats.items())
-            if "概念或公式" in cats and "知识点" not in cats
+            if "概念或公式" in cats and "知识点" not in cats and nid not in reviewed_references
             for crel in sorted(node_concepts.get(nid, set()))
         ]
         if standalone_concepts:
@@ -277,6 +374,8 @@ def audit_single_canvas(
         index.load_atom_ids()
         missing_focus: list[dict[str, str]] = []
         for nid, kp_rel in linked_kps:
+            if nid in l3_embedded_kp_premise_nodes:
+                continue
             kid = index.rel_to_id.get(kp_rel)
             if not kid:
                 continue
@@ -306,14 +405,16 @@ def audit_single_canvas(
         if missing_focus:
             issues.append({"code": "missing_innode_focus_embed", "count": len(missing_focus), "items": missing_focus[:15]})
 
-    # L3 section map checks (skip source mirrors and reading/inquiry/summary units)
+    # L3 section map checks (skip source mirrors and reading/inquiry/case-study/summary units)
     if level == "三层" and not is_source_mirror:
-        if not any(tok in stem for tok in ("探究与发现", "阅读与思考", "信息技术应用", "文献阅读", "数学建模", "小结")):
+        if not any(tok in stem for tok in ("探究与发现", "阅读与思考", "信息技术应用", "文献阅读", "数学建模", "数学探究", "统计案例", "小结")):
             matched_l4 = [c for c in linked_l4_canvases if l4_intro_map is not None and c in l4_intro_map]
             expects_intro = True if not matched_l4 else any(l4_intro_map[c] for c in matched_l4)
             if linked_kps and expects_intro and not has_section_intro:
                 issues.append({"code": "l3_missing_section_intro", "detail": canvas_rel})
-            if linked_kps and not has_section_exercise:
+            matched_ex_l4 = [c for c in linked_l4_canvases if l4_exercise_map is not None and c in l4_exercise_map]
+            expects_exercise = True if not matched_ex_l4 else any(l4_exercise_map[c] for c in matched_ex_l4)
+            if linked_kps and expects_exercise and not has_section_exercise:
                 issues.append({"code": "l3_missing_section_exercise", "detail": canvas_rel})
 
     return {
@@ -323,6 +424,11 @@ def audit_single_canvas(
         "edge_count": len(edges),
         "knowledge_count": len(linked_kps),
         "concept_count": len(linked_concepts),
+        "reviewed_manual_reference_notes": [
+            {"node_id": nid, "node_sha256": entry["node_sha256"],
+             "action": "preserve-reference", "review_method": "llm", "reason": entry["reason"]}
+            for nid, entry in sorted(reviewed_references.items())
+        ],
         "issues": issues,
     }
 
@@ -377,16 +483,29 @@ def audit_lesson_canvas_properties(index: VaultIndex, scopes: list[str] | None) 
     return findings
 
 
-def run_audit(vault: Path, scopes: list[str] | None = None, output_dir: str = "Mathmap") -> dict[str, Any]:
+def run_audit(vault: Path, scopes: list[str] | None = None, output_dir: str = "Mathmap",
+              active_lesson_manifest: dict[str, Any] | None = None) -> dict[str, Any]:
     index = VaultIndex(vault, output_dir=output_dir)
+    if active_lesson_manifest is not None:
+        from canvas_manifest import validate_active_lesson_manifest
+        validate_active_lesson_manifest(index, active_lesson_manifest.get("system_name"), active_lesson_manifest)
     l4_intro_map = _build_l4_to_lesson_intro_map(index)
+    l4_exercise_map = _build_l4_to_lesson_exercise_map(index)
     canvas_reports: list[dict[str, Any]] = []
+    reviewed_reference_notes: list[dict[str, Any]] = []
     issue_counts: dict[str, int] = {}
 
     for crel in sorted(index.canvas_rels):
         if scopes and not path_in_scope(crel, scopes, output_dir):
             continue
-        rep = audit_single_canvas(index, crel, l4_intro_map=l4_intro_map)
+        rep = audit_single_canvas(
+            index,
+            crel,
+            l4_intro_map=l4_intro_map,
+            l4_exercise_map=l4_exercise_map,
+        )
+        if rep.get("reviewed_manual_reference_notes"):
+            reviewed_reference_notes.append({"canvas": crel, "nodes": rep["reviewed_manual_reference_notes"]})
         if rep["issues"]:
             canvas_reports.append(rep)
             for iss in rep["issues"]:
@@ -407,6 +526,7 @@ def run_audit(vault: Path, scopes: list[str] | None = None, output_dir: str = "M
         "lesson_property_findings_count": len(prop_findings),
         "issue_summary": dict(sorted(issue_counts.items(), key=lambda x: (-x[1], x[0]))),
         "canvas_findings": canvas_reports,
+        "reviewed_manual_reference_notes": reviewed_reference_notes,
         "lesson_property_findings": prop_findings,
     }
 
@@ -417,9 +537,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", default="Mathmap", help="Mathmap directory name (default: Mathmap)")
     parser.add_argument("--scope", action="append", dest="scopes", help="Optional path prefix filter (repeatable)")
     parser.add_argument("--report", type=Path, help="Optional JSON report output path")
+    parser.add_argument("--lesson-manifest", type=Path, help="Hash-bound active lessons/views and reviewed manual reference proofs")
     args = parser.parse_args(argv)
 
-    result = run_audit(args.vault, scopes=args.scopes, output_dir=args.output)
+    result = run_audit(args.vault, scopes=args.scopes, output_dir=args.output,
+        active_lesson_manifest=json.loads(args.lesson_manifest.read_text(encoding="utf-8")) if args.lesson_manifest else None)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

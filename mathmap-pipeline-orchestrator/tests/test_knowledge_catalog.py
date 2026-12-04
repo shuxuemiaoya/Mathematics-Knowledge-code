@@ -320,6 +320,34 @@ class TestKnowledgeCatalog(unittest.TestCase):
             self.assertIn("集合初识", k102_line)
             self.assertIn("K#2", k102_line)
 
+    def test_cross_day_idempotency_and_exact_system_canvas_count(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            mm = vault / "Mathmap"
+            for sys_name in ("人教A-必修一", "人教A-必修一拓展"):
+                (mm / f"知识串联/{sys_name}").mkdir(parents=True)
+                (mm / f"知识串联/{sys_name}/第1课.md").write_text(
+                    f'---\norganizer_role: "lesson-unit"\ntitle: "第1课"\nknowledge_id: "K1"\n---\n',
+                    encoding="utf-8",
+                )
+            (mm / "canvas/一层").mkdir(parents=True)
+            (mm / "canvas/一层/canvas-人教A-必修一.canvas").write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+            (mm / "canvas/一层/canvas-人教A-必修一拓展.canvas").write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+            (mm / "canvas/二层/人教A-必修一拓展").mkdir(parents=True)
+            (mm / "canvas/二层/人教A-必修一拓展/canvas-章1.canvas").write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+            (mm / "canvas/五层/人教A-必修一").mkdir(parents=True)
+            (mm / "canvas/五层/人教A-必修一/canvas-深层.canvas").write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+
+            sync_catalog(vault)
+            text = (mm / "知识点清单.md").read_text(encoding="utf-8")
+            # No volatile YYYY-MM-DD wall-clock header that would break cross-day idempotency
+            self.assertIn("> **定位与四维模型**：", text)
+            # Exact matching: 人教A-必修一 has 2 canvases (L1 + L5), NOT polluted by 人教A-必修一拓展!
+            row_base = next(ln for ln in text.splitlines() if ln.startswith("| `人教A-必修一` |"))
+            row_ext = next(ln for ln in text.splitlines() if ln.startswith("| `人教A-必修一拓展` |"))
+            self.assertTrue(row_base.rstrip().endswith("| 2 |"), row_base)
+            self.assertTrue(row_ext.rstrip().endswith("| 2 |"), row_ext)
+
 
 if __name__ == "__main__":
     unittest.main()

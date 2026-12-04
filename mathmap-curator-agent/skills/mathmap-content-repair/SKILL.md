@@ -24,7 +24,7 @@ description: >-
 ## 执行流程
 
 ### 1. 只读诊断召回
-运行 `content_audit.py` 自动扫描目标章节（传入 `知识串联/` 章节目录时会自动追踪该章嵌入的全部原子与解析）：
+运行 `content_audit.py` 自动扫描目标章节（传入 `知识串联/` 章节目录时会自动追踪该章嵌入的全部原子、习题与解析，并同步召回正文及 `Q*`/`A*` 中尚未独立抽取的 `$^{①}$`/`①` 脚注概念与边注小提示 `footnote_advisories`）：
 
 ```bash
 python3 scripts/content_audit.py /Users/oven/Documents/ovenmathmap \

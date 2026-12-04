@@ -39,7 +39,12 @@ from chunks_core import (
     validate_v2_body,
     verify_sealed_artifact,
 )
-from recall_scanner import audit_semantics_gleaning, scan_knowledge_body_signals
+from recall_scanner import (
+    audit_semantics_gleaning,
+    scan_atom_footnote_signals,
+    scan_knowledge_body_signals,
+)
+from teaching_excerpts import knowledge_body
 
 VALID_RELATION_TYPES = {
     "prerequisite",
@@ -91,14 +96,8 @@ def prepare_semantics_jobs(chunk_final_path: Path, output_dir: Path) -> dict[str
     for atom in cf["atoms"]:
         if atom["kind"] == "knowledge":
             ranges = normalize_atom_ranges(atom)
-            body_text = strip_leading_activity_marker(
-                slice_source_ranges(
-                    lines,
-                    ranges,
-                    skip_lines=skip_lines,
-                    strip_heading_prefix_lines=strip_hdr_lines,
-                )
-            )
+            body_text = knowledge_body(atom, lines, skip_lines=skip_lines,
+                                       strip_heading_prefix_lines=strip_hdr_lines)
             kid = atom["canonical_local_id"]
             signals = scan_knowledge_body_signals(body_text, kid)
             total_formula_signals += len(signals["formula_notation_signals"])
@@ -158,6 +157,31 @@ def prepare_semantics_jobs(chunk_final_path: Path, output_dir: Path) -> dict[str
         {"local_id": c["local_id"], "title": c["title"], "source_knowledge_ids": c["source_knowledge_ids"]}
         for c in cf.get("conventions", [])
     ]
+    qa_refs = []
+    for a in cf["atoms"]:
+        if a["kind"] not in {"question", "answer"}:
+            continue
+        qa_body = slice_source_ranges(
+            lines,
+            normalize_atom_ranges(a),
+            skip_lines=skip_lines,
+            strip_heading_prefix_lines=strip_hdr_lines,
+        )
+        fn_sigs = scan_atom_footnote_signals(qa_body, a["canonical_local_id"])
+        if fn_sigs:
+            qa_refs.append(
+                {
+                    "local_id": a["canonical_local_id"],
+                    "kind": a["kind"],
+                    "scope_key": a.get("scope_key", ""),
+                    "lesson_key": a.get("lesson_key", ""),
+                    "knowledge_local_ids": a.get("knowledge_local_ids", []),
+                    "question_local_id": a.get("question_canonical_id") if a["kind"] == "answer" else None,
+                    "source_range": a["source_range"],
+                    "body_text": qa_body,
+                    "footnote_signals": fn_sigs,
+                }
+            )
 
     bundle = seal_artifact(
         {
@@ -169,6 +193,7 @@ def prepare_semantics_jobs(chunk_final_path: Path, output_dir: Path) -> dict[str
             "total_concept_signals": total_concept_signals,
             "knowledge_jobs": kp_jobs,
             "problem_atoms": problem_refs,
+            "question_answer_footnote_atoms": qa_refs,
             "conventions": convention_refs,
             "instructions": (
                 "Follow prompts/03_semantics_gleaning.md (GraphRAG Multi-Pass Gleaning). "
@@ -219,14 +244,8 @@ def finalize_semantics(
     kp_map = {
         a["canonical_local_id"]: {
             "atom": a,
-            "body": strip_leading_activity_marker(
-                slice_source_ranges(
-                    lines,
-                    normalize_atom_ranges(a),
-                    skip_lines=skip_lines,
-                    strip_heading_prefix_lines=strip_hdr_lines,
-                )
-            ),
+            "body": knowledge_body(a, lines, skip_lines=skip_lines,
+                                   strip_heading_prefix_lines=strip_hdr_lines),
         }
         for a in cf["atoms"]
         if a["kind"] == "knowledge"
@@ -245,6 +264,19 @@ def finalize_semantics(
         }
         for a in cf["atoms"]
         if a["kind"] == "problem"
+    }
+    qa_map = {
+        a["canonical_local_id"]: {
+            "atom": a,
+            "body": slice_source_ranges(
+                lines,
+                normalize_atom_ranges(a),
+                skip_lines=skip_lines,
+                strip_heading_prefix_lines=strip_hdr_lines,
+            ),
+        }
+        for a in cf["atoms"]
+        if a["kind"] in {"question", "answer"}
     }
     all_ids = {a["canonical_local_id"] for a in cf["atoms"]}
     all_ids.update(c["local_id"] for c in cf.get("conventions", []))
@@ -324,14 +356,15 @@ def finalize_semantics(
                 if src_atom_id:
                     if src_atom_id == kid:
                         excerpt_ok = cexcerpt in kp_body
-                    elif src_atom_id in problem_map:
-                        p_rec = problem_map[src_atom_id]
-                        p_atom = p_rec["atom"]
+                    elif src_atom_id in problem_map or src_atom_id in qa_map:
+                        src_rec = problem_map.get(src_atom_id) or qa_map[src_atom_id]
+                        src_atom = src_rec["atom"]
                         same_ctx = (
-                            (kp_atom.get("lesson_key") and p_atom.get("lesson_key") == kp_atom.get("lesson_key"))
-                            or (kp_atom.get("scope_key") and p_atom.get("scope_key") == kp_atom.get("scope_key"))
+                            (kp_atom.get("lesson_key") and src_atom.get("lesson_key") == kp_atom.get("lesson_key"))
+                            or (kp_atom.get("scope_key") and src_atom.get("scope_key") == kp_atom.get("scope_key"))
+                            or (kid in (src_atom.get("knowledge_local_ids") or []))
                         )
-                        excerpt_ok = bool(same_ctx and cexcerpt in p_rec["body"])
+                        excerpt_ok = bool(same_ctx and cexcerpt in src_rec["body"])
                 else:
                     if cexcerpt in kp_body:
                         excerpt_ok = True
@@ -398,14 +431,19 @@ def finalize_semantics(
 
         # Collect inline_anchors (validated after all concepts are registered)
         if entry.get("inline_anchors"):
-            anchors_clean: list[dict[str, str]] = []
+            anchors_clean: list[dict[str, Any]] = []
             for anc in entry["inline_anchors"]:
                 atex = str(anc.get("anchor_text") or "").strip()
                 tgt = str(anc.get("target_local_id") or "").strip()
                 if not atex or not tgt:
                     errors.append({"gate": "inline_anchor", "local_id": kid, "detail": f"invalid_inline_anchor:{anc}"})
                     continue
-                anchors_clean.append({"anchor_text": atex, "target_local_id": alias_to_canon.get(tgt, tgt)})
+                cleaned_anc: dict[str, Any] = {"anchor_text": atex, "target_local_id": alias_to_canon.get(tgt, tgt)}
+                if anc.get("display_text"):
+                    cleaned_anc["display_text"] = str(anc["display_text"]).strip()
+                if anc.get("strip_footnote_lines"):
+                    cleaned_anc["strip_footnote_lines"] = [str(s) for s in anc["strip_footnote_lines"] if str(s).strip()]
+                anchors_clean.append(cleaned_anc)
             inline_anchors_by_kp[kid] = anchors_clean
 
         concept_ownership[kid] = {
@@ -414,6 +452,28 @@ def finalize_semantics(
             "concept_local_ids": owned_cids,
             "article_body_sha256": sha256_text(kp_body),
         }
+
+    # Optional inline anchors on question / answer / other atoms (e.g. Q57 `素数 ①` -> `概念-素数`, A57 -> `小提示-举反例`)
+    for raw_aid, raw_anchors in (rev.get("atom_inline_anchors") or {}).items():
+        aid = alias_to_canon.get(str(raw_aid), str(raw_aid))
+        if aid not in all_ids:
+            errors.append({"gate": "inline_anchor", "local_id": aid, "detail": f"unknown_atom_for_inline_anchor:{raw_aid}"})
+            continue
+        cleaned_list: list[dict[str, Any]] = []
+        for anc in raw_anchors or []:
+            atex = str(anc.get("anchor_text") or "").strip()
+            tgt = str(anc.get("target_local_id") or "").strip()
+            if not atex or not tgt:
+                errors.append({"gate": "inline_anchor", "local_id": aid, "detail": f"invalid_inline_anchor:{anc}"})
+                continue
+            item_anc: dict[str, Any] = {"anchor_text": atex, "target_local_id": alias_to_canon.get(tgt, tgt)}
+            if anc.get("display_text"):
+                item_anc["display_text"] = str(anc["display_text"]).strip()
+            if anc.get("strip_footnote_lines"):
+                item_anc["strip_footnote_lines"] = [str(s) for s in anc["strip_footnote_lines"] if str(s).strip()]
+            cleaned_list.append(item_anc)
+        if cleaned_list:
+            inline_anchors_by_kp[aid] = cleaned_list
 
     missing_kps = sorted(set(kp_map) - seen_kps)
     if missing_kps:

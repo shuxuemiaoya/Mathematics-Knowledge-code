@@ -105,6 +105,8 @@ CHAPTER_PREFIX_TITLE_RE = re.compile(
 GENERIC_SUFFIX_RE = re.compile(r"(?:·核心概念|·知识点|·概念|·讲解)$")
 
 VALID_ACTIVITY_PREFIXES = (
+    "阅读与思考",
+    "文献阅读与数学写作",
     "情境引入",
     "思考",
     "探究",

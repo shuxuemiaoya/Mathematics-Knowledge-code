@@ -21,7 +21,7 @@ from chunks_core import (
 from init_chunks import init_chunks_profile
 from plan_structure import finalize_structure
 from chunk_book import finalize_chunks
-from extract_semantics import finalize_semantics
+from extract_semantics import finalize_semantics, prepare_semantics_jobs
 from materialize_chunks import materialize_chunks
 from generate_report import generate_chunking_report
 from validate_chunks import validate_chunk_corpus
@@ -654,6 +654,206 @@ class TestTenDefectGates(unittest.TestCase):
             self.assertEqual(cf_inq["status"], "passed")
             adv_kinds = [a["kind"] for a in cf_inq["granularity_advisories"]]
             self.assertIn("knowledge_trailing_question_advisory", adv_kinds)
+
+    def test_question_answer_footnote_extraction_and_inline_links(self) -> None:
+        """Footnotes inside Q/A (e.g. Q57 素数 ①, A57 ②举反例) surface in scanner and inline-link cleanly."""
+        from recall_scanner import scan_atom_footnote_signals
+
+        raw_md = "\n".join(
+            [
+                "# 第一章 集合与常用逻辑用语",                              # 1
+                "## 1.5 全称量词与存在量词",                               # 2
+                "### 全称量词命题",                                        # 3
+                "短语“所有的”在逻辑中叫做全称量词。",                     # 4
+                "例 1 判断命题真假：(1) 所有的素数 $^{①}$ 都是奇数。",      # 5
+                "① 如果一个大于 1 的整数，除 1 和自身外无其他正因数，则称这个正整数为素数。",  # 6
+                "分析：找不到反例则为真，找到一个反例即为假。②",           # 7
+                "②这个方法就是“举反例”.",                                   # 8
+                "解：2 是素数，但 2 不是奇数，所以假。",                     # 9
+            ]
+        ) + "\n"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src_md = root / "book.md"
+            src_md.write_text(raw_md, encoding="utf-8")
+            staging = root / "staging"
+            out = root / "chunks"
+            p = init_chunks_profile(
+                src_md,
+                staging,
+                out,
+                source_id="ch1-fn-reg",
+                source_label="人教A版必修第一册",
+                system_name="人教A-必修第一册",
+                subject_code="070",
+            )
+            atomic_write_json(
+                staging / "structure-review.json",
+                {
+                    "schema_version": "chunks-structure-review/v1",
+                    "profile_sha256": sha256_file(staging / "chunks-profile.json"),
+                    "raw_markdown_sha256": p["raw_markdown_sha256"],
+                    "review_method": "llm",
+                    "excluded_ranges": [],
+                    "chapters": [
+                        {
+                            "key": "ch-1",
+                            "title": "第一章 集合与常用逻辑用语",
+                            "heading_lines": [1],
+                            "sections": [
+                                {
+                                    "key": "sec-1.5",
+                                    "title": "1.5 全称量词与存在量词",
+                                    "heading_lines": [2],
+                                    "lessons": [
+                                        {
+                                            "key": "lesson-1.5.1",
+                                            "title": "全称量词",
+                                            "learning_objective": "理解全称量词与真假判定。",
+                                            "heading_lines": [3],
+                                            "content_range": [4, 9],
+                                        }
+                                    ],
+                                    "section_exercise_sets": [],
+                                }
+                            ],
+                        }
+                    ],
+                },
+            )
+            finalize_structure(staging / "chunks-profile.json", staging / "structure-review.json", staging)
+            sf_sha = sha256_file(staging / "structure-final.json")
+            atomic_write_json(
+                staging / "chunk-decisions.json",
+                {
+                    "schema_version": "chunks-decisions/v2",
+                    "structure_final_sha256": sf_sha,
+                    "raw_markdown_sha256": p["raw_markdown_sha256"],
+                    "review_method": "llm",
+                    "inline_heading_lines": [],
+                    "atoms": [
+                        {
+                            "local_id": "LK_uq",
+                            "kind": "knowledge",
+                            "title": "全称量词",
+                            "learning_objective": "理解全称量词。",
+                            "scope_key": "sec-1.5",
+                            "lesson_key": "lesson-1.5.1",
+                            "placement": "teaching",
+                            "source_range": [4, 4],
+                            "role_spans": [{"role": "exposition", "source_range": [4, 4]}],
+                            "independence_review": {"subject": "closed", "can_study_independently": True},
+                        },
+                        {
+                            "local_id": "LQ_ex1",
+                            "kind": "question",
+                            "title": "例 1",
+                            "scope_key": "sec-1.5",
+                            "lesson_key": "lesson-1.5.1",
+                            "question_role": "teaching-example",
+                            "knowledge_local_ids": ["LK_uq"],
+                            "source_range": [5, 6],
+                            "role_spans": [{"role": "question_stem", "source_range": [5, 6]}],
+                            "independence_review": {"subject": "closed", "can_study_independently": True},
+                        },
+                        {
+                            "local_id": "LA_ex1",
+                            "kind": "answer",
+                            "title": "例 1 解析",
+                            "scope_key": "sec-1.5",
+                            "lesson_key": "lesson-1.5.1",
+                            "question_local_id": "LQ_ex1",
+                            "source_range": [7, 9],
+                            "role_spans": [{"role": "solution", "source_range": [7, 9]}],
+                            "tail_boundary_check": "Ends at conclusion on line 9.",
+                        },
+                    ],
+                    "conventions": [],
+                    "tips": [
+                        {
+                            "local_id": "LT_counterexample",
+                            "title": "举反例是判断假命题的重要方法",
+                            "category": "方法提示",
+                            "tags": ["全称量词", "反例"],
+                            "source_knowledge_ids": ["LK_uq"],
+                            "insert_after_local_id": "LQ_ex1",
+                            "source_range": [8, 8],
+                            "body": "举反例是判断一个命题是假命题的重要方法：在集合 $M$ 中找到一个反例即可。",
+                        }
+                    ],
+                },
+            )
+            finalize_chunks(staging / "structure-final.json", staging / "chunk-decisions.json", staging)
+            sjobs = prepare_semantics_jobs(staging / "chunk-final.json", staging)
+            qa_ids = {item["local_id"] for item in sjobs["question_answer_footnote_atoms"]}
+            self.assertEqual(qa_ids, {"LQ070000000001", "LA070000000001-01"})
+            self.assertTrue(scan_atom_footnote_signals("所有的素数 $^{①}$ 都是奇数", "LQ_ex1"))
+
+            atomic_write_json(
+                staging / "semantics-review.json",
+                {
+                    "schema_version": "chunks-semantics-review/v2",
+                    "chunk_final_sha256": sha256_file(staging / "chunk-final.json"),
+                    "review_method": "llm",
+                    "knowledge_semantics": [
+                        {
+                            "knowledge_local_id": "LK_uq",
+                            "focus": {"text": "全称量词表示全部对象。", "excerpt": "短语“所有的”在逻辑中叫做全称量词。"},
+                            "concepts": [
+                                {
+                                    "local_id": "LC_uq",
+                                    "subtype": "concept",
+                                    "title": "全称量词",
+                                    "excerpt": "短语“所有的”在逻辑中叫做全称量词。",
+                                    "definition": "短语“所有的”在逻辑中叫做全称量词。",
+                                },
+                                {
+                                    "local_id": "LC_prime",
+                                    "subtype": "concept",
+                                    "title": "素数",
+                                    "source_atom_id": "LQ_ex1",
+                                    "excerpt": "如果一个大于 1 的整数，除 1 和自身外无其他正因数，则称这个正整数为素数。",
+                                    "definition": "如果一个大于 $1$ 的整数，除 $1$ 和自身外无其他正因数，则称这个正整数为素数。",
+                                },
+                            ],
+                        }
+                    ],
+                    "atom_inline_anchors": {
+                        "LQ_ex1": [
+                            {
+                                "anchor_text": "素数 $^{①}$",
+                                "display_text": "素数",
+                                "target_local_id": "LC_prime",
+                                "strip_footnote_lines": [
+                                    "① 如果一个大于 1 的整数，除 1 和自身外无其他正因数，则称这个正整数为素数。"
+                                ],
+                            }
+                        ],
+                        "LA_ex1": [
+                            {
+                                "anchor_text": "。②",
+                                "display_text": "（举反例）。",
+                                "target_local_id": "LT_counterexample",
+                                "strip_footnote_lines": ["②这个方法就是“举反例”."],
+                            }
+                        ],
+                    },
+                    "relations": [],
+                },
+            )
+            finalize_semantics(staging / "chunk-final.json", staging / "semantics-review.json", staging)
+            materialize_chunks(staging / "structure-final.json", staging / "chunk-final.json", staging / "semantics-final.json", out, staging)
+            generate_chunking_report(out, staging)
+            audit = validate_chunk_corpus(out, staging)
+            self.assertEqual(audit["status"], "passed", audit)
+            q_txt = (out / "习题/LQ070000000001.md").read_text(encoding="utf-8")
+            self.assertIn("[素数](../", q_txt)
+            self.assertNotIn("① 如果一个大于 1", q_txt)
+            a_txt = (out / "习题/解析/LA070000000001-01.md").read_text(encoding="utf-8")
+            self.assertIn("举反例", a_txt)
+            self.assertNotIn("②这个方法就是", a_txt)
+            self.assertTrue((out / "概念或公式/概念/概念-素数.md").is_file())
 
 
 if __name__ == "__main__":

@@ -26,11 +26,14 @@ from chunks_core import (
     mask_math_and_code,
     parse_simple_yaml,
     sha256_file,
+    sha256_text,
     split_frontmatter,
     validate_v2_body,
     verify_sealed_artifact,
 )
 from generate_report import REPORT_FILES, build_inventory, generate_chunking_report, inventory_digest
+
+from exercise_layouts import render_exercise_body
 
 LQ_NAME_RE = re.compile(r"^LQ[0-9]{12}\.md$")
 LA_NAME_RE = re.compile(r"^LA[0-9]{12}-[0-9]{2}\.md$")
@@ -106,6 +109,11 @@ def validate_chunk_corpus(
         _err("inventory_drift", "inventory_sha256_mismatch")
 
     source_label = report.get("book", {}).get("source_label")
+    view_records = report.get("exposition_views") or []
+    views_by_path = {v["path"]: v for v in view_records}
+    atoms_by_id = {a["local_id"]: a for a in report.get("atoms", [])}
+    if len(views_by_path) != len(view_records):
+        _err("D5_teaching_view", "duplicate_teaching_view_path", defect="D5")
     kp_ids: set[str] = set()
     focus_kp_ids: set[str] = set()
     lesson_problem_embeds: dict[str, list[str]] = defaultdict(list)
@@ -188,23 +196,58 @@ def validate_chunk_corpus(
                 _err("v2_hygiene", issue, path=rel, defect="D8")
 
         elif rel.startswith("知识串联/"):
-            # D4: Lesson units must contain ONLY headings + `![](...)` embeds (zero loose prose!)
-            for raw_line in body.splitlines():
-                s = raw_line.strip()
-                if not s:
-                    continue
-                if s.startswith("#") or re.fullmatch(r"!\[\]\([^)\n]+\)", s):
-                    continue
-                _err("D4_loose_text_in_lesson", f"loose_text_line:{s[:60]}", path=rel, defect="D4")
-                break
+            if ymap.get("organizer_role") == "source-exposition-view":
+                view = views_by_path.get(rel)
+                if not view:
+                    _err("D5_teaching_view", "undeclared_teaching_view", path=rel, defect="D5")
+                elif (ymap.get("local_id") != view["local_id"] or
+                      ymap.get("knowledge_local_id") != view["knowledge_local_id"] or
+                      atoms_by_id.get(view["knowledge_local_id"], {}).get("kind") != "knowledge"):
+                    _err("D5_teaching_view", "view_has_invalid_parent_identity", path=rel, defect="D5")
+                elif (sha256_file(abs_path) != view.get("file_sha256") or
+                      sha256_text(body.strip()) != view.get("body_sha256")):
+                    _err("D5_teaching_view", "view_body_or_metadata_drift", path=rel, defect="D5")
+                for issue in validate_v2_body("knowledge", body, source_label):
+                    _err("D5_teaching_view", issue, path=rel, defect="D5")
+            else:
+                # Classroom pages still contain only headings and embeds.
+                for raw_line in body.splitlines():
+                    s = raw_line.strip()
+                    if not s:
+                        continue
+                    if s.startswith("#") or re.fullmatch(r"!\[\]\([^)\n]+\)", s):
+                        continue
+                    _err("D4_loose_text_in_lesson", f"loose_text_line:{s[:60]}", path=rel, defect="D4")
+                    break
 
         elif rel.startswith("题型/"):
-            # Exercise organizer pages must have NO `#` headings and only embeds/links
-            for raw_line in body.splitlines():
-                s = raw_line.strip()
-                if s.startswith("#"):
-                    _err("D10_exercise_page_heading", "exercise_page_must_not_have_headings", path=rel, defect="D10")
-                    break
+            # Source group headings are permitted only in the sealed,
+            # LLM-authored layout; undeclared headings retain the old hard gate.
+            page = next((p for p in report.get("exercise_pages", []) if p["path"] == rel), {})
+            layout = (report.get("exercise_layouts") or {}).get(page.get("page_key"))
+            if layout:
+                valid = isinstance(layout, list) and all(
+                    isinstance(b, dict) and (
+                        b.get("type") == "embed" or (
+                            b.get("type") == "heading" and b.get("level") in (2, 3, 4)
+                            and isinstance(b.get("text"), str) and bool(b["text"].strip())
+                            and type(b.get("source_line")) is int and b["source_line"] > 0
+                        )
+                    ) for b in layout
+                )
+                embedded = [b.get("local_id") for b in layout if isinstance(b, dict) and b.get("type") == "embed"] if isinstance(layout, list) else []
+                ids = page.get("question_local_ids", [])
+                atom_paths = {a["local_id"]: a["path"] for a in report.get("atoms", [])}
+                if not valid or embedded != ids or any(q not in atom_paths for q in embedded):
+                    _err("D10_exercise_layout", "invalid_declared_source_layout", path=rel, defect="D10")
+                elif body.strip() != render_exercise_body(rel, ids, atom_paths, layout).strip():
+                    _err("D10_exercise_layout", "exercise_body_differs_from_declared_source_layout", path=rel, defect="D10")
+            else:
+                for raw_line in body.splitlines():
+                    s = raw_line.strip()
+                    if s.startswith("#"):
+                        _err("D10_exercise_page_heading", "exercise_page_must_not_have_headings", path=rel, defect="D10")
+                        break
 
         # Link & embed resolution check (outside math/code spans)
         masked_body = mask_math_and_code(body)
@@ -232,6 +275,46 @@ def validate_chunk_corpus(
             cand = (chunk_out / inner).resolve()
             if not cand.is_file():
                 _err("broken_yaml_link", f"broken_yaml_target:{inner}", path=rel, defect="D8")
+
+    # Contextual teaching projections cannot silently become extra K identities,
+    # orphan pages, repeated embeds, or a different actual lesson sequence.
+    if view_records:
+        from collections import Counter
+        lesson_by_key = {x["lesson_key"]: x for x in report.get("lessons", [])}
+        audited = {x["knowledge_local_id"]: x for x in report.get("teaching_excerpt_audit", [])}
+        paths_by_id = {a["local_id"]: a["path"] for a in report.get("atoms", [])}
+        paths_by_id.update({v["local_id"]: v["path"] for v in view_records})
+        grouped = defaultdict(list)
+        for v in view_records:
+            grouped[v["knowledge_local_id"]].append(v)
+            lesson = lesson_by_key.get(v.get("lesson_key"))
+            incoming = [src for src, dst in embed_edges if dst == v["path"]]
+            if not lesson or incoming != [lesson["path"]]:
+                _err("D5_teaching_view", "view_not_embedded_once_in_its_lesson", path=v["path"], defect="D5")
+        for kid, views in grouped.items():
+            parent = atoms_by_id.get(kid, {})
+            expected = parent.get("source_primary_lines", [])
+            counted = Counter(n for v in views for n in v.get("source_line_numbers", []))
+            for use in report.get("tip_consumptions", []):
+                if use.get("knowledge_local_id") == kid and use.get("source_ownership") == "knowledge-owned":
+                    counted.update(use.get("source_line_numbers", []))
+            if not expected or set(counted) != set(expected) or any(c != 1 for c in counted.values()):
+                _err("D5_teaching_view", "view_and_tip_coverage_differs_from_parent", path=parent.get("path"), defect="D5")
+            if set(audited.get(kid, {}).get("view_ids", [])) != {v["local_id"] for v in views}:
+                _err("D5_teaching_view", "missing_or_incomplete_source_presentation_audit", path=parent.get("path"), defect="D5")
+        for key in {v["lesson_key"] for v in view_records}:
+            lesson = lesson_by_key.get(key)
+            if not lesson:
+                continue
+            expected = [paths_by_id[x["local_id"]] for x in lesson.get("teaching_sequence", [])]
+            if lesson.get("practice_page_path"):
+                expected.append(lesson["practice_page_path"])
+            actual = [dst for src, dst in embed_edges if src == lesson["path"] and dst.endswith(".md")]
+            if actual != expected:
+                _err("D5_teaching_view", "actual_lesson_embeds_differ_from_reviewed_sequence", path=lesson["path"], defect="D5")
+            full_parent_paths = {atoms_by_id[v["knowledge_local_id"]]["path"] for v in view_records if v["lesson_key"] == key}
+            if full_parent_paths.intersection(actual):
+                _err("D5_teaching_view", "full_parent_repeated_with_its_views", path=lesson["path"], defect="D5")
 
     # D5: No non-section-intro problem duplicated across multiple lessons
     for p_rel, lessons in lesson_problem_embeds.items():

@@ -11,3 +11,5 @@
    - 例题解析必须对照题干双端审核尾界，杜绝解析吞并后续正文（D1）；严禁通过 `inline_heading_lines` 剥离 `思考`/`探究`/`观察` 活动标题或跨越 `例题` 将后置问题倒吸进 `知识点/`（D5），由后置问题引出的性质/公式在 Pass 3 通过 `source_atom_id` 从 `problem_atoms` 摘录 `excerpt`。
 4. **v2 纯净正文标准与正文安全内链**：单来源原子正文禁留 `# 标题`、`## <来源>`、`## 定义摘录（来源原文）`、游离裸标签及管理导航分节；所有概念、公式、重点、约定与小提示必须语义独立自洽并通过 KaTeX 校验；鼓励通过 `inline_anchors` 在 `知识点/` 安全纯文本首现处直链已提取的概念、公式与约定。
 5. **报告即交接契约**：必须通过 `validate_chunks.py`（`status: "passed"`）并生成完整 `chunking-report.json`（含 `gleaning_audit`、`granularity_advisories`、`engine_version: "v3-llm-gleaning"`）与 `chunking-report.md` 方可交付。
+
+6. **源序视图不降低 D5**：只有 LLM 显式声明且通过严格来源摘要、完整覆盖与实际嵌入顺序校验的 `teaching_excerpts` 才能呈现被 P/Q/A 穿插的同一完整 K。所有视图只属组织呈现、不新增 K/C/H；未声明视图仍按最新 D5 拒绝。独立 K 的 P 前提须逐字符精确源复制且不含设问；T 独占源消费不得与任何主干重叠。

@@ -289,6 +289,40 @@ class TestContentRepairModule(unittest.TestCase):
             self.assertEqual(clean["advisory_counts"]["knowledge_advisories"], 0)
             self.assertTrue(clean["gate_passed"])
 
+    def test_content_audit_recalls_unextracted_footnote_cues_in_q_a_and_kp(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mm = root / "Mathmap"
+            for sub in ("知识点", "概念或公式/概念", "小提示", "习题/解析", ".mathmap-linker/concept-ownership"):
+                (mm / sub).mkdir(parents=True, exist_ok=True)
+            (mm / "习题/Q070000000057.md").write_text(
+                "---\nid: \"Q070000000057\"\nkind: \"question\"\n---\n\n"
+                "任何素数 $^{①}$ 都是奇数。\n\n"
+                "① 如果一个大于 1 的整数，除了 1 和自身外没有其他正因数，称这个正整数为素数。\n",
+                encoding="utf-8",
+            )
+            (mm / "习题/解析/A070000000057-01.md").write_text(
+                "---\nid: \"A070000000057-01\"\nkind: \"answer\"\n---\n\n"
+                "> [!faq]- 人教A\n> 判断命题为假只需举反例 $^{①}$ 即可。\n",
+                encoding="utf-8",
+            )
+            (mm / "知识点/知识点-充要条件.md").write_text(
+                "---\nid: \"K00000000000099\"\nkind: \"knowledge\"\n---\n\n"
+                "充分条件与必要条件 $^{①}$。\n",
+                encoding="utf-8",
+            )
+            (mm / ".mathmap-linker/concept-ownership/K00000000000099.json").write_text(
+                json.dumps({"article_id": "K00000000000099"}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            aud = run_content_audit(root, scopes=["Mathmap/习题", "Mathmap/知识点"])
+            self.assertTrue(aud["gate_passed"], aud)
+            self.assertEqual(aud["advisory_counts"]["footnote_advisories"], 3, aud["footnote_advisories"])
+            by_file = {item["file"]: item["cue"] for item in aud["footnote_advisories"]}
+            self.assertEqual(by_file["习题/Q070000000057.md"], "footnote_explanation_line")
+            self.assertEqual(by_file["习题/解析/A070000000057-01.md"], "unlinked_superscript_footnote_term")
+            self.assertEqual(by_file["知识点/知识点-充要条件.md"], "unlinked_superscript_footnote_term")
+
 
 if __name__ == "__main__":
     unittest.main()
