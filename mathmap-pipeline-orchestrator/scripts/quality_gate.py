@@ -199,9 +199,23 @@ def validate_layout_spec(layout_spec: dict[str, Any]) -> dict[str, Any]:
             if not isinstance(spec, dict):
                 errors.append({"code": "invalid_chapter_spec", "chapter": ch_name})
                 continue
-            for list_field in ("sections", "themes", "edges"):
+            for list_field in ("themes", "edges"):
                 if list_field in spec and not isinstance(spec[list_field], list):
                     errors.append({"code": "invalid_chapter_spec_field", "chapter": ch_name, "field": list_field})
+            sections = spec.get("sections", {})
+            if not isinstance(sections, (dict, list)):
+                errors.append({"code": "invalid_chapter_spec_field", "chapter": ch_name, "field": "sections"})
+            elif isinstance(sections, dict):
+                # The current chapter builder consumes per-section core_kps
+                # and aliases keyed by section title; legacy list specs remain valid.
+                for sec_name, sec_spec in sections.items():
+                    if not isinstance(sec_name, str) or not isinstance(sec_spec, dict):
+                        errors.append({"code": "invalid_chapter_section_spec", "chapter": ch_name})
+                        continue
+                    for field, expected_type in (("core_kps", list), ("aliases", dict)):
+                        if field in sec_spec and not isinstance(sec_spec[field], expected_type):
+                            errors.append({"code": "invalid_chapter_section_spec_field", "chapter": ch_name,
+                                           "section": sec_name, "field": field})
 
     if isinstance(section_specs, dict):
         for sec_name, spec in section_specs.items():

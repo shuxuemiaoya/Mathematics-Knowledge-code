@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from quality_gate import evaluate_gate3_final
+from quality_gate import evaluate_gate3_final, validate_layout_spec
 
 
 class FinalGateScopeTests(unittest.TestCase):
@@ -87,6 +87,16 @@ class FinalGateScopeTests(unittest.TestCase):
     def test_conflicting_scope_arguments_are_rejected(self):
         with self.assertRaises(ValueError):
             evaluate_gate3_final(self.vault, system_name="Wanted", scope="a", scopes=["b"])
+
+    def test_layout_accepts_current_chapter_section_maps_and_rejects_malformed_overrides(self):
+        current = {"chapter_specs": {"第一章": {"sections": {
+            "1.1 节": {"core_kps": ["知识点/知识点-向量.md"],
+                       "aliases": {"知识点/知识点-向量.md": "向量表示"}}
+        }, "themes": [], "edges": []}}}
+        self.assertTrue(validate_layout_spec(current)["valid"])
+        self.assertTrue(validate_layout_spec({"chapter_specs": {"第一章": {"sections": ["1.1 节"]}}})["valid"])
+        current["chapter_specs"]["第一章"]["sections"]["1.1 节"]["aliases"] = ["wrong"]
+        self.assertFalse(validate_layout_spec(current)["valid"])
 
     def test_git_rename_requires_review_of_original_path_but_copy_does_not(self):
         (self.vault / ".git").mkdir()
