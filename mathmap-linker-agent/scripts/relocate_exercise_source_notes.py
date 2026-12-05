@@ -11,7 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote
 
-from generate_canvas_layer import digest, encoded
+from canvas_migration_utils import digest, encoded
 from import_book_graph import json_bytes
 from update_atom_titles import TitlePlan
 

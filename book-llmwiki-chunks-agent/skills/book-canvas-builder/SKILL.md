@@ -1,26 +1,27 @@
 ---
-name: mathmap-canvas-updater
+name: book-canvas-builder
 description: >-
-  根据 Mathmap「知识串联」课时笔记、组织层、教材小结结构图与 focus/concept-ownership 记录，新建或增量更新全层级 Canvas（总图/一层仅保留纯导航节点；二层章级导图自上而下极简复刻教材小结结构图，挂载三层节图与精炼短名核心知识点，层级连线无箭头、零分组框、零配色、零嵌入；最底两层三层/四层骨架仅源自知识串联链接，并在知识点卡片内部下方嵌入精炼重点及至多1条简洁不重复公式），同时审计修复总图（mathmap.canvas）及课时 canvas 属性。严格保留手绘节点布局并遵守非知识点禁建 Canvas 红线。
+  单源正式教材全层级 Canvas（一层全书 / 二层章级极简导图 / 三层节级导图 / 四层课时详图）创建与审计技能（原 mathmap-canvas-updater 已由 mathmap-curator-agent 整体迁入 book-llmwiki-chunks-agent）。严格按教材「知识串联」、组织层、教材小结结构图与 focus/concept-ownership 建图，严格保留手绘节点布局并遵守非知识点/教辅/拓展单元禁建 Canvas 红线；全库跨源总图 miaomathmap.canvas 由 mathmap-linker-agent 负责融合。
 ---
 
-# Mathmap Canvas 更新与优化
+# 单源教材 Canvas 创建与审计（book-canvas-builder）
 
-本技能迁移并升级自 `ovenmathmap-app/skills/mathmap-lesson-canvas`，统一覆盖 **四层课时详图**、**三层节级导图** 与 **总图/跨层链接修复**。
+本技能由原 `mathmap-curator-agent/skills/mathmap-canvas-updater` 整体迁入 `book-llmwiki-chunks-agent`，专职负责**单源正式教材**的 **L1 全书 / L2 章级 / L3 节级 / L4 课时详图** Canvas 创建、增量更新与单源质检（可直接运行于切分输出目录 `<chunk_out>` `--output .`，也兼容已入库单书目录 `--output Mathmap`）。
 
-开始前先确认适用范围（指定课时、章节、单张画布或全库巡检），并遵守：
-- **严禁为 `exercise-tree`、同步练习、课后作业、试卷、无知识来源或纯题型占位分组生成 `.canvas`**。
-- **默认只写目标 `.canvas`**；同步 `知识串联` 的 `canvas` 属性、上层入口或登记表需有明确范围授权并同步 `.mathmap-linker/` 哈希。
+> **职责边界**：
+> - 本技能只创建**单源教材**的 L1–L4 Canvas；
+> - **严禁为 `exercise-tree`、同步练习、课后作业、试卷、无知识来源或纯题型占位分组生成 `.canvas`**；
+> - 单源 Canvas 迁移入 `Mathmap/canvas/` 及融合全库 `知识串联/` 知识点至全局总图 `Mathmap/canvas/miaomathmap.canvas`，由 `mathmap-linker-agent`（`mathmap-canvas-fusion` 技能）专职负责。
 
 ## 按场景加载范本
 
 | 场景 | 参考范本 | 常用脚本 |
 | :--- | :--- | :--- |
-| **全层级一键建图（四层→三层→二层→一层+索引+课时属性）** | 全套手绘范本 | `scripts/canvas_updater.py --mode full-scope --system "<体系名>"` |
+| **单源全层级一键建图（四层→三层→二层→一层+索引+课时属性）** | 全套手绘范本 | `scripts/canvas_updater.py <chunk_out> --output . --mode full-scope --system "<体系名>"` |
 | 四层及更深课时详图 | [课时 Canvas 手绘范本](references/lesson-canvas.md) | `scripts/canvas_updater.py --mode lesson` |
 | 二层章级导图（结合小结结构图与三层知识点骨架） | [二层章级导图极简规范](references/chapter-canvas.md) | `scripts/canvas_updater.py --mode full-scope` / `build_chapter_canvas_update` |
 | 三层节级导图（学后复习与重点总览） | [三层节图导图范本](references/section-canvas.md) | `scripts/canvas_updater.py --mode attach-concepts` / `--mode batch-attach-concepts` |
-| 命名、课时属性与总图链接下沉 | [总图与命名属性规范](references/master-canvas.md) | `scripts/canvas_audit.py`、`scripts/canvas_updater.py --mode master-links` |
+| 命名、课时属性与链接规范 | [单源命名与链接规范](references/master-canvas.md) | `scripts/canvas_audit.py`、`scripts/canvas_updater.py --mode master-links` |
 
 ## 执行流程
 

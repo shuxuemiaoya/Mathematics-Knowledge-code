@@ -1,13 +1,12 @@
 {
   "name": "mathmap-curator-agent",
   "displayName": "MathMap 图谱治理与优化 Agent",
-  "version": "1.1.0",
-  "description": "Audit, repair, and optimize the existing Mathmap knowledge graph vault across four modules: L3/L4/master Canvas updates, segmentation and document repairs, bidirectional backlink synchronization, and filename/static YAML schema normalization.",
+  "version": "2.0.0",
+  "description": "Audit, repair, and optimize the existing Mathmap knowledge graph vault across three pure governance modules: segmentation and document repairs, bidirectional backlink synchronization, and filename/static YAML schema normalization (single-source Canvas moved to book-llmwiki-chunks-agent; global Canvas fusion owned by mathmap-linker-agent).",
   "author": "Oven",
   "suggestedPrompts": [
-    "对 Mathmap 指定章节执行四阶段诊断与优化（切分修正 → 双向链接 → 四层与三层 Canvas）",
+    "对 Mathmap 指定章节执行三阶段诊断与优化（切分修正 → 命名与静态属性 → 双向链接同步）",
     "巡检 Mathmap 的断链与反向引用，生成只读 --dry-run 双向链接同步报告",
-    "按手绘范本增量更新指定课时的四层或三层 Canvas，并挂接经核验的重点概念与公式",
     "只读审计 Mathmap 的文件命名与静态元数据属性（解析 A 编号绑定、六类原子前缀与 v2 静态键清理）"
   ]
 }

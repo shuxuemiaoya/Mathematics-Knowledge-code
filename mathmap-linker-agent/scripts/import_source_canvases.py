@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
-from generate_canvas_layer import SOURCE_STATE, component, digest, encoded, validate_canvas
+from canvas_migration_utils import SOURCE_STATE, component, digest, encoded, validate_canvas
 from generate_organization_layer import note_properties
 from link_to_mathmap import _atomic_write_bytes, _run_id
 from source_inventory import local_path

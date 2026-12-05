@@ -15,7 +15,6 @@ from bootstrap_registry import bootstrap
 from link_to_mathmap import LinkPlan, archive_and_link_mathmap, discover_source_assets, render_kp_mount
 from mathmap_dedup import MathMapDedupEngine, compare_qt_titles
 from mathmap_registry import UNLINKED_QUESTION_TYPES_DIR, RegistryStore, sha256_bytes
-from update_canvas_additive import update_canvas
 
 
 class LinkerWorkflowTests(unittest.TestCase):
@@ -250,26 +249,6 @@ class LinkerWorkflowTests(unittest.TestCase):
         question_section = updated.split("# 公式与结论", 1)[0]
         self.assertIn("mathmap/习题/题型整理/new", question_section)
         self.assertNotIn("mathmap/习题/题型整理/new", updated.split("# 公式与结论", 1)[1])
-
-    def test_canvas_update_is_additive_and_preserves_positions(self) -> None:
-        canvas = {
-            "nodes": [
-                {"id": "existing", "type": "file", "file": "mathmap/知识点/A.md", "x": 10, "y": 20, "width": 400, "height": 240}
-            ],
-            "edges": [],
-        }
-        additions = {
-            "nodes": [
-                {"key": "mathmap/题型/B", "file": "mathmap/习题/题型整理/B.md", "parent_key": "mathmap/知识点/A"}
-            ],
-            "edges": [{"from_key": "mathmap/知识点/A", "to_key": "mathmap/题型/B", "label": "题型"}],
-        }
-        updated, sidecar, report = update_canvas(canvas, additions)
-        self.assertEqual(updated["nodes"][0]["x"], 10)
-        self.assertEqual(updated["nodes"][0]["y"], 20)
-        self.assertEqual(report["moved_existing_nodes"], 0)
-        self.assertEqual(len(report["added_nodes"]), 1)
-        self.assertEqual(len(updated["edges"]), 1)
 
 
 if __name__ == "__main__":

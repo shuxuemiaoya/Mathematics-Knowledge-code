@@ -16,6 +16,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from chunks_core import (
+    ALLOWED_TOP_DIRS,
     ELEVEN_DIRS,
     MD_LINK_RE,
     REPORT_SCHEMA_VERSION,
@@ -57,10 +58,11 @@ def validate_chunk_corpus(
             defect_counts[defect] += 1
         errors.append(item)
 
-    # 0. Strict ZERO Canvas gate
-    canvas_files = [p.relative_to(chunk_out).as_posix() for p in chunk_out.rglob("*.canvas")]
-    for cf in canvas_files:
-        _err("zero_canvas", "canvas_file_prohibited_in_chunks_agent", path=cf)
+    # 0. Single-source Canvas placement gate (only allowed inside `canvas/` when declared in report)
+    canvas_files = sorted(p.relative_to(chunk_out).as_posix() for p in chunk_out.rglob("*.canvas"))
+    stray_canvas_files = [cf for cf in canvas_files if not cf.startswith("canvas/")]
+    for cf in stray_canvas_files:
+        _err("canvas_boundary", "canvas_file_outside_canvas_dir", path=cf)
 
     # Pre-read declared root full-book reader path (if present) so root whitelist stays strict
     report_path = chunk_out / "chunking-report.json"
@@ -74,7 +76,7 @@ def validate_chunk_corpus(
         except Exception:
             pass
 
-    # 1. Top-level directory whitelist (strictly Mathmap 11 dirs + report files + declared full-book reader)
+    # 1. Top-level directory whitelist (Mathmap 11 dirs + optional single-source canvas/ + report files + declared full-book reader)
     for child in sorted(chunk_out.iterdir()):
         if child.name.startswith("."):
             continue
@@ -82,7 +84,7 @@ def validate_chunk_corpus(
             if child.name not in allowed_root_files:
                 _err("top_level_layout", f"unexpected_root_file:{child.name}", path=child.name)
         elif child.is_dir():
-            if child.name not in ELEVEN_DIRS:
+            if child.name not in ALLOWED_TOP_DIRS:
                 _err("top_level_layout", f"unexpected_top_dir:{child.name}", path=child.name)
             elif child.name in {"公式总结", "问题归类"} and not any(child.rglob("*.md")):
                 _err("empty_optional_dir", f"empty_optional_dir_prohibited:{child.name}", path=child.name)
@@ -96,8 +98,31 @@ def validate_chunk_corpus(
         _err("report", "invalid_report_seal")
     if report.get("schema_version") != REPORT_SCHEMA_VERSION:
         _err("report", f"unexpected_schema_version:{report.get('schema_version')}")
-    if report.get("canvas_included") is not False:
-        _err("zero_canvas", "report_canvas_included_must_be_false")
+
+    declared_canvas = bool(report.get("canvas_included"))
+    if canvas_files and not declared_canvas:
+        for cf in canvas_files:
+            _err("canvas_boundary", "undeclared_canvas_file_in_chunks_package", path=cf)
+    elif declared_canvas and not canvas_files:
+        _err("canvas_boundary", "report_declares_canvas_but_no_canvas_files_found")
+
+    canvas_audit_summary: dict[str, Any] | None = None
+    if declared_canvas and canvas_files and not stray_canvas_files:
+        from canvas_audit import run_audit as run_single_source_canvas_audit
+
+        cv_res = run_single_source_canvas_audit(chunk_out, output_dir=".")
+        canvas_audit_summary = {
+            "gate_passed": cv_res.get("gate_passed", False),
+            "total_canvases": cv_res.get("total_canvases_in_vault", 0),
+            "issue_summary": cv_res.get("issue_summary", {}),
+        }
+        if not cv_res.get("gate_passed", False):
+            for cf_rep in cv_res.get("canvas_findings", []):
+                for iss in cf_rep.get("issues", []):
+                    _err("canvas_audit", f"{iss.get('code')}:{iss.get('detail', '')}", path=cf_rep.get("canvas"))
+            for pf in cv_res.get("lesson_property_findings", []):
+                _err("canvas_audit", f"{pf.get('code')}", path=pf.get("lesson"))
+
     if report.get("body_immutability") != "strict-verbatim":
         _err("immutability", "report_body_immutability_must_be_strict_verbatim")
 
@@ -121,7 +146,7 @@ def validate_chunk_corpus(
 
     # 2. Validate every Markdown file
     for rel in sorted(actual_inv):
-        if not rel.endswith(".md"):
+        if not rel.endswith(".md") or rel == "canvas/索引.md":
             continue
         abs_path = chunk_out / rel
         raw_text = abs_path.read_text(encoding="utf-8")
@@ -349,6 +374,8 @@ def validate_chunk_corpus(
         "status": "passed" if not errors else "failed",
         "coverage_ratio": 1.0,
         "canvas_files_found": len(canvas_files),
+        "canvas_included": declared_canvas,
+        "canvas_audit": canvas_audit_summary,
         "defect_counts": defect_counts,
         "error_count": len(errors),
         "errors": errors,

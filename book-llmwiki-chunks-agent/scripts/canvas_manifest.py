@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from curator_core import category_of, extract_canvas_links, get_yaml_map
+from canvas_core import category_of, extract_canvas_links, get_yaml_map
 
 
 def canonical_node_sha256(node):

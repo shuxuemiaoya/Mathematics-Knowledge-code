@@ -823,6 +823,73 @@ class TestSchemaNormalizer(unittest.TestCase):
             self.assertTrue((vault / "Mathmap/习题/解析/A070000000999.md").is_file())
             self.assertFalse((vault / "Mathmap/习题/解析/A070000001120-01.md").exists())
 
+    def test_global_miaomathmap_canvas_is_whitelisted_without_canvas_prefix(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            vault = _build_fixture_vault(Path(td), include_collision=False)
+            master = vault / "Mathmap/canvas/miaomathmap.canvas"
+            master.parent.mkdir(parents=True, exist_ok=True)
+            master.write_text('{"nodes":[],"edges":[]}\n', encoding="utf-8")
+            report = sa.audit_vault_schema(vault)
+            rmap = {r["old_rel"]: r["new_rel"] for r in report["planned_renames"]}
+            self.assertNotIn("canvas/miaomathmap.canvas", rmap)
+
+    def test_native_source_activity_prefixes_remain_compliant(self) -> None:
+        for prefix in ["阅读与思考", "文献阅读与数学写作"]:
+            self.assertEqual(sa.classify_problem_prefix(prefix + "-原生活动", "活动正文。")[2], "already_compliant")
+
+    def _schema_binding_fixture(self, root: Path):
+        _build_fixture_vault(root, include_collision=False)
+        mm = root / "Mathmap"
+        old = mm / "知识点/直线的斜率.md"
+        review = mm / ".mathmap-linker/article-reviews/K11111111111111.json"
+        data = json.loads(review.read_text(encoding="utf-8"))
+        data["kp_file"] = "Mathmap/知识点/直线的斜率.md"
+        data["article_sha256"] = cc.sha256_text(cc.split_frontmatter(old.read_text(encoding="utf-8"))[1].strip())
+        review.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        co = mm / ".mathmap-linker/concept-ownership/K11111111111111.json"
+        data = json.loads(co.read_text(encoding="utf-8"))
+        data["knowledge_path"] = "Mathmap/知识点/直线的斜率.md"
+        co.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return root, old, review, co
+
+    def test_schema_renames_refresh_only_mechanically_bound_review_hashes_and_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root, old, review, co = self._schema_binding_fixture(Path(td))
+            before_hash = json.loads(review.read_text(encoding="utf-8"))["article_sha256"]
+            result = sn.run_normalizer(
+                root,
+                do_answers=False,
+                do_properties=False,
+                do_atoms=True,
+                apply=True,
+                backup_dir=root / "backup",
+                sync_registry=True,
+            )
+            self.assertEqual(result["status"], "applied")
+            new = root / "Mathmap/知识点/知识点-直线的斜率.md"
+            article = json.loads(review.read_text(encoding="utf-8"))
+            self.assertEqual(article["kp_file"], "Mathmap/知识点/知识点-直线的斜率.md")
+            self.assertEqual(article["article_sha256"], cc.sha256_text(cc.split_frontmatter(new.read_text(encoding="utf-8"))[1].strip()))
+            self.assertNotEqual(article["article_sha256"], before_hash)
+            self.assertEqual(json.loads(co.read_text(encoding="utf-8"))["knowledge_path"], article["kp_file"])
+
+    def test_schema_review_hash_or_registered_body_drift_refuses_refresh_and_rolls_back(self) -> None:
+        for drift in ["article", "body"]:
+            with self.subTest(drift=drift):
+                with tempfile.TemporaryDirectory() as td:
+                    root, old, review, _ = self._schema_binding_fixture(Path(td))
+                    if drift == "article":
+                        data = json.loads(review.read_text(encoding="utf-8"))
+                        data["article_sha256"] = "unreviewed"
+                        review.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                    else:
+                        old.write_text(old.read_text(encoding="utf-8") + "\n未登记教师批注。\n", encoding="utf-8")
+                    before = {p.relative_to(root).as_posix(): p.read_bytes() for p in (root / "Mathmap").rglob("*") if p.is_file()}
+                    with self.assertRaises(ValueError):
+                        sn.run_normalizer(root, apply=True, backup_dir=root / "backup", sync_registry=True)
+                    after = {p.relative_to(root).as_posix(): p.read_bytes() for p in (root / "Mathmap").rglob("*") if p.is_file()}
+                    self.assertEqual(before, after)
+
 
 if __name__ == "__main__":
     unittest.main()

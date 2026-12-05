@@ -8,7 +8,7 @@ from unittest.mock import patch
 from urllib.parse import quote
 
 import test_six_folder_import as fixtures
-from generate_canvas_layer import digest, encoded
+from canvas_migration_utils import digest, encoded
 from update_atom_titles import TitlePlan, FilenameCleanupPlan
 
 

@@ -127,12 +127,18 @@ def generate_chunking_report(
             "concepts": concepts_list,
         }
 
+    canvas_files = sorted(
+        rel for rel in inventory if rel.startswith("canvas/") and rel.endswith(".canvas")
+    )
+    canvas_included = bool(canvas_files)
+
     report_payload = seal_artifact(
         {
             "schema_version": REPORT_SCHEMA_VERSION,
             "contract": CONTRACT_VERSION,
             "naming_policy": NAMING_POLICY,
-            "canvas_included": False,
+            "canvas_included": canvas_included,
+            "canvas_files": canvas_files,
             "body_immutability": "strict-verbatim",
             "book": {
                 **mat["book"],
@@ -163,10 +169,12 @@ def generate_chunking_report(
             "linker_handoff_instructions": {
                 "mode": "book-chunks-v2",
                 "body_immutability": "strict-verbatim",
-                "canvas_owner": "mathmap-curator-agent",
+                "canvas_owner": "book-llmwiki-chunks-agent",
+                "canvas_fusion_owner": "mathmap-linker-agent",
                 "note": (
                     "Consume chunking-report.json directly. Allocate global Mathmap IDs and rewrite relative paths "
-                    "without altering any Markdown body prose. Report any upstream defect back to the orchestrator."
+                    "without altering any Markdown body prose. Migrate any single-source canvas/ bundle into "
+                    "Mathmap/canvas/ and fuse all 知识串联 knowledge points into Mathmap/canvas/miaomathmap.canvas."
                 ),
             },
         }
@@ -174,6 +182,11 @@ def generate_chunking_report(
     atomic_write_json(chunk_out / "chunking-report.json", report_payload)
 
     # Also generate human- and LLM-readable Markdown summary
+    canvas_status_text = (
+        f"`canvas_included: true`（包含 {len(canvas_files)} 张单源 L1–L4 Canvas，由 `mathmap-linker-agent` 迁移至 `Mathmap/canvas/` 并融合进 `miaomathmap.canvas`）"
+        if canvas_included
+        else "`canvas_included: false`（尚未运行单源 Canvas 生成；可按需调用 `scripts/canvas_updater.py --mode full-scope --output .` 构建单源 L1–L4 Canvas）"
+    )
     md_lines = [
         f"# 课本切分结构报告 · {mat['book']['source_label']}",
         "",
@@ -181,7 +194,7 @@ def generate_chunking_report(
         f"- **体系名称**: `{mat['book']['system_name']}`",
         f"- **契约版本**: `{CONTRACT_VERSION}` / 命名策略 `{NAMING_POLICY}`",
         f"- **正文零篡改声明**: `strict-verbatim`（`mathmap-linker-agent` 仅允许全局 ID/路径映射，严禁改写切分正文）",
-        f"- **Canvas 状态**: `canvas_included: false`（全层级 Canvas 由 `mathmap-curator-agent` 独家生成）",
+        f"- **Canvas 状态**: {canvas_status_text}",
         f"- **质量门禁状态**: `{(quality_audit or {}).get('status', 'pending')}`",
         f"- **完整通读全书入口**: `{(mat.get('full_book_reader') or {}).get('root_path', '无')}`",
         f"- **库存校验和 (`inventory_sha256`)**: `{inv_sha}`",

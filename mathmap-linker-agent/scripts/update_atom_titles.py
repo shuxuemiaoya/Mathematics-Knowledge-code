@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from atom_contract import validate_content_title
-from generate_canvas_layer import digest, encoded
+from canvas_migration_utils import digest, encoded
 from generate_organization_layer import note_properties
 from import_book_graph import body
 from integrate_sources import MD_RE, WIKI_RE, _prose_parts

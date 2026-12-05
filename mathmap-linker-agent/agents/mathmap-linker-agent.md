@@ -13,4 +13,4 @@ description: Integrate and repair selected mathematics sources with reviewed ato
    - 历史旧版 `book-graph.json` 仍走 `scripts/import_book_graph.py` 兼容重放。
 2. 需要跨源复用或局部修复时，读完相关段落及前后讲解，确认语义等价后再通过 `merge_review.shared_bindings` 合并，严禁静默覆盖既有来源内容。
 3. 定稿知识点正文、来源、11 目录结构与台账哈希，验证 `--dry-run` 重复运行零变更、零正文篡改（`chunk_body_mutated == 0`）、零断链。
-4. **Canvas 交接**：本 Agent 导入阶段**不生成任何 Canvas**；入库验收通过后，将已登记的 `source_id`、`article-reviews/` 与 `concept-ownership/` 正式交接给 `mathmap-curator-agent` 构建全层级 Canvas（一层→四层与总图）。
+4. **Canvas 迁移与全库总图融合（`mathmap-canvas-fusion`）**：本 Agent **不自行创建单源 L1–L4 Canvas**（单源建图归 `book-llmwiki-chunks-agent`）。正式教材原子入库完成后，本 Agent 仅负责两项 Canvas 工作：① 通过 `scripts/migrate_source_canvases.py` 将上游单源 `<chunk_out>/canvas/` 无损迁移至 `Mathmap/canvas/` 并重写链接路径；② 通过 `scripts/fuse_master_canvas.py` 参考全部单源 Canvas，将所有 `Mathmap/知识串联/` 下的知识点跨源整理融合进 `Mathmap/canvas/miaomathmap.canvas` 并通过 `--audit-only` 门禁（`exercise-tree` 严禁任何 Canvas）。

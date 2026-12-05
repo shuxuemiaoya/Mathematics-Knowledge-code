@@ -684,11 +684,11 @@ def category_of(mathmap_rel: str) -> str:
 
 
 def canvas_level_rank(mathmap_rel: str) -> tuple[int, str]:
+    if mathmap_rel in ("mathmap.canvas", "canvas/miaomathmap.canvas"):
+        return (0, mathmap_rel)
     parts = Path(mathmap_rel).parts
     if len(parts) >= 2 and parts[0] == "canvas":
         return (CANVAS_LEVEL_ORDER.get(parts[1], 50), mathmap_rel)
-    if mathmap_rel == "mathmap.canvas":
-        return (0, mathmap_rel)
     return (99, mathmap_rel)
 
 

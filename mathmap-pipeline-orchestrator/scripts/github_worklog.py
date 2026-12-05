@@ -130,7 +130,7 @@ def _snapshot_from_tree(repo: Path, commit_sha: str) -> dict[str, Any]:
             counts["chunk_packages"].add(f"{parts[1]}/{parts[2]}" if parts[1] != "课本" else parts[2])
         if parts[0] != "Mathmap":
             continue
-        if p == "Mathmap/mathmap.canvas":
+        if p in ("Mathmap/mathmap.canvas", "Mathmap/canvas/miaomathmap.canvas"):
             counts["canvas_root"] += 1
         elif len(parts) == 2 and parts[1].endswith(".md"):
             counts["root_docs"] += 1

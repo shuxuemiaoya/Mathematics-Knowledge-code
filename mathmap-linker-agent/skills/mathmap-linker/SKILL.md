@@ -11,7 +11,8 @@ description: Import, repair, or link selected mathematics materials in MathMap. 
 
 | 任务 | 规则与现有入口 |
 | --- | --- |
-| 新版课本切分包导入（`book-chunks-v2`，首选） | [课本切分包零篡改导入](references/book-chunks-import.md)，`scripts/import_book_chunks.py`（严格遵守 `preserve-chunks-verbatim/v1`，零 Canvas） |
+| 新版课本切分包导入（`book-chunks-v2`，首选） | [课本切分包零篡改导入](references/book-chunks-import.md)，`scripts/import_book_chunks.py`（严格遵守 `preserve-chunks-verbatim/v1`；记录上游单源 `canvas/` 交由迁移步骤） |
+| 单源 Canvas 迁移与全库 `miaomathmap.canvas` 融合 | [mathmap-canvas-fusion](../mathmap-canvas-fusion/SKILL.md) / [Canvas 迁移与融合流程](references/canvas-layer.md)，`scripts/migrate_source_canvases.py` 与 `scripts/fuse_master_canvas.py`（仅负责迁移单源画布 + 融合全部知识串联知识点入 `Mathmap/canvas/miaomathmap.canvas`，不自行新建单源 L1–L4 画布） |
 | 历史旧版教材导入与重导 | [已审核教材导入](references/reviewed-book-import.md)，`scripts/import_book_graph.py` |
 | 习题树、题型投影与知识挂载 | [习题树导入](references/exercise-tree-import.md)，`scripts/prepare_exercise_tree.py`（支持 `--handoff handoff-report.json`） |
 | 核对或修复知识切分、标题、课时呈现 | [知识修复与课时排版](references/knowledge-refinement.md)，按需使用 `scripts/refine_knowledge.py` 或 `scripts/repair_lesson_presentation.py` |
@@ -19,7 +20,6 @@ description: Import, repair, or link selected mathematics materials in MathMap. 
 | 定稿正文的直接提取与每篇唯一重点 | [知识点收尾与重点](references/atom-contract-v2.md#知识点收尾与重点)，`scripts/finalize_knowledge.py` |
 | 目录与源习题页 | [布局规范](references/six-folder-layout.md)、[来源组织](references/source-organization.md)，`scripts/repair_source_organization.py` |
 | 合并全书导航，保留实质课时 | [全书组织](references/book-organization.md)，`scripts/generate_organization_layer.py` 或 `scripts/consolidate_book_organization.py` |
-| 生成、修复 Canvas 或核对总图链接 | [Canvas 流程](references/canvas-layer.md)，按问题选择生成、命名迁移、属性修复或指定画布的局部编辑 |
 | 问题归类或图片资源 | [问题归类](references/problem-organization.md) 或 [图片与附件](references/atom-media.md) |
 | 旧版导入或 QID/Tier 布局 | [旧版多来源整合](references/multi-source.md) 或 [旧版操作](references/operations.md)，以已发布契约为准 |
 

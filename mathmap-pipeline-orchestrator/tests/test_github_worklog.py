@@ -204,6 +204,19 @@ class TestGithubWorklog(unittest.TestCase):
             self.assertNotIn("docs(worklog)", head_msg)
             self.assertEqual((vault / "Mathmap/工作记录.md").read_text(encoding="utf-8"), "stale local-only text\n")
 
+    def test_snapshot_counts_global_miaomathmap_canvas_as_canvas_root(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            master = vault / "Mathmap/canvas/miaomathmap.canvas"
+            master.parent.mkdir(parents=True, exist_ok=True)
+            master.write_text('{"nodes":[],"edges":[]}\n', encoding="utf-8")
+            res = push_and_sync(vault, branch="main")
+            self.assertTrue(res["push_succeeded"])
+            self.assertEqual(res["snapshot"]["canvas_root"], 1)
+            self.assertGreaterEqual(res["snapshot"]["canvas_total"], 1)
+            wl_text = (vault / "Mathmap/工作记录.md").read_text(encoding="utf-8")
+            self.assertIn("总图 `1`", wl_text)
+
 
 if __name__ == "__main__":
     unittest.main()

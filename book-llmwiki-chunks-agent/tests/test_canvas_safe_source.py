@@ -13,12 +13,9 @@ from canvas_manifest import canonical_node_sha256, validate_active_lesson_manife
 from canvas_audit import audit_single_canvas, run_audit
 from canvas_updater import _attach_concepts_to_data, _parse_lesson_structure, batch_attach_concepts, build_full_scope_canvases, build_lesson_canvas_update
 from canvas_updater import build_chapter_canvas_update
-from curator_core import VaultIndex
-from schema_audit import classify_problem_prefix
+from canvas_core import VaultIndex
 from test_canvas_updater import _build_fixture_vault
-from test_schema_normalizer import _build_fixture_vault as build_schema_fixture
-import curator_core as cc
-from schema_normalizer import run_normalizer
+import canvas_core as cc
 
 
 def sha(path):
@@ -283,10 +280,6 @@ class SafeSourceCanvasTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _parse_lesson_structure(VaultIndex(self.root), self.lesson)
 
-    def test_native_source_activity_prefixes_remain_compliant(self):
-        for prefix in ["阅读与思考", "文献阅读与数学写作"]:
-            self.assertEqual(classify_problem_prefix(prefix + "-原生活动", "活动正文。")[2], "already_compliant")
-
     def test_source_manifest_never_accepts_an_exposition_as_active_lesson(self):
         self.lesson.write_text(self.lesson.read_text().replace('organizer_role: "lesson-unit"', 'organizer_role: "source-exposition-view"'))
         with self.assertRaises(ValueError):
@@ -294,57 +287,9 @@ class SafeSourceCanvasTests(unittest.TestCase):
 
     def test_malformed_backslash_label_does_not_stall_global_backlink_scan(self):
         scripts = Path(__file__).resolve().parents[1] / "scripts"
-        code = "import sys;sys.path.insert(0," + repr(str(scripts)) + ");from curator_core import extract_body_links;assert extract_body_links('[' + chr(92)*80 + ' no closing label') == []"
+        code = "import sys;sys.path.insert(0," + repr(str(scripts)) + ");from canvas_core import extract_body_links;assert extract_body_links('[' + chr(92)*80 + ' no closing label') == []"
         result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=2)
         self.assertEqual(result.returncode, 0, result.stderr)
-
-    def schema_binding_fixture(self):
-        root = self.root / "binding"
-        build_schema_fixture(root)
-        mm = root / "Mathmap"
-        old = mm / "知识点/直线的斜率.md"
-        review = mm / ".mathmap-linker/article-reviews/K11111111111111.json"
-        data = json.loads(review.read_text())
-        data["kp_file"] = "Mathmap/知识点/直线的斜率.md"
-        data["article_sha256"] = cc.sha256_text(cc.split_frontmatter(old.read_text())[1].strip())
-        review.write_text(json.dumps(data, ensure_ascii=False))
-        co = mm / ".mathmap-linker/concept-ownership/K11111111111111.json"
-        data = json.loads(co.read_text())
-        data["knowledge_path"] = "Mathmap/知识点/直线的斜率.md"
-        co.write_text(json.dumps(data, ensure_ascii=False))
-        return root, old, review, co
-
-    def test_schema_renames_refresh_only_mechanically_bound_review_hashes_and_paths(self):
-        root, old, review, co = self.schema_binding_fixture()
-        before_hash = json.loads(review.read_text())["article_sha256"]
-        result = run_normalizer(root, do_answers=False, do_properties=False, do_atoms=True, apply=True, backup_dir=root / "backup", sync_registry=True)
-        self.assertEqual(result["status"], "applied")
-        new = root / "Mathmap/知识点/知识点-直线的斜率.md"
-        article = json.loads(review.read_text())
-        self.assertEqual(article["kp_file"], "Mathmap/知识点/知识点-直线的斜率.md")
-        self.assertEqual(article["article_sha256"], cc.sha256_text(cc.split_frontmatter(new.read_text())[1].strip()))
-        self.assertNotEqual(article["article_sha256"], before_hash)
-        self.assertEqual(json.loads(co.read_text())["knowledge_path"], article["kp_file"])
-
-    def test_schema_review_hash_or_registered_body_drift_refuses_refresh_and_rolls_back(self):
-        for drift in ["article", "body"]:
-            with self.subTest(drift=drift):
-                with tempfile.TemporaryDirectory() as temporary:
-                    original_root = self.root
-                    self.root = Path(temporary)
-                    root, old, review, co = self.schema_binding_fixture()
-                    self.root = original_root
-                    if drift == "article":
-                        data = json.loads(review.read_text())
-                        data["article_sha256"] = "unreviewed"
-                        review.write_text(json.dumps(data, ensure_ascii=False))
-                    else:
-                        old.write_text(old.read_text() + "\n未登记教师批注。\n")
-                    before = {p.relative_to(root).as_posix(): p.read_bytes() for p in (root / "Mathmap").rglob("*") if p.is_file()}
-                    with self.assertRaises(ValueError):
-                        run_normalizer(root, apply=True, backup_dir=root / "backup", sync_registry=True)
-                    after = {p.relative_to(root).as_posix(): p.read_bytes() for p in (root / "Mathmap").rglob("*") if p.is_file()}
-                    self.assertEqual(before, after)
 
 
 if __name__ == "__main__":

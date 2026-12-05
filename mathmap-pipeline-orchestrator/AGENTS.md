@@ -4,10 +4,10 @@
 
 | 序号 | 子 Agent | 源码目录 | 独占职责 |
 | :--- | :--- | :--- | :--- |
-| 1 | `book-llmwiki-chunks-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/book-llmwiki-chunks-agent` | 正式教材/讲义纯切分（来源命名目录 + 11目录 + 根目录完整通读全书入口 `<完整书名>.md` + 统一前缀 + 零Canvas + `chunking-report.json/.md`） |
-| 2 | `question-type-graph-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/Question Type Graph` | 教辅/刷题库/真题切分与答案匹配（零Canvas + `handoff-report.json/.md`） |
-| 3 | `mathmap-linker-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/mathmap-linker-agent` | 零篡改入库融合（`preserve-chunks-verbatim/v1` + 全局台账 + 跨源去重 + `article-reviews`/`concept-ownership`，零Canvas） |
-| 4 | `mathmap-curator-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/mathmap-curator-agent` | 独家全层级 Canvas 引擎（L1–L4+ 与总图）+ 存量内容修复 + 双向反向引用同步 + 命名与静态属性终检 |
+| 1 | `book-llmwiki-chunks-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/book-llmwiki-chunks-agent` | 单源正式教材/讲义语义切分 + **单源 L1–L4 Canvas 创建与审计**（来源命名目录 + 11目录 + 根目录完整通读全书入口 `<完整书名>.md` + 统一前缀 + `skills/book-canvas-builder` + `chunking-report.json/.md`） |
+| 2 | `question-type-graph-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/Question Type Graph` | 教辅/刷题库/真题切分与答案匹配（严格零Canvas + `handoff-report.json/.md`） |
+| 3 | `mathmap-linker-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/mathmap-linker-agent` | 零篡改入库融合（`preserve-chunks-verbatim/v1` + 全局台账 + 跨源去重 + `article-reviews`/`concept-ownership`）+ **单源 Canvas 无损迁移至 `Mathmap/canvas/` 与全库知识点融合至 `Mathmap/canvas/miaomathmap.canvas`**（`skills/mathmap-canvas-fusion`） |
+| 4 | `mathmap-curator-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/mathmap-curator-agent` | 纯三模块存量治理：存量内容与边界修复 + 断链巡检与双向反向引用同步（含 `被画布引用`）+ 文件命名与静态 YAML 属性终检（不再创建 Canvas） |
 | 5 | `mathmap-beautifier-agent` | `/Users/oven/Documents/Mathematics-Knowledge-code/mathmap-beautifier-agent` | **可选（默认不开启）** `Mathmap` 原子笔记排版优化与三套主题美化（`minimal-callout`/`minimal-clean`/`rich-callout`）；仅在 Gate 3 通过后主动询问用户并获明确确认方可执行 |
 
 ## MinerU OCR 长期授权

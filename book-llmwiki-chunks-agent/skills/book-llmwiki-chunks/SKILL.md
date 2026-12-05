@@ -1,11 +1,11 @@
 ---
 name: book-llmwiki-chunks
-description: LLM-native textbook chunker (v3 · Karpathy LLM Wiki + LumberChunker + PageIndex + GraphRAG Multi-Pass Gleaning). Cuts any textbook or mathematics book into Mathmap's 11-directory layout with zero hardcoded semantic rules, mandatory formula/concept gleaning recall gates, LLM-authored hierarchical lesson layouts, safe inline concept/formula links, root cover-to-cover book reader, zero Canvas files, and a structured chunking-report for mathmap-linker-agent.
+description: LLM-native textbook chunker and single-source Canvas builder (v3 · Karpathy LLM Wiki + LumberChunker + PageIndex + GraphRAG Multi-Pass Gleaning). Cuts any textbook or mathematics book into Mathmap's 11-directory layout with zero hardcoded semantic rules, mandatory formula/concept gleaning recall gates, LLM-authored hierarchical lesson layouts, safe inline concept/formula links, root cover-to-cover book reader, single-source L1-L4 Canvas bundle (via book-canvas-builder), and a structured chunking-report for mathmap-linker-agent.
 ---
 
-# Book LLMWiki Chunks (v3 · LLM 原生多轮切分引擎)
+# Book LLMWiki Chunks (v3 · LLM 原生多轮切分与单源建图引擎)
 
-将教材/讲义/数学专著由**大模型主导**精准切分为 **100% 符合 `Mathmap` 十一目录规范** 的高质量单书切分包（零语义硬编码、零 Canvas），附带根目录完整通读全书入口 `<完整书名>.md` 以及 `chunking-report.json/.md`。
+将教材/讲义/数学专著由**大模型主导**精准切分为 **100% 符合 `Mathmap` 十一目录规范** 的高质量单书切分包（零语义硬编码），附带根目录完整通读全书入口 `<完整书名>.md`、单源正式教材 L1–L4 Canvas（配合 `book-canvas-builder` 技能生成于 `<chunk_out>/canvas/`）以及 `chunking-report.json/.md`。
 
 ## 四阶段认知提示词（Karpathy Schema-as-Product）
 

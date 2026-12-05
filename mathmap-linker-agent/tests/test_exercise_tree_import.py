@@ -12,7 +12,6 @@ from mathmap_registry import sha256_bytes, sha256_text
 from source_inventory import inventory_digest
 from audit_book_import import audit
 from generate_organization_layer import compile_layer
-from generate_canvas_layer import CanvasPlan
 import refine_knowledge as refine
 import knowledge_contributions as contributions
 
@@ -98,9 +97,7 @@ class ExerciseTreeTests(unittest.TestCase):
         self.assertFalse(self.fx.plan().report()["changes"])
         nav=compile_layer(self.vault/"Mathmap")
         self.assertIn(Path("组织层/教师题型A.md"),nav)
-        canvas=CanvasPlan(self.vault,["types-a"])
-        self.assertFalse([p for p in canvas.outputs if p.endswith(".canvas")])
-        self.assertEqual(canvas.state["sources"]["types-a"]["maps"], [])
+        self.assertEqual(list((self.vault / "Mathmap").rglob("*.canvas")), [])
 
     def test_missing_type_binding_blocks_apply(self):
         self.review["question_type_links"]=[]

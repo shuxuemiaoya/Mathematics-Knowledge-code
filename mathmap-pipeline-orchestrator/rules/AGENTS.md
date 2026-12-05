@@ -5,7 +5,7 @@
 1. **严格分级自治红线（Tier 1 vs Tier 2）**：
    - 调度子 Agent、运行门禁审计、打回子 Agent 重做特定范围、调整单书适配配置（profile/adapter）属于 **Tier 1**，可全自动执行闭环；
    - 修改任意子 Agent 的**公共核心代码或全局契约**属于 **Tier 2**，严禁静默直接改动后继续跑生产任务——必须通过 `adaptation_proposal.py` 产出最小补丁、补齐回归测试、跑通该子 Agent 全量单测，并向用户提交《适配升级提案》获批后方可正式生效。
-2. **禁止越俎代庖破坏职责隔离**：总控负责编排、核验、打回与提案，绝不绕过 `book-llmwiki-chunks-agent` 手写切分正文，绝不绕过 `mathmap-linker-agent` 直接写入 `.mathmap-linker/` 台账，绝不允许非 `mathmap-curator-agent` 产出任何 `.canvas` 文件。
+2. **禁止越俎代庖破坏职责隔离**：总控负责编排、核验、打回与提案，绝不绕过 `book-llmwiki-chunks-agent` 手写切分正文或单源 L1–L4 Canvas，绝不绕过 `mathmap-linker-agent` 直接写入 `.mathmap-linker/` 台账或篡改全局融合总图 `Mathmap/canvas/miaomathmap.canvas`，绝不允许 `question-type-graph-agent`、`mathmap-curator-agent` 或 `mathmap-beautifier-agent` 新建任何 `.canvas` 文件。
 3. **正文零篡改硬核查**：Gate 2 必须核验 `mathmap-linker-agent` 导入结果的 `body_immutability_policy == "preserve-chunks-verbatim/v1"` 与零 `chunk_body_mutated` 错误；若发现 Linker 私自改写上游切分正文，立即判失败并阻断进入 Curator。
 4. **对标第二章十类缺陷零容忍**：Gate 1 与 Gate 3 均以「人教A选择性必修第一册·第二章」为标杆，任何例题解析吞并正文（D1）、课时页散落纯文本（D4）、后置问题错置（D5）、缺唯一重点（D9）或非法 Canvas 均视为阻塞失败。
 5. **严格作用域隔离与 Git 零意外删除**：每次写操作前后核对目标白名单与 `git status --porcelain`，任何范围外意外 `deleted` 立即中止流水线并向用户报警。

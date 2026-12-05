@@ -20,7 +20,7 @@ from canvas_updater import (
     serialize_canvas,
     validate_canvas_payload,
 )
-from curator_core import VaultIndex
+from canvas_core import VaultIndex
 
 
 def _build_fixture_vault(root: Path) -> Path:
@@ -313,8 +313,6 @@ class TestCanvasModule(unittest.TestCase):
             self.assertTrue(caudit_full["gate_passed"], caudit_full)
 
     def test_full_scope_builds_chapter_extension_units_and_passes_audit(self) -> None:
-        from content_audit import run_content_audit
-
         with tempfile.TemporaryDirectory() as tmp:
             vault = _build_fixture_vault(Path(tmp))
             mm = vault / "Mathmap"
@@ -366,10 +364,95 @@ class TestCanvasModule(unittest.TestCase):
             )
             self.assertTrue(caudit["gate_passed"], caudit)
 
-            # Content audit keeps verbatim KP prose non-blocking (advisory) while passing gate
-            cont = run_content_audit(vault, scopes=["Mathmap/知识点/平行判定.md"])
-            self.assertTrue(cont["gate_passed"], cont)
-            self.assertEqual(cont["advisory_counts"]["knowledge_advisories"], 1)
+    def test_single_source_chunk_out_dot_output_and_global_master_canvas_audit_exemption(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            chunk_out = Path(tmp) / "chunk_book"
+            for sub in (
+                "知识点",
+                "概念或公式/重点",
+                "问题袋",
+                "题型/按章节分类/人教A/第一章",
+                "知识串联/人教A/第一章/1.1 集合",
+            ):
+                (chunk_out / sub).mkdir(parents=True, exist_ok=True)
+            (chunk_out / "知识点/知识点-集合的概念.md").write_text(
+                '---\nlocal_id: "LK001"\nkind: "knowledge"\ntitle: "集合的概念"\n---\n集合由元素组成。\n',
+                encoding="utf-8",
+            )
+            (chunk_out / "概念或公式/重点/重点-集合的概念.md").write_text(
+                '---\nlocal_id: "LH001"\nkind: "focus"\ntitle: "重点-集合的概念"\n---\n集合元素具确定性、互异性、无序性。\n',
+                encoding="utf-8",
+            )
+            (chunk_out / "问题袋/情境引入-集合.md").write_text(
+                '---\nlocal_id: "LP001"\nkind: "problem"\ntitle: "情境引入-集合"\n---\n观察全体偶数。\n',
+                encoding="utf-8",
+            )
+            (chunk_out / "题型/按章节分类/人教A/第一章/1.1 集合练习.md").write_text(
+                '---\nkind: "exercise_page"\ntitle: "1.1 集合练习"\n---\n练习内容。\n',
+                encoding="utf-8",
+            )
+            (chunk_out / "知识串联/人教A/第一章/1.1 集合/集合的概念.md").write_text(
+                '---\norganizer_role: "lesson-unit"\nsource_id: "rja-1"\ntitle: "集合的概念"\n---\n\n'
+                '# 集合的概念\n\n![](../../../../问题袋/情境引入-集合.md)\n\n![](../../../../知识点/知识点-集合的概念.md)\n\n'
+                '## 本节练习\n\n![](../../../../题型/按章节分类/人教A/第一章/1.1 集合练习.md)\n',
+                encoding="utf-8",
+            )
+            (chunk_out / "chunking-report.json").write_text(
+                json.dumps(
+                    {
+                        "article_reviews": {
+                            "LK001": {
+                                "knowledge_local_id": "LK001",
+                                "kp_path": "知识点/知识点-集合的概念.md",
+                                "focus": {
+                                    "local_id": "LH001",
+                                    "path": "概念或公式/重点/重点-集合的概念.md",
+                                },
+                                "concepts": [],
+                            }
+                        }
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            res = build_full_scope_canvases(
+                chunk_out,
+                system_name="人教A",
+                output_dir=".",
+                apply=True,
+                backup_dir=Path(tmp) / "bak",
+                sync_lesson_props=True,
+            )
+            self.assertTrue(res["applied"])
+            self.assertTrue((chunk_out / "canvas/一层/canvas-人教A.canvas").is_file())
+            self.assertTrue((chunk_out / "canvas/四层/人教A/canvas-集合的概念.canvas").is_file())
+            audit = run_audit(chunk_out, output_dir=".")
+            self.assertTrue(audit["gate_passed"], audit)
+
+            # Verify canvas/miaomathmap.canvas is recognized as global fused master canvas
+            (chunk_out / "canvas/miaomathmap.canvas").write_text(
+                json.dumps(
+                    {
+                        "nodes": [
+                            {
+                                "id": "aaaabbbbccccdddd",
+                                "type": "text",
+                                "text": "[[知识点/知识点-集合的概念|集合的概念]]",
+                                "x": 0,
+                                "y": 0,
+                                "width": 260,
+                                "height": 64,
+                            }
+                        ],
+                        "edges": [],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            audit2 = run_audit(chunk_out, output_dir=".")
+            self.assertTrue(audit2["gate_passed"], audit2)
 
     def test_l3_leading_problem_fallback_and_example_only_section_audit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -591,7 +674,7 @@ class TestCanvasModule(unittest.TestCase):
 
     def test_l2_minimalist_chapter_canvas_build_and_audit_guards(self) -> None:
         from canvas_updater import build_chapter_canvas_update
-        from curator_core import VaultIndex
+        from canvas_core import VaultIndex
 
         with tempfile.TemporaryDirectory() as tmp:
             vault = _build_fixture_vault(Path(tmp))
@@ -666,7 +749,7 @@ class TestCanvasModule(unittest.TestCase):
 
     def test_l4_and_l3_dx250_dy60_grid_tips_and_consolidated_portals(self) -> None:
         from canvas_updater import build_chapter_canvas_update, build_section_canvas_update
-        from curator_core import VaultIndex
+        from canvas_core import VaultIndex
 
         with tempfile.TemporaryDirectory() as tmp:
             vault = _build_fixture_vault(Path(tmp))

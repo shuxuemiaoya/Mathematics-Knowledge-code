@@ -1,78 +1,27 @@
-# Mathmap 多层级知识 Canvas
+# Mathmap Canvas 迁移与全库融合流程
 
-正式教材／知识体系导入包括这一图谱步骤。Canvas 使用小写根目录 `canvas/`，知识和组织笔记仍保留在原目录，不复制成画布专用原子。
+> **职责变更说明（v5 架构）**：
+> - **单源教材 L1–L4 Canvas 的创建与单源审计**已整体迁至 `book-llmwiki-chunks-agent`（见 `book-llmwiki-chunks-agent/skills/book-canvas-builder/SKILL.md`）。
+> - **`mathmap-linker-agent` 不再自行生成单源 L1–L4 Canvas**，仅负责以下两项专职任务（详见 [mathmap-canvas-fusion](../../mathmap-canvas-fusion/SKILL.md)）：
+>   1. **迁移单源 Canvas**：运行 `scripts/migrate_source_canvases.py`（历史旧版 `book-graph.json` 兼容 `scripts/import_source_canvases.py`），将单源 `<chunk_out>/canvas/` 无损迁入 `Mathmap/canvas/` 并重写内部链接与课时 YAML `canvas:` 属性；
+>   2. **融合全局知识图谱总图 `Mathmap/canvas/miaomathmap.canvas`**：运行 `scripts/fuse_master_canvas.py`，参考已迁入的全部单源 Canvas，将所有 `Mathmap/知识串联/` 下的知识点跨教材融合进 `Mathmap/canvas/miaomathmap.canvas`。
 
-| 目录 | 内容 |
-| --- | --- |
-| `canvas/一层/` | 书籍和学科概览，使用 `canvas-<体系名>.canvas`；来源编排与语义连线分开标注 |
-| `canvas/二层/` | 章主干，展示本章知识和概念、审核关系及下层节入口 |
-| `canvas/三层/` | 节图，以节级导入起头，展示各课时的知识结构、跨知识点关系和各知识点下的重点，并能返回章图 |
-| `canvas/四层/` 及更深层（`五层/`、`六层/`、`七层/`、`八层/`……） | 节以下真实的知识层级详图，四层按课时编排，并在对应知识点下列重点；各层逐级返回上层，层数不限 |
-
-按真实知识点层级生成；无下层组织时不虚构层级。Canvas 仅包含知识点层级：习题体系来源（`exercise-tree`，如专题刷题书／题型书）、纯练习、作业及没有知识的来源不生成 Canvas。`canvas/索引.md` 提供全书入口。
-
-## 决定画布内容
-
-- 按用户指定的用途查看在用画布、课时和来源组织。概览保留对应范围的关系和下一层入口，需要复习时可选核心知识和经证实的练习或探究入口。详图以课时实际顺序和内容归属为依据，选择必要的知识、活动、例题及相关入口。沿用该来源的有效版式和用户已编辑布局。
-- 先确认知识边界和课时编排，再确定画布内容。卡片使用真实目标的轻量链接，数学关系依据原文或审核证据，教学顺序另行表达。`三层`、`四层`表示组织层级，具体排法与卡片内容由当前目标和资料决定。
-
-## 三层节图与四层课时详图
-
-1. **定位节级情境引入。** 新建或更新三层图时，先读 `组织层/<教材>.md` 的节标题和首个课时之间的条目，再查本节的 `知识串联/`、`问题袋/`（包括「情境引入」「情景引入」两种写法）和登记的教材原文。按原文范围、节归属及教学位置确认对象，把它放为标题与导航之后的第一个正文节点。只引出某个知识点的思考或例题旁的情境仍放在对应课时位置。已有导入卡按实际目标去重，保留手工嵌入方式并修正失效路径；如果核对后仍缺失或多义，记录查找范围和候选。
-2. **按课时搭出知识结构。** 三层供已接触过内容的读者快速看清本节学过什么、重点在哪里，也可用于复习。按四层的粒度保留课时实际引用的关键思考、知识点和例题及其归属。三层补上有证据的知识点间关系，边标签简述关系，例如「从数的角度刻画倾斜程度」。习题入口直达本节原始整节习题页；探究与发现有明确对应学习单元时单列入口。四层沿用标题、上层返回入口与该课时引用的内容，有本地课时技能时参考 `ovenmathmap-app/skills/mathmap-lesson-canvas/SKILL.md`。
-3. **读取正文审核后的重点和提取结果。** 知识点定稿后，按[知识点收尾](atom-contract-v2.md#知识点收尾与重点)生成每篇唯一的短重点，并核对概念、公式在同篇正文中的证据。三、四层使用有序结果，在对应知识点下链接 `focus.path` 和 `concepts[].path`。重点可以是一句短话、一个词或一条公式。正文缺失或审核过期时记录缺项。
-4. **核对实际交付。** 对照手工版及适用的来源范围预览。逐项检查节级导入位置、思考与例题归属、知识关系、整节习题与可选探究、每张重点卡的所属知识点及目标。保留既有节点 ID、坐标、布局和有效连线，为新卡避让。通用生成脚本负责登记投影；指定画布的教学排布在预览后以局部编辑落实。
-
-在 Linker 根目录运行 `python3 scripts/finalize_knowledge.py lookup <vault> 'Mathmap/知识点/<知识点名>.md'` 可取回独立重点和正文提取结果的实际路径。一次可传入多个知识点路径。
-
-## 命名与课时属性
-
-- 所有发布到 `Mathmap/canvas/` 的画布（包括来源原图）统一为 `canvas-内容名称.canvas`。知识点详图采用当前知识点名称，多个知识点共用的组织图采用对应节／专题名。去掉章节目次编号、序号、稳定 ID 与哈希，不追加数字解决重名；数学数量用中文数字表达，保留其含义。
-- 同层同来源重名时，用真实父章节名称建立目录区分；仍有歧义则停止并审核名称。身份保留在图谱元数据与登记表，不进入文件名。已发布路径固定在 `scope_paths`／`origin_paths`，改名须走迁移，不能以重新生成替代。
-- `知识串联/` 每份笔记都具有 YAML `canvas` 双链列表。实际课时结合 `knowledge_ids`（或 `knowledge_id`）、审核归属与来源层级，选择完整覆盖课时知识的最细对应详图；`source_organizer_key` 仅限定所属分支，不可直接把旧小节编号当最终目标。同来源、同名的三层总图和四层详图并存时，应按知识身份和覆盖范围选择详图，标题只用于有来源依据的候选消歧。并列候选仍有歧义则停止审核，不机械选择层数最大者。教材导语按已登记归属链接知识组织图，来源说明链接全书图；多个真实归属保留多个链接。
-- 已有手工图可凭 `mathmap.source_id` 和 `scope_key` 的精确绑定作为候选，不修改其内容或接管登记归属。教学编排仍引用已退休 KID 时，不据此猜测新身份：有对应范围且标题相符的现成详图可直接链接，否则保留已验证属于该来源的有效 Canvas。禁止仅按 basename 匹配或为说明、练习额外生成画布。
-- 保留其余 YAML、数学正文、手工批注、Canvas 节点、连线与布局。迁移同步 Markdown/Wiki/Canvas 文件引用、索引、两份 Canvas 登记表、来源记录和导入哈希；原始教材及隐藏归档文件不改名。
-
-已有库迁移（先查看计划，再应用；同一次执行会复核全部输入哈希并备份，失败回滚）：
+## 标准执行命令
 
 ```bash
-python3 scripts/repair_canvas_links.py <vault> --report canvas-names-plan.json
-python3 scripts/repair_canvas_links.py <vault> --apply --report canvas-names-result.json
-python3 scripts/repair_canvas_links.py <vault> --report canvas-names-repeat.json
+# 1. 单源 Canvas 迁移（只读预检 → 应用 → 幂等复检）
+python3 scripts/migrate_source_canvases.py <vault> --chunk-dir <chunk_out> --source-id <sid> --system "<体系名>"
+python3 scripts/migrate_source_canvases.py <vault> --chunk-dir <chunk_out> --source-id <sid> --system "<体系名>" --apply
+python3 scripts/migrate_source_canvases.py <vault> --chunk-dir <chunk_out> --source-id <sid> --system "<体系名>"
+
+# 2. 全局总图 miaomathmap.canvas 融合（只读预检 → 应用 → 独立门禁审计 → 幂等复检）
+python3 scripts/fuse_master_canvas.py <vault> --dry-run
+python3 scripts/fuse_master_canvas.py <vault> --apply
+python3 scripts/fuse_master_canvas.py <vault> --audit-only
+python3 scripts/fuse_master_canvas.py <vault> --dry-run
 ```
 
-仅修复属性链接时，三条命令均添加 `--properties-only`。此模式使用当前已发布路径和已有画布，只写发生错误的 `canvas` 属性、对应来源记录及哈希，不重命名或重写任何 `.canvas` 文件。报告的 `link_changes` 列出逐页旧新链接，须验证属性目标与课时内容相符，而非仅验证目标存在。
+## 资产边界红线
 
-可用重复的 `--source-id` 限定来源。仅在确认历史来源登记哈希过期时使用 `--repair-committed-hashes`；它只接受与 Git HEAD 完全相同的来源记录并在报告列明差异，拒绝吸收未提交的来源记录修改。验收要求重跑无写入、每个属性目标存在、没有旧名称的活动引用、正文及布局保持一致，并检查 Git 变更范围。
-
-## 仅修复指定画布内的链接
-
-用户指定总图或单张手工画布时，先盘点该图中受影响的文件节点、正文链接与标题锚点。以登记的旧新身份、来源归属和实际组织内容确认对应。能唯一确定具体课时或学习单元时，教材入口直达该页；章、节或全书范围的入口保留与其语义相称的目标。
-
-先核对旧目标、新目标及依据，备份后只修改已确认的目标字段。保留显示别名、其余节点文字、分组、几何、连线及手工批注。验证新文件和锚点，报告仍缺依据的引用。该任务可以直接局部编辑已确认的链接，`--properties-only` 适用于课时属性修复。
-
-## 执行
-
-完成选定来源的原子入库后，在 Agent 根目录执行：
-
-```bash
-python3 scripts/generate_canvas_layer.py <vault> --output Mathmap --source-id <source-id> --report canvas-plan.json
-python3 scripts/generate_canvas_layer.py <vault> --output Mathmap --source-id <source-id> --apply --report canvas-result.json
-python3 scripts/generate_canvas_layer.py <vault> --output Mathmap --source-id <source-id> --report canvas-repeat.json
-```
-
-`--source-id` 可重复；省略时处理全部已登记来源。默认只读规划，不消耗原子编号。先检查计划，写入后在新进程重复规划应零变更。图谱与书目、原子入库都是完整任务的验收项；不触发 Wiki 编纂或网站发布。
-
-用户指定导入来源中**已有的 Canvas 文件**时，使用 `scripts/import_source_canvases.py <vault> --source <source-id>=<课本相对目录> --report source-canvas-plan.json`，检查后加 `--apply`。`--source` 可重复。按来源 `canvas-index.json` 的层级，将新原始总图平铺为 `canvas/一层/canvas-<体系名>.canvas`，章、节原图放在对应层的 `<体系>/来源图谱/`，按上述内容名称命名，保留节点、连线和布局，只迁移链接。先登记原图，再运行知识图谱生成脚本。两个索引共用总图，章及以下的登记原子投影仍可独立生成。若已有投影总图或嵌套原始总图，先对选定来源做审核迁移，备份并同步索引、相对链接和两个登记表。普通重导沿用已登记的总图归属和路径。
-
-依靠已审核的精确节点映射链接入库笔记，无法对应的组织／资源链接保留可用的来源入口。源索引旧哈希如与当前清单不同，会在独立 `source-canvas-registry.json` 中如实记录。已发布原图的手工改动与来源更新冲突、目标不明或失效时停止，写入前复核哈希并备份，完成后检查重跑零变更。
-
-## 数据与保护
-
-- 使用冻结入库档案中的真实组织层级、当前知识／概念身份及审核关系，链接 Mathmap 中的实际文件。既有手工笔记正文只读取，不覆盖；这不等于重新审核其数学内容。
-- 不把章节次序、普通链接或范围关联转换为先修关系，不盲目复制旧 Canvas 的路径或未审核关系。拆分后关系端点多义或先修成环时阻止应用，须补充审核。
-- 入口、返回和知识卡片均使用轻量文字链接；节级导入可以沿用经核实的手工嵌入。知识卡片保留稳定原子身份及实际文件路径，支持审核后的重命名更新。
-- 保留已有节点坐标、大小、颜色、手工文字、节点和连线。新节点避让已有节点；未改动的生成标签可更新。未知目标文件、手工移除／改写受管元素或自动撤回图谱结构时不覆盖，留待单独审核迁移。
-- 应用前复核记录、原始归档、目标笔记、既有画布及登记状态的哈希；备份已有文件，再原子写入。验证节点、连线端点、几何参数及本地导航链接。
-- 图谱布局状态独立保存在 `.mathmap-linker/canvas-registry.json`，正常拖动节点不影响原子身份。`知识串联/` 的 `canvas` 属性作为导航另行同步到来源记录 `canvas_links` 和导入哈希，普通重导重放当前快照，不恢复旧属性或编号画布。
-- `canvas/索引.md` 只更新生成区块，保留外部批注；生成区块被手改则停止。原始来源 Canvas 和预览仍留在来源及归档中。
+- 教辅习题树（`exercise-tree`）、同步练习、作业与试卷严禁迁移或生成任何 `.canvas`；
+- 迁移与融合均先备份再原子落盘，保护已有手工坐标、尺寸、颜色与手工连线。

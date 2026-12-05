@@ -37,7 +37,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from curator_core import (
+from canvas_core import (
     CONTRIB_BLOCK_RE,
     TransactionManager,
     VaultIndex,
@@ -51,6 +51,10 @@ from curator_core import (
     path_in_scope,
     split_frontmatter,
 )
+
+
+def _vault_rel(output_dir: str, rel: str) -> str:
+    return rel if output_dir in ("", ".") else f"{output_dir}/{rel}"
 
 # Canonical Canvas geometry & minimalist spacing invariants (verified against Ch1 manual edits & Ch2 benchmarks)
 CANVAS_COL_GAP_DX = 250       # Horizontal gap between connected columns on L3/L4 (fromSide: right -> toSide: left)
@@ -112,7 +116,7 @@ def _display_name_for_rel(rel: str) -> str:
 
 def _card_wikilink(index: VaultIndex, rel: str) -> str:
     display = _display_name_for_rel(rel)
-    target = f"{index.output_dir}/{rel}"
+    target = _vault_rel(index.output_dir, rel)
     if target.endswith(".md"):
         target = target[:-3]
     return f"[[{target}|{display}]]"
@@ -376,7 +380,7 @@ def _is_concise_nondup_formula(formula_body: str, focus_body: str) -> bool:
 
 
 def _resolved_rel(index: VaultIndex, raw_path: str) -> str:
-    if raw_path.startswith(f"{index.output_dir}/"):
+    if index.output_dir not in ("", ".") and raw_path.startswith(f"{index.output_dir}/"):
         return raw_path[len(index.output_dir) + 1:]
     return raw_path
 
@@ -1068,8 +1072,11 @@ def build_section_canvas_update(
 
     def _norm_sec_rel(raw: Any) -> str:
         val = str(raw or "").strip()
-        prefix = f"{index.output_dir}/"
-        return val[len(prefix):] if val.startswith(prefix) else val
+        if index.output_dir not in ("", "."):
+            prefix = f"{index.output_dir}/"
+            if val.startswith(prefix):
+                return val[len(prefix):]
+        return val
 
     # Optional LLM section_spec overrides (`opening_premise`, `included_kps`, `columns`, `edges`)
     intro_is_embedded_kp = False
@@ -1172,7 +1179,7 @@ def build_section_canvas_update(
                     "id": nid,
                     "type": "text",
                     "text": _card_wikilink(index, kp_rel),
-                    "mathmap_file": f"{index.output_dir}/{kp_rel}",
+                    "mathmap_file": _vault_rel(index.output_dir, kp_rel),
                     "x": px,
                     "y": py,
                     "width": CANVAS_KP_WIDTH,
@@ -1449,8 +1456,11 @@ def build_chapter_canvas_update(
 
     def _norm_rel(raw: str) -> str:
         text = str(raw or "").strip()
-        prefix = f"{index.output_dir}/"
-        return text[len(prefix):] if text.startswith(prefix) else text
+        if index.output_dir not in ("", "."):
+            prefix = f"{index.output_dir}/"
+            if text.startswith(prefix):
+                return text[len(prefix):]
+        return text
 
     def _body_portal_for(rel: str) -> dict[str, Any] | None:
         for cand in by_rel.get(rel, []):
@@ -1493,12 +1503,12 @@ def build_chapter_canvas_update(
             return by_rel[kp_rel][0]
         kid = allocate_canvas_id(used_ids, seed=f"l2-kp:{canvas_rel}:{kp_rel}")
         kx, ky = _find_non_overlapping_pos(x, y, lw, lh, nodes)
-        target = f"{index.output_dir}/{kp_rel[:-3] if kp_rel.endswith('.md') else kp_rel}"
+        target = _vault_rel(index.output_dir, kp_rel[:-3] if kp_rel.endswith('.md') else kp_rel)
         knode: dict[str, Any] = {
             "id": kid,
             "type": "text",
             "text": f"[[{target}|{short_label}]]",
-            "mathmap_file": f"{index.output_dir}/{kp_rel}",
+            "mathmap_file": _vault_rel(index.output_dir, kp_rel),
             "x": kx,
             "y": ky,
             "width": lw,
@@ -1761,7 +1771,7 @@ def build_hierarchy_canvas_update(
 
 def _sync_lesson_canvas_property(lesson_abs: Path, canvas_rel_to_vault: str) -> str | None:
     """Ensure lesson YAML has `canvas: ["[[Mathmap/canvas/...]]"]` without altering body or backlinks."""
-    from curator_core import set_yaml_property
+    from canvas_core import set_yaml_property
 
     raw = lesson_abs.read_text(encoding="utf-8")
     ymap = get_yaml_map(raw)
@@ -1780,7 +1790,7 @@ def _load_org_rank_maps(
     index: VaultIndex, system_name: str
 ) -> tuple[dict[str, int], dict[tuple[str, str], int], dict[str, int]]:
     """Read canonical chapter/section/lesson textbook ordering from 组织层/<system_name>.md."""
-    from curator_core import extract_body_links
+    from canvas_core import extract_body_links
 
     org_abs = index.mathmap_root / "组织层" / f"{system_name}.md"
     ch_rank: dict[str, int] = {}
@@ -1955,7 +1965,7 @@ def build_full_scope_canvases(
                     summary_items.append({"level": "四层", "canvas": l4_abs.relative_to(index.mathmap_root).as_posix(), "changes": len(l4_changes)})
 
                 if sync_lesson_props:
-                    c_vault_rel = f"{output_dir}/{l4_abs.relative_to(index.mathmap_root).as_posix()}"
+                    c_vault_rel = _vault_rel(output_dir, l4_abs.relative_to(index.mathmap_root).as_posix())
                     updated_lesson = _sync_lesson_canvas_property(l_abs, c_vault_rel)
                     if updated_lesson is not None:
                         staged_lessons[l_abs] = updated_lesson

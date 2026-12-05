@@ -13,7 +13,7 @@ from pathlib import Path
 from canvas_presentation import (allocate_paths, projection_paths, lesson_targets,
                                  set_canvas_property, rewrite_links, rewrite_canvas,
                                  existing_canvas_scopes, current_canvas_targets)
-from generate_canvas_layer import digest, encoded, validate_canvas
+from canvas_migration_utils import digest, encoded, validate_canvas
 from generate_organization_layer import note_properties
 from link_to_mathmap import _atomic_write_bytes, _run_id
 from source_inventory import local_path

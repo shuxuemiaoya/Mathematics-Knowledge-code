@@ -316,7 +316,7 @@ class TestImportBookChunks(unittest.TestCase):
             self.assertEqual(plan["errors"], [])
             self.assertEqual(plan["conflicts"], [])
             self.assertFalse(plan["canvas_generated"])
-            self.assertEqual(plan["canvas_handoff"], "mathmap-curator-agent")
+            self.assertEqual(plan["canvas_handoff"], "mathmap-linker-agent:mathmap-canvas-fusion")
             self.assertEqual(plan["body_immutability_policy"], "preserve-chunks-verbatim/v1")
             self.assertGreater(plan["summary"]["create"], 10)
 

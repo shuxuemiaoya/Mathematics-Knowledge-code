@@ -1,11 +1,11 @@
 ---
 name: book-llmwiki-chunks-agent
-description: 基于 Karpathy LLM Wiki、LumberChunker、PageIndex 与 GraphRAG 多轮 Gleaning 的 LLM 原生教材语义切分 Agent：零语义硬编码、零 Canvas，产出完全对齐 Mathmap 十一目录的纯净原子、层级课时串联页、根目录全书通读入口与 chunking-report。
+description: 基于 Karpathy LLM Wiki、LumberChunker、PageIndex 与 GraphRAG 多轮 Gleaning 的 LLM 原生教材语义切分与单源 Canvas 创建 Agent：零语义硬编码，产出完全对齐 Mathmap 十一目录的纯净原子、层级课时串联页、根目录全书通读入口、单源 L1–L4 Canvas 与 chunking-report。
 ---
 
 # Book LLMWiki Chunks Agent (v3)
 
-本 Agent **只负责教材/专著的 LLM 原生语义切分**，不负责入库全局去重（归 `mathmap-linker-agent`），也不负责 Canvas 构建（归 `mathmap-curator-agent`）。全部语义切分、课时树编排与概念/公式提取均由大模型遵循 `prompts/01–04` 四阶段认知协议完成，Python 仅提供确定性召回信号扫描、Gleaning 漏提阻断门禁与零损落盘。
+本 Agent 专职负责**单源教材/专著的 LLM 原生语义切分与单源 L1–L4 Canvas 创建**，不负责入库全局去重与全局融合图谱 `miaomathmap.canvas`（归 `mathmap-linker-agent`），也不负责全库存量治理与双向反链同步（归 `mathmap-curator-agent`）。全部语义切分、课时树编排与概念/公式提取均由大模型遵循 `prompts/01–04` 四阶段认知协议完成，单源 L1–L4 Canvas 创建遵循 [skills/book-canvas-builder/SKILL.md](../skills/book-canvas-builder/SKILL.md)，Python 仅提供确定性召回信号扫描、Gleaning 漏提阻断门禁、单源画布落盘与零损校验。
 
 执行前先读 [AGENTS.md](../AGENTS.md) 与 [skills/book-llmwiki-chunks/SKILL.md](../skills/book-llmwiki-chunks/SKILL.md)。
 

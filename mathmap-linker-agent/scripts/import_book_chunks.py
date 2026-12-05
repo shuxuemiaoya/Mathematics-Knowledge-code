@@ -143,8 +143,7 @@ class BookChunksImport:
             raise ValueError("chunking-report.json 签名校验失败")
         if self.chunk_report.get("schema_version") != "book-chunks-report/v1":
             raise ValueError(f"不支持的切分报告版本: {self.chunk_report.get('schema_version')}")
-        if self.chunk_report.get("canvas_included") is not False:
-            raise ValueError("上游切分包包含 Canvas，违反零 Canvas 交接契约")
+        self.canvas_included = bool(self.chunk_report.get("canvas_included", False))
         if self.chunk_report.get("quality_audit", {}).get("status") != "passed":
             raise ValueError("上游切分报告未通过质量门禁 (quality_audit.status != passed)")
 
@@ -157,17 +156,28 @@ class BookChunksImport:
 
         # Read and verify every input file against chunking-report.json inventory
         self.inputs: dict[str, bytes] = {}
+        self.source_canvas_files: list[str] = []
+        all_inventory_bytes: dict[str, bytes] = {}
         for path in sorted(self.chunk_root.rglob("*")):
             if not path.is_file():
                 continue
             rel = path.relative_to(self.chunk_root).as_posix()
             if rel in REPORT_FILES or any(part.startswith(".") for part in path.relative_to(self.chunk_root).parts):
                 continue
+            raw_bytes = path.read_bytes()
+            if rel.startswith("canvas/"):
+                if not self.canvas_included and rel.endswith(".canvas"):
+                    raise ValueError(f"上游切分包包含未声明的 .canvas 文件: {rel}")
+                all_inventory_bytes[rel] = raw_bytes
+                if rel.endswith(".canvas"):
+                    self.source_canvas_files.append(rel)
+                continue
             if rel.endswith(".canvas"):
-                raise ValueError(f"上游切分包禁止包含 .canvas 文件: {rel}")
-            self.inputs[rel] = path.read_bytes()
+                raise ValueError(f"上游切分包禁止在 canvas/ 目录外包含 .canvas 文件: {rel}")
+            all_inventory_bytes[rel] = raw_bytes
+            self.inputs[rel] = raw_bytes
 
-        actual_inv = {k: sha256_bytes(v) for k, v in self.inputs.items()}
+        actual_inv = {k: sha256_bytes(v) for k, v in all_inventory_bytes.items()}
         if actual_inv != self.chunk_report.get("inventory"):
             raise ValueError("上游切分包文件与 chunking-report.json 库存哈希不一致")
         self.inventory = actual_inv
@@ -762,7 +772,8 @@ class BookChunksImport:
             "atom_contract": CHUNKS_CONTRACT,
             "naming_policy": NAMING_POLICY_PREFIXED_BOUND,
             "body_immutability_policy": VERBATIM_POLICY,
-            "canvas_handoff": "mathmap-curator-agent",
+            "canvas_handoff": "mathmap-linker-agent:mathmap-canvas-fusion",
+            "source_canvas_files": sorted(self.source_canvas_files),
             "inventory_sha256": self.inventory_sha256,
             "input_inventory": self.inventory,
             "local_to_global_ids": self.local_id_to_global_id,
@@ -900,7 +911,8 @@ class BookChunksImport:
             "system_name": self.system,
             "active_lessons": self._active_lesson_manifest(),
             "exposition_views": self._exposition_manifest(),
-            "canvas_handoff": "mathmap-curator-agent",
+            "source_canvas_files": sorted(self.source_canvas_files),
+            "canvas_handoff": "mathmap-linker-agent:mathmap-canvas-fusion",
             "mode": "dry-run",
             "applied": False,
             "summary": {

@@ -18,7 +18,7 @@ CONTRACT_VERSION = "mathmap-chunks/v2"
 REPORT_SCHEMA_VERSION = "book-chunks-report/v1"
 NAMING_POLICY = "prefixed-bound-v2"
 
-# Eleven official Mathmap content directories (Canvas is strictly prohibited here)
+# Eleven official Mathmap content directories (+ optional single-source `canvas/` bundle for formal textbooks)
 ELEVEN_DIRS = (
     "知识点",
     "概念或公式",
@@ -32,6 +32,7 @@ ELEVEN_DIRS = (
     "问题归类",
     "组织层",
 )
+ALLOWED_TOP_DIRS = ELEVEN_DIRS + ("canvas",)
 
 ATOM_CONTAINERS = {
     "knowledge": "知识点",

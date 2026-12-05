@@ -2,7 +2,7 @@
 
 本插件启用期间，执行任何课本切分任务必须遵守以下铁律：
 
-1. **零 Canvas 红线**：严禁在本插件内新建、生成或输出任何 `.canvas` 文件；`validate_chunks.py` 发现任意 `.canvas` 立即阻断。
+1. **单源 Canvas 资产边界红线**：本插件专职负责**单源正式教材**的 L1–L4 Canvas 创建与审计（产物仅允许存放于 `<chunk_out>/canvas/` 并如实记录在 `chunking-report.json` 的 `canvas_included`/`canvas_files` 中，且必须通过 `canvas_audit.py` 验收）；**严禁**为教辅习题树、同步练习、作业、试卷或拓展/小结单元生成 `.canvas`，发现 `<chunk_out>/canvas/` 之外散落或未声明的 `.canvas` 时 `validate_chunks.py` 立即阻断。全库跨源总图 `Mathmap/canvas/miaomathmap.canvas` 的融合归属 `mathmap-linker-agent`。
 2. **严格作用域、来源命名与根目录全书入口**：输出目录 `<chunk_out>` 必须以来源教材名称命名（如 `【人教版】高中必修 第一册数学电子课本`，禁止泛用名 `chunks/`），且必须在切分根目录产出 `<完整书名>.md`（配合 `组织层/<完整书名>/<章名>.md`）作为按原书顺序通读全书的嵌入版入口；仅写入任务显式指定的 `<staging_root>` 与 `<chunk_out>`，严禁直接修改生产金库或旧归档目录 `book-to-wiki-graph`。
 3. **LLM 100% 独占切分决策 + GraphRAG 多轮 Gleaning 零漏提**：
    - Python 脚本严禁按正则、字数或模板硬编码切分知识点、分类概念/公式或强套扁平课时布局；

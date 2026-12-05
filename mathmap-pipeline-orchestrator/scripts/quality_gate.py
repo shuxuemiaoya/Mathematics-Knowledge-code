@@ -393,8 +393,6 @@ def evaluate_gate1_chunks(chunk_out: Path) -> dict[str, Any]:
     from validate_chunks import validate_chunk_corpus
 
     audit = validate_chunk_corpus(chunk_out, refresh_report=False)
-    if audit.get("canvas_files_found", 0) > 0:
-        blocking.append({"code": "zero_canvas_violation", "count": audit["canvas_files_found"]})
     if audit.get("status") != "passed":
         blocking.append({"code": "chunks_validation_failed", "errors": audit.get("errors", [])[:15]})
         score = max(0, score - 20 * len(audit.get("errors", [])))
@@ -499,7 +497,12 @@ def evaluate_gate2_linker(
     if res.get("body_immutability_policy") != "preserve-chunks-verbatim/v1":
         blocking.append({"code": "missing_verbatim_policy", "value": res.get("body_immutability_policy")})
     if res.get("canvas_generated") is not False:
-        blocking.append({"code": "linker_generated_canvas", "detail": "Canvas belongs exclusively to mathmap-curator-agent"})
+        blocking.append(
+            {
+                "code": "linker_generated_canvas",
+                "detail": "Single-source Canvas belongs to book-llmwiki-chunks-agent; Linker only migrates single-source Canvases and fuses miaomathmap.canvas",
+            }
+        )
 
     if not source_rec.is_file():
         blocking.append({"code": "missing_source_record", "path": str(source_rec)})
@@ -531,6 +534,22 @@ def evaluate_gate2_linker(
         if not idempotent:
             blocking.append({"code": "linker_not_idempotent", "summary": rep["summary"], "errors": rep["errors"]})
 
+    # Optional global master canvas fusion audit when Mathmap/canvas/miaomathmap.canvas is present
+    master_canvas_audit: dict[str, Any] | None = None
+    if (mm / "canvas/miaomathmap.canvas").is_file():
+        if str(LINKER_SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(LINKER_SCRIPTS))
+        from fuse_master_canvas import audit_master_canvas
+
+        master_canvas_audit = audit_master_canvas(vault, output_dir=output_dir)
+        if not master_canvas_audit.get("gate_passed", False):
+            blocking.append(
+                {
+                    "code": "master_canvas_audit_failed",
+                    "issues": master_canvas_audit.get("issues", [])[:10],
+                }
+            )
+
     return {
         "gate": "gate2_linker",
         "source_id": source_id,
@@ -538,6 +557,7 @@ def evaluate_gate2_linker(
         "passed": not blocking,
         "score": 100 if not blocking else 0,
         "idempotent": idempotent,
+        "master_canvas_audit": master_canvas_audit,
         "blocking_issues": blocking,
         "recommended_rework_agent": (
             "book-llmwiki-chunks-agent"
@@ -566,11 +586,13 @@ def evaluate_gate3_final(
 ) -> dict[str, Any]:
     """Gate 3: Final Chapter-1/Chapter-2 benchmark audit across content, links, backlinks, schema, Canvas, ledgers, and Git safety."""
     vault = vault.expanduser().resolve()
-    if str(CURATOR_SCRIPTS) not in sys.path:
-        sys.path.insert(0, str(CURATOR_SCRIPTS))
+    for p in (CHUNKS_SCRIPTS, LINKER_SCRIPTS, CURATOR_SCRIPTS):
+        if str(p) not in sys.path:
+            sys.path.insert(0, str(p))
     from backlink_sync import run_backlink_sync
     from canvas_audit import run_audit as run_canvas_audit
     from content_audit import run_content_audit
+    from fuse_master_canvas import audit_master_canvas
     from link_audit import run_link_audit
     from schema_audit import audit_vault_schema
 
@@ -635,6 +657,7 @@ def evaluate_gate3_final(
     all_canvases = list((mm / "canvas").rglob("*.canvas")) if (mm / "canvas").is_dir() else []
     canvases_for_sys = [p for p in all_canvases if path_in_scope(p.relative_to(mm).as_posix(), canvas_scopes, output_dir)]
     cv_audit = None
+    master_canvas_audit: dict[str, Any] | None = None
     if expect_canvas:
         lesson_scopes: list[str] = []
         if scopes:
@@ -685,7 +708,18 @@ def evaluate_gate3_final(
             blocking.append({"code": "missing_textbook_canvas_levels", "system": system_name, "levels": missing})
         if not cv_audit.get("gate_passed", False):
             blocking.append({"code": "canvas_audit_failed", "issue_summary": cv_audit.get("issue_summary")})
-        breakdown["canvas_quality_20"] = 20 if not missing and cv_audit.get("gate_passed", False) else 0
+        master_ok = True
+        if (mm / "canvas/miaomathmap.canvas").is_file():
+            master_canvas_audit = audit_master_canvas(vault, output_dir=output_dir)
+            master_ok = bool(master_canvas_audit.get("gate_passed", False))
+            if not master_ok:
+                blocking.append(
+                    {
+                        "code": "master_canvas_audit_failed",
+                        "issues": master_canvas_audit.get("issues", [])[:10],
+                    }
+                )
+        breakdown["canvas_quality_20"] = 20 if not missing and cv_audit.get("gate_passed", False) and master_ok else 0
     else:
         if canvases_for_sys:
             blocking.append({"code": "forbidden_canvas_in_non_knowledge_scope", "count": len(canvases_for_sys)})
@@ -750,6 +784,16 @@ def evaluate_gate3_final(
     if unexpected_deletions:
         blocking.append({"code": "unexpected_git_deletions", "paths": unexpected_deletions})
 
+    rework_agent: str | None = None
+    if blocking:
+        codes = {b.get("code") for b in blocking}
+        if "master_canvas_audit_failed" in codes:
+            rework_agent = "mathmap-linker-agent"
+        elif codes & {"canvas_audit_failed", "missing_textbook_canvas_levels"}:
+            rework_agent = "book-llmwiki-chunks-agent"
+        else:
+            rework_agent = "mathmap-curator-agent"
+
     return {
         "gate": "gate3_final",
         "system_name": system_name,
@@ -757,6 +801,7 @@ def evaluate_gate3_final(
         "canvas_scopes": canvas_scopes or ["(all)"],
         "canvas_count": len(canvases_for_sys),
         "canvas_audit": cv_audit,
+        "master_canvas_audit": master_canvas_audit,
         "ledger_audit": ledger_summary,
         "layout_spec_audit": layout_spec_audit,
         "advisory_review": advisory_review,
@@ -769,7 +814,7 @@ def evaluate_gate3_final(
         "blocking_issues": blocking,
         "git_deleted_files": sorted(git_deletions),
         "unexpected_git_deletions": unexpected_deletions,
-        "recommended_rework_agent": "mathmap-curator-agent" if blocking else None,
+        "recommended_rework_agent": rework_agent,
     }
 
 

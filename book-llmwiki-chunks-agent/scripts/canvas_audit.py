@@ -27,7 +27,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from curator_core import (
+from canvas_core import (
     VaultIndex,
     category_of,
     extract_body_links,
@@ -145,7 +145,12 @@ def _boxes_overlap(a: dict[str, Any], b: dict[str, Any], margin: int = 0) -> boo
     return not (ax2 + margin <= bx1 or bx2 + margin <= ax1 or ay2 + margin <= by1 or by2 + margin <= ay1)
 
 
+GLOBAL_FUSED_CANVAS_RELS = frozenset({"canvas/miaomathmap.canvas"})
+
+
 def _canvas_level(rel: str, data: dict[str, Any]) -> str:
+    if rel in GLOBAL_FUSED_CANVAS_RELS:
+        return "全局融合总图"
     mm = data.get("mathmap")
     if isinstance(mm, dict) and mm.get("level"):
         return str(mm["level"])
@@ -170,7 +175,7 @@ def audit_single_canvas(
         issues.append({"code": "forbidden_canvas_path", "detail": canvas_rel})
 
     stem = Path(canvas_rel).stem
-    if canvas_rel != "mathmap.canvas":
+    if canvas_rel not in ("mathmap.canvas", *GLOBAL_FUSED_CANVAS_RELS):
         if not stem.startswith("canvas-"):
             issues.append({"code": "canvas_missing_prefix", "detail": stem})
         if SECTION_NUM_RE.search(stem):
@@ -384,7 +389,11 @@ def audit_single_canvas(
             focus_rel = ""
             if isinstance(focus_item, dict) and focus_item.get("path"):
                 fp = str(focus_item["path"])
-                focus_rel = fp[len(index.output_dir) + 1:] if fp.startswith(f"{index.output_dir}/") else fp
+                focus_rel = (
+                    fp[len(index.output_dir) + 1:]
+                    if index.output_dir not in ("", ".") and fp.startswith(f"{index.output_dir}/")
+                    else fp
+                )
             if focus_rel and focus_rel in index.md_rels:
                 if focus_rel not in innode:
                     missing_focus.append(
@@ -395,7 +404,11 @@ def audit_single_canvas(
             owned_rels: list[str] = []
             for item in index.concept_ownership.get(kid, []):
                 cp = str(item.get("path", ""))
-                crel = cp[len(index.output_dir) + 1:] if cp.startswith(f"{index.output_dir}/") else cp
+                crel = (
+                    cp[len(index.output_dir) + 1:]
+                    if index.output_dir not in ("", ".") and cp.startswith(f"{index.output_dir}/")
+                    else cp
+                )
                 if crel and crel in index.md_rels and not crel.startswith("概念或公式/概念/"):
                     owned_rels.append(crel)
             if owned_rels and not (set(owned_rels) & innode):

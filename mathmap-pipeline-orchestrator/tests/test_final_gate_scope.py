@@ -7,7 +7,15 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+REPO_ROOT = Path(__file__).resolve().parents[2]
+for p in (
+    REPO_ROOT / "mathmap-pipeline-orchestrator/scripts",
+    REPO_ROOT / "book-llmwiki-chunks-agent/scripts",
+    REPO_ROOT / "mathmap-linker-agent/scripts",
+    REPO_ROOT / "mathmap-curator-agent/scripts",
+):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
 from quality_gate import evaluate_gate3_final, validate_layout_spec
 
 

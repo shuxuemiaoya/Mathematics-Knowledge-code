@@ -105,13 +105,6 @@ class BookOrganizationTests(unittest.TestCase):
             consolidation.apply(self.vault, proposal, self.fx.root / 'stale-backup')
         self.assertIn('新增手工说明。', old.read_text())
 
-    def test_generated_canvas_proof_survives_record_consolidation(self):
-        from generate_canvas_layer import CanvasPlan
-        CanvasPlan(self.vault, ['book-a']).apply()
-        proposal = consolidation.plan(self.vault)
-        consolidation.apply(self.vault, proposal, self.fx.root / 'canvas-book-backup')
-        self.assertEqual(CanvasPlan(self.vault, ['book-a']).report()['changes'], [])
-
     def test_failure_after_retirement_restores_notes_and_registry(self):
         proposal = consolidation.plan(self.vault)
         names = set(proposal['writes']) | set(proposal['retirements'])
