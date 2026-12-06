@@ -13,3 +13,8 @@
 5. **报告即交接契约**：必须通过 `validate_chunks.py`（`status: "passed"`）并生成完整 `chunking-report.json`（含 `gleaning_audit`、`granularity_advisories`、`engine_version: "v3-llm-gleaning"`）与 `chunking-report.md` 方可交付。
 
 6. **源序视图不降低 D5**：只有 LLM 显式声明且通过严格来源摘要、完整覆盖与实际嵌入顺序校验的 `teaching_excerpts` 才能呈现被 P/Q/A 穿插的同一完整 K。所有视图只属组织呈现、不新增 K/C/H；未声明视图仍按最新 D5 拒绝。独立 K 的 P 前提须逐字符精确源复制且不含设问；T 独占源消费不得与任何主干重叠。
+7. **对标 `mathmap.canvas` 的画布美学与强逻辑拓扑铁律**（详见 `skills/book-canvas-builder/references/canvas-style-and-logic-rules.md`）：
+   - **严格 `知识串联/` 来源与零孤立**：入图知识点 100% 源自 `知识串联/`，禁止私造非串联卡片；多知识点单元必须构建强逻辑连通 DAG，不得遗留无依据孤立节点；
+   - **前向传递约简与零交叉树形排布**：L3/L4 知识主干严格自左向右单调推演（`right -> left`），严禁反向回穿边；强制执行**传递约简（Transitive Reduction）**剔除跨列冗余弦，并通过 **2-pass 重心法（Barycenter）消交叉 + 树形垂直居中对齐**消除网格砖头堆砌感；
+   - **沉静灰边克制与去噪标签**：常规推导边一律使用沉静无色细灰线（`color: None`）且自动剔除「递进/延伸/推进/推广/应用/衍生/相关」等泛化废话标签；仅在关键数学转化边使用暖橙 `color: "2"` 并保留 `<= 5` 字精炼方法词（且仅置于宽阔相邻水平间隙，严禁标签遮挡卡片）；
+   - **零蜘蛛网跨组路由与分层配色纪律**：L2 保持纯白极简零 `group`/零 `color`/零嵌入；多分组场景下跨子主题/跨专题/跨学科桥接一律走 **Group → Group 边框通道**并避开中间障碍分组，严禁长斜线硬穿卡片。

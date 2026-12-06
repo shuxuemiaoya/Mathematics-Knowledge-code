@@ -68,6 +68,32 @@ L2_SECTION_GAP_DX = 64
 L2_DOMAIN_GAP_DX = 96
 L2_ROW_STEPS = (170, 154, 130)  # Row1(64)->Row2(dy=106)->Row3(56,dy=90)->Row4(56,dy=74) => 130/300/454/584
 
+# Generic filler labels suppressed on routine tree arrows (v3 style rule aligned with mathmap.canvas)
+GENERIC_EDGE_LABELS = frozenset(
+    {
+        "递进",
+        "延伸",
+        "推进",
+        "专题延伸",
+        "学科延伸",
+        "衍生",
+        "补充",
+        "拓展",
+        "推广",
+        "应用",
+        "相关",
+        "延续",
+    }
+)
+
+
+def _clean_visual_edge_label(raw: Any, *, max_len: int = 8) -> str | None:
+    """Suppress generic filler labels and overly long prose on canvas arrows (zero label-soup rule)."""
+    s = str(raw or "").strip()
+    if not s or s in GENERIC_EDGE_LABELS or len(s) > max_len:
+        return None
+    return s
+
 
 def _overlaps(a: dict[str, Any], b: dict[str, Any], pad: int = 12) -> bool:
     if a.get("type") == "group" or b.get("type") == "group":
@@ -587,13 +613,72 @@ def _kp_prereq_rels(index: VaultIndex, kp_rel: str) -> list[str]:
     return out
 
 
+def _transitive_reduce_dag_edges(
+    nodes_set: set[str],
+    edges: list[tuple[str, str]],
+) -> list[tuple[str, str]]:
+    """Remove redundant shortcut chords (A->C when A->...->B->...->C exists) while preserving 100% reachability."""
+    adj: dict[str, set[str]] = {n: set() for n in nodes_set}
+    dedup: list[tuple[str, str]] = []
+    for s, d in edges:
+        if s in nodes_set and d in nodes_set and s != d and d not in adj[s]:
+            adj[s].add(d)
+            dedup.append((s, d))
+
+    kept: list[tuple[str, str]] = []
+    for s, d in dedup:
+        stack = [w for w in adj[s] if w != d]
+        seen = set(stack)
+        seen.add(s)
+        reachable = False
+        while stack:
+            cur = stack.pop()
+            if cur == d:
+                reachable = True
+                break
+            for nxt in adj.get(cur, ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        if not reachable:
+            kept.append((s, d))
+    return kept
+
+
+def _resolve_col_y(
+    col_items: list[str],
+    target_cy: dict[str, float],
+    heights: dict[str, int],
+    gap: int = CANVAS_SIBLING_DY,
+) -> dict[str, float]:
+    """Place vertical top-Y positions for ordered items in one column without overlap, staying near targets."""
+    if not col_items:
+        return {}
+    ys: list[float] = []
+    for i, k in enumerate(col_items):
+        h = heights[k]
+        t_top = target_cy[k] - h / 2.0
+        if i == 0:
+            ys.append(t_top)
+        else:
+            prev_bot = ys[-1] + heights[col_items[i - 1]] + gap
+            ys.append(max(t_top, prev_bot))
+    mean_shift = sum((ys[i] + heights[k] / 2.0) - target_cy[k] for i, k in enumerate(col_items)) / len(col_items)
+    if mean_shift > 0:
+        ys = [y - mean_shift * 0.5 for y in ys]
+    return {k: ys[i] for i, k in enumerate(col_items)}
+
+
 def _topological_kp_layers(
     index: VaultIndex,
     kp_rels: list[str],
     explicit_edges: list[tuple[str, str]] | None = None,
+    *,
+    transitive_reduce: bool = True,
 ) -> tuple[list[list[str]], list[tuple[str, str]]]:
-    """Group section KPs into acyclic topological columns using YAML `先修知识` or LLM DAG edges."""
+    """Group section KPs into crossing-minimized, transitively-reduced topological DAG columns."""
     kp_set = set(kp_rels)
+    order_rank = {k: i for i, k in enumerate(kp_rels)}
     edges: list[tuple[str, str]] = []
     seen_e: set[tuple[str, str]] = set()
 
@@ -626,9 +711,14 @@ def _topological_kp_layers(
         edges.append((s, d))
         adj[s].append(d)
 
+    if transitive_reduce and len(edges) > 1:
+        edges = _transitive_reduce_dag_edges(kp_set, edges)
+
     parents: dict[str, list[str]] = {k: [] for k in kp_rels}
+    children: dict[str, list[str]] = {k: [] for k in kp_rels}
     for s, d in edges:
         parents[d].append(s)
+        children[s].append(d)
 
     rank: dict[str, int] = {}
     def _depth(k: str) -> int:
@@ -645,7 +735,46 @@ def _topological_kp_layers(
     columns: list[list[str]] = [[] for _ in range(max_col + 1)]
     for k in kp_rels:
         columns[rank[k]].append(k)
-    return [c for c in columns if c], edges
+    columns = [c for c in columns if c]
+
+    # 2-pass Barycenter ordering (Left->Right then Right->Left) to untangle edge crossings
+    if len(columns) >= 2:
+        for c_idx in range(1, len(columns)):
+            prev_pos: dict[str, float] = {}
+            for prev_col in columns[:c_idx]:
+                n_prev = max(1, len(prev_col))
+                for idx, pk in enumerate(prev_col):
+                    prev_pos[pk] = (idx + 0.5) / n_prev
+            columns[c_idx].sort(
+                key=lambda k: (
+                    (
+                        sum(prev_pos[p] for p in parents.get(k, []) if p in prev_pos)
+                        / max(1, sum(1 for p in parents.get(k, []) if p in prev_pos))
+                    )
+                    if any(p in prev_pos for p in parents.get(k, []))
+                    else 0.5 + order_rank[k] * 1e-5,
+                    order_rank[k],
+                )
+            )
+        for c_idx in range(len(columns) - 2, -1, -1):
+            nxt_pos: dict[str, float] = {}
+            for later_col in columns[c_idx + 1 :]:
+                n_lat = max(1, len(later_col))
+                for idx, ck in enumerate(later_col):
+                    nxt_pos[ck] = (idx + 0.5) / n_lat
+            columns[c_idx].sort(
+                key=lambda k: (
+                    (
+                        sum(nxt_pos[ch] for ch in children.get(k, []) if ch in nxt_pos)
+                        / max(1, sum(1 for ch in children.get(k, []) if ch in nxt_pos))
+                    )
+                    if any(ch in nxt_pos for ch in children.get(k, []))
+                    else 0.5 + order_rank[k] * 1e-5,
+                    order_rank[k],
+                )
+            )
+
+    return columns, edges
 
 
 def build_lesson_canvas_update(
@@ -762,13 +891,23 @@ def build_lesson_canvas_update(
         changes.append({"kind": "content_card", "target": rel, "node_id": nid})
         return node
 
-    def _ensure_edge(src_id: str, dst_id: str, from_side: str = "right", to_side: str = "left", label: str | None = None) -> None:
+    def _ensure_edge(
+        src_id: str,
+        dst_id: str,
+        from_side: str = "right",
+        to_side: str = "left",
+        label: str | None = None,
+        color: str | None = None,
+    ) -> None:
         if (src_id, dst_id) in existing_edges or src_id == dst_id:
             return
         eid = allocate_canvas_id(used_ids, seed=f"edge:{src_id}:{dst_id}")
         eobj: dict[str, Any] = {"id": eid, "fromNode": src_id, "fromSide": from_side, "toNode": dst_id, "toSide": to_side}
-        if label:
-            eobj["label"] = label
+        clean_lbl = _clean_visual_edge_label(label)
+        if clean_lbl:
+            eobj["label"] = clean_lbl
+        if color and str(color) in ("1", "2", "3", "4", "5", "6"):
+            eobj["color"] = str(color)
         edges.append(eobj)
         existing_edges.add((src_id, dst_id))
         changes.append({"kind": "edge", "from": src_id, "to": dst_id, "edge_id": eid})
@@ -796,15 +935,22 @@ def build_lesson_canvas_update(
             for rel, cy in zip(rels, ys):
                 spec_nodes[rel] = _ensure_card(rel, cur_x, cy)
             cur_x += col_w + CANVAS_COL_GAP_DX
+        raw_spec_edges = [
+            (str(ed.get("from", "")), str(ed.get("to", "")))
+            for ed in (lesson_spec.get("edges") or [])
+            if str(ed.get("from", "")) in spec_nodes and str(ed.get("to", "")) in spec_nodes
+        ]
+        reduced_spec_edges = set(_transitive_reduce_dag_edges(set(spec_nodes.keys()), raw_spec_edges))
         for ed in lesson_spec.get("edges") or []:
             s_rel, d_rel = str(ed.get("from", "")), str(ed.get("to", ""))
-            if s_rel in spec_nodes and d_rel in spec_nodes:
+            if (s_rel, d_rel) in reduced_spec_edges:
                 _ensure_edge(
                     str(spec_nodes[s_rel]["id"]),
                     str(spec_nodes[d_rel]["id"]),
                     from_side=str(ed.get("fromSide") or "right"),
                     to_side=str(ed.get("toSide") or "left"),
-                    label=(str(ed["label"]) if ed.get("label") else None),
+                    label=ed.get("label"),
+                    color=ed.get("color"),
                 )
     else:
         left_x = -50
@@ -1162,19 +1308,64 @@ def build_section_canvas_update(
             by_rel.setdefault(section_intro_rel, []).append(intro_node)
             changes.append({"kind": "section_intro_card", "target": section_intro_rel, "node_id": iid})
 
-    # 5. Body backbone: KPs stacked at `dy = 60px` within topological columns separated by `dx = 250px`
+    # 5. Body backbone: Tree-center vertically aligned topological columns (`dx = 250px`, `dy >= 60px`)
+    kp_heights = {kr: _kp_box_h(kr) for col in columns for kr in col}
+    kp_col_idx = {kr: c_idx for c_idx, col in enumerate(columns) for kr in col}
+    col_parents_map: dict[str, list[str]] = {kr: [] for kr in kp_heights}
+    col_children_map: dict[str, list[str]] = {kr: [] for kr in kp_heights}
+    for s_rel, d_rel in dag_edges:
+        if s_rel in kp_col_idx and d_rel in kp_col_idx and kp_col_idx[s_rel] < kp_col_idx[d_rel]:
+            col_parents_map[d_rel].append(s_rel)
+            col_children_map[s_rel].append(d_rel)
+
+    y_top: dict[str, float] = {}
+    for col in columns:
+        total_h = sum(kp_heights[kr] for kr in col) + CANVAS_SIBLING_DY * max(0, len(col) - 1)
+        cy_init = max(0.0, mid_y - total_h / 2.0)
+        for kr in col:
+            y_top[kr] = cy_init
+            cy_init += kp_heights[kr] + CANVAS_SIBLING_DY
+
+    # 2-pass Tree-Center Vertical Alignment (Right->Left parent centering, Left->Right leaf alignment)
+    if len(columns) >= 2:
+        for c_idx in range(len(columns) - 2, -1, -1):
+            col = columns[c_idx]
+            targets = {
+                kr: (
+                    sum(y_top[ch] + kp_heights[ch] / 2.0 for ch in col_children_map[kr]) / len(col_children_map[kr])
+                    if col_children_map[kr]
+                    else y_top[kr] + kp_heights[kr] / 2.0
+                )
+                for kr in col
+            }
+            y_top.update(_resolve_col_y(col, targets, kp_heights, CANVAS_SIBLING_DY))
+        for c_idx in range(1, len(columns)):
+            col = columns[c_idx]
+            targets = {
+                kr: (
+                    sum(y_top[p] + kp_heights[p] / 2.0 for p in col_parents_map[kr]) / len(col_parents_map[kr])
+                    if (col_parents_map[kr] and not col_children_map[kr])
+                    else y_top[kr] + kp_heights[kr] / 2.0
+                )
+                for kr in col
+            }
+            y_top.update(_resolve_col_y(col, targets, kp_heights, CANVAS_SIBLING_DY))
+        min_top = min(y_top.values(), default=60.0)
+        if min_top < 40.0:
+            shift = 40.0 - min_top
+            for kr in y_top:
+                y_top[kr] += shift
+
     kp_nodes: dict[str, dict[str, Any]] = {}
     col_x = kp_start_x
     for col in columns:
-        total_h = sum(_kp_box_h(kr) for kr in col) + CANVAS_SIBLING_DY * max(0, len(col) - 1)
-        cur_y = max(0, int(round(mid_y - total_h / 2.0)))
         for kp_rel in col:
-            kh = _kp_box_h(kp_rel)
+            kh = kp_heights[kp_rel]
             if kp_rel in by_rel:
                 kp_nodes[kp_rel] = by_rel[kp_rel][0]
             else:
                 nid = allocate_canvas_id(used_ids, seed=f"l3-kp:{canvas_rel}:{kp_rel}")
-                px, py = _find_non_overlapping_pos(col_x, cur_y, CANVAS_KP_WIDTH, kh, nodes)
+                px, py = _find_non_overlapping_pos(col_x, int(round(y_top[kp_rel])), CANVAS_KP_WIDTH, kh, nodes)
                 knode = {
                     "id": nid,
                     "type": "text",
@@ -1191,7 +1382,6 @@ def build_section_canvas_update(
                 by_rel.setdefault(kp_rel, []).append(knode)
                 kp_nodes[kp_rel] = knode
                 changes.append({"kind": "kp_card", "target": kp_rel, "node_id": nid})
-                cur_y = py + kh + CANVAS_SIBLING_DY
         col_x += CANVAS_KP_WIDTH + CANVAS_COL_GAP_DX
 
     # Connect opening intro/premise -> initial KPs
@@ -1215,7 +1405,7 @@ def build_section_canvas_update(
                 existing_edges.add((s_id, d_id))
                 changes.append({"kind": "edge", "from": s_id, "to": d_id, "edge_id": eid})
 
-    # Connect topological KP -> KP edges cleanly (respecting vertical `bottom->top` for same column, else `right->left`)
+    # Connect forward-only, transitively-reduced KP -> KP edges (calm gray default, restrained non-generic labels)
     for s_rel, d_rel in dag_edges:
         if s_rel not in kp_nodes or d_rel not in kp_nodes:
             continue
@@ -1224,13 +1414,19 @@ def build_section_canvas_update(
         if (s_id, d_id) in existing_edges:
             continue
         meta = explicit_edge_meta.get((s_rel, d_rel), {})
+        # Guard against backward horizontal loop-back unless explicitly forced by section_spec sides
+        if float(sn["x"]) > float(dn["x"]) + 80 and not (meta.get("fromSide") and meta.get("toSide")):
+            continue
         same_col = abs(float(sn["x"]) - float(dn["x"])) < 80
         f_side = str(meta.get("fromSide") or ("bottom" if same_col else "right"))
         t_side = str(meta.get("toSide") or ("top" if same_col else "left"))
         eid = allocate_canvas_id(used_ids, seed=f"l3-prereq:{s_id}:{d_id}")
         eobj = {"id": eid, "fromNode": s_id, "fromSide": f_side, "toNode": d_id, "toSide": t_side}
-        if meta.get("label"):
-            eobj["label"] = str(meta["label"])
+        clean_lbl = _clean_visual_edge_label(meta.get("label"))
+        if clean_lbl:
+            eobj["label"] = clean_lbl
+        if meta.get("color") and str(meta["color"]) in ("1", "2", "3", "4", "5", "6"):
+            eobj["color"] = str(meta["color"])
         edges.append(eobj)
         existing_edges.add((s_id, d_id))
         changes.append({"kind": "prereq_edge", "from": s_id, "to": d_id, "edge_id": eid})

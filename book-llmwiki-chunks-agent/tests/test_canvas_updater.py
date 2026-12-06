@@ -968,5 +968,76 @@ class TestCanvasModule(unittest.TestCase):
             self.assertFalse(aud_fail["gate_passed"])
             self.assertIn("l3_missing_section_exercise", aud_fail["issue_summary"])
 
+    def test_v3_style_transitive_reduction_barycenter_and_label_restraint(self) -> None:
+        from canvas_updater import _clean_visual_edge_label, _topological_kp_layers, build_section_canvas_update
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            mm = root / "Mathmap"
+            for sub in ("知识点", "知识串联/人教A/第一章/1.1 集合", "canvas/三层/人教A", "题型/按章节分类/人教A/第一章"):
+                (mm / sub).mkdir(parents=True, exist_ok=True)
+            for kid, name in [("KA", "知识点-甲.md"), ("KB", "知识点-乙.md"), ("KC", "知识点-丙.md"), ("KD", "知识点-丁.md")]:
+                (mm / "知识点" / name).write_text(f'---\nid: "{kid}"\nkind: "knowledge"\ntitle: "{name}"\n---\n正文。\n', encoding="utf-8")
+            lesson = mm / "知识串联/人教A/第一章/1.1 集合/集合.md"
+            lesson.write_text(
+                '---\nid: "L1"\norganizer_role: "lesson-unit"\ntitle: "集合"\n---\n'
+                '![](../../../../知识点/知识点-甲.md)\n![](../../../../知识点/知识点-乙.md)\n'
+                '![](../../../../知识点/知识点-丙.md)\n![](../../../../知识点/知识点-丁.md)\n',
+                encoding="utf-8",
+            )
+            idx = VaultIndex(root)
+            kps = ["知识点/知识点-甲.md", "知识点/知识点-乙.md", "知识点/知识点-丙.md", "知识点/知识点-丁.md"]
+
+            # 1. Transitive reduction removes redundant A->C chord when A->B->C exists
+            cols, edges = _topological_kp_layers(
+                idx,
+                kps[:3],
+                explicit_edges=[(kps[0], kps[1]), (kps[1], kps[2]), (kps[0], kps[2])],
+            )
+            self.assertEqual(edges, [(kps[0], kps[1]), (kps[1], kps[2])])
+            self.assertEqual(len(cols), 3)
+
+            # 2. 2-pass Barycenter ordering untangles crossed adjacent columns: A->D, B->C
+            cols2, _ = _topological_kp_layers(
+                idx,
+                kps,
+                explicit_edges=[(kps[0], kps[3]), (kps[1], kps[2])],
+            )
+            self.assertEqual(len(cols2), 2)
+            # In col 1, D must align beside A and C beside B (same vertical order -> zero crossing!)
+            pos0 = {k: i for i, k in enumerate(cols2[0])}
+            pos1 = {k: i for i, k in enumerate(cols2[1])}
+            self.assertEqual(pos0[kps[0]], pos1[kps[3]])
+            self.assertEqual(pos0[kps[1]], pos1[kps[2]])
+
+            # 3. Generic filler labels suppressed; concise pivotal labels + color="2" preserved
+            self.assertIsNone(_clean_visual_edge_label("递进"))
+            self.assertIsNone(_clean_visual_edge_label("延伸"))
+            self.assertEqual(_clean_visual_edge_label("诱导公式"), "诱导公式")
+
+            l3_abs = mm / "canvas/三层/人教A/canvas-集合.canvas"
+            data, _ = build_section_canvas_update(
+                idx,
+                "1.1 集合",
+                [lesson],
+                l3_abs,
+                system_name="人教A",
+                section_spec={
+                    "edges": [
+                        {"from": kps[0], "to": kps[1], "label": "递进"},
+                        {"from": kps[1], "to": kps[2], "label": "诱导公式", "color": "2"},
+                        {"from": kps[0], "to": kps[2], "label": "冗余弦"},
+                    ]
+                },
+            )
+            e_labels = [e.get("label") for e in data["edges"]]
+            e_colors = [e.get("color") for e in data["edges"]]
+            self.assertNotIn("递进", e_labels)
+            self.assertNotIn("冗余弦", e_labels)
+            self.assertIn("诱导公式", e_labels)
+            self.assertIn("2", e_colors)
+            self.assertEqual(len(data["edges"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

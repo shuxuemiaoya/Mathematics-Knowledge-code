@@ -117,9 +117,10 @@ class TestCanvasFusion(unittest.TestCase):
             vault = self._build_two_book_vault(Path(td))
             dry = fuse_master_canvas(vault, apply=False)
             self.assertEqual(dry["status"], "dry_run")
-            self.assertEqual(dry["kp_total"], 6)
+            # Strictly 知识串联/ KPs only (5 KPs; canvas-only KP K006 is excluded by default)
+            self.assertEqual(dry["kp_total"], 5)
             self.assertEqual(dry["lesson_kp_count"], 5)
-            self.assertEqual(dry["canvas_only_kps"], ["知识点/知识点-量词的概念与作用.md"])
+            self.assertEqual(dry["canvas_only_kps"], [])
 
             res = fuse_master_canvas(vault, apply=True)
             self.assertTrue(res["applied"])
@@ -127,20 +128,23 @@ class TestCanvasFusion(unittest.TestCase):
             self.assertTrue(master.is_file())
             data = json.loads(master.read_text(encoding="utf-8"))
 
-            # Short alias from L2 preserved; mined edge & cross-domain edge present
+            # Nested groups present; short alias from L2 preserved; canvas-only KP excluded
+            self.assertTrue(any(n.get("type") == "group" for n in data["nodes"]))
             texts = [n.get("text", "") for n in data["nodes"]]
             self.assertTrue(any("|集合含义]]" in t for t in texts))
             self.assertTrue(any("函数y=Asin(ωx+φ)" in t for t in texts))
             self.assertTrue(any("[0,2π]" in t for t in texts))
+            self.assertFalse(any("量词的概念与作用" in t for t in texts))
             edge_labels = {e.get("label", "") for e in data["edges"]}
             self.assertIn("刻画表示", edge_labels)
             self.assertIn("数学对象抽象", edge_labels)
 
-            # Audit passes 100%
+            # Audit passes 100% with 0 isolated KPs and 0 non-lesson KPs
             audit = audit_master_canvas(vault)
             self.assertTrue(audit["gate_passed"], audit)
-            self.assertEqual(audit["kp_expected"], 6)
-            self.assertEqual(audit["kp_covered"], 6)
+            self.assertEqual(audit["kp_expected"], 5)
+            self.assertEqual(audit["kp_covered"], 5)
+            self.assertEqual(audit["isolated_kps"], 0)
             self.assertEqual(audit["coverage_ratio"], 1.0)
 
             # Strictly idempotent repeat dry-run
@@ -184,7 +188,24 @@ class TestCanvasFusion(unittest.TestCase):
 
             post_audit = audit_master_canvas(vault)
             self.assertTrue(post_audit["gate_passed"], post_audit)
-            self.assertEqual(post_audit["kp_covered"], 7)
+            self.assertEqual(post_audit["kp_covered"], 6)
+
+            # Injecting a non-知识串联 KP onto miaomathmap.canvas MUST fail audit
+            data2["nodes"].append(
+                {
+                    "id": "rogue-non-lesson-kp",
+                    "type": "text",
+                    "text": "[[Mathmap/知识点/知识点-量词的概念与作用|量词]]",
+                    "x": -9999,
+                    "y": -9999,
+                    "width": 240,
+                    "height": 60,
+                }
+            )
+            master.write_text(json.dumps(data2, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            bad_audit = audit_master_canvas(vault)
+            self.assertFalse(bad_audit["gate_passed"])
+            self.assertTrue(any(i["code"] == "non_lesson_kp_forbidden" for i in bad_audit["issues"]))
 
 
 if __name__ == "__main__":
