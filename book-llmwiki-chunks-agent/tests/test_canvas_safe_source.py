@@ -292,5 +292,95 @@ class SafeSourceCanvasTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
+class PrimaryExtensionAndExerciseAuditTests(unittest.TestCase):
+    def test_primary_extension_tokens_and_lianyilian_exercise_pass_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mm = root / "Mathmap"
+            for rel, content in [
+                ("知识点/知识点-乘法分配律.md", "---\nknowledge_id: K1\n---\n内容。\n"),
+                ("概念或公式/重点/重点-乘法分配律.md", "---\nknowledge_id: K1\n---\n$(a+b)c=ac+bc$\n"),
+                ("问题袋/情景引入-贴瓷砖.md", "---\n---\n问题。\n"),
+                ("题型/按章节分类/北师大-小学四年级上册/第五单元/练一练（乘法分配律）.md", "---\n---\n1. 题。\n"),
+                ("知识串联/北师大-小学四年级上册/第五单元/乘法分配律（学习单元）.md",
+                 "---\ncanvas:\n  - \"[[canvas/四层/北师大-小学四年级上册/canvas-乘法分配律.canvas|canvas-乘法分配律]]\"\n相关练习组织（范围关联）:\n  - \"[[题型/按章节分类/北师大-小学四年级上册/第五单元/练一练（乘法分配律）.md|练一练（乘法分配律）]]\"\n---\n![](../../../问题袋/情景引入-贴瓷砖.md)\n![](../../../知识点/知识点-乘法分配律.md)\n"),
+                ("知识串联/北师大-小学四年级上册/第五单元/整理与复习（第五单元）（学习单元）.md", "---\n---\n复习。\n"),
+                ("知识串联/北师大-小学四年级上册/第五单元/你知道吗（格子乘法）（学习单元）.md", "---\n---\n拓展。\n"),
+                ("知识串联/北师大-小学四年级上册/数学好玩/数学好玩 数图形的学问（学习单元）.md", "---\n---\n好玩。\n"),
+                ("知识串联/北师大-小学四年级上册/综合实践/综合实践 编码（学习单元）.md", "---\n---\n实践。\n"),
+                ("知识串联/北师大-小学四年级上册/总复习/总复习·数与代数（学习单元）.md", "---\n---\n总复习。\n"),
+            ]:
+                p = mm / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(content, encoding="utf-8")
+
+            # L4 canvas
+            l4 = mm / "canvas/四层/北师大-小学四年级上册/canvas-乘法分配律.canvas"
+            l4.parent.mkdir(parents=True, exist_ok=True)
+            l4.write_text(json.dumps({
+                "nodes": [
+                    {"id": "n1", "type": "text", "text": "[[知识点/知识点-乘法分配律|知识点-乘法分配律]]\n![[概念或公式/重点/重点-乘法分配律|重点-乘法分配律]]", "x": 0, "y": 0, "width": 300, "height": 180},
+                    {"id": "n2", "type": "text", "text": "![](../../../问题袋/情景引入-贴瓷砖.md)", "x": -380, "y": 0, "width": 300, "height": 120},
+                ],
+                "edges": [{"id": "e1", "fromNode": "n2", "fromSide": "right", "toNode": "n1", "toSide": "left"}],
+                "mathmap": {"contract": "knowledge-canvas/v1", "level": "四层"},
+            }, ensure_ascii=False), encoding="utf-8")
+
+            # L3 canvas with 练一练
+            l3 = mm / "canvas/三层/北师大-小学四年级上册/canvas-乘法分配律.canvas"
+            l3.parent.mkdir(parents=True, exist_ok=True)
+            l3.write_text(json.dumps({
+                "nodes": [
+                    {"id": "t1", "type": "text", "text": "# 乘法分配律\n[课时详图](../../四层/北师大-小学四年级上册/canvas-乘法分配律.canvas)", "x": 0, "y": -240, "width": 400, "height": 100},
+                    {"id": "ex1", "type": "text", "text": "[[题型/按章节分类/北师大-小学四年级上册/第五单元/练一练（乘法分配律）|练一练（乘法分配律）]]", "x": 450, "y": -240, "width": 300, "height": 60},
+                    {"id": "p1", "type": "text", "text": "![](../../../问题袋/情景引入-贴瓷砖.md)", "x": -380, "y": 0, "width": 300, "height": 120},
+                    {"id": "k1", "type": "text", "text": "[[知识点/知识点-乘法分配律|知识点-乘法分配律]]\n![[概念或公式/重点/重点-乘法分配律|重点-乘法分配律]]", "x": 0, "y": 0, "width": 300, "height": 180},
+                ],
+                "edges": [{"id": "e1", "fromNode": "p1", "fromSide": "right", "toNode": "k1", "toSide": "left"}],
+                "mathmap": {"contract": "knowledge-canvas/v1", "level": "三层"},
+            }, ensure_ascii=False), encoding="utf-8")
+
+            # L2 canvas linking to extension units
+            l2 = mm / "canvas/二层/北师大-小学四年级上册/canvas-第五单元.canvas"
+            l2.parent.mkdir(parents=True, exist_ok=True)
+            l2.write_text(json.dumps({
+                "nodes": [
+                    {"id": "k1", "type": "text", "text": "[[知识点/知识点-乘法分配律|知识点-乘法分配律]]", "x": 0, "y": 0, "width": 300, "height": 120},
+                    {"id": "ext1", "type": "text", "text": "[[知识串联/北师大-小学四年级上册/第五单元/整理与复习（第五单元）（学习单元）|整理与复习]]", "x": 380, "y": 0, "width": 300, "height": 120},
+                ],
+                "edges": [],
+                "mathmap": {"contract": "knowledge-canvas/v1", "level": "二层"},
+            }, ensure_ascii=False), encoding="utf-8")
+
+            result = run_audit(root)
+            self.assertEqual(result["issue_summary"], {})
+            self.assertEqual(result["lesson_property_findings_count"], 0)
+
+    def test_canvas_updater_builds_l3_and_l4_for_flattened_single_lesson_section(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mm = root / "Mathmap"
+            for rel, content in [
+                ("知识点/知识点-两位数乘两位数笔算.md", "---\nknowledge_id: K1\n---\n内容。\n"),
+                ("概念或公式/重点/重点-两位数乘两位数笔算.md", "---\nknowledge_id: K1\n---\n笔算方法。\n"),
+                ("问题袋/情景引入-队列表演.md", "---\n---\n问题。\n"),
+                ("题型/按章节分类/北师大-小学四年级上册/第三单元 整数乘法（二）/练一练（队列表演（二））.md", "---\n---\n1. 题。\n"),
+                ("组织层/北师大-小学四年级上册.md", "# 北师大-小学四年级上册\n## 第三单元 整数乘法（二）\n### 队列表演（二）\n- [[知识串联/北师大-小学四年级上册/第三单元 整数乘法（二）/队列表演（二）（学习单元）.md|队列表演（二）（学习单元）]]\n"),
+                ("知识串联/北师大-小学四年级上册/第三单元 整数乘法（二）/队列表演（二）（学习单元）.md",
+                 "---\norganizer_role: \"lesson-unit\"\nsource_id: \"bsd-primary-4a\"\nknowledge_id: \"K1\"\nknowledge_ids: [\"K1\"]\n所属组织:\n  - \"[[组织层/北师大-小学四年级上册.md#队列表演（二）]]\"\n相关练习组织（范围关联）:\n  - \"[[题型/按章节分类/北师大-小学四年级上册/第三单元 整数乘法（二）/练一练（队列表演（二））.md|练一练（队列表演（二））]]\"\n---\n![](../../../问题袋/情景引入-队列表演.md)\n![](../../../知识点/知识点-两位数乘两位数笔算.md)\n"),
+            ]:
+                p = mm / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(content, encoding="utf-8")
+
+            res = build_full_scope_canvases(root, "北师大-小学四年级上册", apply=True, backup_dir=root / "backup")
+            self.assertEqual(res["validation_errors"], [])
+            self.assertTrue((mm / "canvas/三层/北师大-小学四年级上册/canvas-队列表演（二）.canvas").is_file())
+            self.assertTrue((mm / "canvas/四层/北师大-小学四年级上册/canvas-队列表演（二）（学习单元）.canvas").is_file())
+            audit = run_audit(root)
+            self.assertEqual(audit["issue_summary"], {})
+            self.assertEqual(audit["lesson_property_findings_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

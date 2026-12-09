@@ -1,0 +1,21 @@
+{
+  "schema_version": "mathmap-pipeline-contract/v1",
+  "revision": 1,
+  "default_target": "/Users/oven/Documents/miaomathmap",
+  "default_remote": "https://github.com/shuxuemiaoya/miaomathmap.git",
+  "default_branch": "main",
+  "canvas": {
+    "source_creator": "book-llmwiki-chunks-agent",
+    "source_migrator": "mathmap-linker-agent",
+    "master_fuser": "mathmap-linker-agent",
+    "curator_role": "audit-and-backlinks-only",
+    "exercise_tree_allowed": false
+  },
+  "agent_stage_dependencies": {
+    "book-llmwiki-chunks-agent": "stage1_upstream_cut",
+    "Question Type Graph": "stage1_upstream_cut",
+    "mathmap-linker-agent": "stage3_linker_import",
+    "mathmap-curator-agent": "stage5_curator_govern",
+    "mathmap-beautifier-agent": "stage7_optional_beautify"
+  }
+}

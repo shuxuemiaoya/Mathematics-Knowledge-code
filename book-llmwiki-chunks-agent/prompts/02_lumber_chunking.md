@@ -66,3 +66,7 @@
 纯粹旁注可通过 `tip_consumptions` 显式源消费，含 tip_local_id、knowledge_local_id、lesson_key、source_ranges、source_excerpt/source_sha256、tip_body_sha256、rationale；source_ownership为 `knowledge-owned`（只参与父K课堂显示覆盖）或 `exclusive`（原子T独占的主干源行覆盖）。独占T不能与任何主干原子重叠、必须属于该课范围并在原位实际嵌入；未声明源行仍报coverage gap。
 
 若完整K独立阅读缺少只在前置P出现的必要数学条件，可声明 `context_source_ranges`：原P的source_parent_problem_id、同课同scope的source_range、对该多行原文以Unicode码点计的0-based半开char_range、完全相同的excerpt及excerpt_sha256、role=source givens（字段值为 `givens`）和理由。仅复制确证前提或完整公式块，不得包含设问、自由改写或补造条件；上下文不参加主干覆盖。independence_review须声明context_required及required_context_sha256。语义提取和完整K落盘使用同一严格切片；课时仍只嵌源讲解视图，前提在P中出现一次。
+
+## 阅读与思考不切分
+
+遵守[整篇阅读契约](../skills/book-llmwiki-chunks/references/whole-reading-units.md)：一个阅读栏目对应一篇完整学习单元，结构审核显式设置 `presentation: "whole-source"` 并保留连续 `content_range`；不声明 LX，不用知识点/例题/解析嵌入拼装正文，终审检查全文及例子解说完整。此栏目不套用正课按原子嵌入呈现的要求。

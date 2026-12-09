@@ -1,0 +1,12 @@
+{
+  "name": "materials-acquisition-orchestrator",
+  "displayName": "资料获取与整理总控与验收 Agent",
+  "version": "1.0.0",
+  "description": "Chief orchestrator for educational materials acquisition, /Volumes/Whw archive governance, and independent acceptance QA: manages data-acquisition-agent and pan-materials-agent with mount/zone protection, dry-run transactional organization, 3-gate verification, and bounded rework tickets.",
+  "author": "Oven",
+  "suggestedPrompts": [
+    "全流程获取并整理小学/初中/高中数学电子课本或网盘教辅到 /Volumes/Whw/数学妙呀资料，并完成三阶段验收",
+    "对 /Volumes/Whw/数学妙呀资料 执行只读盘点与质量体检，识别跨学段错放、重复文件、损坏 PDF 与命名漂移并生成整理方案",
+    "将本地待入库资料按标准教研目录预检并安全归档至 /Volumes/Whw/数学妙呀资料，支持回滚并输出验收评分报告"
+  ]
+}

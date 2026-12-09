@@ -64,7 +64,7 @@ class TestGithubWorklog(unittest.TestCase):
             _git(vault, "add", "-A")
             _git(vault, "commit", "-m", "feat: add chapter 1 sets")
 
-            # Push commit 1 -> updates 工作记录.md
+            # One push carries commit 1 and its work record together.
             res1 = push_and_sync(vault, branch="main", note="首次上传第一章")
             self.assertEqual(res1["status"], "synced")
             self.assertTrue(res1["push_succeeded"])
@@ -130,7 +130,7 @@ class TestGithubWorklog(unittest.TestCase):
             for st in ("stage0_triage", "stage1_upstream_cut", "stage2_gate1_chunks", "stage3_linker_import", "stage4_gate2_linker", "stage5_curator_govern", "stage6_gate3_final"):
                 advance_stage(run_dir, st)
 
-            # Uncommitted changes in working tree -> push_and_sync auto-commits, pushes, updates 工作记录.md, and pushes worklog commit cleanly
+            # Uncommitted work and its worklog are committed and pushed together.
             (vault / "Mathmap/知识点/知识点-诱导公式一.md").write_text("诱导公式一正文。\n", encoding="utf-8")
             res = push_and_sync(vault, branch="main", commit_message="feat: add formula 1", auto_commit=True, push_worklog=True)
             self.assertTrue(res["push_succeeded"])
@@ -178,31 +178,117 @@ class TestGithubWorklog(unittest.TestCase):
                 push_and_sync(vault, branch="main")
             self.assertIn("forbidden staging/secret files", str(ctx2.exception))
 
-    def test_worklog_followup_push_failure_rolls_back_local_worklog_commit(self) -> None:
+    def test_work_and_log_exist_in_same_commit_before_one_push(self) -> None:
         from unittest.mock import patch
         import github_worklog as gw
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            (vault / "Mathmap/知识点/知识点-函数.md").write_text("函数正文。\n", encoding="utf-8")
+            real_push = gw._git_push_non_interactive
+            def inspect_then_push(v, remote, branch, **kwargs):
+                head_log = _git(v, "show", "HEAD:Mathmap/工作记录.md")
+                self.assertIn("完成函数入库，门禁通过", head_log)
+                self.assertIn("知识点-函数.md", head_log)
+                self.assertEqual(_git(v, "show", "HEAD:Mathmap/知识点/知识点-函数.md"), "函数正文。")
+                return real_push(v, remote, branch, **kwargs)
+            with patch.object(gw, "_git_push_non_interactive", side_effect=inspect_then_push) as push:
+                res = push_and_sync(vault, note="完成函数入库，门禁通过")
+            self.assertEqual(push.call_count, 1)
+            self.assertTrue(res["combined_upload"])
+            self.assertEqual(res["push_count"], 1)
+            self.assertEqual(_git(vault, "rev-list", "--count", "HEAD"), "1")
+            self.assertEqual(_git(vault, "rev-parse", "HEAD"), _git(vault, "rev-parse", "origin/main"))
+            self.assertEqual(_git(vault, "status", "--porcelain"), "")
 
+    def test_failed_push_retains_combined_batch_and_retry_does_not_duplicate_it(self) -> None:
+        from unittest.mock import patch
+        import github_worklog as gw
         with tempfile.TemporaryDirectory() as tmp:
             vault, _ = self._init_vault_and_remote(Path(tmp))
             (vault / "Mathmap/知识点/知识点-函数.md").write_text("函数\n", encoding="utf-8")
+            failure = subprocess.CompletedProcess([], 1, stdout="", stderr="simulated network failure")
+            with patch.object(gw, "_git_push_non_interactive", return_value=failure) as push:
+                with self.assertRaisesRegex(RuntimeError, "remain together in local commit"):
+                    push_and_sync(vault, note="完成函数入库")
+            self.assertEqual(push.call_count, 1)
+            head = _git(vault, "rev-parse", "HEAD")
+            log = (vault / "Mathmap/工作记录.md").read_bytes()
+            self.assertIn("完成函数入库", log.decode())
+            self.assertEqual(sync_worklog(vault)["status"], "pending_upload")
+            self.assertEqual((vault / "Mathmap/工作记录.md").read_bytes(), log)
+            retry = push_and_sync(vault)
+            self.assertTrue(retry["push_succeeded"])
+            self.assertEqual(retry["recorded_entries"], 1)
+            self.assertEqual(_git(vault, "rev-parse", "HEAD"), head)
+            self.assertEqual((vault / "Mathmap/工作记录.md").read_bytes(), log)
+            self.assertFalse(sync_worklog(vault)["updated"])
 
-            real_push = gw._git_push_non_interactive
-            call_count = {"n": 0}
+    def test_scoped_upload_preserves_unrelated_staging_and_always_includes_worklog(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            (vault / "unrelated.md").write_text("其他任务\n", encoding="utf-8")
+            _git(vault, "add", "unrelated.md")
+            path = "Mathmap/知识点/知识点-函数.md"
+            (vault / path).write_text("函数\n", encoding="utf-8")
+            res = push_and_sync(vault, paths=[path], note="仅上传函数")
+            published = _git(vault, "ls-tree", "-r", "--name-only", res["published_sha"])
+            self.assertIn(path, published)
+            self.assertIn("Mathmap/工作记录.md", published)
+            self.assertNotIn("unrelated.md", published)
+            self.assertEqual(_git(vault, "diff", "--cached", "--name-only"), "unrelated.md")
+            self.assertNotIn("unrelated.md", (vault / "Mathmap/工作记录.md").read_text())
 
-            def flaky_push(v: Path, remote: str, branch: str, *, dry_run: bool = False):
-                call_count["n"] += 1
-                if call_count["n"] == 1:
-                    return real_push(v, remote, branch, dry_run=dry_run)
-                return subprocess.CompletedProcess([], 1, stdout="", stderr="simulated network failure")
+    def test_second_upload_records_only_new_work_and_repeat_creates_no_commit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            (vault / "Mathmap/知识点/知识点-集合.md").write_text("集合\n", encoding="utf-8")
+            first = push_and_sync(vault, note="集合入库")
+            (vault / "Mathmap/知识点/知识点-函数.md").write_text("函数\n", encoding="utf-8")
+            second = push_and_sync(vault, note="函数入库")
+            self.assertEqual(second["recorded_entries"], 2)
+            self.assertEqual(_git(vault, "rev-list", "--count", "HEAD"), "2")
+            self.assertEqual(second["snapshot"]["knowledge"], 2)
+            before = (vault / "Mathmap/工作记录.md").read_bytes()
+            repeat = push_and_sync(vault)
+            self.assertEqual(repeat["recorded_entries"], 2)
+            self.assertEqual(repeat["published_sha"], second["published_sha"])
+            self.assertEqual((vault / "Mathmap/工作记录.md").read_bytes(), before)
+            self.assertNotEqual(first["published_sha"], second["published_sha"])
 
-            with patch.object(gw, "_git_push_non_interactive", side_effect=flaky_push):
-                with self.assertRaises(RuntimeError) as ctx:
-                    push_and_sync(vault, branch="main")
-            self.assertIn("rolled back local worklog commit", str(ctx.exception))
-            # Local HEAD must still be the pushed business commit (not an unpushed docs(worklog) commit)
-            head_msg = _git(vault, "log", "-1", "--pretty=%s")
-            self.assertNotIn("docs(worklog)", head_msg)
-            self.assertEqual((vault / "Mathmap/工作记录.md").read_text(encoding="utf-8"), "stale local-only text\n")
+    def test_commit_failure_restores_log_and_keeps_original_index(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            kp = "Mathmap/知识点/知识点-集合.md"
+            (vault / kp).write_text("集合\n", encoding="utf-8")
+            _git(vault, "add", kp)
+            before = (vault / "Mathmap/工作记录.md").read_bytes()
+            hook = vault / ".git/hooks/pre-commit"
+            hook.write_text("#!/bin/sh\nexit 1\n")
+            hook.chmod(0o755)
+            with self.assertRaises(subprocess.CalledProcessError):
+                push_and_sync(vault)
+            self.assertEqual((vault / "Mathmap/工作记录.md").read_bytes(), before)
+            self.assertEqual(_git(vault, "diff", "--cached", "--name-only"), kp)
+
+    def test_dry_run_does_not_record_stage_commit_or_push(self) -> None:
+        from unittest.mock import patch
+        import github_worklog as gw
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            (vault / "Mathmap/知识点/知识点-集合.md").write_text("集合\n", encoding="utf-8")
+            before = (vault / "Mathmap/工作记录.md").read_bytes()
+            with patch.object(gw, "_git_push_non_interactive") as push:
+                result = push_and_sync(vault, dry_run=True)
+            self.assertEqual(result["status"], "dry_run")
+            push.assert_not_called()
+            self.assertEqual((vault / "Mathmap/工作记录.md").read_bytes(), before)
+            self.assertEqual(_git(vault, "diff", "--cached", "--name-only"), "")
+
+    def test_separate_worklog_upload_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault, _ = self._init_vault_and_remote(Path(tmp))
+            with self.assertRaisesRegex(ValueError, "uploaded together"):
+                push_and_sync(vault, push_worklog=False)
 
     def test_snapshot_counts_global_miaomathmap_canvas_as_canvas_root(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -216,6 +302,25 @@ class TestGithubWorklog(unittest.TestCase):
             self.assertGreaterEqual(res["snapshot"]["canvas_total"], 1)
             wl_text = (vault / "Mathmap/工作记录.md").read_text(encoding="utf-8")
             self.assertIn("总图 `1`", wl_text)
+
+    def test_cli_saves_complete_receipt_and_prints_only_a_summary(self) -> None:
+        import contextlib
+        import io
+        import json
+        from github_worklog import main
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            vault, _ = self._init_vault_and_remote(root)
+            (vault/'Mathmap/知识点/知识点-集合.md').write_text('集合\n', encoding='utf-8')
+            report = root/'push-result.json'
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = main(['push',str(vault),'--note','已完成集合入库','--out',str(report)])
+            self.assertEqual(code,0)
+            self.assertTrue(json.loads(report.read_text())['push_succeeded'])
+            summary = json.loads(output.getvalue())
+            self.assertNotIn('preflight',summary)
+            self.assertIn('report',summary)
 
 
 if __name__ == "__main__":

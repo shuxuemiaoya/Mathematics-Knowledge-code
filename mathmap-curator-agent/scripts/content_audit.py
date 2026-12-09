@@ -312,7 +312,17 @@ def _audit_simple_atom(index: VaultIndex, rel: str, cat: str) -> list[dict[str, 
     lines = [ln.strip() for ln in stripped.splitlines() if ln.strip()]
     if any(ln.startswith("# ") for ln in lines):
         issues.append("atom_has_h1_heading")
-    if isinstance(sources, list) and len(sources) == 1 and any(ln.startswith("## ") for ln in lines):
+    h2_lines = [ln for ln in lines if ln.startswith("## ")]
+    # A source activity title on its own problem atom is structured content,
+    # unlike a source wrapper or a loose bare activity label. Its typed filename
+    # must agree, it must lead substantive content, and no other H2 is exempted.
+    activity_title = h2_lines[0][3:].strip() if len(h2_lines) == 1 else ""
+    typed_activity_heading = (cat == "问题袋" and ymap.get("kind") == "problem"
+        and activity_title in {"思考", "探究", "观察"}
+        and Path(rel).stem.startswith(activity_title + "-")
+        and bool(lines) and lines.index(h2_lines[0]) < len(lines) - 1)
+    if (isinstance(sources, list) and len(sources) == 1 and h2_lines
+            and not typed_activity_heading):
         issues.append("single_source_atom_has_h2_heading")
     if FORBIDDEN_NAV_RE.search(stripped):
         issues.append("forbidden_navigation_heading")

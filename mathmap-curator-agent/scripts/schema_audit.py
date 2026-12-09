@@ -914,14 +914,50 @@ def _derive_lesson_knowledge_ids(
         if not ref.is_embed:
             continue
         res = idx.resolve_link(lesson_abs, ref)
-        if res.status == "md" and res.rel_to_mathmap and cc.category_of(res.rel_to_mathmap) == "知识点":
-            kid = idx.rel_to_id.get(res.rel_to_mathmap)
-            if kid and kid not in ids:
-                ids.append(kid)
+        if res.status != "md" or not res.rel_to_mathmap:
+            continue
+        target_rel = res.rel_to_mathmap
+        if cc.category_of(target_rel) == "知识点":
+            kid = idx.rel_to_id.get(target_rel)
+        elif cc.category_of(target_rel) == "知识串联":
+            view = cc.get_yaml_map((idx.mathmap_root / target_rel).read_text(encoding="utf-8"))
+            if view.get("organizer_role") != "source-exposition-view":
+                continue
+            kid = str(view.get("knowledge_id") or "")
+            parent = idx.id_to_rel.get(kid)
+            if (not ym.get("source_id") or view.get("source_id") != ym.get("source_id")
+                    or view.get("knowledge_ids") != [kid] or not parent
+                    or cc.category_of(parent) != "知识点"):
+                raise ValueError("Invalid source exposition parent binding: " + target_rel)
+        else:
+            continue
+        if kid and kid not in ids:
+            ids.append(kid)
     primary = str(ym.get("knowledge_id") or "").strip()
     if primary and primary not in ids:
         ids.insert(0, primary)
     return ids
+
+
+def _authoritative_empty_lesson(idx: cc.VaultIndex, rel: str, ym: dict[str, Any], text: str) -> bool:
+    """Only a hash-bound declared Book intro without mathematical K may omit a primary K."""
+    sid = str(ym.get("source_id") or "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", sid) or ym.get("knowledge_ids") != []:
+        return False
+    source_path = idx.linker_dir / "sources" / (sid + ".json")
+    if not source_path.is_file():
+        return False
+    data = json.loads(source_path.read_text(encoding="utf-8"))
+    vrel = idx.output_dir + "/" + rel
+    if data.get("source_format") != "book-chunks-v2" or data.get("source_id") != sid:
+        return False
+    if not any(e.get("path") == vrel and e.get("sha256") == cc.sha256_text(text)
+               for e in data.get("active_lessons", [])):
+        return False
+    return any(e.get("knowledge_local_ids") == []
+               and data.get("local_to_global_paths", {}).get(e.get("path")) == vrel
+               and e.get("lesson_key") == ym.get("source_organizer_key")
+               for e in data.get("lessons", []))
 
 
 def _peek_next_knowledge_number(idx: cc.VaultIndex) -> tuple[int, dict[str, int]]:
@@ -1033,7 +1069,11 @@ def plan_property_updates(
             reasons.append("backfill_引出知识点")
 
         if skey == "知识串联/lesson-unit":
-            expected_kids = _derive_lesson_knowledge_ids(idx, rel, ym, body)
+            try:
+                expected_kids = _derive_lesson_knowledge_ids(idx, rel, ym, body)
+            except ValueError as exc:
+                anomalies.append({"type": "invalid_source_exposition_view_binding", "rel": rel, "detail": str(exc)})
+                continue
             current_kids = ym.get("knowledge_ids")
             if expected_kids and (not isinstance(current_kids, list) or current_kids != expected_kids):
                 add_or_update["knowledge_ids"] = expected_kids
@@ -1044,6 +1084,9 @@ def plan_property_updates(
 
         # Check remaining required keys without safe auto-backfill -> report as anomaly
         for req in schema["required"]:
+            if (req == "knowledge_id" and skey == "知识串联/lesson-unit"
+                    and not expected_kids and _authoritative_empty_lesson(idx, rel, ym, txt)):
+                continue
             if req in ym or req in add_or_update:
                 continue
             anomalies.append(

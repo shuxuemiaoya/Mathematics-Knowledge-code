@@ -894,6 +894,8 @@ def fuse_master_canvas(
     if spec_path.is_file():
         fusion_spec = json.loads(spec_path.read_text(encoding="utf-8-sig"))
 
+    if "nested_incremental" in fusion_spec and not isinstance(fusion_spec["nested_incremental"], dict):
+        raise ValueError("nested_incremental must be a reviewed policy object")
     disciplines_spec = _normalize_disciplines_spec(fusion_spec, kps)
 
     # Index all topics across disciplines
@@ -979,6 +981,9 @@ def fuse_master_canvas(
     edge_records: dict[tuple[str, str], dict[str, Any]] = {}
 
     def _register_edge(u_kp: str, v_kp: str, label: str = "", color: str | None = None, kind: str = "mined", prio: int = 10) -> None:
+        if (fusion_spec.get("nested_incremental", {}).get("semantic_edges_only")
+                and kind in {"lesson_chain", "subtopic_closure", "topic_closure", "discipline_closure"}):
+            return
         if u_kp == v_kp or u_kp not in kps or v_kp not in kps:
             return
         if (v_kp, u_kp) in edge_records:
@@ -1094,6 +1099,7 @@ def fuse_master_canvas(
     edges: list[dict[str, Any]] = copy.deepcopy(existing_data.get("edges", [])) if existing_data else []
     used_node_ids: set[str] = {str(n.get("id", "")) for n in nodes}
     used_edge_ids: set[str] = {str(e.get("id", "")) for e in edges}
+    preserved_node_ids = set(used_node_ids)
 
     existing_kp_node_id: dict[str, str] = {}
     for n in nodes:
@@ -1394,6 +1400,97 @@ def fuse_master_canvas(
         nodes.extend(group_nodes)
         nodes.extend(card_nodes)
         added_nodes += len(group_nodes) + len(card_nodes)
+    elif fusion_spec.get("nested_incremental"):
+        # Opt-in append-only discipline continuations. Existing groups are never
+        # resized: manual layouts may have unrelated cards immediately beside them.
+        missing_kps = [k for k in sorted_all_kps if k not in existing_kp_node_id]
+        policy = fusion_spec["nested_incremental"]
+        if not isinstance(policy, dict):
+            raise ValueError("nested_incremental must be a reviewed policy object")
+        if missing_kps:
+            import hashlib
+            baseline = hashlib.sha256(master_abs.read_bytes()).hexdigest()
+            allowed = policy.get("knowledge_points")
+            if (baseline != policy.get("baseline_sha256") or not isinstance(allowed, list)
+                    or len(allowed) != len(set(allowed)) or set(allowed) != set(missing_kps)):
+                raise ValueError("Nested incremental baseline or new-knowledge whitelist changed")
+            parents = policy.get("discipline_group_ids", {})
+            if not isinstance(parents, dict):
+                raise ValueError("Nested incremental discipline groups must be reviewed")
+            missing_set = set(missing_kps)
+            new_topics = {kp_placement[k][:2] for k in missing_kps}
+            # Reusing an existing topic frame would make geometry ambiguous.
+            for k in sorted_all_kps:
+                if k not in missing_set and kp_placement[k][:2] in new_topics:
+                    raise ValueError("Nested incremental requires separate mathematical topic frames")
+            base_x = int(max(float(n.get("x", 0)) + float(n.get("width", 0)) for n in nodes) + DISC_GAP_X)
+            base_y = 0
+            new_groups, new_cards = [], []
+            for did in disc_order:
+                tids = [tid for tid in disc_topics_order[did] if (did, tid) in new_topics]
+                if not tids:
+                    continue
+                parent_id = str(parents.get(did, ""))
+                parent = next((n for n in nodes if str(n.get("id")) == parent_id), None)
+                if parent is None or parent.get("type") != "group":
+                    raise ValueError("Nested incremental discipline parent is missing: " + did)
+                if parent.get("label") != disc_meta[did]["title"]:
+                    raise ValueError("Nested incremental discipline parent label differs: " + did)
+                dy = base_y
+                topic_y, disc_w = dy + DISC_PAD_TOP, 0
+                discipline_children = []
+                for tid in tids:
+                    if tid in topic_group_id:
+                        raise ValueError("Nested incremental topic already has a group: " + tid)
+                    tx, ty = base_x + DISC_PAD_X, topic_y
+                    sub_y, topic_w = ty + TOPIC_PAD_TOP, 0
+                    topic_children = []
+                    for st in topic_subtopic_order[(did, tid)]:
+                        key = (did, tid, st)
+                        if key not in sub_layouts:
+                            continue
+                        sl = sub_layouts[key]
+                        sx, sy = tx + TOPIC_PAD_X, sub_y
+                        sgid = _alloc_id(f"miaomathmap:v3:sub:{did}:{tid}:{st}", used_node_ids)
+                        sub_group_id[key] = sgid
+                        sn = {"id": sgid, "type": "group", "label": st, "x": sx, "y": sy, "width": sl["w"], "height": sl["h"]}
+                        topic_children.append(sn)
+                        node_box_by_id[sgid] = (sx, sy, sl["w"], sl["h"])
+                        for c in sl["cards"]:
+                            kp = c["kp_rel"]
+                            if kp not in missing_set:
+                                raise ValueError("Nested incremental layout includes existing knowledge")
+                            nid = _alloc_id(f"miaomathmap:kp:{kp}", used_node_ids)
+                            cx, cy = sx + c["rx"], sy + c["ry"]
+                            card = {"id": nid, "type": "text", "text": f"[[{output_dir}/{kp[:-3]}|{c['label']}]]",
+                                    "mathmap_file": f"{output_dir}/{kp}", "color": _semantic_card_color(kps[kp]),
+                                    "x": cx, "y": cy, "width": c["w"], "height": c["h"]}
+                            if kps[kp].get("id"):
+                                card["mathmap_atom_id"] = kps[kp]["id"]
+                            new_cards.append(card)
+                            existing_kp_node_id[kp] = nid
+                            kp_node_box[kp] = node_box_by_id[nid] = (cx, cy, c["w"], c["h"])
+                        topic_w = max(topic_w, sl["w"] + 2 * TOPIC_PAD_X)
+                        sub_y += sl["h"] + SUB_GAP_Y
+                    th = sub_y - SUB_GAP_Y - ty + TOPIC_PAD_BOT
+                    tgid = _alloc_id(f"miaomathmap:v3:topic:{did}:{tid}", used_node_ids)
+                    topic_group_id[tid] = tgid
+                    tn = {"id": tgid, "type": "group", "label": topic_meta[tid]["title"], "x": tx, "y": ty, "width": topic_w, "height": th}
+                    discipline_children.extend([tn, *topic_children])
+                    node_box_by_id[tgid] = (tx, ty, topic_w, th)
+                    disc_w = max(disc_w, topic_w + 2 * DISC_PAD_X)
+                    topic_y += th + TOPIC_GAP_Y
+                dh = topic_y - TOPIC_GAP_Y - dy + DISC_PAD_BOT
+                # A distinct pane with the same mathematical discipline identity.
+                dgid = _alloc_id(f"miaomathmap:v3:extension:{did}:{policy.get('baseline_sha256')}", used_node_ids)
+                dn = {"id": dgid, "type": "group", "label": disc_meta[did]["title"] + " · 延续",
+                      "mathmap_extension_of": parent_id, "x": base_x, "y": dy, "width": disc_w, "height": dh}
+                new_groups.extend([dn, *discipline_children])
+                node_box_by_id[dgid] = (base_x, dy, disc_w, dh)
+                base_y += dh + DISC_GAP_Y
+            nodes.extend(new_groups)
+            nodes.extend(new_cards)
+            added_nodes += len(new_groups) + len(new_cards)
     else:
         # Incremental update: 100% preserve existing nodes/groups/positions, place ONLY newly added KPs safely!
         missing_kps = [kp_rel for kp_rel in sorted_all_kps if kp_rel not in existing_kp_node_id]
@@ -1463,6 +1560,12 @@ def fuse_master_canvas(
             return False
         if (u_id, v_id) in existing_edge_pairs:
             return False
+        if fusion_spec.get("nested_incremental"):
+            if u_id in preserved_node_ids and v_id in preserved_node_ids:
+                return False
+            if (fusion_spec["nested_incremental"].get("semantic_edges_only")
+                    and kind in {"sub_rescue", "final_rescue"}):
+                raise ValueError("Reviewed semantic edges do not connect the new knowledge layout: " + str([k for k in sorted_all_kps if card_deg[k] == 0]))
         fs, ts = (from_side, to_side) if (from_side and to_side) else _choose_box_sides(u_id, v_id)
         eid = _alloc_id(f"miaomathmap:v3:edge:{kind}:{u_id}:{v_id}", used_edge_ids)
         eobj: dict[str, Any] = {

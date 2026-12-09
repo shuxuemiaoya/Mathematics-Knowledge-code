@@ -555,7 +555,7 @@ class TestV3LLMGleaning(unittest.TestCase):
 
             # Verify Defect 2 fix: LLM-authored nested H3/H4 lesson layout + multi-target motivates!
             lesson_text = (
-                out / "知识串联/人教A-必修第一册/第一章 集合与常用逻辑用语/1.1 集合的概念/集合的概念与表示方法.md"
+                out / "知识串联/人教A-必修第一册/第一章 集合与常用逻辑用语/集合的概念与表示方法.md"
             ).read_text(encoding="utf-8")
             self.assertIn("### 集合的表示方法", lesson_text)
             self.assertIn("#### 情境引入与思考", lesson_text)

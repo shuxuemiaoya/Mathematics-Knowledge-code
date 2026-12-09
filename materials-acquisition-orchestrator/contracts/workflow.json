@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "orchestrator": "materials-acquisition-orchestrator",
+  "managed_subagents": {
+    "data-acquisition-agent": {
+      "plugin_name": "data-acquisition",
+      "repo_path": "/Users/oven/Documents/Mathematics-Knowledge-code/data acquisition",
+      "skills": [
+        "textbook-downloader",
+        "smartedu-downloader"
+      ],
+      "responsibilities": [
+        "公开教材与多源电子课本 PDF 检索、批量下载、分卷合并与完整性校验（ChinaTextbook / China-Textbook-New / SmartEdu）",
+        "国家中小学智慧教育平台（basic.smartedu.cn）教材同步习题、备课课件、教学设计与题库抓取"
+      ]
+    },
+    "pan-materials-agent": {
+      "plugin_name": "pan-materials-organizer",
+      "repo_path": "/Users/oven/Documents/Mathematics-Knowledge-code/pan-materials-organizer",
+      "skills": [
+        "baidu-pan-organizer",
+        "quark-pan-organizer",
+        "pan-materials-downloader"
+      ],
+      "responsibilities": [
+        "百度网盘与夸克网盘分享链接解析、高精度初高中教辅分类、防拆分转存与网盘内整理",
+        "网盘资料多线程 / Aria2 高速本地拉取与初步清单生成"
+      ]
+    }
+  },
+  "managed_volume": {
+    "volume_root": "/Volumes/Whw",
+    "library_root": "/Volumes/Whw/数学妙呀资料",
+    "catalog_dir_name": "文件清单目录",
+    "miaomathmap_root": "/Users/oven/Documents/miaomathmap",
+    "runs_dir_name": ".materials-runs",
+    "system_protected_dirs": [
+      "$RECYCLE.BIN",
+      "System Volume Information",
+      ".Spotlight-V100",
+      ".Trashes",
+      ".fseventsd",
+      ".TemporaryItems"
+    ],
+    "personal_protected_entries": [
+      "2026.5.4",
+      "视频",
+      "新建文件夹",
+      "新建文件夹 (2)",
+      "新建文件夹 (3)",
+      "SpaceSniffer.exe"
+    ]
+  },
+  "library_taxonomy": {
+    "canonical_stages": [
+      "小学",
+      "初中",
+      "高中",
+      "其他"
+    ],
+    "legacy_top_dirs": [
+      "奥数",
+      "book"
+    ],
+    "stage_modules": [
+      "课本",
+      "课堂同步",
+      "总复习",
+      "公式总结",
+      "奥数",
+      "强基",
+      "思维方法",
+      "论文",
+      "学生定制化作业",
+      "其他"
+    ],
+    "sync_submodules": [
+      "教辅",
+      "试卷",
+      "专题",
+      "讲义",
+      "题库",
+      "创新教学",
+      "课外延申",
+      "其他"
+    ],
+    "review_submodules": [
+      "一轮",
+      "二轮",
+      "三轮",
+      "专题",
+      "教辅",
+      "真题",
+      "试卷",
+      "讲义",
+      "题库",
+      "其他"
+    ],
+    "duplicate_submodule_aliases": {
+      "二轮复习": "二轮",
+      "三轮冲刺": "三轮",
+      "专项复习": "专题"
+    },
+    "brand_aliases": {
+      "万维": "万唯",
+      "5·3": "53",
+      "五三": "53",
+      "五年高考三年模拟": "53",
+      "曲一线": "53",
+      "理想树": "必刷题",
+      "高考必刷题": "必刷题",
+      "初中必刷题": "必刷题",
+      "天星": "天星教育",
+      "教材帮": "天星教育",
+      "金考卷": "天星教育",
+      "试题调研": "天星教育",
+      "步步高": "步步高",
+      "金版新学案": "金版教程",
+      "导学案": "金版教程",
+      "一遍过": "一遍过",
+      "优化设计": "优化设计",
+      "解题觉醒": "解题觉醒",
+      "高考帮": "高考帮",
+      "一数": "一数",
+      "勤学早": "勤学早",
+      "全品": "全品",
+      "启东中学作业本": "启东中学作业本",
+      "薛金星": "教材全解",
+      "教材全解": "教材全解",
+      "举一反三": "举一反三",
+      "一本": "一本",
+      "中小学智慧平台题": "中小学智慧平台题"
+    }
+  },
+  "acceptance_policy": {
+    "max_rework_rounds": 3,
+    "pass_score_threshold": 85,
+    "forbid_canvas_files": true,
+    "temp_suffixes": [
+      ".part",
+      ".aria2",
+      ".crdownload",
+      ".download",
+      ".tmp"
+    ],
+    "ignored_system_files": [
+      ".DS_Store",
+      "Thumbs.db",
+      "desktop.ini"
+    ]
+  },
+  "stages": [
+    "stage0_intake_routing",
+    "stage1_subagent_acquisition",
+    "stage2_gate1_acquisition_qa",
+    "stage3_whw_organization",
+    "stage4_gate2_archive_qa",
+    "stage5_gate3_final_acceptance"
+  ]
+}

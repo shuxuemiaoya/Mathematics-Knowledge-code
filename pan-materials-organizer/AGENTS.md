@@ -14,7 +14,10 @@
 2. **quark-pan-organizer**：
    - 夸克网盘分享链接解析与云端批量转存；
    - 夸克网盘目录拓扑扫描与初高中教辅智能归集。
-3. **pan-materials-downloader**：
+3. **quarkclouddrive**：
+   - 夸克网盘官方开放平台 CLI 技能（`scripts/quark-drive.cjs`）；
+   - 支持登录授权、文件上传/断点续传下载、分享与转存、分享更新查询、网盘搜索与浏览、批量重命名与整批撤销、文件归类移动与撤回及 AI 文件总结/问答。
+4. **pan-materials-downloader**：
    - 突破 Web 端大文件限制；
    - 支持直链多线程断点续传与本地 Aria2 RPC 调度；
    - 本地教学体系标准化目录结构自动归档与 `manifest.json` 溯源清单生成。

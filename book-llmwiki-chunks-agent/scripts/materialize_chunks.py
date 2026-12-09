@@ -141,6 +141,16 @@ def materialize_chunks(
     if sem["chunk_final_sha256"] != sha256_file(chunk_final_path):
         raise ValueError("semantics-final does not match chunk-final digest")
 
+    # The LLM marks intact reading articles explicitly; do not infer semantics
+    # from titles or silently reassemble them from teaching fragments.
+    whole_source_units = {
+        ext["key"]: ext for chapter in sf["chapters"]
+        for ext in chapter.get("extension_units", [])
+        if ext.get("presentation") == "whole-source"
+    }
+    if any(v.get("lesson_key") in whole_source_units for v in cf.get("exposition_views", [])):
+        raise ValueError("whole-source reading units must not declare teaching excerpts")
+
     output_root = output_root.expanduser().resolve()
     output_root.mkdir(parents=True, exist_ok=True)
     raw_md_path = Path(sf["paths"]["raw_markdown"])
@@ -203,12 +213,18 @@ def materialize_chunks(
 
     # Teaching views share one mathematical K identity. They are contextual
     # source projections, never additional atoms or independently numbered K.
+    views_by_lesson = {v["lesson_key"] for v in cf.get("exposition_views", [])}
     lesson_dirs = {}
     for chapter in sf["chapters"]:
         chapter_dir = safe_component(chapter["title"])
         for section in chapter.get("sections", []):
-            for lesson in section.get("lessons", []):
-                lesson_dirs[lesson["key"]] = f"知识串联/{system_name}/{chapter_dir}/{safe_component(section['title'])}"
+            sec_lessons = section.get("lessons", [])
+            use_sec_subdir = len(sec_lessons) > 1 or any(l["key"] in views_by_lesson for l in sec_lessons)
+            for lesson in sec_lessons:
+                if use_sec_subdir:
+                    lesson_dirs[lesson["key"]] = f"知识串联/{system_name}/{chapter_dir}/{safe_component(section['title'])}"
+                else:
+                    lesson_dirs[lesson["key"]] = f"知识串联/{system_name}/{chapter_dir}"
         for extension in chapter.get("extension_units", []):
             lesson_dirs[extension["key"]] = f"知识串联/{system_name}/{chapter_dir}"
     primary_by_id = {a["local_id"]: a for a in cf["atoms"]}
@@ -664,7 +680,8 @@ def materialize_chunks(
             for l_idx, lesson in enumerate(sec.get("lessons", [])):
                 l_key = lesson["key"]
                 l_title = lesson["title"]
-                l_rel = f"知识串联/{system_name}/{ch_dir}/{sec_dir}/{safe_component(l_title)}.md"
+                l_dir = lesson_dirs.get(l_key, f"知识串联/{system_name}/{ch_dir}/{sec_dir}")
+                l_rel = f"{l_dir}/{safe_component(l_title)}.md"
                 l_atoms = sorted(atoms_by_lesson.get(l_key, []), key=lambda x: (x["source_range"][0], x["source_range"][1]))
 
                 kps = [a for a in l_atoms if a["kind"] == "knowledge"]
@@ -871,7 +888,7 @@ def materialize_chunks(
                 if a["kind"] in {"knowledge", "problem", "question"}:
                     e_blocks.append(rel_md_link(e_rel, atom_paths[a["canonical_local_id"]], "", embed=True))
             e_sequence = [{"role": a["kind"], "local_id": a["canonical_local_id"]} for a in e_atoms if a["kind"] in {"knowledge", "problem", "question"}]
-            if (cf.get("lesson_layouts") or {}).get(e_key):
+            if e_key not in whole_source_units and (cf.get("lesson_layouts") or {}).get(e_key):
                 e_blocks, e_sequence = [f"# {e_title}"], []
                 for block in cf["lesson_layouts"][e_key]:
                     if block["type"] == "heading":
@@ -885,6 +902,19 @@ def materialize_chunks(
                         if eid in view_by_id:
                             entry["knowledge_local_id"] = view_by_id[eid]["knowledge_local_id"]
                         e_sequence.append(entry)
+            if e_key in whole_source_units:
+                # Preserve the whole reviewed interval, including internal
+                # headings, examples, answers and conclusion, in source order.
+                raw_reading = slice_source_ranges(lines, [ext["content_range"]], skip_lines=skip_lines)
+                reading_body, _ = rewrite_images_into_pool(
+                    raw_reading, source_md_dir=raw_md_dir, chunk_out=output_root,
+                    note_rel_path=e_rel, container_dir=f"知识串联/{system_name}")
+                for atom in e_atoms:
+                    reading_body, _ = inject_safe_inline_links(
+                        reading_body, inline_anchors_by_kp.get(atom["canonical_local_id"], []),
+                        from_rel=e_rel, atom_paths=atom_paths)
+                e_blocks = [f"# {e_title}", reading_body.strip()]
+                e_sequence = []
             e_props = {
                 "local_id": f"lesson:{e_key}",
                 "node_type": "organizer",
@@ -900,6 +930,8 @@ def materialize_chunks(
                 "knowledge_local_ids": e_kps,
                 "所属组织": [f"[[{org_rel}#{ch['title']}]]"],
             }
+            if e_key in whole_source_units:
+                e_props["presentation"] = "whole-source"
             e_body = "\n\n".join(e_blocks)
             e_text = render_frontmatter(e_props) + e_body + "\n"
             atomic_write_text(output_root / e_rel, e_text)
@@ -911,6 +943,8 @@ def materialize_chunks(
                     "chapter": ch["title"],
                     "section": None,
                     "is_extension": True,
+                    "presentation": ext.get("presentation", "atom-embeds"),
+                    "source_range": ext.get("content_range"),
                     "knowledge_local_ids": e_kps,
                     "teaching_sequence": e_sequence,
                     "practice_page_path": None,

@@ -2071,15 +2071,34 @@ def build_full_scope_canvases(
                     ymap = get_yaml_map(lessons[0].read_text(encoding="utf-8", errors="ignore"))
                     source_id = str(ymap.get("source_id") or "")
         ext_units: list[Path] = []
+        from canvas_audit import EXTENSION_UNIT_TOKENS
         for ext_md in sorted((p for p in ch_dir.glob("*.md") if p.is_file()), key=_lesson_sort_key):
             ymap = get_yaml_map(ext_md.read_text(encoding="utf-8", errors="ignore"))
             if ymap.get("organizer_role") == "lesson-unit" and (active_paths is None or ext_md.resolve() in active_paths):
-                ext_units.append(ext_md)
+                if any(tok in ext_md.stem for tok in EXTENSION_UNIT_TOKENS):
+                    ext_units.append(ext_md)
+                else:
+                    sec_name = ext_md.stem.removesuffix("（学习单元）")
+                    orgs = ymap.get("所属组织") or []
+                    if isinstance(orgs, str):
+                        orgs = [orgs]
+                    for org_val in orgs:
+                        m = re.search(r"#([^\]|]+)", str(org_val))
+                        if m:
+                            sec_name = m.group(1).strip()
+                            break
+                    sections_map.setdefault(sec_name, []).append(ext_md)
                 consumed_active_paths.add(ext_md.resolve())
                 if not source_id:
                     source_id = str(ymap.get("source_id") or "")
         if sections_map or ext_units:
-            chapters[ch_dir.name] = sections_map
+            ordered_sections = dict(
+                sorted(
+                    sections_map.items(),
+                    key=lambda kv: (sec_rank.get((ch_dir.name, kv[0]), 10**9), _nat_sort_key(kv[0]), kv[0]),
+                )
+            )
+            chapters[ch_dir.name] = ordered_sections
             chapter_extensions[ch_dir.name] = ext_units
 
     if active_paths is not None and consumed_active_paths != active_paths:

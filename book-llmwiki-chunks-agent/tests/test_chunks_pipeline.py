@@ -372,7 +372,7 @@ class TestChunksPipeline(unittest.TestCase):
             self.assertTrue((out / "习题/解析/LA070000000001-01.md").is_file())
             self.assertTrue((out / "组织层/人教A-选择性必修第一册.md").is_file())
             self.assertTrue(
-                (out / "知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/2.1 直线的倾斜角与斜率/直线的倾斜角与斜率.md").is_file()
+                (out / "知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/直线的倾斜角与斜率.md").is_file()
             )
             self.assertTrue(
                 (out / "题型/按章节分类/人教A-选择性必修第一册/第二章 直线和圆的方程/直线的倾斜角与斜率练习.md").is_file()

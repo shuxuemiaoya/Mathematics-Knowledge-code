@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import inspect
 import json
 import subprocess
@@ -31,6 +32,21 @@ def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def _target_receipt(vault: Path, run_dir: Path | None):
+    if run_dir is None:
+        return {}, None
+    from runtime_guard import digest, require_state
+    try:
+        state = _load_json(run_dir / "state.json")
+        if not state.get("runtime_lock"):
+            raise ValueError("This legacy run has no target/version lock")
+        require_state(state, vault=vault)
+        return {"target_identity": state["runtime_lock"]["target"],
+                "run_lock_sha256": digest(state["runtime_lock"])}, None
+    except (OSError, ValueError, RuntimeError) as exc:
+        return {}, {"code": "run_identity_guard_failed", "detail": str(exc)[:1800]}
+
+
 def _accepts_kwarg(fn: Any, name: str) -> bool:
     try:
         sig = inspect.signature(fn)
@@ -40,6 +56,47 @@ def _accepts_kwarg(fn: Any, name: str) -> bool:
         if param.kind == inspect.Parameter.VAR_KEYWORD or param.name == name:
             return True
     return False
+
+
+def _audit_source_canvas_handoff(
+    vault: Path, source: dict[str, Any], *, output_dir: str
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Check current source Canvas ownership and published hashes without writing."""
+    declared = source.get("source_canvas_files") or []
+    summary = {"required": bool(declared), "checked": 0}
+    if not declared:
+        return [], summary
+    sid = source.get("source_id")
+    issues: list[dict[str, Any]] = []
+    if not isinstance(declared, list) or any(not isinstance(p, str) for p in declared):
+        return [{"code": "invalid_source_canvas_declaration", "source_id": sid}], summary
+    if len(set(declared)) != len(declared) or any(
+        len(Path(p).parts) < 3 or Path(p).parts[0] != "canvas"
+        or Path(p).parts[1] not in {"一层", "二层", "三层", "四层"}
+        or ".." in Path(p).parts or not p.endswith(".canvas") for p in declared
+    ):
+        return [{"code": "invalid_source_canvas_declaration", "source_id": sid}], summary
+    registry_path = vault / output_dir / ".mathmap-linker/source-canvas-registry.json"
+    try:
+        registry = _load_json(registry_path)
+        files = registry["files"]
+        maps = registry["sources"][sid]["maps"]
+        if not isinstance(files, dict) or not isinstance(maps, list) or any(not isinstance(p, str) for p in maps):
+            raise ValueError("Canvas registry requires files map and per-source maps list")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [{"code": "missing_or_invalid_source_canvas_registry", "source_id": sid, "detail": str(exc)}], summary
+    expected = sorted(f"{output_dir}/{p}" for p in declared)
+    if sorted(maps) != expected:
+        issues.append({"code": "source_canvas_registry_scope_mismatch", "source_id": sid})
+    for rel in expected:
+        path = vault / rel
+        if not path.is_file():
+            issues.append({"code": "missing_migrated_source_canvas", "path": rel})
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != files.get(rel):
+            issues.append({"code": "source_canvas_hash_mismatch", "path": rel})
+        else:
+            summary["checked"] += 1
+    return issues, summary
 
 
 def _audit_ledgers_and_provenance(
@@ -58,6 +115,8 @@ def _audit_ledgers_and_provenance(
         "import_registry_checked": False,
         "sources_checked": [],
         "active_knowledge_units_checked": 0,
+        "source_canvas_handoffs": {},
+        "canvas_handoff_required": False,
     }
     if not ml_dir.is_dir():
         return issues, summary
@@ -110,6 +169,10 @@ def _audit_ledgers_and_provenance(
                 continue
             sid = str(sdata.get("source_id") or sf.stem)
             summary["sources_checked"].append(sid)
+            canvas_issues, canvas_summary = _audit_source_canvas_handoff(vault, sdata, output_dir=output_dir)
+            issues.extend(canvas_issues)
+            summary["source_canvas_handoffs"][sid] = canvas_summary
+            summary["canvas_handoff_required"] |= canvas_summary["required"]
             if sdata.get("source_format") == "book-chunks-v2":
                 if sdata.get("body_immutability_policy") != "preserve-chunks-verbatim/v1":
                     issues.append(
@@ -270,10 +333,15 @@ def _audit_advisory_disposition(
     advisory_items: list[dict[str, str]] = []
     for item in c_audit.get("footnote_advisories", []) or []:
         if isinstance(item, dict) and item.get("file"):
-            advisory_items.append({"kind": "footnote", "file": str(item["file"]), "code": str(item.get("code") or "footnote_cue")})
-    for item in c_audit.get("advisories", []) or []:
-        if isinstance(item, dict) and item.get("file"):
-            advisory_items.append({"kind": "content", "file": str(item["file"]), "code": str(item.get("code") or "content_advisory")})
+            advisory_items.append({"kind": "footnote", "file": str(item["file"]), "code": str(item.get("code") or item.get("cue") or "footnote_cue")})
+    for key in ("advisories", "knowledge_advisories"):
+        for item in c_audit.get(key, []) or []:
+            if isinstance(item, dict) and item.get("file"):
+                codes = item.get("advisories") or [item.get("code") or "content_advisory"]
+                for code in codes:
+                    record = {"kind": "content", "file": str(item["file"]), "code": str(code)}
+                    if record not in advisory_items:
+                        advisory_items.append(record)
 
     reviewed_map: dict[str, dict[str, Any]] = {}
     if isinstance(disposition, dict):
@@ -426,9 +494,14 @@ def evaluate_gate2_linker(
     *,
     chunk_out: Path | None = None,
     output_dir: str = "Mathmap",
+    run_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Gate 2: Verify mathmap-linker-agent ingestion (book-chunks-v2 or QTG exercise-tree), ledgers, zero Canvas, and idempotency."""
+    """Gate 2: Verify atom ingestion, declared Canvas migration/fusion, and idempotency."""
     vault = vault.expanduser().resolve()
+    receipt, identity_error = _target_receipt(vault, run_dir)
+    if identity_error:
+        return {"gate": "gate2_linker", "passed": False, "score": 0,
+                "blocking_issues": [identity_error]}
     res = _load_json(linker_result_path)
     blocking: list[dict[str, Any]] = []
 
@@ -483,6 +556,7 @@ def evaluate_gate2_linker(
             else ("mathmap-linker-agent" if blocking else None)
         )
         return {
+            **receipt,
             "gate": "gate2_linker",
             "source_id": source_id,
             "source_format": "exercise-tree",
@@ -534,8 +608,35 @@ def evaluate_gate2_linker(
         if not idempotent:
             blocking.append({"code": "linker_not_idempotent", "summary": rep["summary"], "errors": rep["errors"]})
 
-    # Optional global master canvas fusion audit when Mathmap/canvas/miaomathmap.canvas is present
+    # Atom ingestion stays zero-Canvas. Declared Book Canvases require a separate completed migration.
+    source_canvas_issues, source_canvas_audit = _audit_source_canvas_handoff(
+        vault, sdata or {}, output_dir=output_dir
+    )
+    blocking.extend(source_canvas_issues)
+    if chunk_out is not None:
+        chunk_report = _load_json(chunk_out / "chunking-report.json")
+        declared = sorted(chunk_report.get("canvas_files") or [])
+        source_canvas_audit["required"] |= bool(declared)
+        if declared != sorted((sdata or {}).get("source_canvas_files") or []):
+            blocking.append({"code": "source_canvas_declaration_mismatch"})
+        if declared:
+            try:
+                from migrate_source_canvases import migrate_source_canvases
+
+                replay = migrate_source_canvases(
+                    vault, chunk_out, source_id=source_id,
+                    system_name=chunk_report["book"]["system_name"], output_dir=output_dir, apply=False,
+                )
+                source_canvas_audit["replay_status"] = replay.get("status")
+                if replay.get("status") != "no_changes" or replay.get("changes") or replay.get("conflicts") or replay.get("unresolved_links"):
+                    blocking.append({"code": "source_canvas_migration_not_idempotent", "report": replay})
+            except Exception as exc:
+                blocking.append({"code": "source_canvas_migration_audit_failed", "detail": str(exc)})
+
+    # Fusion is mandatory for the current Book Canvas handoff, optional for legacy zero-Canvas sources.
     master_canvas_audit: dict[str, Any] | None = None
+    if source_canvas_audit["required"] and not (mm / "canvas/miaomathmap.canvas").is_file():
+        blocking.append({"code": "missing_master_canvas"})
     if (mm / "canvas/miaomathmap.canvas").is_file():
         if str(LINKER_SCRIPTS) not in sys.path:
             sys.path.insert(0, str(LINKER_SCRIPTS))
@@ -551,12 +652,14 @@ def evaluate_gate2_linker(
             )
 
     return {
+        **receipt,
         "gate": "gate2_linker",
         "source_id": source_id,
         "source_format": source_format,
         "passed": not blocking,
         "score": 100 if not blocking else 0,
         "idempotent": idempotent,
+        "source_canvas_audit": source_canvas_audit,
         "master_canvas_audit": master_canvas_audit,
         "blocking_issues": blocking,
         "recommended_rework_agent": (
@@ -583,9 +686,14 @@ def evaluate_gate3_final(
     baseline_deleted: list[str] | None = None,
     expect_canvas: bool = True,
     output_dir: str = "Mathmap",
+    run_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Gate 3: Final Chapter-1/Chapter-2 benchmark audit across content, links, backlinks, schema, Canvas, ledgers, and Git safety."""
     vault = vault.expanduser().resolve()
+    receipt, identity_error = _target_receipt(vault, run_dir)
+    if identity_error:
+        return {"gate": "gate3_final", "passed": False, "score": 0,
+                "blocking_issues": [identity_error]}
     for p in (CHUNKS_SCRIPTS, LINKER_SCRIPTS, CURATOR_SCRIPTS):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
@@ -643,6 +751,10 @@ def evaluate_gate3_final(
     if prop_issues > 0:
         blocking.append({"code": "static_properties_non_compliant", "files_to_update": prop_issues})
         breakdown["backlinks_and_static_schema_15"] = max(0, breakdown["backlinks_and_static_schema_15"] - 5)
+
+    ledger_issues, ledger_summary = _audit_ledgers_and_provenance(
+        vault, system_name=system_name, output_dir=output_dir
+    )
 
     # 5. Canvas selection must remain within this book, not unrelated textbooks already in the vault.
     # Also pass this book's 知识串联/ scope to canvas_audit so audit_lesson_canvas_properties is NOT silently skipped!
@@ -709,6 +821,9 @@ def evaluate_gate3_final(
         if not cv_audit.get("gate_passed", False):
             blocking.append({"code": "canvas_audit_failed", "issue_summary": cv_audit.get("issue_summary")})
         master_ok = True
+        if ledger_summary["canvas_handoff_required"] and not (mm / "canvas/miaomathmap.canvas").is_file():
+            master_ok = False
+            blocking.append({"code": "missing_master_canvas"})
         if (mm / "canvas/miaomathmap.canvas").is_file():
             master_canvas_audit = audit_master_canvas(vault, output_dir=output_dir)
             master_ok = bool(master_canvas_audit.get("gate_passed", False))
@@ -726,9 +841,6 @@ def evaluate_gate3_final(
         breakdown["canvas_quality_20"] = 20 if not canvases_for_sys else 0
 
     # 6. Verbatim lock, number ledgers, import registry, and provenance completeness
-    ledger_issues, ledger_summary = _audit_ledgers_and_provenance(
-        vault, system_name=system_name, output_dir=output_dir
-    )
     if ledger_issues:
         blocking.extend(ledger_issues)
     breakdown["verbatim_and_ledgers_20"] = 20 if not ledger_issues else 0
@@ -795,6 +907,7 @@ def evaluate_gate3_final(
             rework_agent = "mathmap-curator-agent"
 
     return {
+        **receipt,
         "gate": "gate3_final",
         "system_name": system_name,
         "scope": scopes or ["(all)"],
@@ -910,6 +1023,7 @@ def main(argv: list[str] | None = None) -> int:
     p2.add_argument("--chunk-out", type=Path)
     p2.add_argument("--output", default="Mathmap")
     p2.add_argument("--out", type=Path)
+    p2.add_argument("--run-dir", type=Path, help="Validate the locked source, repository and tool versions")
 
     p3 = sub.add_parser("final")
     p3.add_argument("vault", type=Path)
@@ -925,6 +1039,7 @@ def main(argv: list[str] | None = None) -> int:
     p3.add_argument("--no-canvas", action="store_true")
     p3.add_argument("--output", default="Mathmap")
     p3.add_argument("--out", type=Path)
+    p3.add_argument("--run-dir", type=Path, help="Bind the final score to the locked target and tool versions")
 
     p4 = sub.add_parser("beautify")
     p4.add_argument("vault", type=Path)
@@ -940,7 +1055,8 @@ def main(argv: list[str] | None = None) -> int:
         res = evaluate_gate1_chunks(args.chunk_out)
     elif args.stage == "linker":
         res = evaluate_gate2_linker(
-            args.linker_result, args.vault, args.source_id, chunk_out=args.chunk_out, output_dir=args.output
+            args.linker_result, args.vault, args.source_id, chunk_out=args.chunk_out, output_dir=args.output,
+            run_dir=args.run_dir,
         )
     elif args.stage == "beautify":
         del_data = _load_json(args.deletion_manifest) if args.deletion_manifest else {}
@@ -969,6 +1085,7 @@ def main(argv: list[str] | None = None) -> int:
             baseline_deleted=del_data.get("baseline_deleted", []),
             expect_canvas=not args.no_canvas,
             output_dir=args.output,
+            run_dir=args.run_dir,
         )
 
     rendered = json.dumps(res, ensure_ascii=False, indent=2) + "\n"

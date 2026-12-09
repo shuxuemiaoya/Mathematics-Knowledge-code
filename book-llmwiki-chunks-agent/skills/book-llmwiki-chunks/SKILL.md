@@ -48,6 +48,10 @@ python3 scripts/run_chunks_pipeline.py \
 3. **彻底告别硬编码课时模板**：LLM 通过 `lesson_layouts` 直接编排 H2/H3/H4 嵌套教学树（支持独立分课时或嵌套子专题 `### 集合的表示方法` → `#### 情境引入与思考` → `#### 列举法` → `#### 描述法`），并支持多目标 `motivates` 完整记录同一问题引出的多个知识点；**严禁将小节开头回顾/导入段落误切作 `知识点/`**（如 1.4 回顾命题结构须归为 `问题袋/情境引入-*` 并挂接组织层与首课）。
 4. **杜绝后置问题倒灌知识点（D5）与题干/解析脚注漏拆**：Pass 2 严禁借 `inline_heading_lines` 剥离 `## 思考`/`## 探究` 标题或跨越例题将后置问题吞并进 `知识点/`；`question`/`answer`/`knowledge` 内角标脚注（如 `素数 $^{①}$`、`②这个方法就是“举反例”`、`①此时，如果 q 不成立…`、数轴解法提示）及补充用语表均通过 `recall_scanner` 召回，分别提取为独立 `概念-*`/`小提示-*`/`约定-*` 并通过 `inline_anchors`/`atom_inline_anchors` 在原位建链清理脚注；Pass 3 支持从同课时 `problem_atoms` / `question_answer_footnote_atoms` 通过 `source_atom_id` 摘录 `excerpt`，确保问题袋与知识点物理隔离。
 
+## 阅读栏目与源序呈现
+
+`阅读与思考` 必须整篇保留，使用 `presentation: "whole-source"`，不生成讲解片段。处理此栏目时先读 [阅读与思考整篇保留](references/whole-reading-units.md)。
+
 ## 原书布局与被活动穿插的讲解
 
 按原文声明 `exercise_layouts` 保留习题分组；根通读入口与章入口按源位置穿插全部学习单元，章前/节前 P 只嵌入一次。原栏目 P 的标签与可选性分别透传。

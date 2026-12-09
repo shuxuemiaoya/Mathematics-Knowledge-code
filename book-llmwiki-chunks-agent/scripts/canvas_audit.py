@@ -44,7 +44,19 @@ HASH_OR_ID_SUFFIX_RE = re.compile(r"(?:--[A-Za-z0-9]{6,}|--[0-9]{4,}|_[0-9a-f]{8
 SECTION_PRACTICE_SPLIT_RE = re.compile(
     r"(?m)^##\s+(?:本节练习|本节练习与巩固|本课练习|课后练习|练习与巩固|练习)\b"
 )
-EXTENSION_UNIT_TOKENS = ("阅读与思考", "小结", "探究与发现", "文献阅读", "信息技术应用", "数学建模")
+EXTENSION_UNIT_TOKENS = (
+    "阅读与思考",
+    "小结",
+    "探究与发现",
+    "文献阅读",
+    "信息技术应用",
+    "数学建模",
+    "你知道吗",
+    "整理与复习",
+    "综合实践",
+    "数学好玩",
+    "总复习",
+)
 
 
 def _is_extension_organizer_rel(rel: str) -> bool:
@@ -283,7 +295,7 @@ def audit_single_canvas(
                 node_concepts.setdefault(nid, set()).add(res.rel_to_mathmap)
             elif cat == "问题袋":
                 has_section_intro = True
-            elif cat == "题型" and ("习题" in Path(res.rel_to_mathmap).stem or "复习" in Path(res.rel_to_mathmap).stem):
+            elif cat == "题型" and any(tok in Path(res.rel_to_mathmap).stem for tok in ("习题", "复习", "练一练", "练习")):
                 has_section_exercise = True
 
     # On L3 section maps, a pure embedded foundational-KP card (`![[Mathmap/知识点/...]]` without `[[...]]`)
@@ -420,7 +432,7 @@ def audit_single_canvas(
 
     # L3 section map checks (skip source mirrors and reading/inquiry/case-study/summary units)
     if level == "三层" and not is_source_mirror:
-        if not any(tok in stem for tok in ("探究与发现", "阅读与思考", "信息技术应用", "文献阅读", "数学建模", "数学探究", "统计案例", "小结")):
+        if not any(tok in stem for tok in (*EXTENSION_UNIT_TOKENS, "数学探究", "统计案例")):
             matched_l4 = [c for c in linked_l4_canvases if l4_intro_map is not None and c in l4_intro_map]
             expects_intro = True if not matched_l4 else any(l4_intro_map[c] for c in matched_l4)
             if linked_kps and expects_intro and not has_section_intro:

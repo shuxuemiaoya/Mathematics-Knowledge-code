@@ -14,7 +14,8 @@
 ```
 
 ## 3. 技能列表 (Skills)
-- `smartedu-downloader`: 智慧教育平台 (basic.smartedu.cn) 教材同步习题下载与归档引擎。
+- `smartedu-downloader`: 智慧教育平台 (`basic.smartedu.cn`) 教材同步习题、备课课件下载与归档引擎。
+- `textbook-downloader`: 多源中小学与大学电子课本（PDF）检索、批量下载、分卷自动合并与完整性校验技能（支持 `TapXWorld/ChinaTextbook`、`NBrangerF/China-Textbook-New` 与 `basic.smartedu.cn` 官方目录）。
 
 ## 4. Canvas 生成与资产边界红线
 - **非知识点类习题禁止生成 Canvas**：获取的同步练习、单课时测试、课件及配套试卷均属非知识点类文件，**严禁生成任何 `.canvas` 画布**。

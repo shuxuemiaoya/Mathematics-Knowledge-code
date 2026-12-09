@@ -2,6 +2,8 @@
 
 本总控插件启用期间，必须无条件遵守以下八条治理红线：
 
+新任务运行前必须通过 `contract_audit.py` 并建立目标/来源/版本绑定，统一使用 `pipeline_runner.py` 保存恢复步骤、日志与成本。来源或目标变化不能作为“工具升级”重绑；只对真实受影响的阶段失效，不清零累计尝试。token没有实际usage时必须标记未知。大日志存文件，默认仅向对话返回摘要和异常项。
+
 1. **严格分级自治红线（Tier 1 vs Tier 2）**：
    - 调度子 Agent、运行门禁审计、打回子 Agent 重做特定范围、调整单书适配配置（profile/adapter）属于 **Tier 1**，可全自动执行闭环；
    - 修改任意子 Agent 的**公共核心代码或全局契约**属于 **Tier 2**，严禁静默直接改动后继续跑生产任务——必须通过 `adaptation_proposal.py` 产出最小补丁、补齐回归测试、跑通该子 Agent 全量单测，并向用户提交《适配升级提案》获批后方可正式生效。
@@ -11,4 +13,4 @@
 5. **严格作用域隔离与 Git 零意外删除**：每次写操作前后核对目标白名单与 `git status --porcelain`，任何范围外意外 `deleted` 立即中止流水线并向用户报警。
 6. **有界重试防死循环**：同一阶段连续打回重做超过 3 次（`max_rework_rounds = 3`）仍未通过时，自动停止重试并输出根因归类报告升级用户裁决（判断是原文档 OCR 破损还是需发起 Tier 2 子 Agent 升级）。
 7. **第 5 子 Agent（排版美化）默认关闭与后置询问铁律**：`mathmap-beautifier-agent` 在主流水线中默认关闭（`beautifier_enabled: false`），绝不允许在 Gate 3 之前或未经用户确认的情况下自动执行美化；必须在 Stage 6 / Gate 3 验收通过后，主动向用户询问是否开启排版美化以及希望采用的主题（`minimal-callout` 推荐 / `minimal-clean` / `rich-callout`），仅在用户明确同意后再触发 Stage 7。
-8. **交互式全自动上传 GitHub 与推后同步 `工作记录.md` 铁律**：所有未成功推送至 GitHub 远程仓库的本地工作严禁提前写入 `/Users/oven/Documents/miaomathmap/Mathmap/工作记录.md`（本地运行状态仅留在 `.mathmap-runs/`）。Stage 7 结束后总控 Agent **必须主动询问用户是否上传 GitHub**；获用户确认后由 Agent 全权调用 `scripts/github_worklog.py push /Users/oven/Documents/miaomathmap --branch main` 自动完成提交、推送与 `工作记录.md` 更新回推（严禁把上传操作推回给用户手动执行；仅当环境缺少可用 GitHub 凭据导致无法非交互推送时才如实报告阻塞）。
+8. **记录工作内容与上传 GitHub 同批执行**：Stage 7 结束后总控 Agent **必须主动询问用户是否“记录本次工作内容并上传 GitHub”**。选择上传即同时授权记录与上传，无需再询问工作记录。获确认后调用 `scripts/github_worklog.py push /Users/oven/Documents/miaomathmap --branch main --note "<本次已完成工作、范围与验收结果>"`，自动先写入 `Mathmap/工作记录.md`，再将成果与记录一并提交、一次推送并核验远程。用户尚未确认或选择暂不上传时，保留已有工作记录，不添加本次批次；运行过程仍留在 `.mathmap-runs/`。上传失败时保留整批本地提交供重试，不将 Stage 8 标记完成，不重复追加记录，不另行补推工作记录；不得将 Git 命令交回用户手动执行。

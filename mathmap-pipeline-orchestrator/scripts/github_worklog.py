@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Update Mathmap/工作记录.md strictly from commits verified pushed to GitHub.
+"""Record approved work and publish it with 工作记录.md in one GitHub push.
 
-Unpushed local commits, uncommitted changes, and gitignored staging artifacts
-are NEVER recorded into 工作记录.md.
+The push command prepares the worklog before committing; it never follows a
+business upload with a separate worklog upload. The sync command also supports
+reconciling older remote-only logs.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -25,12 +27,13 @@ FORBIDDEN_PUSH_PREFIXES = (".mathmap-runs/", "Mathmap/.mathmap-runs/")
 FORBIDDEN_PUSH_FILENAMES = {".env", ".env.local", ".DS_Store"}
 
 
-def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+def _git(repo: Path, *args: str, check: bool = True, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
         capture_output=True,
         text=True,
         check=check,
+        env=env,
     )
 
 
@@ -82,11 +85,12 @@ def _read_state(worklog_path: Path, remote: str, branch: str) -> dict[str, Any]:
         loaded = json.loads(m.group(1))
         if isinstance(loaded, dict):
             return {
-                "schema_version": "github-worklog/v1",
+                "schema_version": loaded.get("schema_version", "github-worklog/v1"),
                 "remote": str(loaded.get("remote") or remote),
                 "branch": str(loaded.get("branch") or branch),
                 "last_remote_sha": loaded.get("last_remote_sha"),
                 "entries": list(loaded.get("entries") or []),
+                "last_content_tree_sha": loaded.get("last_content_tree_sha"),
             }
     except Exception:
         pass
@@ -212,8 +216,11 @@ def _collect_diff_summary(
     old_sha: str | None,
     new_sha: str,
     worklog_rel: str,
+    *,
+    content_tree: bool = False,
+    log_tip: str | None = None,
 ) -> dict[str, Any] | None:
-    base = old_sha if (old_sha and _is_ancestor(repo, old_sha, new_sha)) else EMPTY_TREE_SHA
+    base = old_sha if (old_sha and (content_tree or _is_ancestor(repo, old_sha, new_sha))) else EMPTY_TREE_SHA
     raw_diff = _git(repo, "diff", "--name-status", "--no-renames", base, new_sha).stdout.splitlines()
 
     changes: list[tuple[str, str]] = []
@@ -252,16 +259,18 @@ def _collect_diff_summary(
         if "/attachments/" not in p and not p.startswith("Mathmap/.mathmap-linker/") and len(cat_samples[cat]) < 6:
             cat_samples[cat].append(f"{st}:{Path(p).name}")
 
-    rev_range = f"{old_sha}..{new_sha}" if (old_sha and base != EMPTY_TREE_SHA) else new_sha
+    tip = log_tip if content_tree else new_sha
+    rev_range = f"{old_sha}..{tip}" if (old_sha and base != EMPTY_TREE_SHA) else tip
     commits = [
         line.strip()
         for line in _git(
             repo, "log", "--format=%h %ad %s", "--date=format:%Y-%m-%d %H:%M", rev_range
         ).stdout.splitlines()
         if line.strip()
-    ]
+    ] if tip else []
 
     return {
+        "reference_kind": "content-tree" if content_tree else "commit",
         "short_sha": new_sha[:7],
         "full_sha": new_sha,
         "prev_sha": None if base == EMPTY_TREE_SHA else base[:7],
@@ -301,13 +310,16 @@ def _compact_state_for_storage(state: dict[str, Any]) -> dict[str, Any]:
             for cat, st in (ent.get("by_category") or {}).items()
         }
         compacted_entries.append(slim)
-    return {
+    result = {
         "schema_version": state.get("schema_version", "github-worklog/v1"),
         "remote": state.get("remote", "origin"),
         "branch": state.get("branch", "main"),
         "last_remote_sha": state.get("last_remote_sha"),
         "entries": compacted_entries,
     }
+    if state.get("last_content_tree_sha"):
+        result["last_content_tree_sha"] = state["last_content_tree_sha"]
+    return result
 
 
 def _render_worklog(
@@ -316,10 +328,15 @@ def _render_worklog(
     snapshot: dict[str, Any] | None,
     state: dict[str, Any],
 ) -> str:
+    combined = state.get("schema_version") == "github-worklog/v2"
     lines: list[str] = [
-        "# Mathmap 工作记录（GitHub 已上传同步日志）",
+        "# Mathmap 工作记录（工作内容与 GitHub 同批上传）" if combined else "# Mathmap 工作记录（GitHub 已上传同步日志）",
         "",
-        "> **记录铁律**：本文件**仅记录已成功上传（`git push`）至 GitHub 远程仓库的变更与资产快照**；所有未上传至 GitHub 的本地切分、测试、草稿及运行缓存（如 `.mathmap-runs/`）均**不记入**本文件。",
+        (
+            "> 用户确认上传 GitHub 后，先记录本次工作内容，再将成果与本记录一并提交、上传。上传失败时保留本地批次供重试，是否上传成功以远程核验结果为准。运行缓存与草稿不计入。"
+            if combined else
+            "> **记录铁律**：本文件**仅记录已成功上传（`git push`）至 GitHub 远程仓库的变更与资产快照**；所有未上传至 GitHub 的本地切分、测试、草稿及运行缓存（如 `.mathmap-runs/`）均**不记入**本文件。"
+        ),
         f"> - 目标仓库：`{remote_url}`（分支 `{branch}`）",
         "",
         "---",
@@ -347,7 +364,7 @@ def _render_worklog(
             ]
         )
     else:
-        snap_sha = str(state.get("last_remote_sha") or "")[:7]
+        snap_sha = str(state.get("last_content_tree_sha") if combined else state.get("last_remote_sha") or "")[:7]
         canvas_detail_parts = []
         if snapshot.get("canvas_root"):
             canvas_detail_parts.append(f"总图 `{snapshot['canvas_root']}`")
@@ -363,7 +380,7 @@ def _render_worklog(
             canvas_detail_parts.append(f"L5+ `{snapshot['canvas_l5_plus']}`")
         lines.extend(
             [
-                f"## 当前已上传 GitHub 金库总览快照（基于远程 `{branch}@{snap_sha}`）",
+                f"## 本批次成果总览（成果版本树 `{snap_sha}`）" if combined else f"## 当前已上传 GitHub 金库总览快照（基于远程 `{branch}@{snap_sha}`）",
                 "",
                 "| 指标类别 | 已上传数量 | 说明与核验状态 |",
                 "| :--- | :---: | :--- |",
@@ -379,17 +396,18 @@ def _render_worklog(
                 f"| 知识串联 / 题型 / 组织层 | **{snapshot['lesson']} / {snapshot['exercise_page']} / {snapshot['organization_page']}** | 课时串联、练习页与全书目录 |",
                 f"| 多层级 Canvas（`canvas/`） | **{snapshot['canvas_total']}** | {' + '.join(canvas_detail_parts)} |",
                 f"| 图片附件（`attachments/`） | **{snapshot['attachments']}** | SHA-256 分桶原图 |",
-                f"| 已追踪总文件数 | **{snapshot['total_files']}** | 严格统计自已推送至 GitHub 的版本树 |",
+                f"| 成果文件数 | **{snapshot['total_files']}** | 本批次版本树，不含工作记录自身 |" if combined else f"| 已追踪总文件数 | **{snapshot['total_files']}** | 严格统计自已推送至 GitHub 的版本树 |",
                 "",
                 "---",
                 "",
-                "## 已上传 GitHub 更新记录（按最新推送倒序）",
+                "## 工作内容与上传批次（最新在前）" if combined else "## 已上传 GitHub 更新记录（按最新推送倒序）",
                 "",
             ]
         )
 
         for idx, ent in enumerate(entries):
-            rng = f"`{ent['prev_sha']}..{ent['short_sha']}`" if ent.get("prev_sha") else f"`{ent['short_sha']}`（首次推送全量基线）"
+            rng = (f"成果树 `{ent['short_sha']}`" if ent.get("reference_kind") == "content-tree" else
+                   f"`{ent['prev_sha']}..{ent['short_sha']}`" if ent.get("prev_sha") else f"`{ent['short_sha']}`（首次推送全量基线）")
             lines.extend(
                 [
                     f"### [{ent['pushed_at']}] 上传批次 #{len(entries) - idx:03d} · {rng}",
@@ -431,6 +449,26 @@ def _render_worklog(
     return "\n".join(lines)
 
 
+def _content_tree_sha(repo: Path, ref: str, worklog_rel: str) -> str:
+    """Hash the published content without the log, avoiding a self-referential SHA."""
+    with tempfile.TemporaryDirectory(prefix="mathmap-content-tree-") as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
+        _git(repo, "read-tree", ref, env=env)
+        _git(repo, "update-index", "--force-remove", "--", worklog_rel, env=env)
+        return _git(repo, "write-tree", env=env).stdout.strip()
+
+
+def _recorded_base_sha(repo: Path, state: dict[str, Any], tip: str | None, worklog_rel: str) -> str | None:
+    """Find the last recorded content even though its containing commit cannot name itself."""
+    if tip and state.get("last_content_tree_sha"):
+        for commit in _git(repo, "rev-list", tip).stdout.splitlines():
+            if _content_tree_sha(repo, commit, worklog_rel) == state["last_content_tree_sha"]:
+                return commit
+        return None
+    recorded = state.get("last_remote_sha")
+    return recorded if tip and recorded and _is_ancestor(repo, recorded, tip) else None
+
+
 def sync_worklog(
     vault: Path,
     *,
@@ -448,6 +486,17 @@ def sync_worklog(
 
     remote_sha = _resolve_remote_sha(vault, remote, branch, offline=offline)
     state = _read_state(worklog_path, remote, branch)
+
+    if state.get("last_content_tree_sha"):
+        if remote_sha:
+            _ensure_commit_present(vault, remote, branch, remote_sha)
+            if _content_tree_sha(vault, remote_sha, worklog_rel) == state["last_content_tree_sha"]:
+                return {"status": "up_to_date", "remote_sha": remote_sha, "updated": False,
+                        "worklog": str(worklog_path), "recorded_entries": len(state["entries"])}
+        head = _git(vault, "rev-parse", "--verify", "HEAD", check=False)
+        if head.returncode == 0 and _content_tree_sha(vault, head.stdout.strip(), worklog_rel) == state["last_content_tree_sha"]:
+            return {"status": "pending_upload", "remote_sha": remote_sha, "updated": False,
+                    "worklog": str(worklog_path), "recorded_entries": len(state["entries"])}
 
     if remote_sha is None:
         new_state = {
@@ -481,7 +530,8 @@ def sync_worklog(
             "recorded_entries": len(state.get("entries", [])),
         }
 
-    entry = _collect_diff_summary(vault, state.get("last_remote_sha"), remote_sha, worklog_rel)
+    base = _recorded_base_sha(vault, state, remote_sha, worklog_rel)
+    entry = _collect_diff_summary(vault, base, remote_sha, worklog_rel)
     if entry is None and state.get("entries") and worklog_path.is_file():
         return {
             "status": "up_to_date",
@@ -543,7 +593,7 @@ def _preflight_push_guard(
     max_file_mb: float = 50.0,
 ) -> dict[str, Any]:
     """Audit dirty working tree before auto-commit/push for unexpected deletions, forbidden staging/secret files, and oversized files."""
-    args = ["status", "--porcelain=v1", "-z"]
+    args = ["status", "--porcelain=v1", "-z", "--untracked-files=all"]
     if paths:
         args.extend(["--", *paths])
     proc = _git(vault, *args)
@@ -605,92 +655,144 @@ def push_and_sync(
     allow_deletions: bool = False,
     max_file_mb: float = 50.0,
     dry_run: bool = False,
+    run_dir: Path | None = None,
 ) -> dict[str, Any]:
+    """After one upload approval, record work, commit the batch, and push once.
+
+    A private index previews exactly the selected content and preserves unrelated
+    staging. Content-tree identities exclude the log, so the same commit can
+    carry its own work description without a second bookkeeping commit.
+    """
     vault = vault.expanduser().resolve()
-    committed_sha: str | None = None
-    preflight = _preflight_push_guard(
-        vault,
-        paths=paths,
-        planned_deletions=planned_deletions,
-        allow_deletions=allow_deletions,
-        max_file_mb=max_file_mb,
-    )
-
+    run_receipt = {}
+    if run_dir is not None:
+        from pipeline_state import load_state
+        from runtime_guard import digest, require_state
+        state = load_state(run_dir)
+        if not state.get("runtime_lock"):
+            raise RuntimeError("Publishing with --run-dir requires a locked run")
+        require_state(state, vault=vault)
+        pub = state["stages"]["stage8_github_publish"]
+        if not dry_run and (not pub.get("enabled") or pub.get("branch") != branch or pub.get("remote") != remote):
+            raise RuntimeError("This run has no matching user-approved publication decision")
+        run_receipt = {"target_identity": state["runtime_lock"]["target"],
+                       "run_lock_sha256": digest(state["runtime_lock"])}
+    if not push_worklog:
+        raise ValueError("Work content and 工作记录.md must be uploaded together")
+    rel = Path(worklog_rel)
+    if rel.is_absolute() or ".." in rel.parts or not rel.parts or rel.parts[0] == ".git":
+        raise ValueError("Worklog must be a vault-relative content path")
+    if _git(vault, "symbolic-ref", "--short", "HEAD").stdout.strip() != branch:
+        raise RuntimeError("Switch to the requested publish branch before preparing the upload")
+    preflight = _preflight_push_guard(vault, paths=paths, planned_deletions=planned_deletions,
+                                     allow_deletions=allow_deletions, max_file_mb=max_file_mb)
+    if not preflight["ok"]:
+        reasons = []
+        if preflight["unexpected_deletions"]:
+            reasons.append(f"unexpected deletions: {preflight['unexpected_deletions'][:10]}")
+        if preflight["forbidden_paths"]:
+            reasons.append(f"forbidden staging/secret files: {preflight['forbidden_paths'][:10]}")
+        if preflight["oversized_paths"]:
+            reasons.append(f"oversized files (>{max_file_mb}MB): {preflight['oversized_paths'][:5]}")
+        if not dry_run:
+            raise RuntimeError(f"Pre-push safety guard blocked upload ({'; '.join(reasons)})")
     if dry_run:
-        push_proc = _git_push_non_interactive(vault, remote, branch, dry_run=True)
-        return {
-            "status": "dry_run" if (push_proc.returncode == 0 and preflight["ok"]) else "push_failed",
-            "would_auto_commit": bool(auto_commit and preflight["dirty_count"] > 0),
-            "preflight": preflight,
-            "push_returncode": push_proc.returncode,
-            "push_stdout": push_proc.stdout,
-            "push_stderr": push_proc.stderr,
-        }
+        return {"status": "dry_run" if preflight["ok"] else "push_failed", "preflight": preflight,
+                "would_record_work": True, "would_auto_commit": auto_commit,
+                "combined_upload": True, "push_count": 0}
 
-    if auto_commit and preflight["dirty_count"] > 0:
-        if not preflight["ok"]:
-            reasons: list[str] = []
-            if preflight["unexpected_deletions"]:
-                reasons.append(f"unexpected deletions: {preflight['unexpected_deletions'][:10]}")
-            if preflight["forbidden_paths"]:
-                reasons.append(f"forbidden staging/secret files: {preflight['forbidden_paths'][:10]}")
-            if preflight["oversized_paths"]:
-                reasons.append(f"oversized files (>{max_file_mb}MB): {preflight['oversized_paths'][:5]}")
-            raise RuntimeError(f"Pre-push safety guard blocked auto-commit ({'; '.join(reasons)})")
-        if paths:
-            _git(vault, "add", "--", *paths)
+    # Resolve the remote before changing any local file. No upload has occurred.
+    remote_sha = _resolve_remote_sha(vault, remote, branch)
+    if remote_sha:
+        _ensure_commit_present(vault, remote, branch, remote_sha)
+    remote_url = _git(vault, "remote", "get-url", remote).stdout.strip()
+    head_probe = _git(vault, "rev-parse", "--verify", "HEAD", check=False)
+    head = head_probe.stdout.strip() if head_probe.returncode == 0 else None
+    worklog_path = vault / worklog_rel
+    before = worklog_path.read_bytes() if worklog_path.is_file() else None
+    state = _read_state(worklog_path, remote, branch)
+    msg = commit_message.strip() or f"chore(vault): record and upload mathmap work ({datetime.now(timezone.utc).astimezone().strftime('%Y-%m-%d %H:%M')})"
+    committed_sha = None
+    new_entry = False
+    with tempfile.TemporaryDirectory(prefix="mathmap-publish-") as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
+        _git(vault, "read-tree", head or EMPTY_TREE_SHA, env=env)
+        if auto_commit:
+            _git(vault, "add", "-A", *(["--", *paths] if paths else []), env=env)
+        tree = _git(vault, "write-tree", env=env).stdout.strip()
+        content_tree = _content_tree_sha(vault, tree, worklog_rel)
+        snapshot = _snapshot_from_tree(vault, content_tree)
+        if state.get("last_content_tree_sha") == content_tree:
+            # Includes a retry of an already committed batch after a failed push.
+            rendered = before.decode("utf-8") if before is not None else ""
         else:
-            _git(vault, "add", "-A")
-        msg = commit_message.strip() or f"chore(vault): sync mathmap updates ({datetime.now(timezone.utc).astimezone().strftime('%Y-%m-%d %H:%M')})"
-        _git(vault, "commit", "-m", msg)
-        committed_sha = _git(vault, "rev-parse", "HEAD").stdout.strip()
-
-    push_proc = _git_push_non_interactive(vault, remote, branch, dry_run=False)
+            base = _recorded_base_sha(vault, state, head, worklog_rel)
+            entry = _collect_diff_summary(vault, base, content_tree, worklog_rel,
+                                          content_tree=True, log_tip=head)
+            entries = list(state.get("entries") or [])
+            if entry:
+                if note.strip():
+                    entry["note"] = note.strip()
+                dirty_content = _git(vault, "diff", "--quiet", head or EMPTY_TREE_SHA, content_tree,
+                                     "--", ".", f":(exclude){worklog_rel}", check=False).returncode != 0
+                if dirty_content:
+                    entry["commits"] = [msg, *entry["commits"]][:20]
+                    entry["commits_total"] += 1
+                entries.insert(0, entry)
+                new_entry = True
+            state = {"schema_version": "github-worklog/v2", "remote": remote, "branch": branch,
+                     "last_remote_sha": remote_sha, "last_content_tree_sha": content_tree, "entries": entries}
+            rendered = _render_worklog(remote_url, branch, snapshot, state)
+        prepared = rendered.encode("utf-8")
+        if not auto_commit:
+            if before != prepared or _git(vault, "diff", "HEAD", "--", worklog_rel).stdout:
+                raise RuntimeError("The upload needs a committed work record; enable auto-commit to record and publish together")
+        else:
+            try:
+                if before != prepared:
+                    worklog_path.parent.mkdir(parents=True, exist_ok=True)
+                    worklog_path.write_bytes(prepared)
+                _git(vault, "add", "--", worklog_rel, env=env)
+                dirty = _git(vault, "diff", "--cached", "--quiet", head or EMPTY_TREE_SHA,
+                             check=False, env=env).returncode != 0
+                if dirty:
+                    _git(vault, "commit", "-m", msg, env=env)
+                    committed_sha = _git(vault, "rev-parse", "HEAD").stdout.strip()
+            except BaseException:
+                if worklog_path.is_file() and worklog_path.read_bytes() == prepared:
+                    if before is None:
+                        worklog_path.unlink()
+                    else:
+                        worklog_path.write_bytes(before)
+                raise
+            if committed_sha:
+                # Refresh only committed paths in the real index; leave other staging intact.
+                changed = _git(vault, "diff", "--name-only", "-z", head or EMPTY_TREE_SHA, committed_sha).stdout
+                pathspec = Path(tmp) / "committed-paths"
+                pathspec.write_bytes(changed.encode("utf-8"))
+                if changed:
+                    _git(vault, "reset", "--quiet", "HEAD", f"--pathspec-from-file={pathspec}",
+                         "--pathspec-file-nul", env=dict(os.environ, GIT_LITERAL_PATHSPECS="1"))
+    published_sha = _git(vault, "rev-parse", "HEAD").stdout.strip()
+    push_proc = _git_push_non_interactive(vault, remote, branch)
     if push_proc.returncode != 0:
         err = push_proc.stderr.strip() or push_proc.stdout.strip()
-        raise RuntimeError(
-            f"GitHub push failed (工作记录.md NOT updated per unpushed-exclusion contract): {err}"
-        )
-
-    worklog_path = vault / worklog_rel
-    pre_sync_worklog_bytes = worklog_path.read_bytes() if worklog_path.is_file() else None
-    res = sync_worklog(
-        vault,
-        worklog_rel=worklog_rel,
-        remote=remote,
-        branch=branch,
-        note=note,
-        offline=False,
-        dry_run=False,
-    )
-    res["push_succeeded"] = True
-    res["preflight"] = preflight
+        raise RuntimeError(f"GitHub push failed; work content and 工作记录.md remain together in local commit {published_sha} for retry: {err}")
+    verified = _resolve_remote_sha(vault, remote, branch)
+    if verified != published_sha:
+        if not verified:
+            raise RuntimeError("Push returned success but the published batch could not be verified remotely")
+        _ensure_commit_present(vault, remote, branch, verified)
+        if not _is_ancestor(vault, published_sha, verified):
+            raise RuntimeError("Remote verification did not include the work-and-record batch")
+    res = {"status": "synced", "push_succeeded": True, "combined_upload": True, "push_count": 1,
+           "remote_sha": verified, "published_sha": published_sha, "worklog_pushed_sha": published_sha,
+           "updated": before != prepared, "new_entry_added": new_entry,
+           "worklog": str(worklog_path), "recorded_entries": len(state.get("entries", [])),
+           "snapshot": snapshot, "preflight": preflight}
+    res.update(run_receipt)
     if committed_sha:
         res["auto_committed_sha"] = committed_sha
-
-    worklog_pushed_sha: str | None = None
-    if push_worklog and res.get("updated"):
-        _git(vault, "add", worklog_rel)
-        wl_dirty = _git(vault, "status", "--porcelain", "--", worklog_rel).stdout.strip()
-        if wl_dirty:
-            short = str(res.get("remote_sha") or "")[:7]
-            _git(vault, "commit", "-m", f"docs(worklog): record github upload {short}")
-            wl_push = _git_push_non_interactive(vault, remote, branch, dry_run=False)
-            if wl_push.returncode != 0:
-                # Roll back the unpushed worklog commit and restore prior file state to uphold unpushed-exclusion contract
-                _git(vault, "reset", "--soft", "HEAD~1", check=False)
-                _git(vault, "reset", "HEAD", "--", worklog_rel, check=False)
-                if pre_sync_worklog_bytes is None:
-                    if worklog_path.exists():
-                        worklog_path.unlink()
-                else:
-                    worklog_path.write_bytes(pre_sync_worklog_bytes)
-                raise RuntimeError(
-                    f"Worklog follow-up push failed (rolled back local worklog commit): {wl_push.stderr.strip()}"
-                )
-            worklog_pushed_sha = _git(vault, "rev-parse", "HEAD").stdout.strip()
-    if worklog_pushed_sha:
-        res["worklog_pushed_sha"] = worklog_pushed_sha
     return res
 
 
@@ -714,12 +816,13 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--remote", default="origin")
         p.add_argument("--branch", default="main")
         p.add_argument("--note", default="")
+        p.add_argument("--out", type=Path, help="Save the complete publication/verification result outside publishable content")
         if name == "sync":
             p.add_argument("--offline", action="store_true", help="Inspect cached refs/remotes/<remote>/<branch> without ls-remote")
         else:
+            p.add_argument("--run-dir", type=Path, help="Validate this run's locked source, target and upload decision")
             p.add_argument("--no-auto-commit", action="store_true", help="Do not auto-stage/commit dirty working tree before pushing")
             p.add_argument("--commit-message", default="", help="Custom commit message when auto-committing")
-            p.add_argument("--no-push-worklog", action="store_true", help="Keep updated 工作记录.md local after pushing instead of pushing it cleanly")
             p.add_argument("--path", action="append", dest="paths", help="Optional scoped path(s) to stage instead of git add -A")
             p.add_argument("--deletion-manifest", type=Path, help="JSON with planned_deletions array allowed during push")
             p.add_argument("--allow-deletions", action="store_true", help="Explicitly allow deleted files in pre-push guard")
@@ -750,14 +853,21 @@ def main(argv: list[str] | None = None) -> int:
             note=args.note,
             auto_commit=not args.no_auto_commit,
             commit_message=args.commit_message,
-            push_worklog=not args.no_push_worklog,
             paths=args.paths,
             planned_deletions=planned_del,
             allow_deletions=args.allow_deletions,
             max_file_mb=args.max_file_mb,
             dry_run=args.dry_run,
+            run_dir=args.run_dir,
         )
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        brief = {k: out[k] for k in ("status", "push_succeeded", "combined_upload", "published_sha", "worklog", "recorded_entries") if k in out}
+        brief["report"] = str(args.out.resolve())
+        print(json.dumps(brief, ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
 
 

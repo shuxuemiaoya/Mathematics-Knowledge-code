@@ -198,6 +198,7 @@ def finalize_structure(profile_path: Path, review_path: Path, output_dir: Path) 
                     "scope_key": ext["key"],
                     "lesson_key": ext["key"],
                     "scope_role": "extension-unit",
+                    "presentation": ext.get("presentation", "atom-embeds"),
                     "chapter_key": ch["key"],
                     "chapter_title": ch["title"],
                     "title": ext["title"],

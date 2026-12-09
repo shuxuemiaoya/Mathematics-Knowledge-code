@@ -40,6 +40,7 @@ description: 专职负责百度网盘、夸克网盘初高中教育文档高精�
 | 技能名称 | 适用场景 | 核心工具/脚本 |
 | :--- | :--- | :--- |
 | `quark-pan-organizer` | 夸克网盘分享转存、智能文档归类、教辅品牌重组、重复嵌套解除 | `classifier_engine.py`, `quark_pan_helper.py`, `quark_web_client.js` |
+| `quarkclouddrive` | 夸克网盘官方开放平台 API 操作：授权登录、上传/断点续传下载、分享与转存、更新追踪、全盘搜索、批量重命名/撤回、AI 文件总结与问答 | `scripts/quark-drive.cjs`, `scripts/install.sh` |
 | `baidu-pan-organizer` | 百度网盘分享提取、转存、搜索过滤、个人网盘目录整理 | `naming_rules.py`, `baidu_pan_helper.py`, `baidu_web_client.js` |
 | `pan-materials-downloader` | 突破限速与大文件拦截、多线程/Aria2下载、本地规范化落盘 | `direct_downloader.py`, `aria2_dispatcher.py`, `local_archive_organizer.py` |
 

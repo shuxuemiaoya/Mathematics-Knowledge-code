@@ -23,3 +23,5 @@
 - 原习题分组由 LLM 显式 `exercise_layouts` 决定，所有 Q 按原序恰好一次；原栏目标签与可选性保持。
 - 课堂可通过经过完整覆盖、摘要与实际源序校验的 LX 源讲解视图呈现穿插式推导，完整 K 数学身份不变。不得把此能力作为取消 D5 的一般豁免；未声明或证据不足继续阻断。
 - 独立 K 所需的 P 前提只允许严格 `context_source_ranges` 精确复制；纯旁注通过已绑定 T 的显式源消费处理。完整 K 与其视图不得同时嵌入同课，视图不新增 K/C/H。
+
+- `阅读与思考` 按[整篇阅读契约](skills/book-llmwiki-chunks/references/whole-reading-units.md)以 `presentation: "whole-source"` 输出完整学习单元，不切讲解片段，不以原子嵌入拼装正文。

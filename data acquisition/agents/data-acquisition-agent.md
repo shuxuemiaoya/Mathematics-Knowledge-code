@@ -28,12 +28,15 @@ description: 专职负责从各类国家级智慧教育平台、题库网站、�
 ## 2. 调度技能与工具集
 
 - `smartedu-downloader`: 智慧教育平台整册习题/课件自动化抓取与归档技能。
+- `textbook-downloader`: 多源中小学与大学电子课本（PDF）检索、批量下载、分卷自动合并与完整性校验技能（覆盖 `TapXWorld/ChinaTextbook`、`NBrangerF/China-Textbook-New` 与 `basic.smartedu.cn` 官方目录）。
 
 ---
 
 ## 3. 触发口令与应用场景
 
 当用户提出以下需求时触发本 Agent：
+- “下载小学/初中/高中人教版/北师大版/苏教版等电子课本”
+- “搜索或批量下载某学段某版本教材 PDF 并校验完整性”
 - “下载智慧平台的习题/试卷”
 - “批量下载教材各小节资料并带小节标题”
 - “运行 data-acquisition 整理数学资源”

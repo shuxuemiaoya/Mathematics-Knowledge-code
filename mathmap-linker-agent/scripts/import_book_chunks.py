@@ -8,7 +8,8 @@ Reads `<chunk_root>/chunking-report.json` directly:
   allocates global Mathmap IDs (`K`/`C`/`H`/`P`/`R`/`T`/`Q`/`A...-01`), rewrites relative paths
   and attachment pool destinations, and optionally merges reviewed cross-source shared atoms
   verbatim under `## <来源名称>`.
-- Generates ZERO Canvas files (delegated exclusively to `mathmap-curator-agent`).
+- Atom import emits no Canvas layouts; declared Book source layouts are handed
+  to the separate Linker migration and fusion transaction.
 - Default mode is read-only `--dry-run`; writes require `--apply` with atomic backup & rollback.
 """
 from __future__ import annotations
@@ -180,7 +181,14 @@ class BookChunksImport:
         actual_inv = {k: sha256_bytes(v) for k, v in all_inventory_bytes.items()}
         if actual_inv != self.chunk_report.get("inventory"):
             raise ValueError("上游切分包文件与 chunking-report.json 库存哈希不一致")
+        declared_canvases = self.chunk_report.get("canvas_files", [])
+        if (not isinstance(declared_canvases, list)
+                or not all(isinstance(rel, str) for rel in declared_canvases)
+                or len(declared_canvases) != len(set(declared_canvases))
+                or sorted(declared_canvases) != sorted(self.source_canvas_files)):
+            raise ValueError("上游 Canvas 声明与实际文件及库存不一致")
         self.inventory = actual_inv
+        self.archive_inputs = all_inventory_bytes
 
         # Load vault registry & ledgers
         self.state_path = f"{self.output}/.mathmap-linker/import-registry.json"
@@ -243,7 +251,16 @@ class BookChunksImport:
         ex_ledger = json.loads(ex_ledger_raw) if ex_ledger_raw else empty_exercise_ledger()
         validate_exercise_ledger(ex_ledger)
 
-        shared_bindings: dict[str, dict[str, Any]] = self.merge_review.get("shared_bindings", {})
+        shared_bindings: dict[str, dict[str, Any]] = dict(self.merge_review.get("shared_bindings", {}))
+        self._inherited_shared_bindings: set[str] = set()
+        if self._trusted_frozen_replay():
+            for lid, unit in self.prior_record.get("units", {}).items():
+                binding = unit.get("shared_binding")
+                if isinstance(binding, dict) and lid not in shared_bindings:
+                    if binding.get("id") != unit.get("global_id") or binding.get("destination") != unit.get("destination"):
+                        raise ValueError("Saved shared identity binding differs from its published unit: " + lid)
+                    shared_bindings[lid] = binding
+                    self._inherited_shared_bindings.add(lid)
         identity_bindings = (self.migration_data or {}).get("identity_bindings", {})
         atoms = self.chunk_report["atoms"]
 
@@ -264,8 +281,14 @@ class BookChunksImport:
                 target_abs = local_path(self.vault, target_dest)
                 if not target_abs.is_file():
                     raise ValueError(f"跨来源复用目标不存在: {target_dest}")
-                if sha256_bytes(target_abs.read_bytes()) != binding.get("sha256"):
+                target_bytes = target_abs.read_bytes()
+                if lid in self._inherited_shared_bindings:
+                    self._registered_current_bytes(target_dest)
+                elif sha256_bytes(target_bytes) != binding.get("sha256"):
                     raise ValueError(f"跨来源复用目标哈希已变化: {target_dest}")
+                target_props = _parse_yaml_map(_split_frontmatter(target_bytes.decode("utf-8-sig"))[0])
+                if target_props.get("id") != target_id or target_props.get("kind") != kind:
+                    raise ValueError("Shared target ID or kind differs from reviewed binding: " + target_dest)
                 self.local_id_to_global_id[lid] = target_id
                 self.local_path_to_global_path[rel] = target_dest
                 self.shared_merge_paths.add(target_dest)
@@ -342,6 +365,10 @@ class BookChunksImport:
             self.local_path_to_global_path[lsn["path"]] = f"{self.output}/{lsn['path']}"
         for ex in self.chunk_report["exercise_pages"]:
             self.local_path_to_global_path[ex["path"]] = f"{self.output}/{ex['path']}"
+        # Path handoff only: single-source Canvas bytes remain owned by the
+        # separate migration transaction and are never emitted by this importer.
+        for rel in self.source_canvas_files:
+            self.local_path_to_global_path[rel] = f"{self.output}/{rel}"
         org_rel = self.chunk_report["organization_page"]["path"]
         self.local_path_to_global_path[org_rel] = f"{self.output}/{org_rel}"
         reader = self.chunk_report.get("full_book_reader") or {}
@@ -524,6 +551,46 @@ class BookChunksImport:
         res = self._remap_yaml_wikilink_list([value])
         return res[0] if res else value
 
+    def _trusted_frozen_replay(self) -> bool:
+        """Newly sealed imports may retain only hash-registered current metadata."""
+        if self.migration_data or self.prior_record.get("source_format") != CHUNKS_CONTRACT:
+            return False
+        seal = self.prior_record.get("source_report_sha256")
+        if not seal:
+            return False  # Older, unsealed records retain their existing behavior.
+        if (self.prior_record.get("source_id") != self.sid
+                or self.prior_record.get("input_inventory") != self.inventory
+                or seal != sha256_bytes((self.chunk_root / "chunking-report.json").read_bytes())):
+            raise ValueError("Published sealed source identity or frozen report changed")
+        path = f"{self.output}/.mathmap-linker/sources/{self.sid}.json"
+        self._registered_current_bytes(path)
+        return True
+
+    def _registered_current_bytes(self, path: str) -> bytes:
+        target = local_path(self.vault, path)
+        if not target.is_file():
+            raise ValueError("Published replay target is missing: " + path)
+        raw = target.read_bytes()
+        if self.state["files"].get(path) != sha256_bytes(raw):
+            raise ValueError("Published replay target has unknown registry drift: " + path)
+        return raw
+
+    def _preserve_replay_yaml(self, path: str, props: dict[str, Any], body: str) -> bytes | None:
+        if not self._trusted_frozen_replay() or path not in self.prior_record.get("local_to_global_paths", {}).values():
+            return None
+        if self.sid not in self.state.get("owners", {}).get(path, []):
+            raise ValueError("Published replay target lacks source ownership: " + path)
+        raw = self._registered_current_bytes(path)
+        fm, existing_body = _split_frontmatter(raw.decode("utf-8-sig"))
+        current = _parse_yaml_map(fm)
+        if current.get("id") != props.get("id") or current.get("kind") != props.get("kind"):
+            raise ValueError("Published replay identity or kind changed: " + path)
+        if existing_body.strip() != body.strip():
+            raise ValueError("Published replay body changed beyond frozen rendering: " + path)
+        # Frozen source and identical rendered body: keep the registered current
+        # YAML in full, including properties intentionally removed by Curator.
+        return raw
+
     def _render_atom(self, atom: dict[str, Any]) -> None:
         lid = atom["local_id"]
         unit = self.units[lid]
@@ -557,6 +624,20 @@ class BookChunksImport:
                 sources.append(self.label)
             ex_props["来源"] = sources
             ex_body_clean = ex_body.strip()
+            heading = "## " + self.label
+            heading_count = sum(line.strip() == heading for line in ex_body_clean.splitlines())
+            if self.label in sources and heading_count:
+                if heading_count != 1:
+                    raise ValueError("Duplicate source section in shared atom: " + dst_path)
+                ok, reason = verify_verbatim_body(src_body.strip(), ex_body_clean,
+                                                  allow_multi_source_section=self.label)
+                if not ok:
+                    raise ValueError("Published shared source section changed: " + dst_path + ": " + str(reason))
+                # Preserve every other source section and current registered YAML.
+                self.outputs[dst_path] = existing_text.encode("utf-8")
+                return
+            if self.label in sources and not heading_count and self._trusted_frozen_replay():
+                raise ValueError("Published shared atom lost its source section: " + dst_path)
             if not ex_body_clean.startswith("## "):
                 prev_label = sources[0] if len(sources) > 1 else "既有来源"
                 merged_body = f"## {prev_label}\n\n{ex_body_clean}\n\n## {self.label}\n\n{rewritten_body}"
@@ -654,7 +735,11 @@ class BookChunksImport:
             preserved = (self.migration_data or {}).get("preserved_properties", {}).get(dst_path, {})
             props = {**props, **{k: preserved[k] for k in sorted(preserved) if k not in props}}
             front = _render_frontmatter(props)
-        self.outputs[dst_path] = (front + rewritten_body + "\n").encode("utf-8")
+        replay_front = self._preserve_replay_yaml(dst_path, props, rewritten_body)
+        if replay_front is not None:
+            self.outputs[dst_path] = replay_front
+        else:
+            self.outputs[dst_path] = (front + rewritten_body + "\n").encode("utf-8")
 
     def _render_passthrough_organizer(self, src_rel: str, *, role: str, meta: dict[str, Any]) -> None:
         dst_path = self.local_path_to_global_path[src_rel]
@@ -689,6 +774,16 @@ class BookChunksImport:
                 props["相关练习组织"] = self._remap_yaml_wikilink_list(src_props["相关练习组织"])
             if src_props.get("相关练习组织（范围关联）"):
                 props["相关练习组织（范围关联）"] = self._remap_yaml_wikilink_list(src_props["相关练习组织（范围关联）"])
+            if src_props.get("canvas"):
+                targets = src_props["canvas"]
+                if not isinstance(targets, list):
+                    raise ValueError("课时 canvas 必须为已声明单源 Canvas 双链列表")
+                for target in targets:
+                    match = re.fullmatch(r"\[\[([^\]|#]+)\]\]", str(target))
+                    rel = match.group(1) if match else ""
+                    if rel not in self.source_canvas_files:
+                        raise ValueError("课时引用未声明或不存在的单源 Canvas: " + str(target))
+                props["canvas"] = self._remap_yaml_wikilink_list(targets)
         elif role == "exercise-page":
             q_gids = [self.local_id_to_global_id[q] for q in meta.get("question_local_ids", [])]
             props = {
@@ -745,13 +840,17 @@ class BookChunksImport:
             preserved = (self.migration_data or {}).get("preserved_properties", {}).get(dst_path, {})
             props = {**props, **{k: preserved[k] for k in sorted(preserved) if k not in props}}
             front = _render_frontmatter(props)
-        self.outputs[dst_path] = (front + rewritten_body + "\n").encode("utf-8")
+        replay_front = self._preserve_replay_yaml(dst_path, props, rewritten_body)
+        if replay_front is not None:
+            self.outputs[dst_path] = replay_front
+        else:
+            self.outputs[dst_path] = (front + rewritten_body + "\n").encode("utf-8")
 
     def _write_provenance_and_indexes(self, org_rel: str) -> None:
         # Archive original chunks package verbatim (including chunking-report.json/.md)
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
-            for rel, data in sorted(self.inputs.items()):
+            for rel, data in sorted(self.archive_inputs.items()):
                 info = zipfile.ZipInfo(rel, (1980, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 zf.writestr(info, data)
@@ -795,6 +894,8 @@ class BookChunksImport:
         }
         if self.migration_data:
             provenance["chunks_migration"] = self.migration_data
+        elif not self.prior_record or "source_report_sha256" in self.prior_record:
+            provenance["source_report_sha256"] = sha256_bytes((self.chunk_root / "chunking-report.json").read_bytes())
         provenance["active_lessons"] = self._active_lesson_manifest()
         provenance["exposition_views"] = self._exposition_manifest()
         if self.reader_paths:

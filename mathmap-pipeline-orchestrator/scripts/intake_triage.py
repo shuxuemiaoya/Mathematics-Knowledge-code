@@ -13,6 +13,12 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from runtime_guard import contract
+
+
+def _canvas_roles():
+    return contract()["canvas"]
+
 TEXTBOOK_CUES = re.compile(r"(?:教科书|电子课本|教材|必修|选择性必修|人教|北师大|苏教|湘教|沪教|思考|探究|观察|一般地)")
 EXERCISE_CUES = re.compile(
     r"(?:必刷题|刷基础|刷提升|刷题|五三|53|题型[一二三四五六七八九十0-9]|同步讲义|同步练习|课时练|作业本|专题\d+|真题汇编|【单选题】|【解析】|【答案】|老唐说题|一数|培优|典例)"
@@ -159,7 +165,9 @@ def triage_source(source: Path, *, force_route: str | None = None) -> dict[str, 
             "stage7_beautifier_agent": "mathmap-beautifier-agent",
             "beautifier_enabled_by_default": False,
             "canvas_eligible": canvas_eligible,
-            "canvas_owner": "mathmap-curator-agent" if canvas_eligible else "prohibited-non-knowledge",
+            "canvas_owner": _canvas_roles()["source_creator"] if canvas_eligible else "prohibited-non-knowledge",
+            "canvas_migrator": _canvas_roles()["source_migrator"] if canvas_eligible else None,
+            "master_canvas_owner": _canvas_roles()["master_fuser"] if canvas_eligible else None,
         },
     }
 

@@ -18,3 +18,7 @@
    - `习题X.Y` 登记在对应节的 `section_exercise_sets`，`复习参考题X` 登记在 `chapter_exercise_sets`；
    - 封面、版权页、印刷目录页、页眉页脚、装饰符号（如 `## ● ●`）与纯装饰小图标登记在 `excluded_ranges`。
 4. **原生组织不伪造**：原书没有专门的公式总结页或问题思想归类页时，`formula_summaries` 与 `problem_taxonomies` 必须留空 `[]`。
+
+## 阅读与思考不切分
+
+遵守[整篇阅读契约](../skills/book-llmwiki-chunks/references/whole-reading-units.md)：一个阅读栏目对应一篇完整学习单元，结构审核显式设置 `presentation: "whole-source"` 并保留连续 `content_range`；不声明 LX，不用知识点/例题/解析嵌入拼装正文，终审检查全文及例子解说完整。此栏目不套用正课按原子嵌入呈现的要求。

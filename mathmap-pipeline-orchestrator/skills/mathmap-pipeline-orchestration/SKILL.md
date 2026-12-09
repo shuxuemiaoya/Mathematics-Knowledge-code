@@ -11,10 +11,19 @@ description: Orchestrate, audit, reject/rework, and evolve the 5 Mathmap sub-age
 
 - [对标双标杆量化验收评分细则](references/gold-standard-rubric.md)
 - [打回重做与分级自治升级协议](references/rework-and-adaptation-protocol.md)
+- [可恢复执行、目标/版本绑定与成本记录](references/runtime-workflow.md)
+
+新任务默认使用 `pipeline_runner.py start/resume/status`，具体步骤登记为JSON；下面低层脚本供该入口调用和诊断。只让LLM处理需要数学语义判断的审核，机械命令、缓存、日志和计数交给脚本。
 
 ## 核心脚本入口
 
 ```bash
+# 新任务主入口：先检查契约、绑定实际来源/仓库/工具版本，再运行到需要语义审核的位置
+python3 scripts/contract_audit.py /Users/oven/Documents/miaomathmap
+python3 scripts/pipeline_runner.py start <run_dir> --source <source_path>
+python3 scripts/pipeline_runner.py resume <run_dir>
+python3 scripts/pipeline_runner.py status <run_dir>
+
 # 1. Stage 0: 文档探查与路由分流
 python3 scripts/intake_triage.py <source_path> --out <run_dir>/triage-report.json
 
@@ -34,8 +43,8 @@ python3 scripts/pipeline_state.py reject <run_dir> --stage <stage_name> --agent 
 
 # 3. 独立质量门禁审计（位置子命令：chunks / linker / final / beautify；Canvas 生成支持传入 LLM `--layout-spec <run_dir>/canvas-layout-spec.json`）
 python3 scripts/quality_gate.py chunks <chunk_out> --out <run_dir>/gate1-chunks.json
-python3 scripts/quality_gate.py linker <linker_result_json> --vault <vault> --source-id <sid> --out <run_dir>/gate2-linker.json
-python3 scripts/quality_gate.py final <vault> --system "<体系名>" --scope "<Mathmap章节路径>" --out <run_dir>/gate3-final.json
+python3 scripts/quality_gate.py linker <linker_result_json> --vault <vault> --source-id <sid> --run-dir <run_dir> --out <run_dir>/gate2-linker.json
+python3 scripts/quality_gate.py final <vault> --system "<体系名>" --scope "<Mathmap章节路径>" --run-dir <run_dir> --out <run_dir>/gate3-final.json
 # 全书重导/整章终检可附加 --layout-spec、--advisory-disposition --require-advisory-review、--check-catalog、--lesson-manifest 与 --deletion-manifest：
 python3 scripts/quality_gate.py final <vault> --system "<体系名>" \
   --scope "<Mathmap课时或原子路径>" --scope "<另一条本书路径>" \
@@ -62,9 +71,14 @@ python3 scripts/adaptation_proposal.py create <run_dir> \
   --run-tests --test-cwd <subagent_repo_dir>
 python3 scripts/adaptation_proposal.py approve <run_dir> proposal-001 --approver user
 
-# 6. Stage 8 交互询问后全自动上传 GitHub 与工作记录同步（不要让用户手动执行 git push）
-python3 scripts/github_worklog.py push /Users/oven/Documents/miaomathmap --branch main --commit-message "<本次提交说明>"
+# 6. Stage 8 一次确认后，先记录工作内容，再将成果与记录一起提交、一次上传
+# 一次写清：资料名、整书正文/图片/派生成果及记录、实际仓库URL与main分支。
+# 选择上传即同时授权记录，无需再次确认。不得省略目的地和完整资料范围。
+# --note 写明本次已完成工作、范围与验收结果；成功核验远程后才记录发布完成。
+python3 scripts/github_worklog.py push /Users/oven/Documents/miaomathmap --branch main \
+  --commit-message "<本次提交说明>" --note "<本次已完成工作、范围与验收结果>" --run-dir <run_dir> --out <push_report.json>
 python3 scripts/pipeline_state.py github <run_dir> --enable --branch main --artifact <push_report.json>
-# 若用户选择暂不上传（保持工作记录空白）：
+# 上传失败时保留成果和工作记录的同批本地提交供重试，不标记完成、不重复追加记录。
+# 若用户选择暂不上传（不添加本次记录，保留已有工作记录）：
 python3 scripts/pipeline_state.py github <run_dir> --skip
 ```

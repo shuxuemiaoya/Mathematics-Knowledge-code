@@ -1,5 +1,5 @@
 {
   "name": "data-acquisition",
-  "version": "1.0.0",
-  "description": "Data Acquisition Agent for smart education platforms (basic.smartedu.cn), textbook sync exercises, exam paper scraping, and structured hierarchical archiving."
+  "version": "1.1.0",
+  "description": "Data Acquisition Agent for multi-source K12/university PDF textbook downloading (ChinaTextbook, China-Textbook-New, SmartEdu), textbook sync exercises, exam paper scraping, and structured hierarchical archiving."
 }

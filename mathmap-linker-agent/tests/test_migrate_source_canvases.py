@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import sys
 import tempfile
 import unittest
@@ -49,6 +50,10 @@ class TestMigrateSourceCanvases(unittest.TestCase):
                 {
                     "source_id": "rja-test",
                     "system_name": "人教A-测试",
+                    "active_lessons": [{
+                        "path": "Mathmap/知识串联/人教A-测试/第一章/1.1 集合/集合的概念.md",
+                        "sha256": hashlib.sha256((mm / "知识串联/人教A-测试/第一章/1.1 集合/集合的概念.md").read_bytes()).hexdigest(),
+                    }],
                     "units": {
                         "LK001": {
                             "source_file": "知识点/知识点-集合的概念.md",
@@ -93,6 +98,21 @@ class TestMigrateSourceCanvases(unittest.TestCase):
         }
         (chunk / "canvas/四层/人教A-测试/canvas-集合的概念.canvas").write_text(json.dumps(l4, ensure_ascii=False), encoding="utf-8")
         (chunk / "canvas/一层/canvas-人教A-测试.canvas").write_text(json.dumps(l1, ensure_ascii=False), encoding="utf-8")
+        lesson_rel = "知识串联/人教A-测试/第一章/1.1 集合/集合的概念.md"
+        source_lesson = (mm / lesson_rel).read_text().replace('\n---\n', '\ncanvas: ["[[canvas/四层/人教A-测试/canvas-集合的概念.canvas]]"]\n---\n', 1)
+        (chunk / lesson_rel).write_text(source_lesson)
+        inventory = {p.relative_to(chunk).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                     for p in chunk.rglob('*') if p.is_file() and p.name != 'chunking-report.json'}
+        report = {"schema_version": "book-chunks-report/v1", "canvas_included": True,
+                  "book": {"source_id": "rja-test", "system_name": "人教A-测试"},
+                  "inventory": inventory, "canvas_files": sorted(p for p in inventory if p.endswith('.canvas')),
+                  "lessons": [{"lesson_key": "l1", "path": lesson_rel}]}
+        (chunk / 'chunking-report.json').write_text(json.dumps(report, ensure_ascii=False))
+        source_path = mm / '.mathmap-linker/sources/rja-test.json'
+        record = json.loads(source_path.read_text())
+        record.update({"source_format": "book-chunks-v2", "input_inventory": inventory,
+                       "local_to_global_paths": {lesson_rel: "Mathmap/" + lesson_rel}})
+        source_path.write_text(json.dumps(record, ensure_ascii=False))
         return vault, chunk
 
     def test_migrate_rewrites_links_preserves_geometry_syncs_index_and_is_idempotent(self) -> None:

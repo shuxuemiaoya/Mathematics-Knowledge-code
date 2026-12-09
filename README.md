@@ -21,7 +21,8 @@
 
 | 目录 | 插件名 | 核心定位与用途 |
 | :--- | :--- | :--- |
-| `data acquisition/` | `data-acquisition` | **公开教育资源采集 Agent**：面向国家中小学智慧教育平台（`basic.smartedu.cn`）等公开资源站，自动嗅探、下载与三层归档教材习题、同步练习、备课资料与高清课件 PDF。 |
+| `materials-acquisition-orchestrator/` | `materials-acquisition-orchestrator` | **资料获取与整理总控与验收 Agent**：统筹调度 `data-acquisition-agent` 与 `pan-materials-agent`，全面治理 `/Volumes/Whw`（核心教研库 `/Volumes/Whw/数学妙呀资料`），提供外置磁盘挂载与保护区围栏（`whw_guard.py`）、任务路由（`intake_router.py`）、盘内只读体检（`whw_inventory_audit.py`）、原子防拆分 Dry-Run 归档与回滚（`whw_organizer.py`）、Stage 0–5 状态机与三阶段 100 分独立验收门禁（`acceptance_gate.py`）。 |
+| `data acquisition/` | `data-acquisition` | **公开教育资源采集 Agent**：包含 `textbook-downloader`（多源小初高/大学电子课本 PDF 检索、批量下载、分卷合并与 SHA256/PDF 完整性校验，支持 `ChinaTextbook`、`China-Textbook-New` 与 `basic.smartedu.cn` 官方目录）与 `smartedu-downloader`（国家中小学智慧教育平台同步练习、备课资料与高清课件 PDF 自动抓取与三层归档）。 |
 | `pan-materials-organizer/` | `pan-materials-organizer` | **网盘教辅智能整理与高速下载 Agent**：支持百度网盘与夸克网盘分享链接解析、初高中教辅学段/版本智能分类、免风控定向转存、防拆分归集与多线程/Aria2 高速拉取。 |
 | `Exam Paper Organizer/` | `exam-paper-organizer` | **试卷扫描件全流程整理 Agent**：针对无序试卷图片/扫描 PDF，完成页面排序转 PDF、MinerU 强制 OCR 转 Markdown、排版重构、补充完整解析、图片降噪清理与 LaTeX 高质量 PDF 渲染。 |
 | `Exam Paper Parser/` | `exam-paper-parser` | **标准化试卷快速解析 Agent**：将合订版试卷与解析（PDF/Word）确定性解析为 Obsidian 章节笔记、稳定 QID 原子题目笔记、独立折叠解析 Callout 与图片资产（零 Canvas），支持 6 大属性提取与 1–5 级难度映射。 |
@@ -49,4 +50,6 @@ python3 -m unittest discover -s book-llmwiki-chunks-agent/tests
 python3 -m unittest discover -s mathmap-curator-agent/tests
 python3 -m unittest discover -s mathmap-linker-agent/tests
 python3 -m unittest discover -s mathmap-pipeline-orchestrator/tests
+python3 -m unittest discover -s "data acquisition/tests"
+python3 -m unittest discover -s materials-acquisition-orchestrator/tests
 ```

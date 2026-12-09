@@ -74,6 +74,7 @@ def init_run(
     target_vault: str,
     mode: str = "full-import",
     max_rework_rounds: int = MAX_REWORK_ROUNDS,
+    runtime_lock: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if mode not in RUN_MODES:
         raise ValueError(f"Unknown run mode: {mode}. Expected one of {sorted(RUN_MODES)}")
@@ -98,7 +99,7 @@ def init_run(
         "artifact": None,
         "rework_rounds": 0,
     }
-    # Stage 8 prompts user after Stage 7 to auto-commit, push to GitHub, and sync 工作记录.md.
+    # Stage 8 asks once: record the completed work, then commit and push it with 工作记录.md.
     stages_map["stage8_github_publish"] = {
         "status": "awaiting_user_confirmation",
         "enabled": False,
@@ -124,6 +125,10 @@ def init_run(
         "rework_tickets": [],
         "adaptation_proposals": [],
     }
+    if runtime_lock is not None:
+        from runtime_guard import require_lock
+        require_lock(runtime_lock, vault=Path(target_vault))
+        state["runtime_lock"] = runtime_lock
     _atomic_write_json(sp, state)
     return state
 
@@ -161,6 +166,15 @@ def advance_stage(
     if stage not in STAGES:
         raise ValueError(f"Unknown stage: {stage}")
     state = load_state(run_dir)
+    from runtime_guard import require_state
+    require_state(state)  # --force never bypasses source/repository/version identity.
+    if state.get("runtime_lock") and stage in {"stage4_gate2_linker", "stage6_gate3_final"}:
+        from runtime_guard import digest
+        evidence = json.loads(Path(artifact).read_text(encoding="utf-8")) if artifact else {}
+        if (evidence.get("passed") is not True
+                or evidence.get("target_identity") != state["runtime_lock"]["target"]
+                or evidence.get("run_lock_sha256") != digest(state["runtime_lock"])):
+            raise RuntimeError("Gate evidence does not match this run's source, target and tool versions")
     req_core = _required_core_stages(state)
     if not force:
         if state.get("status") == "awaiting_tier2_adaptation_approval":
@@ -228,6 +242,8 @@ def configure_optional_beautify(
 ) -> dict[str, Any]:
     """Record user's explicit post-Gate-3 decision for Agent 5 (mathmap-beautifier-agent)."""
     state = load_state(run_dir)
+    from runtime_guard import require_state
+    require_state(state)
     state["beautifier_enabled"] = bool(enabled)
     opt = state["stages"].setdefault(
         "stage7_optional_beautify",
@@ -258,6 +274,18 @@ def configure_github_publish(
 ) -> dict[str, Any]:
     """Record user's post-Gate-3 decision for Stage 8 automatic GitHub publish & worklog sync."""
     state = load_state(run_dir)
+    from runtime_guard import digest, require_state
+    require_state(state)
+    if enabled and state.get("runtime_lock"):
+        if any(state["stages"][s]["status"] != "passed" for s in _required_core_stages(state)):
+            raise RuntimeError("Publish requires all core stages to pass")
+        if artifact:
+            report = json.loads(Path(artifact).read_text(encoding="utf-8"))
+            if (report.get("push_succeeded") is not True
+                    or not report.get("published_sha")
+                    or report.get("target_identity") != state["runtime_lock"]["target"]
+                    or report.get("run_lock_sha256") != digest(state["runtime_lock"])):
+                raise RuntimeError("Publication receipt does not match the locked run")
     pub = state["stages"].setdefault(
         "stage8_github_publish",
         {"status": "awaiting_user_confirmation", "enabled": False, "remote": remote, "branch": branch, "artifact": None, "rework_rounds": 0},
@@ -468,6 +496,7 @@ def main(argv: list[str] | None = None) -> int:
     p_init.add_argument("--source", required=True)
     p_init.add_argument("--route", required=True)
     p_init.add_argument("--target-vault", required=True)
+    p_init.add_argument("--expected-remote", help="Required for a non-default vault")
     p_init.add_argument("--mode", default="full-import", choices=sorted(RUN_MODES.keys()))
 
     p_st = sub.add_parser("status")
@@ -519,12 +548,15 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     if args.cmd == "init":
+        from runtime_guard import create_lock
+        lock = create_lock(args.source, args.target_vault, expected_remote=args.expected_remote)
         out = init_run(
             args.run_dir,
             source=args.source,
             route=args.route,
             target_vault=args.target_vault,
             mode=args.mode,
+            runtime_lock=lock,
         )
     elif args.cmd == "status":
         out = load_state(args.run_dir)

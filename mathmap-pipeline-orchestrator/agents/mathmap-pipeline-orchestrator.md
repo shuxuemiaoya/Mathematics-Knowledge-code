@@ -16,6 +16,8 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
 
 ## 标准九阶段指挥工作流（Stage 0–8）
 
+新任务执行入口为 `scripts/pipeline_runner.py start/resume/status`，先用 `scripts/contract_audit.py` 校验职责；目标身份、代码版本和审核输入必须绑定。按[可恢复执行规范](../skills/mathmap-pipeline-orchestration/references/runtime-workflow.md)登记公共脚本步骤、保存语义审核交接，复用未变证据，禁止靠重复全量扫描恢复现场。
+
 1. **Stage 0 · 探查与分流**：运行 `scripts/intake_triage.py <source>` 识别资料类型（教材知识流 / 教辅题型流 / 试卷流 / 需复核资料）与潜在排版难点，在 `<vault>/.mathmap-runs/<run-id>` 初始化运行状态机 `scripts/pipeline_state.py init`（按任务选择 `--mode full-import|reimport-migration|chapter-repair|canvas-refresh`；大部头教材可用 `init-shards`/`shard-update` 追踪分片并行切分）。
 2. **Stage 1 · 派发上游切分与单源建图**：
    - 教材知识流 → 调用 `book-llmwiki-chunks-agent` 切分，并按需调用其 `book-canvas-builder`（`scripts/canvas_updater.py --output . --mode full-scope --layout-spec ...`）构建单源 L1–L4 Canvas（二层章图 `dx = 50` 极简复刻小结结构图，三/四层 `dx = 250 / dy = 60` 内嵌重点），产出 `chunking-report.json/.md`；
@@ -31,11 +33,12 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
 8. **Stage 7 · 可选排版美化询问（默认关闭）**：Gate 3 全部通过后，**主动向用户询问是否启动第 5 子 Agent `mathmap-beautifier-agent` 对本次入库的 `Mathmap` 笔记进行排版优化与美化**（并提供主题选项：`minimal-callout` 默认推荐 / `minimal-clean` 极简无 Callout / `rich-callout` 经典双层）。
    - 用户确认不需要 → 调用 `pipeline_state.py beautify <run_dir> --skip` 进入 Stage 8 询问；
    - 用户确认需要 → 调用 `pipeline_state.py beautify <run_dir> --enable --theme <theme>`，调用 `mathmap-beautifier-agent` 执行 `--dry-run` → `--apply --backup <dir> --sync-registry` → 运行 `scripts/quality_gate.py beautify <vault> --theme <theme> --system "<体系名>"` 验证复跑 0 变更、零断链、零 Canvas 改动与零意外删除后再推进 `stage7_optional_beautify`。
-9. **Stage 8 · 主动询问并全自动上传 GitHub 与工作记录同步（严禁要求用户手动推送）**：
-   - 未上传 GitHub 前，**禁止**将本次工作过程写入 `/Users/oven/Documents/miaomathmap/Mathmap/工作记录.md`；
-   - Stage 7 结束（或跳过美化）后，**必须主动向用户询问**：是否立即由 Agent 自动提交并上传至 GitHub（优先调用 `ask_question`，并同时在正文清晰列出编号选项如 `1. 立即自动上传至 GitHub 并更新工作记录（推荐）` / `2. 暂不上传，保持工作记录空白`，防止前端未弹窗时用户无法回复）。
-   - 若用户确认上传：调用 `pipeline_state.py github <run_dir> --enable`，并**由 Agent 全自动运行** `python3 scripts/github_worklog.py push /Users/oven/Documents/miaomathmap --branch main`（自动 `git add -A` → `commit` → `git push` → 同步 `工作记录.md` 本次更新内容 → 自动推送更新后的工作记录），再回写 `pipeline_state.py github <run_dir> --enable --artifact <report>`；**不要让用户手动执行 Git 命令**（仅当环境本身缺失可用 GitHub 凭据导致系统阻塞时，才报告一次环境凭据阻塞原因）。
-   - 若用户暂不上传：调用 `pipeline_state.py github <run_dir> --skip`，保持 `工作记录.md` 不记录未上传批次。
+9. **Stage 8 · 一次确认后记录工作内容并上传 GitHub**：
+   - 用户尚未选择上传时，保留 `/Users/oven/Documents/miaomathmap/Mathmap/工作记录.md`，不添加本次工作；运行过程留在 `.mathmap-runs/`。
+   - Stage 7 结束（或跳过美化）后，使用可用提问工具询问：`记录本次工作内容并上传 GitHub` / `暂不上传`。用户选择上传即授权这两项工作一起执行，不再单独确认是否写记录。
+   - 确认后调用 `pipeline_state.py github <run_dir> --enable`，整理本次已完成的工作、作用范围及验收结果，运行 `python3 scripts/github_worklog.py push /Users/oven/Documents/miaomathmap --branch main --note "<工作内容与验收结果>"`。脚本先生成工作记录，将成果与记录一并提交，再一次推送并核验远程；不得先上传成果再补推记录。
+   - 远程核验成功后，回写 `pipeline_state.py github <run_dir> --enable --artifact <report>`。失败时保留整批本地提交供重试，不标记 Stage 8 完成、不重复追加记录；不要让用户手动执行 Git 命令。
+   - 若用户暂不上传：调用 `pipeline_state.py github <run_dir> --skip`，不添加本次工作记录，也不清空已有记录。
 
 ## 分级自治与子 Agent 升级规范
 

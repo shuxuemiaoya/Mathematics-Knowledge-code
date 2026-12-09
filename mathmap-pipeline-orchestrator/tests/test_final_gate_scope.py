@@ -1,4 +1,6 @@
 from __future__ import annotations
+import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -69,6 +71,29 @@ class FinalGateScopeTests(unittest.TestCase):
         self.assertTrue(result["passed"], result)
         self.assertEqual(result["canvas_count"], 0)
         self.canvas.assert_not_called()
+
+    def test_current_source_handoff_cannot_pass_final_gate_without_master(self):
+        for level in ["一层", "二层", "三层", "四层"]:
+            self.canvas_file(level, "Wanted")
+        mm = self.vault / "Mathmap"
+        state = mm / ".mathmap-linker"
+        (state / "sources").mkdir(parents=True)
+        rel = "canvas/一层/canvas-Wanted.canvas"
+        source = {"source_id": "wanted", "system_name": "Wanted", "source_format": "book-chunks-v2",
+                  "body_immutability_policy": "preserve-chunks-verbatim/v1", "source_canvas_files": [rel], "units": {}}
+        (state / "sources/wanted.json").write_text(json.dumps(source))
+        registry = {"sources": {"wanted": {"maps": [f"Mathmap/{rel}"]}},
+                    "files": {f"Mathmap/{rel}": hashlib.sha256((mm / rel).read_bytes()).hexdigest()}}
+        (state / "source-canvas-registry.json").write_text(json.dumps(registry))
+        result = evaluate_gate3_final(self.vault, system_name="Wanted")
+        self.assertFalse(result["passed"])
+        self.assertIn("missing_master_canvas", {b["code"] for b in result["blocking_issues"]})
+        (mm / "canvas/miaomathmap.canvas").write_text('{"nodes":[],"edges":[]}')
+        with patch("fuse_master_canvas.audit_master_canvas", return_value={"gate_passed": True}):
+            self.assertTrue(evaluate_gate3_final(self.vault, system_name="Wanted")["passed"])
+            (mm / rel).write_text('{"nodes":[{"id":"drift"}],"edges":[]}')
+            result = evaluate_gate3_final(self.vault, system_name="Wanted")
+            self.assertIn("source_canvas_hash_mismatch", {b["code"] for b in result["blocking_issues"]})
 
     def test_broken_anchors_and_pending_static_properties_are_hard_blockers(self):
         for kind in ["anchor", "properties"]:
