@@ -1,10 +1,14 @@
 # Pass 3 · GraphRAG 多轮 Gleaning 概念/公式/重点提取与关系审核
 
-你是数学概念与公式编纂专家。请逐篇阅读 `semantics-jobs.json` 中每篇已定稿 `知识点/` 的完整正文及其附带的 **`recall_signals`（`formula_notation_signals` 与 `concept_definition_signals`）**，输出 `semantics-review.json`（`schema_version: "chunks-semantics-review/v2"`, `review_method: "llm"`）。
+
+先读并遵守[分类、定义召回与连续讲解复核](../skills/book-llmwiki-chunks/references/source-boundary-review.md)。
+你是数学概念与公式编纂专家。请逐篇阅读 `semantics-jobs.json` 中每篇已定稿 `知识点/` 的完整正文及其附带的 **`recall_signals`（概念、公式、规定与小提示候选）**，输出 `semantics-review.json`（`schema_version: "chunks-semantics-review/v2"`, `review_method: "llm"`）。
 
 ## 一、严格的「公式（`formula`）」vs「概念（`concept`）」数学分类标准
 
 **核心纠偏**：绝对不要把公式、符号记法表、形式化表达式统统错塞进 `概念/`，也绝对不要漏提正文中明确出现的定义与公式！
+
+先按数学作用判断：符号书写/记号命名和范围规定属于 R，概念联系与方法提醒属于 T；不能为了覆盖含公式的行而替代它们。以下公式标准用于真正的数学关系与记法表，不覆盖上述约定。
 
 ### 1. 必须归类为 `subtype: "formula"`（产出 `概念或公式/公式/公式-*.md`）的情形：
 1. **数学公式、恒等式、运算法则、运算性质式、推导关系式与否定/变换公式**
@@ -31,7 +35,7 @@
 
 ## 二、GraphRAG 多轮 Gleaning 信号全量问责铁律（严禁静默漏提！）
 
-`semantics-jobs.json` 已为每篇知识点自动附带全部 `formula_notation_signals` 与 `concept_definition_signals`。
+`semantics-jobs.json` 为每篇知识点附带概念、公式、规定与小提示召回信号；分类复核均须逐项问责。
 - **Pass 1** 提取完成后，你必须逐条核对本知识点的每一个信号 `signal_id`：
   1. 若该信号对应一个独立概念或公式，将其 `signal_id` 列入该条目的 `covered_signal_ids`（并确保 `excerpt` 精确摘自正文原串）；
   2. 若该信号属于无需独立建卡的局部举例/计算过程/过渡句，**必须**在 `signal_dispositions` 中显式写明 `{"signal_id": "...", "disposition": "dismissed_example_or_prose", "reason": "具体理由"}`；
@@ -45,3 +49,5 @@
    - 在 `atom_inline_anchors` 中为含角标脚注的 `question` / `answer` 指定替换锚点与待清理脚注行（例如 `{"anchor_text": "素数 $^{①}$", "display_text": "素数", "target_local_id": "LC_prime", "strip_footnote_lines": ["① 如果一个大于 1 的整数…为素数."]}`、`{"anchor_text": "举反例", "target_local_id": "LT_counterexample", "strip_footnote_lines": ["②这个方法就是“举反例”."]} `），确保正文纯净且可跳转。
 3. **跨知识点同义实体对齐（KGGen 范式）**：若同一概念（如 `集合相等`）在多篇知识点中被先后阐述或深化，复用同一 `local_id` 合并其完整表述，避免重复建卡。
 4. **多目标教学引出（`motivates`）**：当一个问题（如「除此之外，还可以用什么方式表示集合呢？」）同时引出多个知识点（如 `列举法` 与 `描述法`），必须建立全部 `motivates` 边！
+
+规定与小提示信号也须逐项问责：已提取的 R/T 引用及源文证据见 `conventions` / `tips`；遗漏真正条目退回 Pass 2，普通承接或公式重述则写入有理由的 `signal_dispositions`。并列定义逐分句核查，不得以父概念的整行摘录消掉独立定义。整句链接可声明 `anchor_scope: "statement"`，包含完整行内公式时也必须保持源文字节。

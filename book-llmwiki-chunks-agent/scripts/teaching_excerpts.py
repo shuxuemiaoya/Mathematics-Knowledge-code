@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 import re
 
-from chunks_core import (ACTIVITY_HEADING_RAW_RE, normalize_atom_ranges,
+from chunks_core import (ACTIVITY_HEADING_RAW_RE, is_caption_only, normalize_atom_ranges,
                          sha256_text, slice_source_ranges,
                          strip_leading_activity_marker, validate_katex)
 
@@ -128,7 +128,13 @@ def validate_teaching_excerpts(dec, atoms, tips, lines, excluded, strip_headers,
             if not scopes or not all(any(a<=n<=b for a,b in scopes) for n in selected):
                 fail(k,'exclusive_tip_outside_declared_lesson_scope'); return None
         return ranges, selected
+    whole_source_keys = {ext["key"] for chapter in (structure or {}).get("chapters", [])
+                         for ext in chapter.get("extension_units", [])
+                         if ext.get("presentation") == "whole-source"}
     for view in declarations:
+        if view.get("lesson_key") in whole_source_keys:
+            fail(str(view.get("knowledge_local_id")), "whole_source_reading_must_not_have_views")
+            continue
         k = view.get('knowledge_local_id')
         if k not in ks:
             fail(str(k), 'unknown_parent_knowledge'); continue
@@ -145,6 +151,9 @@ def validate_teaching_excerpts(dec, atoms, tips, lines, excluded, strip_headers,
                                   strip_heading_prefix_lines=set(strip_headers))
         if view.get('source_sha256') != sha256_text(raw):
             fail(k, 'view_source_digest_mismatch'); continue
+        if is_caption_only(raw):
+            fail(k, "caption_only_view_must_stay_with_its_figure")
+            continue
         if validate_katex(raw) or any(ACTIVITY_HEADING_RAW_RE.match(x) for x in raw.splitlines()):
             fail(k, 'view_math_unclosed_or_swallowed_activity'); continue
         envelope = range(min(selected), max(selected) + 1)
@@ -232,3 +241,12 @@ def validate_teaching_excerpts(dec, atoms, tips, lines, excluded, strip_headers,
     exclusive_coverage={n:tid for n,tid in exclusive_coverage.items() if tid in valid_tip_ids}
     return {'views':views, 'tip_consumptions':normalized_consumptions,
             'approved_knowledge_ids':approved, 'audit':audit, 'exclusive_coverage':exclusive_coverage}
+
+
+def pending_view_boundary_reviews(chunk, review):
+    """A short-fragment warning needs an explicit Critic decision, not a global 'passed'."""
+    required = {a['view_local_id'] for a in chunk.get('granularity_advisories', [])
+                if a.get('kind') == 'micro_stub_teaching_view_advisory'}
+    kept = {v.get('view_local_id') for v in (review.get('view_boundary_verdicts') or [])
+            if isinstance(v, dict) and v.get('decision') == 'keep' and str(v.get('rationale') or '').strip()}
+    return sorted(required - kept)

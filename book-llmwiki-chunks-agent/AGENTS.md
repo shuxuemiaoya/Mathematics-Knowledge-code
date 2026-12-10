@@ -25,3 +25,5 @@
 - 独立 K 所需的 P 前提只允许严格 `context_source_ranges` 精确复制；纯旁注通过已绑定 T 的显式源消费处理。完整 K 与其视图不得同时嵌入同课，视图不新增 K/C/H。
 
 - `阅读与思考` 按[整篇阅读契约](skills/book-llmwiki-chunks/references/whole-reading-units.md)以 `presentation: "whole-source"` 输出完整学习单元，不切讲解片段，不以原子嵌入拼装正文。
+
+- 分类问责、并列定义、图注/短尾片段及连续讲解遵守[源边界复核规范](skills/book-llmwiki-chunks/references/source-boundary-review.md)。R/T 漏提与概念/公式一样触发复审；仅凭整行覆盖不得消掉多个定义。

@@ -33,3 +33,5 @@ init_chunks -> [convert_pdf (MinerU 80页分片)]
 3. **正文安全内链、例题脚注/边注与后置问题防吞并（D1/D5）**：在 `知识点/` 与 `习题/Q*` / `解析/A*` 首次安全纯文本处直链已提取的概念、小提示与约定（例 `素数 $^{①}$` → `概念-素数`，`②举反例` → `小提示-举反例...` 并清去孤立脚注行）；严禁把小节引入（如 `1.4` 命题结构回顾）切作伪知识点或将前置概念定义倒置知识点末尾；每道例题解析双端核验尾界；**严禁**把 `思考`/`探究`/`观察` 标题列入 `inline_heading_lines` 剥壳塞入知识点，也**严禁**跨越例题将后置思考倒吸入 `知识点/`（由 Pass 3 通过 `source_atom_id` 从 `problem_atoms` 摘录 `excerpt`）。
 4. **单源 Canvas 美学与强逻辑质量底线**（详见 [canvas-style-and-logic-rules.md](../skills/book-canvas-builder/references/canvas-style-and-logic-rules.md)）：单源正式教材 L1–L4 Canvas 必须严格源自 `知识串联/`，经前向 DAG 传递约简、2-pass 重心法消交叉与父子垂直居中排布，常规边用沉静细灰并剔除「递进/延伸」等泛化废话标签，仅关键数学转化用暖橙高亮；L2 严守纯白极简零 `group`/零 `color`/零嵌入；非知识点/教辅/拓展单元严禁生成 `.canvas`。
 5. **交付物**：来源命名目录 `<chunk_out>/`（含根目录 `<完整书名>.md`、单源教材可选 `<chunk_out>/canvas/`）、`chunking-report.json` 与 `chunking-report.md`。
+
+分类与边界复核统一遵守[源边界复核规范](../skills/book-llmwiki-chunks/references/source-boundary-review.md)：R/T 信号逐项问责、同一行多定义逐分句核查、图注不独立成片、短 LX 必须逐项终审，连续讲解声明 `continuity_groups`。阅读栏目按整篇源文呈现，禁止用讲解片段拼装。

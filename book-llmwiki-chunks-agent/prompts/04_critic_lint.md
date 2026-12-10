@@ -1,5 +1,7 @@
 # Pass 4 · Karpathy LLM Wiki 语义 Lint 终审（Critic-Refiner）
 
+
+先读并遵守[分类、定义召回与连续讲解复核](../skills/book-llmwiki-chunks/references/source-boundary-review.md)。
 在正式落盘（`materialize_chunks.py`）之前，你作为独立的 Critic 审查员，通读 `chunk-final.json`、`semantics-final.json` 及其附带的 `granularity_advisories` 和 `gleaning_audit`，完成四项语义终审并产出 `lint-review.json`（`review_method: "llm"`）：
 
 ## 终审四项检查清单
@@ -30,3 +32,5 @@
 ## 阅读与思考不切分
 
 遵守[整篇阅读契约](../skills/book-llmwiki-chunks/references/whole-reading-units.md)：一个阅读栏目对应一篇完整学习单元，结构审核显式设置 `presentation: "whole-source"` 并保留连续 `content_range`；不声明 LX，不用知识点/例题/解析嵌入拼装正文，终审检查全文及例子解说完整。此栏目不套用正课按原子嵌入呈现的要求。
+
+对每个 `micro_stub_teaching_view_advisory`，在 `view_boundary_verdicts` 写明 `view_local_id`、`decision: "keep"` 与源边界/上下文的具体 `rationale` 才可保留；需要合并或重分类则打回 Pass 2。总评 `passed` 不能代替逐项复核。核对 `continuity_groups` 在实际布局中连续且符合源序。

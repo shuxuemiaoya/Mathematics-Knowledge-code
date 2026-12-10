@@ -770,6 +770,10 @@ class BookChunksImport:
                 "learning_objective": src_props.get("learning_objective", ""),
                 "所属组织": self._remap_yaml_wikilink_list(src_props.get("所属组织", [])),
             }
+            if meta.get("presentation") == "whole-source":
+                if src_props.get("presentation") != "whole-source":
+                    raise ValueError("整篇阅读呈现标记与切分报告不一致")
+                props["presentation"] = "whole-source"
             if src_props.get("相关练习组织"):
                 props["相关练习组织"] = self._remap_yaml_wikilink_list(src_props["相关练习组织"])
             if src_props.get("相关练习组织（范围关联）"):

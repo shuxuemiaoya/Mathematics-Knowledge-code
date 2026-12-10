@@ -46,6 +46,8 @@ from recall_scanner import (
 )
 from teaching_excerpts import knowledge_body
 
+from inline_anchors import find_anchor_span
+
 VALID_RELATION_TYPES = {
     "prerequisite",
     "motivates",
@@ -78,6 +80,17 @@ def _has_cycle(edges: list[tuple[str, str]]) -> bool:
         if state.get(n, 0) == 0 and dfs(n):
             return True
     return False
+
+
+
+def annotation_evidence(cf, lines, skip_lines):
+    refs = []
+    for field, kind in [("conventions", "convention"), ("tips", "tip")]:
+        for item in cf.get(field, []):
+            ranges = item.get("source_ranges") or ([item["source_range"]] if item.get("source_range") else [])
+            evidence = slice_source_ranges(lines, ranges, skip_lines=skip_lines) if ranges else item.get("excerpt", item.get("body", ""))
+            refs.append({**item, "kind": kind, "excerpt": evidence})
+    return refs
 
 
 def prepare_semantics_jobs(chunk_final_path: Path, output_dir: Path) -> dict[str, Any]:
@@ -153,10 +166,8 @@ def prepare_semantics_jobs(chunk_final_path: Path, output_dir: Path) -> dict[str
                 "recall_signals": scan_knowledge_body_signals(p_body, pid),
             }
         )
-    convention_refs = [
-        {"local_id": c["local_id"], "title": c["title"], "source_knowledge_ids": c["source_knowledge_ids"]}
-        for c in cf.get("conventions", [])
-    ]
+    annotation_refs = annotation_evidence(cf, lines, skip_lines)
+    convention_refs = [a for a in annotation_refs if a["kind"] == "convention"]
     qa_refs = []
     for a in cf["atoms"]:
         if a["kind"] not in {"question", "answer"}:
@@ -195,12 +206,14 @@ def prepare_semantics_jobs(chunk_final_path: Path, output_dir: Path) -> dict[str
             "problem_atoms": problem_refs,
             "question_answer_footnote_atoms": qa_refs,
             "conventions": convention_refs,
+            "tips": [a for a in annotation_refs if a["kind"] == "tip"],
             "instructions": (
                 "Follow prompts/03_semantics_gleaning.md (GraphRAG Multi-Pass Gleaning). "
                 "For every knowledge atom: (1) extract exactly 1 concise focus card; "
                 "(2) extract ALL directly supported concepts (`subtype: 'concept'`) AND formulas/notation tables "
                 "(`subtype: 'formula'`, including standard symbol tables like 常用数集及其记法 and formal expressions); "
-                "(3) account for EVERY formula_notation_signal & concept_definition_signal via `covered_signal_ids` "
+                "(3) account for EVERY formula/concept signal and every convention/tip candidate using source evidence or explicit review. "
+                "Use `covered_signal_ids` "
                 "or `signal_dispositions`; (4) declare `inline_anchors` for safe prose linking; "
                 "(5) emit evidence-backed relations including multi-target `motivates`."
             ),
@@ -287,6 +300,7 @@ def finalize_semantics(
     for t in cf.get("tips", []):
         alias_to_canon[t["local_id"]] = t["local_id"]
 
+    annotations = annotation_evidence(cf, lines, skip_lines)
     errors: list[dict[str, Any]] = []
     seen_kps: set[str] = set()
     concepts_by_id: dict[str, dict[str, Any]] = {}
@@ -409,6 +423,8 @@ def finalize_semantics(
             kp_body,
             raw_items,
             entry.get("signal_dispositions"),
+            extracted_annotations=[a for a in annotations
+                                   if kid in a.get("source_knowledge_ids", [])],
         )
         gleaning_results.append(g_res)
         if enforce_gleaning:
@@ -429,6 +445,10 @@ def finalize_semantics(
                     }
                 )
 
+        if enforce_gleaning and g_res["unaccounted_annotation_signals"]:
+            errors.append({"gate": "D9_gleaning_unaccounted_annotation", "local_id": kid,
+                           "detail": [x["signal_id"] for x in g_res["unaccounted_annotation_signals"]]})
+
         # Collect inline_anchors (validated after all concepts are registered)
         if entry.get("inline_anchors"):
             anchors_clean: list[dict[str, Any]] = []
@@ -439,6 +459,8 @@ def finalize_semantics(
                     errors.append({"gate": "inline_anchor", "local_id": kid, "detail": f"invalid_inline_anchor:{anc}"})
                     continue
                 cleaned_anc: dict[str, Any] = {"anchor_text": atex, "target_local_id": alias_to_canon.get(tgt, tgt)}
+                if anc.get("anchor_scope"):
+                    cleaned_anc["anchor_scope"] = anc["anchor_scope"]
                 if anc.get("display_text"):
                     cleaned_anc["display_text"] = str(anc["display_text"]).strip()
                 if anc.get("strip_footnote_lines"):
@@ -467,6 +489,8 @@ def finalize_semantics(
                 errors.append({"gate": "inline_anchor", "local_id": aid, "detail": f"invalid_inline_anchor:{anc}"})
                 continue
             item_anc: dict[str, Any] = {"anchor_text": atex, "target_local_id": alias_to_canon.get(tgt, tgt)}
+            if anc.get("anchor_scope"):
+                item_anc["anchor_scope"] = anc["anchor_scope"]
             if anc.get("display_text"):
                 item_anc["display_text"] = str(anc["display_text"]).strip()
             if anc.get("strip_footnote_lines"):
@@ -491,6 +515,18 @@ def finalize_semantics(
                         "detail": f"unknown_inline_anchor_target:{anc['target_local_id']}",
                     }
                 )
+
+    source_bodies = {lid: rec["body"] for group in (kp_map, problem_map, qa_map) for lid, rec in group.items()}
+    for aid, anchors in inline_anchors_by_kp.items():
+        if aid not in source_bodies:
+            continue
+        for anchor in anchors:
+            if anchor.get("anchor_scope") == "statement" and anchor.get("display_text", anchor["anchor_text"]) != anchor["anchor_text"]:
+                errors.append({"gate": "inline_anchor_source", "local_id": aid,
+                               "detail": "statement_anchor_must_preserve_source_text"})
+            if find_anchor_span(source_bodies[aid], anchor["anchor_text"], anchor.get("anchor_scope", "prose")) is None:
+                errors.append({"gate": "inline_anchor_source", "local_id": aid,
+                               "detail": "anchor_missing_or_crosses_protected_content:" + anchor["anchor_text"]})
 
     normalized_relations: list[dict[str, Any]] = []
     prereq_edges: list[tuple[str, str]] = []
@@ -519,11 +555,13 @@ def finalize_semantics(
 
     unaccounted_total_c = sum(len(g["unaccounted_concept_signals"]) for g in gleaning_results)
     unaccounted_total_f = sum(len(g["unaccounted_formula_signals"]) for g in gleaning_results)
+    unaccounted_total_a = sum(len(g["unaccounted_annotation_signals"]) for g in gleaning_results)
     gleaning_summary = {
         "strict_enforced": enforce_gleaning,
-        "gleaning_complete": unaccounted_total_c == 0 and unaccounted_total_f == 0,
+        "gleaning_complete": unaccounted_total_c == 0 and unaccounted_total_f == 0 and unaccounted_total_a == 0,
         "unaccounted_concept_count": unaccounted_total_c,
         "unaccounted_formula_count": unaccounted_total_f,
+        "unaccounted_annotation_count": unaccounted_total_a,
         "per_knowledge": gleaning_results,
     }
 
@@ -538,10 +576,12 @@ def finalize_semantics(
                 "review_sha256": sha256_file(review_path),
                 "unaccounted_concept_count": unaccounted_total_c,
                 "unaccounted_formula_count": unaccounted_total_f,
+                "unaccounted_annotation_count": unaccounted_total_a,
                 "items_needing_gleaning": [g for g in gleaning_results if not g["gleaning_complete"]],
                 "instructions": (
                     "GraphRAG Pass 2 Gleaning required! Inspect every unaccounted_concept_signal and "
-                    "unaccounted_formula_signal below. Either extract the missed concept/formula (pay special "
+                    "unaccounted_formula_signal and unaccounted_annotation_signal below. R/T omissions must return to Pass 2. "
+                    "Extract the missed concept/formula (pay special "
                     "attention to notation tables & formal expressions belonging in subtype='formula'), "
                     "add its signal_id to covered_signal_ids, or add an explicit signal_dispositions rationale."
                 ),

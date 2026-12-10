@@ -129,3 +129,9 @@ P 可保留 `source_activity_label`（例如原书 `文献阅读与数学写作*
 纯方法旁注可以通过 `tip_consumptions` 声明 `tip_local_id`、`knowledge_local_id`、`lesson_key`、`source_ownership`（`knowledge-owned` / `exclusive`）、`source_ranges`、`source_excerpt` / `source_sha256`、`tip_body_sha256` 及理由。独占 T 只能消费尚无其他主干归属、属于该课范围的纯提示源行；不能作为吞并活动、漏盖正文或提前呈现后文的途径。
 
 若独立 K 缺少只在前置 P 中出现的必要条件，只允许 `context_source_ranges` 从同课同 scope 的明确 P 精确复制既定前提或完整公式块：`source_parent_problem_id`、`source_range`、Unicode 码点 `[start,end)` 的 `char_range`、完全相同的 `excerpt` / `excerpt_sha256`、`role: givens` 和理由。`independence_review.context_required` 与 `required_context_sha256` 同步声明。上下文不得含设问、活动标题、改写或补造条件；不参加主干覆盖。语义提取与完整 K 落盘共用严格切片。课堂用不带复制上下文的源讲解视图，让原 P 前提只出现一次。
+
+## 7. 分类与连续性补充字段
+
+参见[源边界复核规范](source-boundary-review.md)：`chunk-decisions.json.continuity_groups` 声明连续嵌入的 `lesson_key`、`local_ids` 与 `rationale`；`inline_anchors[].anchor_scope` 可为 `prose`（默认）或 `statement`（完整含行内公式的源句）。语义复核对 R/T 候选也逐项问责，遗漏写入 `gleaning-job.json.unaccounted_annotation_count` 与各知识点的 `unaccounted_annotation_signals`；真正 R/T 漏提通过 `upstream_review` 回修切分产物，误报由 LLM 显式解释。
+
+`parallel_definition_clause` 带精确分句 `excerpt` 与相对源行的半开字符范围 `char_range`，不能由其他分句的行覆盖自动核销。`lint-review.json.view_boundary_verdicts` 对短 LX 逐项声明 `view_local_id`、`decision` 与 `rationale`；仅有总体 `passed` 不能放行未复核的短尾页。

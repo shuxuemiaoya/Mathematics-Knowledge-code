@@ -371,6 +371,11 @@ def detect_trailing_question_block(body: str) -> str | None:
     return None
 
 
+def is_caption_only(body: str) -> bool:
+    lines = [line.strip() for line in body.splitlines() if line.strip()]
+    return bool(lines) and all(re.fullmatch(r"图\s*\d+(?:[.．\-－—]\d+)*[.．。]?", line) for line in lines)
+
+
 def validate_v2_body(kind: str, body: str, source_label: str | None = None) -> list[str]:
     """Check Mathmap v2 pure atom body rules (D1, D7, D8, D9)."""
     issues: list[str] = []
@@ -378,6 +383,8 @@ def validate_v2_body(kind: str, body: str, source_label: str | None = None) -> l
     if not text:
         return ["empty_body"]
     issues.extend(validate_katex(text))
+    if kind == "knowledge" and is_caption_only(text):
+        issues.append("caption_only_is_not_independent_knowledge")
     if FORBIDDEN_NAV_RE.search(text):
         issues.append("forbidden_navigation_section")
     for line in text.splitlines():

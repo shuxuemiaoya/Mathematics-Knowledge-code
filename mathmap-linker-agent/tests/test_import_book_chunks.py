@@ -16,7 +16,7 @@ for p in (LINKER_SCRIPTS, CHUNKS_SCRIPTS, CHUNKS_TESTS):
         sys.path.insert(0, str(p))
 
 from chunk_verbatim_guard import verify_verbatim_body
-from chunks_core import atomic_write_json, sha256_file
+from chunks_core import load_json, atomic_write_json, sha256_file
 from import_book_chunks import BookChunksImport
 from run_chunks_pipeline import run_pipeline as run_chunks_pipeline
 from test_chunks_pipeline import SAMPLE_TEXTBOOK
@@ -336,9 +336,11 @@ class TestImportBookChunks(unittest.TestCase):
             self.assertTrue((mm / "习题/Q070000000001.md").is_file())
             self.assertTrue((mm / "习题/解析/A070000000001-01.md").is_file())
             self.assertTrue((mm / "组织层/人教A-选择性必修第一册.md").is_file())
-            self.assertTrue(
-                (mm / "知识串联/人教A-选择性必修第一册/第二章 直线和圆的方程/2.1 直线的倾斜角与斜率/直线的倾斜角与斜率.md").is_file()
-            )
+            # Import preserves the source report's actual lesson path; section
+            # subdirectories are optional for a section with one lesson.
+            source_report = load_json(chunk_out / "chunking-report.json")
+            for lesson in source_report["lessons"]:
+                self.assertTrue((mm / lesson["path"]).is_file())
 
             # Verify concept-ownership and article-reviews were populated for Curator Canvas
             co_files = list((mm / ".mathmap-linker/concept-ownership").glob("K*.json"))

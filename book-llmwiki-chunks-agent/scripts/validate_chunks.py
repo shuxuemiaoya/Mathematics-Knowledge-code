@@ -29,6 +29,7 @@ from chunks_core import (
     sha256_file,
     sha256_text,
     split_frontmatter,
+    validate_katex,
     validate_v2_body,
     verify_sealed_artifact,
 )
@@ -136,6 +137,8 @@ def validate_chunk_corpus(
     source_label = report.get("book", {}).get("source_label")
     view_records = report.get("exposition_views") or []
     views_by_path = {v["path"]: v for v in view_records}
+    whole_readings = {l["path"]: l for l in report.get("lessons", [])
+                      if l.get("is_extension") and l.get("presentation") == "whole-source"}
     atoms_by_id = {a["local_id"]: a for a in report.get("atoms", [])}
     if len(views_by_path) != len(view_records):
         _err("D5_teaching_view", "duplicate_teaching_view_path", defect="D5")
@@ -234,6 +237,18 @@ def validate_chunk_corpus(
                     _err("D5_teaching_view", "view_body_or_metadata_drift", path=rel, defect="D5")
                 for issue in validate_v2_body("knowledge", body, source_label):
                     _err("D5_teaching_view", issue, path=rel, defect="D5")
+            elif rel in whole_readings or ymap.get("presentation") == "whole-source":
+                reading = whole_readings.get(rel)
+                if (not reading or ymap.get("presentation") != "whole-source" or
+                    reading.get("teaching_sequence") or
+                    reading.get("body_sha256") != sha256_text(body.strip()) or
+                    reading.get("file_sha256") != sha256_file(abs_path)):
+                    _err("whole_reading", "unreviewed_or_changed_whole_source_article", path=rel, defect="D4")
+                if any(match.group(1) and urlsplit(match.group(3).strip()).path.endswith(".md")
+                       for match in MD_LINK_RE.finditer(body)):
+                    _err("whole_reading", "article_must_not_be_assembled_from_note_embeds", path=rel, defect="D4")
+                for issue in validate_katex(body):
+                    _err("whole_reading", issue, path=rel, defect="D8")
             else:
                 # Classroom pages still contain only headings and embeds.
                 for raw_line in body.splitlines():

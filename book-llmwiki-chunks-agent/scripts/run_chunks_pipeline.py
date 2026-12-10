@@ -38,6 +38,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from chunk_book import finalize_chunks, prepare_chunk_jobs
+from teaching_excerpts import pending_view_boundary_reviews
 from chunks_core import atomic_write_json, load_json, safe_component, seal_artifact, sha256_file, verify_sealed_artifact
 from convert_pdf import DEFAULT_ENV_FILE, convert_pdf_to_markdown, load_settings
 from extract_semantics import finalize_semantics, prepare_semantics_jobs
@@ -97,6 +98,7 @@ def _prepare_lint_job(chunk_fin_path: Path, sem_fin_path: Path, staging_root: Pa
                 "relations": len(sf["relations"]),
             },
             "lesson_layouts_declared": sorted((cf.get("lesson_layouts") or {}).keys()),
+            "continuity_groups": cf.get("continuity_groups", []),
         }
     )
     out_path = staging_root / "lint-job.json"
@@ -250,6 +252,15 @@ def run_pipeline(
                 break
             except ValueError as exc:
                 if gleaning_job_path.is_file() and "D9_gleaning_unaccounted" in str(exc):
+                    pending = load_json(gleaning_job_path)
+                    if pending.get("unaccounted_annotation_count", 0):
+                        return 2, _checkpoint(
+                            "gleaning", gleaning_job_path, sem_rev,
+                            "Review R/T classifications. For real omissions update chunk-decisions.json in Pass 2, "
+                            "then regenerate semantics; for prose/formula cues give explicit signal_dispositions. "
+                            "Do not replace a missing convention/tip with a formula card.",
+                            extra={"gleaning_job": str(gleaning_job_path), "error": str(exc),
+                                   "upstream_review": str(chunk_dec)})
                     if llm_mode == "api" and gleaning_round < max_gleaning_rounds:
                         gleaning_round += 1
                         refined = invoke_llm_json(
@@ -302,6 +313,12 @@ def run_pipeline(
                 lint_rev,
                 f"Critic lint status is '{lrev_data.get('status')}'; resolve findings and update lint-review.json.",
             )
+
+        pending_views = pending_view_boundary_reviews(load_json(chunk_fin), lrev_data)
+        if pending_views:
+            return 2, _checkpoint("lint", lint_job, lint_rev,
+                "Review each short teaching fragment in view_boundary_verdicts. Keep requires a source-boundary rationale; "
+                "otherwise revise Pass 2 to merge/reclassify it.", extra={"pending_view_ids": pending_views})
 
     # Stage 6: Materialize Mathmap 11-dir layout (ZERO Canvas)
     materialize_chunks(struct_fin, chunk_fin, sem_fin, chunk_out, staging_root)

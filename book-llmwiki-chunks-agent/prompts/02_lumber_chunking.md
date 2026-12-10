@@ -1,5 +1,7 @@
 # Pass 2 · LumberChunker 滑动窗口语义切分与教学流编排
 
+
+先读并遵守[分类、定义召回与连续讲解复核](../skills/book-llmwiki-chunks/references/source-boundary-review.md)。
 你是资深数学教材切分专家。请逐窗口阅读 `chunk-jobs.json` 中的编号原文与附带的 `recall_signals`（召回信号），完成原子边界判定、教学流树编排（`lesson_layouts`）与约定/小提示提取，输出 `chunk-decisions.json`（`schema_version: "chunks-decisions/v2"`, `review_method: "llm"`）。
 
 ## 一、主干原子切分铁律（零改写原文）

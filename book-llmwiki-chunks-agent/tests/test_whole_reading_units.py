@@ -7,6 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from chunks_core import atomic_write_json, seal_artifact, sha256_file
 from materialize_chunks import materialize_chunks
+from generate_report import generate_chunking_report
+from validate_chunks import validate_chunk_corpus
 
 
 class WholeReadingUnitsTests(unittest.TestCase):
@@ -20,10 +22,10 @@ class WholeReadingUnitsTests(unittest.TestCase):
         atomic_write_json(sf, seal_artifact({'status': 'passed', 'book': {
             'source_id': 'reading-test', 'source_label': 'Book', 'system_name': 'Book',
             'subject_code': '070'}, 'paths': {'raw_markdown': str(raw)},
-            'raw_markdown_sha256': sha256_file(raw), 'source': {'path': str(raw)}, 'chapters': [{
+            'raw_markdown_sha256': sha256_file(raw), 'source': {'path': str(raw), 'sha256': sha256_file(raw)}, 'chapters': [{
                 'key': 'ch', 'title': 'Chapter', 'sections': [], 'extension_units': [extension]}]}))
         atomic_write_json(cf, seal_artifact({'status': 'passed', 'structure_final_sha256': sha256_file(sf),
-            'atoms': [], 'exposition_views': [{'lesson_key': 'reading'}] if fragmented else [],
+            'excluded_lines': [3], 'atoms': [], 'exposition_views': [{'lesson_key': 'reading'}] if fragmented else [],
             'lesson_layouts': {'reading': [{'type': 'embed', 'local_id': 'old-fragment'}]}}))
         atomic_write_json(sem, seal_artifact({'status': 'passed', 'chunk_final_sha256': sha256_file(cf),
                                             'concepts': [], 'focuses': [], 'relations': [], 'concept_ownership': {}}))
@@ -40,6 +42,18 @@ class WholeReadingUnitsTests(unittest.TestCase):
             self.assertEqual(reading['presentation'], 'whole-source')
             self.assertEqual(reading['teaching_sequence'], [])
             self.assertEqual(list((root / 'output').rglob('讲解片段')), [])
+            generate_chunking_report(root / 'output', root)
+            audit = validate_chunk_corpus(root / 'output', root, refresh_report=True)
+            self.assertEqual(audit['status'], 'passed', audit['errors'])
+            linker_scripts = Path(__file__).resolve().parents[2] / 'mathmap-linker-agent/scripts'
+            sys.path.insert(0, str(linker_scripts))
+            from import_book_chunks import BookChunksImport
+            vault = root / 'vault'
+            vault.mkdir()
+            BookChunksImport(vault, root / 'output', output='Mathmap').apply()
+            imported = (vault / 'Mathmap' / reading['path']).read_text()
+            self.assertIn('presentation: "whole-source"', imported)
+            self.assertEqual(imported.split('---', 2)[2].strip(), body)
 
     def test_fragmented_reading_is_rejected_before_any_output_is_written(self):
         with tempfile.TemporaryDirectory() as tmp:

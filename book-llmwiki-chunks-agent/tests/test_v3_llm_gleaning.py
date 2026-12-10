@@ -394,6 +394,8 @@ class TestV3LLMGleaning(unittest.TestCase):
             gjob = load_json(staging / "gleaning-job.json")
             self.assertGreater(gjob["unaccounted_formula_count"], 0)
             self.assertGreater(gjob["unaccounted_concept_count"], 0)
+            self.assertGreater(gjob["unaccounted_annotation_count"], 0)
+            self.assertEqual(Path(res["upstream_review"]).resolve(), (staging / "chunk-decisions.json").resolve())
 
             # Collect all signal IDs per KP from semantics-jobs so Pass 2 Gleaning accounts for 100% of them
             kp_sigs = {j["knowledge_local_id"]: j["recall_signals"] for j in sjobs["knowledge_jobs"]}
@@ -525,6 +527,13 @@ class TestV3LLMGleaning(unittest.TestCase):
                     },
                 ],
             }
+            # A cue such as "也就是说" is a recall candidate, not an automatic tip.
+            # Review this occurrence explicitly as the formula already extracted above.
+            complete_review["knowledge_semantics"][-1]["signal_dispositions"] = [
+                {"signal_id": signal["signal_id"], "disposition": "formula_restatement",
+                 "reason": "该句重述已提取的集合相等判定公式，不是独立小提示。"}
+                for signal in kp_sigs["LK_sub_eq"]["tip_analogy_signals"]
+            ]
             atomic_write_json(staging / "semantics-review.json", complete_review)
 
             # Pass 4: Critic Lint checkpoint

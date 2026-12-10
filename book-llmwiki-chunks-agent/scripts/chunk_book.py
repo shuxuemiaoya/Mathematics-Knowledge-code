@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -47,6 +48,7 @@ from recall_scanner import (
 
 from exercise_layouts import validate_exercise_layouts
 from teaching_excerpts import validate_knowledge_contexts, validate_teaching_excerpts, knowledge_body
+from chunks_core import is_caption_only
 
 PRIMARY_KINDS = {"knowledge", "problem", "question", "answer"}
 PROMPTS_DIR = Path(__file__).resolve().parents[1] / "prompts"
@@ -120,10 +122,12 @@ def _validate_lesson_layouts(
     tips: list[dict[str, Any]],
     alias_to_canon: dict[str, str],
     errors: list[dict[str, Any]],
-    exposition_views=None, replaced_knowledge_ids=(), consumed_tips=(),
+    exposition_views=None, replaced_knowledge_ids=(), consumed_tips=(), continuity_groups=(),
 ) -> dict[str, list[dict[str, Any]]]:
     """Validate optional LLM-authored hierarchical lesson layouts (`H2`/`H3`/`H4` + `embed`)."""
     if not lesson_layouts:
+        if continuity_groups:
+            errors.append({"gate": "lesson_continuity", "detail": "continuous_groups_require_explicit_lesson_layouts"})
         return {}
     if not isinstance(lesson_layouts, dict):
         errors.append({"gate": "lesson_layouts", "detail": "lesson_layouts_must_be_dict"})
@@ -153,6 +157,9 @@ def _validate_lesson_layouts(
     for use in consumed_tips:
         expected_by_lesson[use["lesson_key"]].add(use["tip_local_id"])
 
+    embed_records = {a["canonical_local_id"]: a for a in enriched_atoms}
+    embed_records.update({v["local_id"]: v for v in exposition_views or []})
+    embed_records.update({t["local_id"]: t for t in tips})
     normalized: dict[str, list[dict[str, Any]]] = {}
     for l_key, blocks in lesson_layouts.items():
         if not isinstance(blocks, list) or not blocks:
@@ -182,6 +189,13 @@ def _validate_lesson_layouts(
                         {"gate": "lesson_layouts", "local_id": l_key, "detail": f"unknown_embed_local_id:{raw_id}"}
                     )
                     continue
+                if cid in embedded_ids:
+                    errors.append({"gate": "lesson_layouts", "local_id": l_key,
+                                   "detail": f"duplicate_embed:{cid}"})
+                record = embed_records.get(cid, {})
+                if record.get("lesson_key") and record["lesson_key"] != l_key:
+                    errors.append({"gate": "lesson_layouts", "local_id": l_key,
+                                   "detail": f"embed_belongs_to_other_lesson:{cid}"})
                 embedded_ids.add(cid)
                 norm_blocks.append({"type": "embed", "local_id": cid})
             else:
@@ -197,7 +211,28 @@ def _validate_lesson_layouts(
                     "detail": f"lesson_layout_omits_atoms:{missing}",
                 }
             )
+        ordered = [embed_records[b["local_id"]] for b in norm_blocks if b["type"] == "embed"
+                   and embed_records.get(b["local_id"], {}).get("source_range")]
+        if any(a["source_range"][0] > b["source_range"][0] for a, b in zip(ordered, ordered[1:])):
+            errors.append({"gate": "lesson_layouts_source_order", "local_id": l_key,
+                           "detail": "layout_reorders_reviewed_source_atoms"})
         normalized[l_key] = norm_blocks
+    for group in continuity_groups or []:
+        if not isinstance(group, dict):
+            errors.append({"gate": "lesson_continuity", "detail": "group_must_be_object"})
+            continue
+        lesson = group.get("lesson_key")
+        raw_ids = group.get("local_ids")
+        if not isinstance(raw_ids, list) or any(not isinstance(x, str) for x in raw_ids):
+            errors.append({"gate": "lesson_continuity", "local_id": lesson, "detail": "local_ids_must_be_string_list"})
+            continue
+        ids = [alias_to_canon.get(x, x) for x in raw_ids]
+        blocks = normalized.get(lesson, [])
+        wanted = [{"type": "embed", "local_id": x} for x in ids]
+        if (len(ids) < 2 or len(ids) != len(set(ids)) or not group.get("rationale") or
+            not any(blocks[i:i + len(wanted)] == wanted for i in range(len(blocks)))):
+            errors.append({"gate": "lesson_continuity", "local_id": lesson,
+                           "detail": "reviewed_continuous_exposition_is_split_or_missing"})
     return normalized
 
 
@@ -354,6 +389,8 @@ def finalize_chunks(
             errors.append({"gate": "D8_katex", "local_id": lid, "detail": kx})
 
         if kind == "knowledge":
+            if is_caption_only(raw_slice):
+                errors.append({"gate": "D3_pseudo_knowledge", "local_id": lid, "detail": "caption_only_is_not_knowledge"})
             for ti in validate_clean_title(atom.get("title", ""), "knowledge"):
                 errors.append({"gate": "D3_title", "local_id": lid, "detail": ti})
             if not atom.get("learning_objective"):
@@ -405,6 +442,14 @@ def finalize_chunks(
     teaching = validate_teaching_excerpts(
         dec, normalized_atoms, dec.get("tips", []), lines, excluded_set, strip_heading_lines, errors, structure=sf
     )
+
+    for view in teaching["views"]:
+        raw_view = slice_source_ranges(lines, view["source_ranges"], skip_lines=excluded_set)
+        if len(re.sub(r"\s+", "", raw_view)) < 100:
+            granularity_advisories.append({"kind": "micro_stub_teaching_view_advisory",
+                "knowledge_local_id": view["knowledge_local_id"], "view_local_id": view["local_id"],
+                "source_ranges": view["source_ranges"],
+                "advice": "Review whether this short tail/definition belongs with continuous exposition instead of a standalone LX."})
 
     for atom in normalized_atoms:
         if (atom.get("kind") == "knowledge" and atom.get("context_source_ranges")
@@ -557,6 +602,7 @@ def finalize_chunks(
         alias_to_canon,
         errors,
         exposition_views=teaching["views"],
+        continuity_groups=dec.get("continuity_groups", []),
         replaced_knowledge_ids=teaching["approved_knowledge_ids"],
         consumed_tips=teaching["tip_consumptions"],
     )
@@ -624,6 +670,7 @@ def finalize_chunks(
             "conventions": conventions,
             "tips": tips,
             "lesson_layouts": normalized_layouts,
+            "continuity_groups": dec.get("continuity_groups", []),
             "exposition_views": teaching["views"],
             "tip_consumptions": teaching["tip_consumptions"],
             "exclusive_tip_coverage": {str(n): tid for n, tid in teaching["exclusive_coverage"].items()},

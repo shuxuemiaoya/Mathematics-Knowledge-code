@@ -1,6 +1,6 @@
 ---
 name: book-llmwiki-chunks
-description: LLM-native textbook chunker and single-source Canvas builder (v3 · Karpathy LLM Wiki + LumberChunker + PageIndex + GraphRAG Multi-Pass Gleaning). Cuts any textbook or mathematics book into Mathmap's 11-directory layout with zero hardcoded semantic rules, mandatory formula/concept gleaning recall gates, LLM-authored hierarchical lesson layouts, safe inline concept/formula links, root cover-to-cover book reader, single-source L1-L4 Canvas bundle (via book-canvas-builder), and a structured chunking-report for mathmap-linker-agent.
+description: LLM-native textbook chunker and single-source Canvas builder (v3 · Karpathy LLM Wiki + LumberChunker + PageIndex + GraphRAG Multi-Pass Gleaning). Cuts any textbook or mathematics book into Mathmap's 11-directory layout with zero hardcoded semantic rules, mandatory concept/formula/convention/tip recall gates, LLM-authored hierarchical lesson layouts, safe inline concept/formula links, root cover-to-cover book reader, single-source L1-L4 Canvas bundle (via book-canvas-builder), and a structured chunking-report for mathmap-linker-agent.
 ---
 
 # Book LLMWiki Chunks (v3 · LLM 原生多轮切分与单源建图引擎)
@@ -18,6 +18,7 @@ description: LLM-native textbook chunker and single-source Canvas builder (v3 ·
 
 - [Mathmap 11目录与命名契约](references/mathmap-11dir-contract.md)
 - [十类高频缺陷前置门禁](references/ten-defect-gates.md)
+- [分类、定义召回与连续讲解复核](references/source-boundary-review.md) — Pass 2/3/4 必须读取；规定/小提示、同一行多定义、图注及短尾片段、连续组与整句链接。
 - [LLM 审核 JSON 协议（v2）](references/llm-review-protocol.md)
 - [切分报告 Schema](references/chunking-report-schema.md)
 

@@ -47,15 +47,7 @@ from exercise_layouts import render_exercise_body
 from source_ordered_book import navigation_body, reader_blocks
 from teaching_excerpts import knowledge_body, source_lines
 
-# Protected spans that inline link injection MUST NEVER modify (excluding OCR circled footnote tags like $^{①}$)
-_PROTECTED_SPAN_RE = re.compile(
-    r"```[\s\S]*?```"
-    r"|(?<!\\)\$\$[\s\S]*?(?<!\\)\$\$"
-    r"|(?<![\\$])\$(?!\$)(?!\s*\^?\{?[①②③④⑤⑥⑦⑧⑨]\}?\s*\$)[^$\n]+?(?<!\\)\$"
-    r"|`[^`\n]+`"
-    r"|!?\[[^\]]*\]\([^)\n]+\)"
-    r"|!?\[\[[^\]\n]+\]\]"
-)
+from inline_anchors import find_anchor_span
 
 
 def _strip_declared_footnote_lines(body: str, anchors: list[dict[str, Any]]) -> str:
@@ -95,31 +87,16 @@ def inject_safe_inline_links(
         if target_rel == from_rel:
             continue
 
-        # Split into alternating (protected, text) pieces
-        parts: list[tuple[bool, str]] = []
-        pos = 0
-        for m in _PROTECTED_SPAN_RE.finditer(current):
-            if m.start() > pos:
-                parts.append((False, current[pos : m.start()]))
-            parts.append((True, m.group(0)))
-            pos = m.end()
-        if pos < len(current):
-            parts.append((False, current[pos:]))
-
-        label = str(anc.get("display_text") or term).strip()
-        replaced = False
-        rebuilt: list[str] = []
-        for is_prot, seg in parts:
-            if not is_prot and not replaced and term in seg:
-                link_md = rel_md_link(from_rel, target_rel, label, embed=False)
-                rebuilt.append(seg.replace(term, link_md, 1))
-                replaced = True
-                injected += 1
-                seen_targets.add(tid)
-            else:
-                rebuilt.append(seg)
-        if replaced:
-            current = "".join(rebuilt)
+        span = find_anchor_span(current, term, anc.get("anchor_scope", "prose"))
+        if span is not None:
+            lo, hi = span
+            label = str(anc.get("display_text") or term).strip()
+            if anc.get("anchor_scope") == "statement" and label != term:
+                raise ValueError("Statement anchors must preserve the exact source text")
+            link_md = rel_md_link(from_rel, target_rel, label, embed=False)
+            current = current[:lo] + link_md + current[hi:]
+            injected += 1
+            seen_targets.add(tid)
     return current, injected
 
 
@@ -905,14 +882,18 @@ def materialize_chunks(
             if e_key in whole_source_units:
                 # Preserve the whole reviewed interval, including internal
                 # headings, examples, answers and conclusion, in source order.
-                raw_reading = slice_source_ranges(lines, [ext["content_range"]], skip_lines=skip_lines)
+                reading_skip = {n for exc in sf.get("excluded_ranges", [])
+                                for n in range(exc["start"], exc["end"] + 1)}
+                raw_reading = slice_source_ranges(lines, [ext["content_range"]], skip_lines=reading_skip)
                 reading_body, _ = rewrite_images_into_pool(
                     raw_reading, source_md_dir=raw_md_dir, chunk_out=output_root,
                     note_rel_path=e_rel, container_dir=f"知识串联/{system_name}")
                 for atom in e_atoms:
+                    reading_anchors = [{key: value for key, value in anchor.items()
+                                        if key not in {"display_text", "strip_footnote_lines"}}
+                                       for anchor in inline_anchors_by_kp.get(atom["canonical_local_id"], [])]
                     reading_body, _ = inject_safe_inline_links(
-                        reading_body, inline_anchors_by_kp.get(atom["canonical_local_id"], []),
-                        from_rel=e_rel, atom_paths=atom_paths)
+                        reading_body, reading_anchors, from_rel=e_rel, atom_paths=atom_paths)
                 e_blocks = [f"# {e_title}", reading_body.strip()]
                 e_sequence = []
             e_props = {

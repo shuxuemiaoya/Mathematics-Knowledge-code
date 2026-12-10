@@ -41,12 +41,12 @@ CONCEPT_DEF_RE = re.compile(
 
 # 3. Convention / Rule signals
 CONVENTION_CUE_RE = re.compile(
-    r"(?:我们约定|约定[，,：:]|并?规定[：:，,]|通常用|习惯上|默认|有时也用|可以省略|简记为)"
+    r"(?:我们约定|约定[，,：:]|(?:通常|我们|并)?规定|通常用|习惯上|默认|有时也用|可以省略|简记为|也记作|印刷用|书写用)"
 )
 
 # 4. Tip / Analogy / Caution signals
 TIP_CUE_RE = re.compile(
-    r"(?:注意[：:，,]|也就是说|显然[，,]|类比|不能构成|易错|区别|切记|实质上|由此可见|与实数.*类比)"
+    r"(?:注意[：:，,]|也就是说|显然[，,]|类比|不能构成|易错|区别|切记|实质上|由此可见|与实数.*类比|是.{1,20}的推广|(?:概念|表示方法).{0,25}一致)"
 )
 
 # 5. Pedagogical Transition / Motivating Question signals
@@ -68,6 +68,20 @@ INLINE_FOOTNOTE_CUE_RE = re.compile(
     r"这个方法就是|"
     r"还可以利用.{1,20}直观表示)"
 )
+
+
+def definition_clauses(text: str) -> list[tuple[int, int]]:
+    """Candidate clauses with naming cues; ignore punctuation inside math/code."""
+    from chunks_core import mask_math_and_code
+    masked = mask_math_and_code(text)
+    spans = []
+    for match in re.finditer(r"[^，,。；;]+", masked):
+        if re.search(r"叫做|称为|称.{0,12}为", match.group()):
+            lo, hi = match.span()
+            while lo < hi and text[lo].isspace(): lo += 1
+            while hi > lo and text[hi - 1].isspace(): hi -= 1
+            spans.append((lo, hi))
+    return spans if len(spans) > 1 else []
 
 
 def _clip(text: str, limit: int = 110) -> str:
@@ -186,6 +200,14 @@ def scan_lines_for_signals(
                     "snippet": _clip(s),
                 }
             )
+
+        for ordinal, (lo, hi) in enumerate(definition_clauses(raw), 1):
+            signals["concept_definition_signals"].append({
+                "signal_id": f"SIG-C-{ln}-clause-{ordinal}",
+                "line_range": [ln, ln], "char_range": [lo, hi],
+                "cue": "parallel_definition_clause", "excerpt": raw[lo:hi],
+                "snippet": _clip(raw[lo:hi]),
+            })
 
         if SYMBOL_NOTATION_CUE_RE.search(s) or ("记作" in s) or ("记为" in s):
             signals["formula_notation_signals"].append(
@@ -348,6 +370,7 @@ def audit_semantics_gleaning(
     body_text: str,
     extracted_concepts: list[dict[str, Any]],
     signal_dispositions: list[dict[str, Any]] | None = None,
+    *, extracted_annotations: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Compare LLM-extracted concepts/formulas + dispositions against recall signals in a KP body.
 
@@ -392,6 +415,24 @@ def audit_semantics_gleaning(
         if sid and reason:
             disposed_map[sid] = disp
 
+    annotation_lines = {"convention": set(), "tip": set()}
+    for item in extracted_annotations or []:
+        kind = item.get("kind")
+        excerpt = (item.get("excerpt") or "").strip()
+        if kind not in annotation_lines or not excerpt or excerpt not in body_text:
+            continue
+        start = body_text[:body_text.index(excerpt)].count("\n") + 1
+        annotation_lines[kind].update(range(start, start + excerpt.count("\n") + 1))
+    annotation_covered = annotation_lines["convention"] | annotation_lines["tip"]
+    unaccounted_annotations = []
+    for bucket, kind in [("convention_signals", "convention"), ("tip_analogy_signals", "tip")]:
+        for sig in sigs[bucket]:
+            if sig["signal_id"] in disposed_map:
+                continue
+            lo, hi = sig["line_range"]
+            if not any(n in annotation_lines[kind] for n in range(lo, hi + 1)):
+                unaccounted_annotations.append({**sig, "review_kind": kind})
+
     unaccounted_concepts: list[dict[str, Any]] = []
     unaccounted_formulas: list[dict[str, Any]] = []
 
@@ -400,7 +441,16 @@ def audit_semantics_gleaning(
         s, e = sig["line_range"]
         if sid in explicitly_covered_ids or sid in disposed_map:
             continue
-        if any(ln in all_covered_lines for ln in range(s, e + 1)):
+        if sig.get("cue") == "parallel_definition_clause":
+            clause = sig["excerpt"]
+            siblings = [other["excerpt"] for other in sigs["concept_definition_signals"]
+                        if other.get("cue") == "parallel_definition_clause" and other["line_range"] == sig["line_range"]]
+            if any(item.get("subtype") == "concept" and
+                   (item.get("excerpt") or "").strip() and item["excerpt"].strip() in clause and
+                   sum(item["excerpt"].strip() in sibling for sibling in siblings) == 1
+                   for item in extracted_concepts):
+                continue
+        elif any(ln in all_covered_lines for ln in range(s, e + 1)):
             continue
         unaccounted_concepts.append(sig)
 
@@ -408,6 +458,9 @@ def audit_semantics_gleaning(
         sid = sig["signal_id"]
         s, e = sig["line_range"]
         if sid in explicitly_covered_ids or sid in disposed_map:
+            continue
+        # A reviewed notation convention need not become a duplicate formula card.
+        if any(ln in annotation_covered for ln in range(s, e + 1)):
             continue
         # Note: a formula_notation_signal can be covered by a formula extraction OR explicitly accounted
         # as a concept/disposition (forcing LLM to confirm whether it belongs in `公式/` vs `概念/`!).
@@ -432,7 +485,8 @@ def audit_semantics_gleaning(
         "total_formula_signals": len(sigs["formula_notation_signals"]),
         "unaccounted_concept_signals": unaccounted_concepts,
         "unaccounted_formula_signals": unaccounted_formulas,
-        "gleaning_complete": not unaccounted_concepts and not unaccounted_formulas,
+        "unaccounted_annotation_signals": unaccounted_annotations,
+        "gleaning_complete": not (unaccounted_concepts or unaccounted_formulas or unaccounted_annotations),
     }
 
 
