@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mathmap-curator-agent",
+  "version": "2.0.0",
+  "description": "存量内容修复、断链巡检与双向反向引用同步、文件命名与静态 YAML 属性规范化。",
+  "author": {
+    "name": "Oven"
+  },
+  "keywords": [
+    "mathmap",
+    "obsidian",
+    "knowledge-graph"
+  ],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "MathMap 图谱治理",
+          "en": "MathMap Curator"
+        },
+        "description": {
+          "zh": "存量内容修复、断链巡检与双向反向引用同步、文件命名与静态 YAML 属性规范化。",
+          "en": "MathMap Curator — MathMap knowledge graph agent"
+        }
+      }
+    }
+  }
+}

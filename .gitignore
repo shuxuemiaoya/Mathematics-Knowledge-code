@@ -11,8 +11,8 @@ build/
 mineru_*/
 .worktrees/
 /MathOS Agent/agent-memory
-/Exam Paper Organizer/tmp
-/Question Type Graph/tmp
+/plugins/materials-acquisition/exam-paper-organizer/tmp/
+/plugins/mathmap/question-type-graph/tmp/
 /tmp
 /.work
 
@@ -21,4 +21,7 @@ scripts/cloud-video-sync/config.json
 scripts/cloud-video-sync/.env
 scripts/cloud-video-sync/upload_progress.json
 
-/mathmap-pipeline-orchestrator/runs
+# 夸克网盘技能的本机配置和运行缓存
+/plugins/materials-acquisition/pan-materials-organizer/skills/quarkclouddrive/antigravity/
+/plugins/materials-acquisition/pan-materials-organizer/skills/quarkclouddrive/codex/
+/plugins/materials-acquisition/pan-materials-organizer/skills/quarkclouddrive/workbuddy/

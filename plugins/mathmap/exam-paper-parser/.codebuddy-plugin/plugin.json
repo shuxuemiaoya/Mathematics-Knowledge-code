@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "exam-paper-parser",
+  "version": "1.1.1",
+  "description": "标准化试卷 PDF/Word 高速解析为 Obsidian 章节笔记、稳定 QID 原子题目与独立解析 Callout。",
+  "author": {
+    "name": "Oven"
+  },
+  "keywords": [
+    "mathmap",
+    "obsidian",
+    "knowledge-graph"
+  ],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "试卷解析",
+          "en": "Exam Paper Parser"
+        },
+        "description": {
+          "zh": "标准化试卷 PDF/Word 高速解析为 Obsidian 章节笔记、稳定 QID 原子题目与独立解析 Callout。",
+          "en": "Exam Paper Parser — MathMap knowledge graph agent"
+        }
+      }
+    }
+  }
+}

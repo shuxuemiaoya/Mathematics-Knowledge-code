@@ -1,0 +1,48 @@
+{
+  "name": "workbuddy-plugins-local",
+  "description": "workbuddy-plugins-local marketplace (auto-generated)",
+  "plugins": [
+    {
+      "name": "book-llmwiki-chunks-agent",
+      "source": "./book-llmwiki-chunks-agent",
+      "description": "正式教材/讲义语义切分为 Mathmap 十二目录原子与课时单元，并创建单源 L1-L4 Canvas 与切分报告。",
+      "version": "1.1.0"
+    },
+    {
+      "name": "exam-paper-parser",
+      "source": "./exam-paper-parser",
+      "description": "标准化试卷 PDF/Word 高速解析为 Obsidian 章节笔记、稳定 QID 原子题目与独立解析 Callout。",
+      "version": "1.1.1"
+    },
+    {
+      "name": "mathmap-beautifier-agent",
+      "source": "./mathmap-beautifier-agent",
+      "description": "可选的原子笔记排版与 Callout 三主题美化，默认关闭，仅在 Gate 3 通过并经用户确认后运行。",
+      "version": "1.0.0"
+    },
+    {
+      "name": "mathmap-curator-agent",
+      "source": "./mathmap-curator-agent",
+      "description": "存量内容修复、断链巡检与双向反向引用同步、文件命名与静态 YAML 属性规范化。",
+      "version": "2.0.0"
+    },
+    {
+      "name": "mathmap-linker-agent",
+      "source": "./mathmap-linker-agent",
+      "description": "零篡改入库融合、全局编号台账、跨源去重，以及单源 Canvas 迁移与全库总图 miaomathmap.canvas 融合。",
+      "version": "1.6.0"
+    },
+    {
+      "name": "mathmap-pipeline-orchestrator",
+      "source": "./mathmap-pipeline-orchestrator",
+      "description": "MathMap 六大 Agent 流水线总控：资料分流、Stage 0-8 状态机、Gate 1/2/3 质量门禁、打回重做与 GitHub 工作记录同步。",
+      "version": "1.3.0"
+    },
+    {
+      "name": "question-type-graph",
+      "source": "./question-type-graph",
+      "description": "教辅、刷题库与真题的切分、题型树构建、题目与答案精确匹配，严格零 Canvas。",
+      "version": "1.1.0"
+    }
+  ]
+}

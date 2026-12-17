@@ -1,0 +1,108 @@
+{
+  "math": {
+    "code": "070",
+    "master_canvas": "miaomathmap.canvas",
+    "prompt_overlays": [
+      "subject-prompts/math.md"
+    ],
+    "display_name": "数学",
+    "discipline_title": "数学知识体系"
+  },
+  "physics": {
+    "code": "080",
+    "default_target": "/Users/oven/Documents/miaophysicsmap",
+    "master_canvas": "miaophysicsmap.canvas",
+    "local_only": true,
+    "derived_atoms": {
+      "experiment": {
+        "directory": "实验",
+        "id_prefix": "E"
+      },
+      "model": {
+        "directory": "物理模型",
+        "id_prefix": "M"
+      }
+    },
+    "relations": {
+      "uses_model": {
+        "from": [
+          "knowledge",
+          "question"
+        ],
+        "to": [
+          "model"
+        ],
+        "label": "使用模型"
+      },
+      "supports": {
+        "from": [
+          "experiment"
+        ],
+        "to": [
+          "model",
+          "knowledge"
+        ],
+        "label": "实验支持"
+      },
+      "measures": {
+        "from": [
+          "experiment"
+        ],
+        "to": [
+          "concept"
+        ],
+        "label": "测量物理量"
+      }
+    },
+    "prompt_overlays": [
+      "subject-prompts/physics.md"
+    ],
+    "reviewer": "physics_review:review_physics",
+    "card_renderer": "physics_review:physics_card_body",
+    "display_name": "物理",
+    "discipline_title": "物理知识体系",
+    "semantic_edges_only": true
+  },
+  "chemistry": {
+    "code": "090",
+    "default_target": "/Users/oven/Documents/miaochemistrymap",
+    "master_canvas": "miaochemistrymap.canvas",
+    "local_only": true,
+    "derived_atoms": {
+      "experiment": {
+        "directory": "实验",
+        "id_prefix": "E"
+      },
+      "reaction": {
+        "directory": "化学反应",
+        "id_prefix": "C"
+      }
+    },
+    "prompt_overlays": [
+      "subject-prompts/chemistry.md"
+    ],
+    "display_name": "化学",
+    "discipline_title": "化学知识体系",
+    "semantic_edges_only": true
+  },
+  "biology": {
+    "code": "100",
+    "default_target": "/Users/oven/Documents/miaobiologymap",
+    "master_canvas": "miaobiologymap.canvas",
+    "local_only": true,
+    "prompt_overlays": [],
+    "display_name": "生物",
+    "discipline_title": "生物知识体系",
+    "semantic_edges_only": true
+  },
+  "general_science": {
+    "code": "000",
+    "default_target": "/Users/oven/Documents/miaosciencemap",
+    "master_canvas": "miaosciencemap.canvas",
+    "local_only": true,
+    "prompt_overlays": [],
+    "display_name": "综合学科/论文",
+    "discipline_title": "综合知识体系",
+    "semantic_edges_only": true
+  }
+}

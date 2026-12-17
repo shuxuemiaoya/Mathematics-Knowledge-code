@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mathmap-linker-agent",
+  "version": "1.6.0",
+  "description": "零篡改入库融合、全局编号台账、跨源去重，以及单源 Canvas 迁移与全库总图 miaomathmap.canvas 融合。",
+  "author": {
+    "name": "Oven"
+  },
+  "keywords": [
+    "mathmap",
+    "obsidian",
+    "knowledge-graph"
+  ],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "MathMap 入库与总图融合",
+          "en": "MathMap Linker"
+        },
+        "description": {
+          "zh": "零篡改入库融合、全局编号台账、跨源去重，以及单源 Canvas 迁移与全库总图 miaomathmap.canvas 融合。",
+          "en": "MathMap Linker — MathMap knowledge graph agent"
+        }
+      }
+    }
+  }
+}

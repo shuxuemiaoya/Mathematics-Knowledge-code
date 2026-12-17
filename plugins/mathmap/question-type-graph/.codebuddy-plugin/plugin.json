@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "question-type-graph",
+  "version": "1.1.0",
+  "description": "教辅、刷题库与真题的切分、题型树构建、题目与答案精确匹配，严格零 Canvas。",
+  "author": {
+    "name": "Oven"
+  },
+  "keywords": [
+    "mathmap",
+    "obsidian",
+    "knowledge-graph"
+  ],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "教辅题型图谱",
+          "en": "Question Type Graph"
+        },
+        "description": {
+          "zh": "教辅、刷题库与真题的切分、题型树构建、题目与答案精确匹配，严格零 Canvas。",
+          "en": "Question Type Graph — MathMap knowledge graph agent"
+        }
+      }
+    }
+  }
+}

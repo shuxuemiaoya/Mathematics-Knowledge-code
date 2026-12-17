@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mathmap-beautifier-agent",
+  "version": "1.0.0",
+  "description": "可选的原子笔记排版与 Callout 三主题美化，默认关闭，仅在 Gate 3 通过并经用户确认后运行。",
+  "author": {
+    "name": "Oven"
+  },
+  "keywords": [
+    "mathmap",
+    "obsidian",
+    "knowledge-graph"
+  ],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "MathMap 排版美化",
+          "en": "MathMap Beautifier"
+        },
+        "description": {
+          "zh": "可选的原子笔记排版与 Callout 三主题美化，默认关闭，仅在 Gate 3 通过并经用户确认后运行。",
+          "en": "MathMap Beautifier — MathMap knowledge graph agent"
+        }
+      }
+    }
+  }
+}

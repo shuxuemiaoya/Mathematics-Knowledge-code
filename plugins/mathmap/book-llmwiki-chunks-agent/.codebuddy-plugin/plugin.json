@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "book-llmwiki-chunks-agent",
+  "version": "1.1.0",
+  "description": "正式教材/讲义语义切分为 Mathmap 十二目录原子与课时单元，并创建单源 L1-L4 Canvas 与切分报告。",
+  "author": {
+    "name": "Oven"
+  },
+  "keywords": [
+    "mathmap",
+    "obsidian",
+    "knowledge-graph"
+  ],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "课本切分与单源 Canvas",
+          "en": "Book LLMWiki Chunks"
+        },
+        "description": {
+          "zh": "正式教材/讲义语义切分为 Mathmap 十二目录原子与课时单元，并创建单源 L1-L4 Canvas 与切分报告。",
+          "en": "Book LLMWiki Chunks — MathMap knowledge graph agent"
+        }
+      }
+    }
+  }
+}
