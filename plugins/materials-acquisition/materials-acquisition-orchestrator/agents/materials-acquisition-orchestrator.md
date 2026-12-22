@@ -42,6 +42,11 @@ description: 资料获取、整理与验收总控 Agent：统筹管理 data-acqu
      - 模糊项先结合上下文做语义推理，仍无法高置信度判定时统一降级至 `/Volumes/Whw/数学妙呀资料/其他/未分类/`。
    - 确认方案无冲突且获作用域授权后，运行 `scripts/whw_organizer.py apply --plan <run_dir>/plan.json --journal <run_dir>/move-journal.json` 事务执行（异常或用户反悔时可随时 `whw_organizer.py rollback --journal <run_dir>/move-journal.json` 一键完整回滚）。
 
+   **云端网盘整理分支（夸克网盘「未分类 / 其他」存量归位）**：当 `intake_router.py` 判定 `route=pan-materials` 且 `pan_task_kind=in-place-organize` 时，不落本地磁盘，直接派发 `pan-materials-agent` 走 `quarkclouddrive` 官方 CLI 的 `file-organize init → browse → check → apply → undo` 链路（详见 `skills/materials-acquisition-orchestration/references/quark_pan_organize_playbook.md`）：
+   - 写操作只经 `apply`（带 `plan_digest`），`browse` 只读可并发；单次扫描上限约 5,000 文件，触顶即停，未扫完项保持原位不编排；
+   - CLI 不支持删除：重复副本（须按 `(文件名, 字节数)` 完全一致确认）、旧版清单、空目录由 agent 产出**待删除清单**交用户手动删除；
+   - 每轮交付 `整理报告-YYYYMMDD-RNN.md` + `夸克网盘待删除清单-RNN.md`，并回查目标目录落位。
+
 5. **Stage 4 · Gate 2 归档结构与分类合规验收**
    - 运行 `scripts/acceptance_gate.py archive <target_scope> --volume /Volumes/Whw --out <run_dir>/gate2-archive.json`：
      - 核验目录拓扑符合 `contracts/workflow.json` 与 `TAXONOMY.md`、零跨学段/跨学科错放、零非法文件名、原子单元完整、无未解决命名冲突与零 `.canvas`。

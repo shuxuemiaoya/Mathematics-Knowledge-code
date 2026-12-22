@@ -15,6 +15,7 @@ from whw_guard import check_volume, load_contract
 PAN_URL_RE = re.compile(r"(pan\.baidu\.com|pan\.quark\.cn|yun\.baidu\.com)", re.IGNORECASE)
 SMARTEDU_URL_RE = re.compile(r"basic\.smartedu\.cn", re.IGNORECASE)
 PAN_KEYWORDS = ("百度网盘", "夸克网盘", "夸克", "网盘", "转存", "提取码", "aria2")
+PAN_ORGANIZE_KEYWORDS = ("整理", "归位", "归类", "归档", "未分类", "清理", "分类")
 SMARTEDU_SYNC_KEYWORDS = ("智慧教育", "智慧平台", "同步练习", "同步习题", "备课", "课件", "myPaper", "syncClassroom")
 TEXTBOOK_KEYWORDS = ("电子课本", "电子教材", "课本", "教科书", "教材", "ChinaTextbook", "人教版", "北师大版", "苏教版", "沪教版")
 AUDIT_KEYWORDS = ("体检", "盘点", "审计", "验收", "清理", "整理", "去重", "归档", "/Volumes/Whw", "数学妙呀资料")
@@ -35,18 +36,32 @@ def route_request(
     route = "whw-audit-organize"
     subagent: str | None = None
     recommended_skill = "materials-acquisition-orchestration"
+    pan_task_kind: str | None = None
     rationale: list[str] = []
 
     if PAN_URL_RE.search(text) or any(k in text for k in PAN_KEYWORDS):
         route = "pan-materials"
         subagent = "pan-materials-agent"
+        has_share_url = bool(PAN_URL_RE.search(text))
+        wants_organize = any(k in text for k in PAN_ORGANIZE_KEYWORDS)
         if "夸克" in text or "pan.quark.cn" in text.lower():
-            recommended_skill = "quark-pan-organizer + pan-materials-downloader"
+            if wants_organize and not has_share_url:
+                # 网盘内存量整理（未分类/其他归位）：走官方 CLI file-organize，不涉及分享转存/下载
+                pan_task_kind = "in-place-organize"
+                recommended_skill = "quark-pan-organizer + quarkclouddrive"
+                rationale.append("检测到夸克网盘内整理（未分类/其他归位）需求，派发 pan-materials-agent，走 quarkclouddrive file-organize 链路")
+            else:
+                pan_task_kind = "share-save" if has_share_url else "share-save-or-download"
+                recommended_skill = "quark-pan-organizer + pan-materials-downloader"
+                rationale.append("检测到夸克分享链接/转存下载需求，派发 pan-materials-agent")
         elif "百度" in text or "pan.baidu.com" in text.lower():
+            pan_task_kind = "share-save" if has_share_url else "in-place-organize"
             recommended_skill = "baidu-pan-organizer + pan-materials-downloader"
+            rationale.append("检测到百度网盘链接或整理需求，派发 pan-materials-agent")
         else:
+            pan_task_kind = "share-save" if has_share_url else "in-place-organize"
             recommended_skill = "pan-materials-downloader"
-        rationale.append("检测到网盘链接或百度/夸克网盘转存下载关键词，派发 pan-materials-agent")
+            rationale.append("检测到网盘关键词，派发 pan-materials-agent")
     elif SMARTEDU_URL_RE.search(text) and (
         "/tchMaterial" in text or any(k in text for k in ("课本", "教材", "电子课本"))
     ):
@@ -101,6 +116,7 @@ def route_request(
         "route": route,
         "subagent": subagent,
         "recommended_skill": recommended_skill,
+        "pan_task_kind": pan_task_kind,
         "rationale": rationale,
         "volume_status": vol_status,
         "target_library": lib_root,

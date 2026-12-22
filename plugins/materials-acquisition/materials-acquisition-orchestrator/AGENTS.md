@@ -11,7 +11,7 @@
 
 ## 五大核心职能
 
-1. **任务探查与路由分流（Stage 0）**：通过 `scripts/intake_router.py` 解析用户需求（公开网站/课本下载、百度/夸克网盘链接、本地待归档暂存目录或 `/Volumes/Whw` 存量体检与整理），自动校验 `/Volumes/Whw` 挂载状态并初始化可恢复运行状态机（`scripts/pipeline_state.py`）。
+1. **任务探查与路由分流（Stage 0）**：通过 `scripts/intake_router.py` 解析用户需求（公开网站/课本下载、百度/夸克网盘链接、夸克网盘存量整理（`pan_task_kind=in-place-organize`，走 `file-organize` 链路）、本地待归档暂存目录或 `/Volumes/Whw` 存量体检与整理），自动校验 `/Volumes/Whw` 挂载状态并初始化可恢复运行状态机（`scripts/pipeline_state.py`）。
 2. **子 Agent 统筹派发（Stage 1）**：按路由结果精准派发 `data-acquisition-agent` 或 `pan-materials-agent` 到显式暂存目录（staging）或目标白名单目录，禁止越俎代庖。
 3. **独立获取验收（Stage 2 · Gate 1）**：运行 `scripts/acceptance_gate.py acquisition` 独立核验下载产物（文件非空、PDF `%PDF-`/`%%EOF` 结构完整、ZIP/Office 魔数完整、零残留 `.part`/`.aria2`/未合并 `.pdf.1` 分卷、SHA256 一致、零 `.canvas`）。不达标自动签发 `ReworkTicket` 打回对应子 Agent（最多 3 轮）。
 4. **`/Volumes/Whw` 安全盘点与事务性整理（Stage 3）**：

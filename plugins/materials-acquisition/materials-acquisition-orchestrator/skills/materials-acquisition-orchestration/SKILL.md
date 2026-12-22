@@ -16,6 +16,7 @@ description: >-
 
 - [/Volumes/Whw 区域划分与分类标准](references/whw_taxonomy_and_zones.md)
 - [三阶段独立验收门禁与打回重做协议](references/acceptance_gates_rubric.md)
+- [夸克网盘存量整理 Playbook](references/quark_pan_organize_playbook.md)（`pan_task_kind=in-place-organize` 分支）
 - [单一规范源 contracts/workflow.json](../../contracts/workflow.json)
 
 ---

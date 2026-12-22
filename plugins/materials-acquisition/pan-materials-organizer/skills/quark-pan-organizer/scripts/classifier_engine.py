@@ -109,22 +109,24 @@ def match_taxonomy_rules(item_name: str, parent_context: str = "") -> Optional[D
         subject = "数学"
     elif re.search(r"语文|作文|文言文", full_text):
         subject = "语文"
-    elif re.search(r"英语|外刊|词汇|单词|英文报", full_text):
+    elif re.search(r"英语|外刊|词汇|单词|英文报|长难句|语法|完形|阅读理解", full_text):
         subject = "英语"
     elif re.search(r"物理", full_text):
         subject = "物理"
     elif re.search(r"化学", full_text):
         subject = "化学"
-    elif re.search(r"生物", full_text):
+    elif re.search(r"生物|生命科学|遗传|细胞|生态", full_text):
         subject = "生物"
-    elif re.search(r"政治|思想政治|道法|道德与法治", full_text):
+    elif re.search(r"政治|思想政治|道法|道德与法治|科学思维|科学社会主义|社会主义|逻辑与思维|哲学|法治", full_text):
         subject = "思想政治" if stage == "高中" else "道德与法治"
     elif re.search(r"历史", full_text):
         subject = "历史"
     elif re.search(r"地理", full_text):
         subject = "地理"
     elif re.search(r"科学", full_text):
-        subject = "物理"  # 科学通常并入初中物理/综合理科
+        # 「科学」极易误伤：思想政治的「科学思维/科学社会主义」、生物的「生命科学」等已在上方命中。
+        # 标准学科目录中也没有「科学」学科，因此含「科学」的模糊名称一律交 LLM 判定 / 降级未分类，不硬塞物理。
+        return None
 
     if not subject:
         return None

@@ -45,10 +45,21 @@ description: 专职负责百度网盘、夸克网盘初高中教育文档高精�
 
 | 技能名称 | 适用场景 | 核心工具/脚本 |
 | :--- | :--- | :--- |
-| `quark-pan-organizer` | 夸克网盘分享转存、智能文档归类、教辅品牌重组、重复嵌套解除 | `classifier_engine.py`, `quark_pan_helper.py`, `quark_web_client.js` |
-| `quarkclouddrive` | 夸克网盘官方开放平台 API 操作：授权登录、上传/断点续传下载、分享与转存、更新追踪、全盘搜索、批量重命名/撤回、AI 文件总结与问答 | `scripts/quark-drive.cjs`, `scripts/install.sh` |
+| `quarkclouddrive` | 夸克网盘官方开放平台 API 操作：**网盘内整理（`file-organize init/browse/check/apply/undo`）**、授权登录、上传/断点续传下载、分享与转存、更新追踪、全盘搜索、批量重命名/撤回、AI 文件总结与问答 | `scripts/quark-drive.cjs`, `scripts/install.sh` |
+| `quark-pan-organizer` | 夸克网盘分类规则与整理作业规范（分类准则、误分回位、待删除清单、分享转存流程） | `SKILL.md`, `scripts/classifier_engine.py` |
 | `baidu-pan-organizer` | 百度网盘分享提取、转存、搜索过滤、个人网盘目录整理 | `naming_rules.py`, `baidu_pan_helper.py`, `baidu_web_client.js` |
 | `pan-materials-downloader` | 突破限速与大文件拦截、多线程/Aria2下载、本地规范化落盘 | `direct_downloader.py`, `aria2_dispatcher.py`, `local_archive_organizer.py` |
+
+### 2.1 夸克网盘内整理铁律（未分类 / 其他 归位）
+
+- **写操作只走 `file-organize apply`**：`browse` 只读可并发；建目录/移动/改名都通过 `proposal.json` → `check` 取 digest → `apply`，保留 WAL 与 30 天 `undo`。禁止自写脚本直接调 `file/move`。
+- **WorkBuddy 运行环境**：调用 `quark-drive.cjs` 需 `env -i HOME=/Users/oven PATH=<node-bin>:/usr/bin:/bin:/usr/sbin:/sbin ANTIGRAVITY_AGENT=1`，否则读不到 `antigravity/config.json` 登录态报未登录；并带 `--session-input` 与 `--session-id`。
+- **扫描上限**：单次扫描约 5,000 文件，触顶即停并把未展开目录记入 `pending.json`；未扫完的顶层项本轮保持原位（`unplanned: out_of_scope_limit`），不得臆测其内容或列入删除。
+- **删除做不到**：CLI 不支持删除/回收站。重复副本（须先按 `(文件名, 字节数)` 集合完全一致确认）、旧版清单、空目录，产出待删除清单（位置/名称/文件数/fid/依据）交用户手动删。
+- **交互课件永久保护红线**：交互式教学课件（`.ggb` GeoGebra、`.gsp` 几何画板、`.enbx` 希沃白板等）属于有效教学资产，**必须纳入有效文档白名单，严禁列入非文档待清理清单，严禁在清理任务中删除**。
+- **误分回位**：整理宽泛关键词目录（如 `其他/科学/`）时逐文件按学科回位；「科学」不得吞掉 思想政治（科学思维/科学社会主义）、生物（生命科学）、英语（长难句）。
+- **多学科成套** → `其他/全科综合/{学段}/{品牌}`；工具软件/视频课 → `其他/工具软件`；视频课程类非教辅不硬塞学科库。
+- **交付**：每轮写整理报告与待删除清单到 `.work/pan-ingest/`，apply 后逐目标目录 browse 回查落位。
 
 ---
 

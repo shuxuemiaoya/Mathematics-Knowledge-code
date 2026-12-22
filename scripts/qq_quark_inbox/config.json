@@ -1,0 +1,7 @@
+{
+  "node_bin": "",
+  "quark_cli": "/Users/oven/.gemini/config/plugins/pan-materials-organizer/skills/quarkclouddrive/scripts/quark-drive.cjs",
+  "target_folder": "未分类",
+  "min_interval_sec": 2,
+  "max_attempts": 2
+}

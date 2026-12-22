@@ -85,6 +85,17 @@ class TestGuardAndRouter(unittest.TestCase):
             self.assertIsNone(r_aud["subagent"])
             self.assertEqual(r_aud["route"], "whw-audit-organize")
 
+            # 夸克网盘内存量整理（未分类/其他归位）应识别为 in-place-organize，而非分享转存下载
+            r_qorg = router.route_request("开始整理夸克网盘未分类和其他中的文件", volume_root=vol, allow_non_mount=True)
+            self.assertEqual(r_qorg["route"], "pan-materials")
+            self.assertEqual(r_qorg["subagent"], "pan-materials-agent")
+            self.assertEqual(r_qorg["pan_task_kind"], "in-place-organize")
+            self.assertIn("quarkclouddrive", r_qorg["recommended_skill"])
+            self.assertNotIn("pan-materials-downloader", r_qorg["recommended_skill"])
+
+            # 带分享链接仍走分享转存
+            self.assertEqual(r_pan["pan_task_kind"], "share-save")
+
 
 class TestPipelineStateAndRework(unittest.TestCase):
     def test_stage_transitions_and_bounded_rework(self) -> None:
