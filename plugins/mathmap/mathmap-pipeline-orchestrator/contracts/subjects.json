@@ -78,9 +78,42 @@
         "id_prefix": "C"
       }
     },
+    "relations": {
+      "involves_reaction": {
+        "from": [
+          "knowledge",
+          "question"
+        ],
+        "to": [
+          "reaction"
+        ],
+        "label": "涉及化学反应"
+      },
+      "supports": {
+        "from": [
+          "experiment"
+        ],
+        "to": [
+          "reaction",
+          "knowledge"
+        ],
+        "label": "实验验证"
+      },
+      "explores": {
+        "from": [
+          "experiment"
+        ],
+        "to": [
+          "concept"
+        ],
+        "label": "探究性质"
+      }
+    },
     "prompt_overlays": [
       "subject-prompts/chemistry.md"
     ],
+    "reviewer": "chemistry_review:review_chemistry",
+    "card_renderer": "chemistry_review:chemistry_card_body",
     "display_name": "化学",
     "discipline_title": "化学知识体系",
     "semantic_edges_only": true

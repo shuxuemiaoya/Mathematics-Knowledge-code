@@ -1,5 +1,11 @@
 # Question Type Graph Agent Change Log
 
+## 2026-12-17 — Strict zero-Canvas alignment and teacher archetype heading fix
+
+- **Retired Canvas skill**: deleted `skills/question-type-canvas/` and removed all active references to it. Exercise/question-type/supplementary books are now documented as strictly zero Canvas: no `.canvas`, Canvas manifest, or structural Canvas notes. Corrected ownership wording: single-source Canvas belongs to `book-llmwiki-chunks-agent`; global fusion belongs to `mathmap-linker-agent`; `mathmap-curator-agent` audits and syncs backlinks only.
+- **Docs & metadata**: updated `AGENTS.md`, `agents/question-type-graph-agent.md`, `README.md`, `skills/question-type-graph/SKILL.md`, `references/format-adapter.md`, `references/pipeline-contract.md`, `references/structured-monograph.md`, and `plugin.json` / `.codebuddy-plugin/plugin.json` (version `1.1.1`) so `output_policy.generate_canvas` is required to be `false` and audit must reject any Canvas artifact.
+- **`TeacherInterleavedArchetype` fix**: markdown heading depth now drives `考点/题型/专题` levels, generic Markdown `#`–`####` headings fall back to their hash depth, and an `exercise` kind rule handles numbered exercises. Fixes `test_teacher_interleaved_archetype_build`; all 123 QTG tests pass (`PYTHONPATH=lib`).
+
 ## 2026-09-18 — Bishuati multi-band sequence matching and choice answer precision
 
 - **Multi-band Sequence Decoupling**: Documented and established rules for exercise series containing parallel training bands (e.g., `刷基础`, `刷提升`, `刷易错`) with restarting question numbers.

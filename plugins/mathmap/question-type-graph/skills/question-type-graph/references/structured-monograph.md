@@ -33,9 +33,9 @@ If non-leaf notes only organize children, mark them `structural_only` and set
 
 ## 3. Freeze output policy
 
-Record `generate_index` and `generate_canvas` explicitly in every reviewed
-adapter when the user or series layout has selected those products. When both
-are false, reject stale `index.md`, `.canvas`, and Canvas manifests.
+Record `generate_index` explicitly in every reviewed adapter; `generate_canvas`
+MUST always be `false` for exercise/question-type sources. Even when index
+output is disabled, reject stale `index.md`, `.canvas`, and Canvas manifests.
 
 Map the source-relative book directory to exactly one graph root. If that root
 already carries the book title, write chapter folders directly below it; never

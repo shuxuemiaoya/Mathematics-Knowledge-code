@@ -1,5 +1,15 @@
 # 修改记录
 
+## 1.3.1 — 2026-12-17
+
+这次更新修正契约命名并补齐试卷（exam-paper）路由的版本依赖覆盖，避免总控对独立试卷上游漏追踪。
+
+- `contracts/pipeline.json`：将依赖键 `"Question Type Graph"` 规范为插件目录名 `question-type-graph`；新增 `exam-paper-parser: stage1_upstream_cut`，使试卷路由纳入工具快照与版本绑定。
+- `scripts/runtime_guard.py`：移除旧显示名的特判映射，直接按规范插件名定位依赖；`exam-paper-parser` 现在参与 `tool_snapshot`。
+- `scripts/plan_processing.py`：试卷路由步骤补充 `exam-paper-manifest.json` / `final-audit-report.json` 产物说明，并明确其为独立产出型上游（当前不自动转入 Linker/Curator）。
+- 文档：`AGENTS.md` 登记 exam-paper-parser 路由及契约位置；`skills/mathmap-pipeline-orchestration/references/gold-standard-rubric.md` 术语改用 `question-type-graph`。
+- 测试：`tests/test_pipeline_runtime.py` 新增回归用例，校验契约名称规范、无旧名残留，以及 `exam-paper-parser`/`question-type-graph` 进入运行时工具快照。总控 83 项测试通过。
+
 ## 1.3.0 — 2026-12-08
 
 本次改造减少错库、接口变化和中断恢复造成的整轮返工，保留数学语义审核与必要门禁。

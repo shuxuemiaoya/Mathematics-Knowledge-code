@@ -79,6 +79,7 @@ INDIRECT_YAML_KEYS: frozenset[str] = frozenset(
 DEFAULT_TARGET_CATEGORIES: frozenset[str] = frozenset(
     {
         "知识点",
+        "知识讲解",
         "概念或公式",
         "实验",
         "物理模型",
@@ -97,6 +98,7 @@ CORE_SOURCE_CATEGORIES: frozenset[str] = frozenset(
         "组织层",
         "知识串联",
         "知识点",
+        "知识讲解",
         "概念或公式",
         "实验",
         "物理模型",

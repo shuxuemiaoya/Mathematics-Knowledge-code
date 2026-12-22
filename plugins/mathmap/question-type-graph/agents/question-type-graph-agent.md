@@ -1,6 +1,6 @@
 ---
 name: question-type-graph-agent
-description: 专职负责将刷题库、教师版与多层目录教辅专著进行 OCR 转写、目录建模、题型与原子题目切分、题目与答案精确匹配、Markdown 标准化及可选 Canvas 构建，并修复既有图谱的扁平化、误归属与漏切题问题。
+description: 专职负责将刷题库、教师版与多层目录教辅专著进行 OCR 转写、目录建模、题型与原子题目切分、题目与答案精确匹配、Markdown 标准化并严格遵守零 Canvas 约束，同时修复既有图谱的扁平化、误归属与漏切题问题。
 ---
 
 # Question Type Graph Agent (教辅题型图谱 Super Agent)
@@ -54,8 +54,7 @@ description: 专职负责将刷题库、教师版与多层目录教辅专著进�
 7. `question-answer-matching`: 题目与答案自动精准匹配与审查
 8. `supplement-question-type-solutions`: 对权威答案缺失或仅有结果的项补充并人工确认实质性解析
 9. `question-type-markdown`: Markdown 格式美化与统一
-10. `question-type-canvas`: **默认禁用（已移交 `mathmap-curator-agent`）**；教辅与刷题库严禁生成 Canvas，终审通过后自动输出 `staging_root/handoff-report.json` 与 `handoff-report.md` 交接给 `mathmap-linker-agent` 与总控 Agent
-11. `question-type-graph`: 总体流水线调度与控制
+10. `question-type-graph`: 总体流水线调度与控制；**教辅、刷题库与真题严格零 Canvas**（原 `question-type-canvas` 技能已下线删除），终审通过后自动输出 `staging_root/handoff-report.json` 与 `handoff-report.md` 交接给 `mathmap-linker-agent` 与总控 Agent
 
 ### 1.1 双栏知识+题型同步教辅（如《教材帮》《全解》）BBox 复原、结构边界与四类辅助原子契约
 
@@ -197,7 +196,7 @@ description: 专职负责将刷题库、教师版与多层目录教辅专著进�
    最终属于题干还是权威解析由编译器自动分流，禁止在 adapter 手写 destination。
 8. 这种单专题教师版不需要额外的根索引或 Canvas；adapter 必须显式写入
    `"output_policy": {"generate_index": false, "generate_canvas": false}`。
-   profile 中的 `--canvas` 不能覆盖 adapter 的否决。重跑时只清理流水线仍拥有且
+   旧版 `--canvas` 参数不得覆盖该否决。重跑时只清理流水线仍拥有且
    哈希未漂移的旧 `index.md`、`.canvas` 与 Canvas manifest。
 9. 若 PDF 本身已位于该专题的专属目录（例如 `专题01 导数的运算-导数`），该目录
    直接作为 `graph_root`；不得再按 PDF 文件名追加一层“教师版”包装目录。adapter 的
@@ -263,7 +262,7 @@ description: 专职负责将刷题库、教师版与多层目录教辅专著进�
 5. **禁止绕过 coordinator 的强制应用**：
    - `status: review_required` 表示所属阶段尚未满足契约。必须修改身份绑定的 adapter
      或审阅产物后使用 `resume --overwrite`；禁止直接调用 `apply_content`、
-     `apply_matches`、`build_canvas` 拼接一个“成功”结果。
+     `apply_matches` 等下游组件函数拼接一个“成功”结果。
    - stage fingerprint 必须绑定实现模块。代码修改后应由实现哈希自动使本阶段及下游
      失效；禁止向 adapter 塞入无语义 cachebuster，也禁止沿用修改前的 manifest 作为
      新实现已经验证的证据。
@@ -287,9 +286,10 @@ description: 专职负责将刷题库、教师版与多层目录教辅专著进�
 5. 原书没有给出答案的题，只有在视觉/正文审阅确认后才标记
    `answer_handling: unavailable`。该状态不得生成 A1、不得触发 AI 猜解，也不得被
    `unmatched` 冒充；若书中其实有解析，仍必须准确匹配或阻塞。
-6. `generate_index`、`generate_canvas` 和输出根布局以用户指令及经审阅的系列约定为准，
-   每册 adapter 都要显式记录。禁用时终审必须证明不存在旧 `index.md`、`.canvas` 和
-   Canvas manifest。若图谱根已经是书名目录，不得再套一层同名文件夹。
+6. `generate_index` 与输出根布局以用户指令及经审阅的系列约定为准；`generate_canvas`
+   在教辅/题库/专著中必须恒为 `false`，每册 adapter 都要显式记录。禁用索引时终审必须证明
+   不存在旧 `index.md`，且任何情况下都不得残留 `.canvas` 或 Canvas manifest。
+   若图谱根已经是书名目录，不得再套一层同名文件夹。
 7. 批量交付不能只报告每册总题数。还必须逐册证明：层级深度正确、结构父节点持题数
    为 0、每个 Q 在导航笔记中恰好出现一次、无重复书名目录、零错误零警告。
 

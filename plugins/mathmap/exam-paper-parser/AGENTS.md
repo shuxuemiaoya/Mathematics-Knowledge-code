@@ -2,6 +2,14 @@
 
 This directory is the dedicated home for the **Exam Paper Parser Agent**, specialized in processing standardized high-school mathematics exam papers (PDF/Word) into atomic Obsidian question and answer notes for the MathMap vault.
 
+## Orchestrator Integration & Handoff Contract
+
+- **Routing owner**: `mathmap-pipeline-orchestrator` dispatches `exam-paper` sources to this agent (`exam-paper-parser-agent`) via `scripts/intake_triage.py` and records it as a `stage1_upstream_cut` dependency in `contracts/pipeline.json`.
+- **Input criteria**: standardized exam-and-solution PDF/Word files (e.g. 高考真题、期中/期末、月考、模拟卷带解析版) that already contain authoritative answers/solutions. Scanned unordered page images without structured exam layout belong to `materials-acquisition/exam-paper-organizer`, not this agent.
+- **Outputs**: per-paper vault output follows `[skills/exam-paper-parser/references/output-contract.md](skills/exam-paper-parser/references/output-contract.md)` (`<试卷名>.md`, `questions/Q*.md`, `questions/answers/Q*A1.md`, images); staging holds `exam-paper-manifest.json` and `final-audit-report.json`, and the run must pass `audit_manifest` before completion.
+- **Canvas policy**: strictly ZERO `.canvas` files. No synthetic index notes, no directory-tree Canvas.
+- **Downstream handoff**: this is a standalone upstream producer; current `mathmap-pipeline-orchestrator` does not auto-import its output into `mathmap-linker-agent` / `mathmap-curator-agent`. Any future vault ingestion must be added explicitly to the pipeline contract and gated.
+
 ## Pipeline Sequence
 
 ```text

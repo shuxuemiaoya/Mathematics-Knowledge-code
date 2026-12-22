@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mathmap-pipeline-orchestrator",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "MathMap 六大 Agent 流水线总控：资料分流、Stage 0-8 状态机、Gate 1/2/3 质量门禁、打回重做与 GitHub 工作记录同步。",
   "author": {
     "name": "Oven"

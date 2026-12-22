@@ -1,6 +1,6 @@
 ---
 name: question-type-graph
-description: Coordinate conversion or repair of supplementary exercise books, teacher editions, structured mathematical monographs, and multi-volume series into audited Obsidian question-type graphs using reviewed hierarchy adapters, atomic question notes, exact answer matching, markup-only formatting, and optional structural Canvas. Use for new conversions, batch series work, resumes, flattened-hierarchy repairs, format inventory, or final audits across publishers and layouts.
+description: Coordinate conversion or repair of supplementary exercise books, teacher editions, structured mathematical monographs, and multi-volume series into audited Obsidian question-type graphs using reviewed hierarchy adapters, atomic question notes, exact answer matching, markup-only formatting, and strictly zero Canvas output. Use for new conversions, batch series work, resumes, flattened-hierarchy repairs, format inventory, or final audits across publishers and layouts.
 ---
 
 # Question Type Graph
@@ -31,7 +31,7 @@ python scripts/question_type_graph.py init `
   --vault-root "/Users/oven/Documents/ovenmathmap" `
   --graph-root "/Users/oven/Documents/ovenmathmap/<relative_path_to_pdf_title>" `
   --format-preset "<optional_path_free_series_preset.json>" `
-  --canvas --output "/Users/oven/Documents/ovenmathmap/.temp/<pdf_title>-staging/question-type-profile.json"
+  --output "/Users/oven/Documents/ovenmathmap/.temp/<pdf_title>-staging/question-type-profile.json"
 ```
 
 Use one `combined=<path>` source for a combined book, or only `questions=<path>` for a deliberately answerless book. Then run:
@@ -92,9 +92,10 @@ persist the final checks with `audit --overwrite`.
   the frozen adapter or path-free series preset. Treat any new-book change to
   reusable recognition code as a generalization failure requiring review.
 - Honor adapter `output_policy` after format review. `generate_index: false`
-  suppresses the synthetic root note, and `generate_canvas: false` suppresses
-  Canvas even when the profile requested it; disabled outputs must leave no
-  owned stale artifact or manifest.
+  suppresses the synthetic root note. `generate_canvas` MUST always be `false`
+  for this agent (Canvas generation is retired for exercise/question-type
+  sources); disabled outputs must leave no owned stale artifact or manifest and
+  final audit must reject any `.canvas` or Canvas manifest.
 - Create one note per top-level question, named with a persistent 8-digit QID
   allocated through the locked vault registry. Seed a new registry from the
   vault and an optional adapter-configured central repository.
@@ -168,7 +169,8 @@ persist the final checks with `audit --overwrite`.
 - Reconcile stale answer artifacts automatically from the application ownership
   report whenever matching changes.
 - Permit Markdown-only presentation changes and verify lexical preservation.
-- Keep atomic questions off Canvas and knowledge linking deferred.
+- Keep all outputs strictly Canvas-free (`generate_canvas: false`) and knowledge
+  linking deferred.
 - Before accepting content segmentation, compare the reviewed source ledger to
   the manifest: count ordinary questions and every independently solved packet
   item. Freeze those reviewed per-context/per-kind totals in
@@ -191,7 +193,7 @@ persist the final checks with `audit --overwrite`.
   physical line, preserve frozen raw and use reviewer-confirmed
   `reviewed_semantic_line_splits` with exact hierarchy-local Unicode columns,
   drift anchor, and PDF page/bbox before atomizing the packet.
-- Complete only when `final-audit-report.json` reports `status: passed`, `handoff-report.json` + `handoff-report.md` are emitted for `mathmap-linker-agent` / `mathmap-pipeline-orchestrator`, `output_policy.generate_canvas` remains `false` (all Canvas generation belongs exclusively to `mathmap-curator-agent`), and the independent ledger, duplicate-heading, Q/A1 parity, embed, disabled-output, and representative source-versus-output checks all pass.
+- Complete only when `final-audit-report.json` reports `status: passed`, `handoff-report.json` + `handoff-report.md` are emitted for `mathmap-linker-agent` / `mathmap-pipeline-orchestrator`, `output_policy.generate_canvas` is `false` with zero `.canvas`/Canvas-manifest artifacts (single-source Canvas belongs to `book-llmwiki-chunks-agent`; global fusion belongs to `mathmap-linker-agent`; `mathmap-curator-agent` audits only), and the independent ledger, duplicate-heading, Q/A1 parity, embed, disabled-output, and representative source-versus-output checks all pass.
 - Never bypass a review gate by directly applying downstream components. Fix
   the owning review artifact and resume through the coordinator; compiler
   implementation hashes must invalidate stale descendants automatically.

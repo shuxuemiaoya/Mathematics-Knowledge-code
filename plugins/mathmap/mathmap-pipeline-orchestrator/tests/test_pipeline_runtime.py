@@ -64,6 +64,15 @@ class TestPipelineRuntime(unittest.TestCase):
         self.assertEqual(roles['canvas_migrator'], 'mathmap-linker-agent')
         self.assertEqual(roles['master_canvas_owner'], 'mathmap-linker-agent')
 
+    def test_contract_uses_canonical_plugin_names_and_tracks_exam_paper(self):
+        deps = contract()['agent_stage_dependencies']
+        self.assertEqual(deps['question-type-graph'], 'stage1_upstream_cut')
+        self.assertEqual(deps['exam-paper-parser'], 'stage1_upstream_cut')
+        self.assertNotIn('Question Type Graph', deps)
+        tools = self.state()['runtime_lock']['tools']
+        self.assertIn('question-type-graph/scripts/worker.py', tools)
+        self.assertIn('exam-paper-parser/scripts/worker.py', tools)
+
     def test_nondefault_vault_requires_explicit_expected_remote(self):
         with self.assertRaisesRegex(ValueError, 'expected-remote'):
             create_lock(self.source, self.vault, project_root=self.tools)

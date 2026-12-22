@@ -59,6 +59,9 @@ def load(vault, output="Mathmap"):
 
 
 def verified_base(vault, output, destination, raw, data=None):
+    if (Path(vault) / output / ".mathmap-linker/source-explanations.json").is_file():
+        from explanation_projection import consumer_baseline, registered_catalog
+        raw = consumer_baseline(vault, output, destination, raw, registered_catalog(vault, output))
     data = data if data is not None else load(vault, output)
     page = data["pages"].get(destination)
     if page is None:

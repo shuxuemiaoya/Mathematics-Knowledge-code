@@ -166,8 +166,8 @@ class BookImport:
         if previous and self.atom_contract != self.prior_record.get("atom_contract", LEGACY):
             raise ValueError("已发布来源升级原子命名和编号，需要单独的哈希绑定迁移；普通重导不得变更身份或路径")
         self.neutral_atoms = self.atom_contract == ATOM_CONTRACT
-        if self.subject == "physics" and not self.neutral_atoms:
-            raise ValueError("物理题库需要当前的题目编号契约")
+        if self.subject != "math" and not self.neutral_atoms:
+            raise ValueError(f"{subject_profile(self.subject)['display_name']}题库需要当前的题目编号契约")
         if self.prior_record.get("title_updates", {}).get("manual_conflicts"):
             raise ValueError("改名时发现原子页已有手工修改，须先审核并合并这些内容后重导")
         if self.prior_record.get('canvas_links'):
@@ -229,6 +229,10 @@ class BookImport:
             if path not in self.reviewed_shared_paths:
                 self.outputs[path] = contributions.replay_output(self.vault, self.output, path, raw, self.contributions)
         self._apply_presentation_overrides()
+        if (self.target / ".mathmap-linker/source-explanations.json").is_file():
+            from explanation_projection import preserve_consumers, registered_catalog
+            preserve_consumers(self.vault, self.output, self.outputs,
+                               registered_catalog(self.vault, self.output), self.state)
         self._audit()
 
     def _replay_refinement(self):
@@ -447,7 +451,7 @@ class BookImport:
                 raise ValueError("题目复用审核指向未知题目")
             ordered = sorted(self.units.values(), key=lambda u: min(
                 (self.file_nodes[p["file"]].get("source_range", [0])[0], p["start"], u["group"]) for p in u["pieces"]))
-            if self.subject == "physics":
+            if self.subject != "math":
                 ordered.sort(key=lambda unit: unit["kind"] == "answer")
             for unit in ordered:
                 if unit["kind"] in {"question", "answer"}:
@@ -479,7 +483,7 @@ class BookImport:
                         self.external_expected[destination] = sha256_bytes(raw)
                         continue
                     existing_identity = unit["kind"] + ":" + unit["group"] in exercise_ledger["assignments"]
-                    if self.subject == "physics" and unit["kind"] == "answer":
+                    if self.subject != "math" and unit["kind"] == "answer":
                         question_id = self.units[unit["question"]]["id"]
                         unit["id"] = reserve_bound_answer_id(exercise_ledger, question_id, unit["group"], subject)
                     else:

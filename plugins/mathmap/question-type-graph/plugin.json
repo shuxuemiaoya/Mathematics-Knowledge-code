@@ -1,5 +1,5 @@
 {
   "name": "question-type-graph",
-  "version": "1.1.0",
-  "description": "Resumable Question Type Graph agent for reviewed segmentation, stable-ID atomic questions, authoritative and supplemental solutions, audit, and Canvas generation."
+  "version": "1.1.1",
+  "description": "Resumable Question Type Graph agent for reviewed segmentation of exercise books, stable-ID atomic questions, authoritative and supplemental solutions, and final audit. Strictly zero Canvas: no .canvas files, Canvas manifests, or structural Canvas notes are emitted."
 }

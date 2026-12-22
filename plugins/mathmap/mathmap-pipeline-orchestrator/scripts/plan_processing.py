@@ -22,7 +22,388 @@ for p in (SCRIPTS_DIR, PLUGINS_DIR):
         sys.path.insert(0, str(p))
 
 from intake_triage import triage_source
+from runtime_guard import STAGES, contract
 from subject_profiles import subject_profile
+
+
+CANVAS_CAPABILITIES = {"source-canvas", "canvas-migrate-fuse"}
+
+
+def validate_task_graph(
+    tasks: list[dict[str, Any]],
+    *,
+    canvas_eligible: bool,
+    contract_cfg: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Validate an executable task DAG against agent capabilities, stage order, and canvas policy."""
+    cfg = contract_cfg or contract()
+    registry = cfg.get("agent_capabilities", {})
+    by_id: dict[str, dict[str, Any]] = {}
+    for task in tasks:
+        tid = task.get("id", "")
+        if not isinstance(tid, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", tid):
+            raise ValueError(f"无效的任务 ID: {tid!r}")
+        if tid in by_id:
+            raise ValueError(f"重复的任务 ID: {tid}")
+        stage = task.get("stage")
+        if stage not in STAGES:
+            raise ValueError(f"任务 {tid} 声明了未知阶段: {stage}")
+        agent = task.get("agent")
+        if agent not in registry:
+            raise ValueError(f"任务 {tid} 引用了未登记的 agent: {agent}")
+        cap = task.get("capability")
+        if cap not in registry[agent].get("capabilities", []):
+            raise ValueError(f"agent {agent} 未声明能力 {cap}")
+        canvas_requested = bool(task.get("canvas_allowed")) or cap in CANVAS_CAPABILITIES
+        if canvas_requested and (not canvas_eligible or not registry[agent].get("canvas_allowed", False)):
+            raise ValueError(f"任务 {tid} 违反 Canvas 资产边界红线")
+        if not isinstance(task.get("inputs"), list) or not task["inputs"]:
+            raise ValueError(f"任务 {tid} 必须声明非空 inputs")
+        if not isinstance(task.get("deliverables"), list) or not task["deliverables"]:
+            raise ValueError(f"任务 {tid} 必须声明非空 deliverables")
+        by_id[tid] = task
+
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def _visit(tid: str) -> None:
+        if tid in visited:
+            return
+        if tid in visiting:
+            raise ValueError(f"任务依赖存在环: {tid}")
+        visiting.add(tid)
+        task = by_id[tid]
+        cur_stage = STAGES.index(task["stage"])
+        for dep in task.get("depends_on", []):
+            if dep not in by_id:
+                raise ValueError(f"任务 {tid} 依赖未知任务: {dep}")
+            if STAGES.index(by_id[dep]["stage"]) > cur_stage:
+                raise ValueError(f"任务 {tid} 不能依赖更晚阶段的任务: {dep}")
+            _visit(dep)
+        visiting.remove(tid)
+        visited.add(tid)
+
+    for tid in by_id:
+        _visit(tid)
+    return tasks
+
+
+def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    mode = triage["collaboration_mode"]
+    genre = triage["document_genre"]
+    canvas_eligible = bool(triage["dispatch_plan"]["canvas_eligible"])
+    scope = {
+        "source_path": triage["source_path"],
+        "subject": triage["subject"],
+        "subject_code": subj_cfg["code"],
+        "document_genre": genre,
+    }
+    if mode == "cooperative":
+        tasks = [
+            {
+                "id": "ocr_provenance",
+                "stage": STAGES[1],
+                "agent": "question-type-graph",
+                "capability": "ocr-provenance",
+                "source_scope": {**scope, "slice": "shared-source-and-layout"},
+                "depends_on": [],
+                "inputs": [triage["source_path"]],
+                "deliverables": ["raw-ocr-provenance.json", "layout-reflow-handoff.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "book_knowledge_extract",
+                "stage": STAGES[1],
+                "agent": "book-llmwiki-chunks-agent",
+                "capability": "experiment-extract" if subj_cfg.get("derived_atoms") else "knowledge-extract",
+                "source_scope": {**scope, "slice": "knowledge-and-subject-atoms"},
+                "depends_on": ["ocr_provenance"],
+                "inputs": ["layout-reflow-handoff.json"],
+                "deliverables": ["knowledge-atoms-bundle.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "qtg_exercise_cut",
+                "stage": STAGES[1],
+                "agent": "question-type-graph",
+                "capability": "exercise-cut",
+                "source_scope": {**scope, "slice": "exercises-and-question-types"},
+                "depends_on": ["ocr_provenance"],
+                "inputs": ["layout-reflow-handoff.json"],
+                "deliverables": ["exercise-questions-bundle.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "qtg_answer_matching",
+                "stage": STAGES[1],
+                "agent": "question-type-graph",
+                "capability": "answer-matching",
+                "source_scope": {**scope, "slice": "exercise-answer-matching"},
+                "depends_on": ["qtg_exercise_cut"],
+                "inputs": ["exercise-questions-bundle.json"],
+                "deliverables": ["matched-answers-bundle.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "joint_mapping_and_gate1",
+                "stage": STAGES[2],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "mapping-review",
+                "source_scope": {**scope, "slice": "cross-agent-mapping-and-gate1"},
+                "depends_on": ["book_knowledge_extract", "qtg_answer_matching"],
+                "inputs": ["knowledge-atoms-bundle.json", "matched-answers-bundle.json"],
+                "deliverables": ["type-knowledge-mapping.json", "gate1-report.json"],
+                "canvas_allowed": False,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
+                "id": "linker_import",
+                "stage": STAGES[3],
+                "agent": "mathmap-linker-agent",
+                "capability": "source-explanation-import",
+                "source_scope": {**scope, "slice": "vault-integration"},
+                "depends_on": ["joint_mapping_and_gate1"],
+                "inputs": ["type-knowledge-mapping.json", "gate1-report.json"],
+                "deliverables": ["linker-report.json"],
+                "canvas_allowed": False,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
+                "id": "gate2_linker",
+                "stage": STAGES[4],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate2-linker-audit"},
+                "depends_on": ["linker_import"],
+                "inputs": ["linker-report.json"],
+                "deliverables": ["gate2-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "curator_govern",
+                "stage": STAGES[5],
+                "agent": "mathmap-curator-agent",
+                "capability": "backlink-sync",
+                "source_scope": {**scope, "slice": "vault-governance"},
+                "depends_on": ["gate2_linker"],
+                "inputs": ["gate2-report.json"],
+                "deliverables": ["curator-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "gate3_final",
+                "stage": STAGES[6],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate3-final-audit"},
+                "depends_on": ["curator_govern"],
+                "inputs": ["curator-report.json"],
+                "deliverables": ["gate3-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+        ]
+    elif genre == "exam-paper":
+        tasks = [
+            {
+                "id": "exam_paper_parse",
+                "stage": STAGES[1],
+                "agent": "exam-paper-parser",
+                "capability": "exam-paper-parse",
+                "source_scope": {**scope, "slice": "standalone-exam-paper"},
+                "depends_on": [],
+                "inputs": [triage["source_path"]],
+                "deliverables": ["exam-paper-manifest.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "exam_paper_audit",
+                "stage": STAGES[2],
+                "agent": "exam-paper-parser",
+                "capability": "exam-paper-audit",
+                "source_scope": {**scope, "slice": "standalone-exam-audit"},
+                "depends_on": ["exam_paper_parse"],
+                "inputs": ["exam-paper-manifest.json"],
+                "deliverables": ["final-audit-report.json"],
+                "canvas_allowed": False,
+                "terminal": True,
+            },
+        ]
+    elif genre in {"textbook", "paper-monograph"}:
+        tasks = [
+            {
+                "id": "book_cut",
+                "stage": STAGES[1],
+                "agent": "book-llmwiki-chunks-agent",
+                "capability": "textbook-cut",
+                "source_scope": {**scope, "slice": "full-source-cut"},
+                "depends_on": [],
+                "inputs": [triage["source_path"]],
+                "deliverables": ["chunking-report.json"],
+                "canvas_allowed": canvas_eligible,
+                "terminal": False,
+            },
+            {
+                "id": "gate1_chunks",
+                "stage": STAGES[2],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate1-chunks-audit"},
+                "depends_on": ["book_cut"],
+                "inputs": ["chunking-report.json"],
+                "deliverables": ["gate1-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "linker_import",
+                "stage": STAGES[3],
+                "agent": "mathmap-linker-agent",
+                "capability": "source-import",
+                "source_scope": {**scope, "slice": "vault-import"},
+                "depends_on": ["gate1_chunks"],
+                "inputs": ["chunking-report.json", "gate1-report.json"],
+                "deliverables": ["linker-report.json"],
+                "canvas_allowed": canvas_eligible,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
+                "id": "gate2_linker",
+                "stage": STAGES[4],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate2-linker-audit"},
+                "depends_on": ["linker_import"],
+                "inputs": ["linker-report.json"],
+                "deliverables": ["gate2-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "curator_govern",
+                "stage": STAGES[5],
+                "agent": "mathmap-curator-agent",
+                "capability": "backlink-sync",
+                "source_scope": {**scope, "slice": "vault-governance"},
+                "depends_on": ["gate2_linker"],
+                "inputs": ["gate2-report.json"],
+                "deliverables": ["curator-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "gate3_final",
+                "stage": STAGES[6],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate3-final-audit"},
+                "depends_on": ["curator_govern"],
+                "inputs": ["curator-report.json"],
+                "deliverables": ["gate3-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+        ]
+    else:
+        tasks = [
+            {
+                "id": "qtg_exercise_cut",
+                "stage": STAGES[1],
+                "agent": "question-type-graph",
+                "capability": "exercise-cut",
+                "source_scope": {**scope, "slice": "exercise-tree"},
+                "depends_on": [],
+                "inputs": [triage["source_path"]],
+                "deliverables": ["exercise-questions-bundle.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "qtg_answer_matching",
+                "stage": STAGES[1],
+                "agent": "question-type-graph",
+                "capability": "answer-matching",
+                "source_scope": {**scope, "slice": "answer-matching"},
+                "depends_on": ["qtg_exercise_cut"],
+                "inputs": ["exercise-questions-bundle.json"],
+                "deliverables": ["matched-answers-bundle.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "mapping_and_gate1",
+                "stage": STAGES[2],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "mapping-review",
+                "source_scope": {**scope, "slice": "mapping-and-gate1"},
+                "depends_on": ["qtg_answer_matching"],
+                "inputs": ["matched-answers-bundle.json"],
+                "deliverables": ["type-knowledge-mapping.json", "gate1-report.json"],
+                "canvas_allowed": False,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
+                "id": "linker_import",
+                "stage": STAGES[3],
+                "agent": "mathmap-linker-agent",
+                "capability": "source-import",
+                "source_scope": {**scope, "slice": "vault-import"},
+                "depends_on": ["mapping_and_gate1"],
+                "inputs": ["type-knowledge-mapping.json", "gate1-report.json"],
+                "deliverables": ["linker-report.json"],
+                "canvas_allowed": False,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
+                "id": "gate2_linker",
+                "stage": STAGES[4],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate2-linker-audit"},
+                "depends_on": ["linker_import"],
+                "inputs": ["linker-report.json"],
+                "deliverables": ["gate2-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "curator_govern",
+                "stage": STAGES[5],
+                "agent": "mathmap-curator-agent",
+                "capability": "backlink-sync",
+                "source_scope": {**scope, "slice": "vault-governance"},
+                "depends_on": ["gate2_linker"],
+                "inputs": ["gate2-report.json"],
+                "deliverables": ["curator-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "gate3_final",
+                "stage": STAGES[6],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate3-final-audit"},
+                "depends_on": ["curator_govern"],
+                "inputs": ["curator-report.json"],
+                "deliverables": ["gate3-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+        ]
+    return validate_task_graph(tasks, canvas_eligible=canvas_eligible)
 
 
 DEFAULT_AUXILIARY_ATOM_PLAN = {
@@ -163,7 +544,7 @@ def _build_execution_steps(triage: dict[str, Any], subject_cfg: dict[str, Any]) 
             {
                 "step": "1. 试卷切分与解答配对",
                 "agent": "exam-paper-parser-agent",
-                "action": f"切分试卷题干与独立解析，规范难度与标签（{canvas_note}）。",
+                "action": f"切分试卷题干与独立解析，规范难度与标签（{canvas_note}）；在 staging 产出 `exam-paper-manifest.json` 与 `final-audit-report.json`，按 `output-contract.md` 写入试卷原子库（独立产出型，当前不自动转入 Linker/Curator 入库流）。",
             }
         ]
     return [
@@ -192,6 +573,7 @@ def build_processing_plan(
         subj_key = "general_science"
 
     steps = _build_execution_steps(triage, subj_cfg)
+    task_graph = _build_task_graph(triage, subj_cfg)
     printed_page_scan = scan_pdf_printed_page_gaps(source)
     section_blueprint = (
         [
@@ -240,6 +622,8 @@ def build_processing_plan(
             "target_master_canvas": subj_cfg["master_canvas"] if triage["dispatch_plan"]["canvas_eligible"] else None,
         },
         "steps": steps,
+        "task_graph_schema": "orchestrator-task-graph/v1",
+        "task_graph": task_graph,
         "triage": triage,
     }
 
@@ -288,6 +672,13 @@ def render_processing_plan_markdown(plan: dict[str, Any]) -> str:
     for s in plan["steps"]:
         lines.append(f"1. **{s['step']}**（负责：`{s['agent']}`）")
         lines.append(f"   - {s['action']}")
+    if plan.get("task_graph"):
+        lines.extend(["", "## 可执行任务图（DAG）", "", "| 任务 ID | 阶段 | Agent | 能力 | 依赖任务 | Canvas | 终止交付 |", "|---|---|---|---|---|---|---|"])
+        for t in plan["task_graph"]:
+            deps = ", ".join(t.get("depends_on") or []) or "-"
+            lines.append(
+                f"| `{t['id']}` | `{t['stage']}` | `{t['agent']}` | `{t['capability']}` | {deps} | `{t['canvas_allowed']}` | `{bool(t.get('terminal'))}` |"
+            )
     lines.append("")
     return "\n".join(lines)
 

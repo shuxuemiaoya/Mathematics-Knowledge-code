@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "question-type-graph",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "教辅、刷题库与真题的切分、题型树构建、题目与答案精确匹配，严格零 Canvas。",
   "author": {
     "name": "Oven"

@@ -20,10 +20,12 @@ from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 from integrate_sources import MD_RE, WIKI_RE, HTML_RE, REFERENCE_RE, _markdown_destination, _prose_parts
 from atom_contract import ATOM_KINDS
+from subject_profiles import subject_profile, vault_subject
 
-FOLDERS = {"知识点": "knowledge", "习题": "question", "问题袋": "problem",
+FOLDERS = {"知识讲解": "guide", "知识点": "knowledge", "习题": "question", "问题袋": "problem",
            "知识串联": "organizer", "题型": "organizer", "问题归类": "organizer",
            "概念或公式": "concept_formula", "公式总结": "organizer"}
 KNOWLEDGE_KINDS = {"knowledge", "concept_formula"}
@@ -88,7 +90,11 @@ def warehouse(root):
     state = root / ".mathmap-linker/import-registry.json"
     sources = json.loads(state.read_text())["sources"] if state.is_file() else {}
     if state.is_file(): files[".mathmap-linker/import-registry.json"] = digest(state.read_bytes())
-    for folder, default in FOLDERS.items():
+    folders = dict(FOLDERS)
+    derived_kinds = subject_profile(vault_subject(root.parent)).get("derived_atoms", {})
+    for kind, spec in derived_kinds.items():
+        folders.setdefault(spec["directory"], kind)
+    for folder, default in folders.items():
         for path in sorted((root / folder).rglob("*")):
             if not path.is_file() or any(p.startswith(".") for p in path.relative_to(root).parts):
                 continue
@@ -131,7 +137,7 @@ def warehouse(root):
             continue
         for unit in record.get("units", {}).values():
             atom = atoms.get(unit.get("id"))
-            if not atom or atom["kind"] not in ATOM_KINDS or atom["properties"].get("source_id"):
+            if not atom or atom["kind"] not in (ATOM_KINDS | set(derived_kinds)) or atom["properties"].get("source_id"):
                 continue
             destination = unit.get("destination", "")
             if destination != atom["path"] and not destination.endswith("/" + atom["path"]):
@@ -144,7 +150,13 @@ def warehouse(root):
         atoms[identifier]["source_ids"] = sorted(source_ids)
     if not any("user-notes" in atom["source_ids"] for atom in atoms.values()):
         sources.pop("user-notes", None)
-    return {"root": root, "inventory": files, "input_digest": digest(files), "atoms": atoms,
+    explanations = {}
+    explanation_file = root / ".mathmap-linker/source-explanations.json"
+    if explanation_file.is_file():
+        raw = explanation_file.read_bytes()
+        files[".mathmap-linker/source-explanations.json"] = digest(raw)
+        explanations = json.loads(raw)["entries"]
+    return {"root": root, "explanations": explanations, "inventory": files, "input_digest": digest(files), "atoms": atoms,
             "paths": paths, "sources": sources, "records": records}
 
 
@@ -416,6 +428,34 @@ def compile_graph(data, review=None, previous=None):
         check_evidence(edge.get("evidence"), atoms)
         for item in edge["evidence"]:
             put(edge["from"], edge["to"], edge["type"], {**item, "reason": edge["reason"]}, edge["origin"], edge.get("conditions", ""))
+    # Keep the snapshot v1 kinds. A source explanation is a guide with its own page.
+    for eid, record in sorted(data.get("explanations", {}).items()):
+        if eid not in atoms or atoms[eid]["path"] != record["path"]:
+            raise ValueError("来源讲解页缺失或身份漂移: " + record["path"])
+        for rel in record["relations"]:
+            target = rel["target_id"]
+            evidence = {"atom_id": eid, "sha256": atoms[eid]["sha256"], "role": rel["kind"],
+                        "reason": rel["reason"], "source_id": record["source_id"]}
+            if rel.get("anchor"):
+                evidence.update(anchor=rel["anchor"], quote=rel["quote"])
+            kind = rel["kind"] if rel["kind"] in {"derives", "applies"} else "references"
+            put(eid, target, kind, evidence)
+            if rel["kind"] == "explains":
+                page = pages[aliases[target]]
+                label = record["source_label"] + "｜" + record["focus"]
+                item = {"source_id": record["source_id"], "label": label, "page_id": aliases[eid]}
+                if item not in page.setdefault("source_explanations", []):
+                    page["source_explanations"].append(item)
+                    page["markdown"] += "\n\n[" + label + "](#node=" + aliases[eid] + ")"
+        for edge in record.get("knowledge_relations", []):
+            kind = {"specializes": "broader"}.get(edge["kind"], edge["kind"])
+            left, right = edge["from_id"], edge["to_id"]
+            put(left, right, kind, {"atom_id": eid, "reason": edge["reason"], "quote": edge["quote"]})
+        for ans in record["answers"]:
+            put(paths[ans["path"]], paths[ans["target"]], "applies",
+                {"atom_id": paths[ans["path"]], "quote": ans["quote"], "reason": ans["reason"]})
+            put(paths[ans["path"]], eid, "references",
+                {"atom_id": eid, "anchor": ans["anchor"], "source_id": record["source_id"]})
     edges = sorted(edge_map.values(), key=lambda e: e["id"])
     for decision in review.get("withdraw_relations", []):
         if not decision.get("reason"): raise ValueError("撤回关系需要理由")

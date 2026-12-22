@@ -604,6 +604,7 @@ def extract_headings(body: str) -> set[str]:
             h = hm.group(1).strip()
             headings.add(h)
             headings.add(re.sub(r"\s+", " ", h))
+    headings.update("^" + m[1] for m in re.finditer(r"(?m)(?:^|[ \t])\^([A-Za-z0-9-]+)[ \t]*$", masked))
     return headings
 
 

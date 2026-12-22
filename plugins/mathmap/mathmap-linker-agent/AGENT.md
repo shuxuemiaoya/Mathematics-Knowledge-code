@@ -38,3 +38,5 @@ description: Integrate and repair selected mathematics sources in MathMap with r
 展示待审目录与入口，明确请求用户审核当前版本，并暂停。LLM语义终审、静态门禁通过或用户先前的泛化“继续／实施计划”不能替代这次审核。只有用户看过切分成果并明确同意后，才能用总控approve登记与当前完整包哈希绑定的批准，再进入Linker。包有改动即重新校验、重新审核；--retry和--force不得跳过。直接调用Linker写入或Canvas迁移同样受门禁约束。入库后保留切分包，不移走、不清空；已有入库旧版不因创建待审副本而删除。
 
 公共实现和配置见共享插件的`MULTI-SUBJECT.md`及`textbook_review.py`。
+
+跨教材、教辅或教师对同一知识点的不同讲法，走[跨来源知识讲解入库](skills/mathmap-linker/references/source-explanations.md)。进入已登记 K 的新讲法保留独立页，按来源应用专属课时和解析关系；原分节契约用于历史重放。

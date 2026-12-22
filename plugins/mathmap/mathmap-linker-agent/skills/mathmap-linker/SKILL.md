@@ -34,3 +34,5 @@ description: Import, repair, or link selected mathematics materials in MathMap. 
 5. **最后收尾知识正文。** 对本次定稿的每篇知识点，阅读全文，记录直接提取的概念和公式及其原句，再生成唯一一条短重点。使用 `finalize_knowledge.py` 核对正文哈希、写入三个分类目录并重跑。只有标题或导航的旧页记为待补正文。涉及 Canvas 时以审核结果的实际路径核验重点链接。
 
 [人教 A 选择性必修第一册第二章案例](references/case-rja-selective-1-ch2.md)记录了该章的切分和画布做法。仅在处理该章、延续同一工作或用户明确要求对照时加载。
+
+跨教材、教辅或教师对同一知识点的不同讲法，走[跨来源知识讲解入库](references/source-explanations.md)。进入已登记 K 的新讲法保留独立页，按来源应用专属课时和解析关系；原分节契约用于历史重放。

@@ -30,7 +30,7 @@ python skills/question-type-graph/scripts/question_type_graph.py init `
   --title "<book>" --staging-root "<staging>" `
   --vault-root "<vault>" --graph-root "<graph>" `
   --format-preset "<optional-path-free-series-preset.json>" `
-  --canvas --output "<staging>/question-type-profile.json"
+  --output "<staging>/question-type-profile.json"
 
 python skills/question-type-graph/scripts/question_type_graph.py run "<profile>"
 python skills/question-type-graph/scripts/question_type_graph.py preflight "<profile>"
@@ -62,7 +62,9 @@ anchor may emit the exact TOC title as Markdown structure without rewriting the
 source body.
 
 Knowledge-point links are intentionally absent in this phase. Profiles,
-manifests, Canvas output, and audits report `knowledge_linking: deferred`.
+manifests, handoff reports, and audits report `knowledge_linking: deferred`.
+Exercise and question-type sources are strictly zero Canvas: no `.canvas`,
+Canvas manifest, or structural Canvas notes are emitted.
 
 `resume` is idempotent: stages are reused using input fingerprints, and a
 rebuilt upstream stage invalidates its descendants. Question IDs are persisted

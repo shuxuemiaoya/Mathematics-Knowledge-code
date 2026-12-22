@@ -14,3 +14,5 @@
    - `习题/` 保持 `Q<3位学科码><9位编号>.md`，`习题/解析/` 统一为 `A<3位学科码><9位题号>-<2位解析序号>.md` 并同步 `answer_ids`、正文嵌入与 `exercise-number-ledger.json`；发现重复错名解析或重名目标冲突必须立即阻断报审，严禁静默覆写。
    - 六类原子与画布（`知识点/`、`小提示/`、`概念或公式/`、`约定与规定/`、`问题袋/`、`canvas/`）统一采用 `类型-名称` 前缀；其中 **`问题袋/` 前缀严格按来源教材活动栏目确定**（保留已有 `<活动>-`，将 `<活动>：` 统一为 `<活动>-`，提取正文 `> [!question] <栏目>` 或首行标签，严禁二次叠加双前缀）。
    - 模块四（`mathmap-schema-normalizer`）独占静态 YAML 属性规范化，绝不增删或改写模块三（`mathmap-link-optimizer`）专属管理的反向引用键（`被引用`、`被题型引用`、`被画布引用`），也不删除 `verified_corrections`、`原文校核记录` 与 `knowledge_refinement`。
+
+跨来源讲解以 Linker 的 source_explanations.py audit 核验 K、来源讲法、课时替换位置与解析段落，并在常规 link_audit.py 中检查 Obsidian 块锚点。

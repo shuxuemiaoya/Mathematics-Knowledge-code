@@ -4,7 +4,7 @@
 
 ## 一、零容忍阻断项（一票否决）
 
-1. **非知识点范围非法出现 `.canvas` 或越界建图**：`Question Type Graph`（`exercise-tree`）、同步练习、作业、试卷、拓展/小结单元出现任何 `.canvas` 文件，或 `<chunk_out>/canvas/` 之外散落未声明的 `.canvas` 文件，或 `mathmap-linker-agent` 自行新建单源 L1–L4 Canvas（Linker 仅允许迁移单源 Canvas 与融合全局总图 `Mathmap/canvas/miaomathmap.canvas`）。
+1. **非知识点范围非法出现 `.canvas` 或越界建图**：`question-type-graph`（`exercise-tree`）、同步练习、作业、试卷、拓展/小结单元出现任何 `.canvas` 文件，或 `<chunk_out>/canvas/` 之外散落未声明的 `.canvas` 文件，或 `mathmap-linker-agent` 自行新建单源 L1–L4 Canvas（Linker 仅允许迁移单源 Canvas 与融合全局总图 `Mathmap/canvas/miaomathmap.canvas`）。
 2. **Linker 篡改上游切分正文**：`mathmap-linker-agent` 导入结果出现任意 `chunk_body_mutated` 或未启用 `preserve-chunks-verbatim/v1`。
 3. **十类缺陷（D1–D10）未清零**：解析吞并新概念/知识点/思考（D1）、`知识点/` 剥离活动标题或跨例题吞并后置 `思考`/`探究` 问题（D5）、小节说明/复习导入误判为独立 `知识点`、课时页残留散落纯文本（D4）、后置问题跨课时重复倾倒、概念/公式含 `方程(2)`/`上式`/`如图` 残缺指代或 KaTeX 报错、知识点缺唯一 `重点-*.md`。
 4. **存在断链或嵌入成环**：正文 Markdown 链接、Wikilink、图片路径或 Canvas 节点目标存在任意断裂或循环嵌入。

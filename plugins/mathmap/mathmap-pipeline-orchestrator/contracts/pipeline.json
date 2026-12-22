@@ -13,9 +13,61 @@
   },
   "agent_stage_dependencies": {
     "book-llmwiki-chunks-agent": "stage1_upstream_cut",
-    "Question Type Graph": "stage1_upstream_cut",
+    "question-type-graph": "stage1_upstream_cut",
+    "exam-paper-parser": "stage1_upstream_cut",
     "mathmap-linker-agent": "stage3_linker_import",
     "mathmap-curator-agent": "stage5_curator_govern",
     "mathmap-beautifier-agent": "stage7_optional_beautify"
+  },
+  "agent_capabilities": {
+    "mathmap-pipeline-orchestrator": {
+      "stage": "stage0_triage",
+      "capabilities": ["triage", "mapping-review", "gate-audit"],
+      "accepts": ["source-file", "chunk-package", "exercise-tree", "linker-report", "vault"],
+      "delivers": ["triage-report", "processing-plan", "type-knowledge-mapping", "gate-report"],
+      "canvas_allowed": false
+    },
+    "book-llmwiki-chunks-agent": {
+      "stage": "stage1_upstream_cut",
+      "capabilities": ["textbook-cut", "knowledge-extract", "experiment-extract", "source-canvas"],
+      "accepts": ["source-markdown", "source-pdf", "layout-reflow-handoff"],
+      "delivers": ["chunk-package", "knowledge-atoms", "subject-derived-atoms", "source-canvas"],
+      "canvas_allowed": true
+    },
+    "question-type-graph": {
+      "stage": "stage1_upstream_cut",
+      "capabilities": ["ocr-provenance", "layout-reflow", "exercise-cut", "answer-matching"],
+      "accepts": ["source-pdf", "source-markdown", "exercise-questions"],
+      "delivers": ["ocr-provenance", "layout-reflow-handoff", "exercise-tree", "matched-answers"],
+      "canvas_allowed": false
+    },
+    "exam-paper-parser": {
+      "stage": "stage1_upstream_cut",
+      "capabilities": ["exam-paper-parse", "exam-paper-audit"],
+      "accepts": ["source-pdf", "source-docx", "source-markdown"],
+      "delivers": ["exam-paper-manifest", "exam-paper-atoms", "final-audit-report"],
+      "canvas_allowed": false
+    },
+    "mathmap-linker-agent": {
+      "stage": "stage3_linker_import",
+      "capabilities": ["source-import", "source-explanation-import", "canvas-migrate-fuse"],
+      "accepts": ["chunk-package", "exercise-tree", "source-explanation-review", "type-knowledge-mapping"],
+      "delivers": ["linker-report", "source-explanations", "master-canvas"],
+      "canvas_allowed": true
+    },
+    "mathmap-curator-agent": {
+      "stage": "stage5_curator_govern",
+      "capabilities": ["schema-normalize", "backlink-sync", "link-audit"],
+      "accepts": ["vault", "linker-report"],
+      "delivers": ["curator-report", "link-audit-report"],
+      "canvas_allowed": false
+    },
+    "mathmap-beautifier-agent": {
+      "stage": "stage7_optional_beautify",
+      "capabilities": ["optional-beautify"],
+      "accepts": ["vault"],
+      "delivers": ["beautify-report"],
+      "canvas_allowed": false
+    }
   }
 }

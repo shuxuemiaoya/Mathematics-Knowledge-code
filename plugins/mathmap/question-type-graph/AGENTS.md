@@ -18,8 +18,7 @@ that agent while operating here.
   -> optional authoritative answer matching
   -> reviewed supplementation for unresolved enabled answers
   -> markup-only Markdown standardization
-  -> optional structural Canvas
-  -> final audit
+  -> final audit (strictly zero `.canvas` output)
 ```
 
 ## Invariants
@@ -97,10 +96,13 @@ that agent while operating here.
   freeze its own `entry -> level -> parent -> body anchor -> output` ledger.
   Never copy line anchors, answer boundaries, or hierarchy depth between
   sibling volumes; only path-free recognition semantics may be reused.
-- Record reviewed output policy and root layout in every adapter. When the user
-  or series convention disables index and Canvas, set both switches false and
-  audit away stale artifacts. When `graph_root` is already the book directory,
-  never append another same-title wrapper directory.
+- Record reviewed output policy and root layout in every adapter. Exercise,
+  question-type and supplementary sources are strictly zero Canvas: always set
+  `output_policy.generate_canvas` to `false` and audit away any stale `.canvas`
+  or Canvas manifest. `generate_index` follows the reviewed user/series
+  convention; when disabled, set it to `false` and audit away stale index
+  notes. When `graph_root` is already the book directory, never append another
+  same-title wrapper directory.
 - Build a source-provenance index from MinerU content-list artifacts. Preserve
   original Markdown line ownership through hierarchy snapshots and attach an
   exact PDF page/bbox to atomic questions whenever evidence resolves; retain
@@ -110,11 +112,12 @@ that agent while operating here.
 - Keep publisher labels, titles, page ranges, numbering rules, answer layouts,
   and output folder templates in a reviewed `format-adapter.json`, never in
   reusable compiler code.
-- Treat reviewed `output_policy.generate_index` and
-  `output_policy.generate_canvas` as authoritative output switches. When either
-  is false, do not publish that artifact and remove only hash-matching outputs
-  previously owned by its pipeline stage; final audit must reject stale root
-  index notes, `.canvas` files, or Canvas manifests.
+- Treat reviewed `output_policy.generate_index` as an authoritative output
+  switch. `output_policy.generate_canvas` MUST always be `false` for this
+  agent: when `generate_index` is false, do not publish a synthetic root index
+  note and remove only hash-matching outputs previously owned by its pipeline
+  stage; final audit must reject stale root index notes, `.canvas` files, or
+  Canvas manifests.
 - Scope numeric question detection to reviewed question-bearing functional
   roles, contexts, or source ranges before adding source-line exclusions for
   isolated false positives.
@@ -138,9 +141,10 @@ that agent while operating here.
   stated and independently solved packet items into separate Q/A1 pairs; keep
   only genuine shared-stem or dependent subparts in one composite leaf.
 - For the single-topic teacher-edition format represented by
-  `专题01 导数的运算(教师版)`, set both reviewed output switches to false: its
-  topic and functional notes are the navigation surface, so it must not create
-  a synthetic root `index.md` or structural Canvas.
+  `专题01 导数的运算(教师版)`, use `generate_index: false` and always
+  `generate_canvas: false`: its topic and functional notes are the navigation
+  surface, so it must not create a synthetic root `index.md` (and never any
+  Canvas).
 - When such a PDF already lives inside its dedicated source-topic directory,
   use that directory itself as `graph_root`; do not append another wrapper
   directory derived from the PDF filename. Record the reviewed direct-root
@@ -217,8 +221,12 @@ that agent while operating here.
   `question_body_sha256`. Regenerated supplement plans must reuse only entries
   whose body digest still matches, and the coordinator should reapply those
   reviewed solutions without another manual copy/paste cycle.
-- Keep atomic questions off the structural Canvas.
-- Never generate Canvas for non-knowledge-point files (such as lesson exercises, practice banks, homework sheets, or test papers). Reject placeholder canvases containing only exercise-type grouping boxes (e.g., "一、单选题", "二、填空题") without knowledge concepts, semantic nodes, or connecting edges. Canvas generation defaults to disabled (`output_policy.generate_canvas: false`) across all new adapter drafts; all multi-level knowledge Canvas creation belongs exclusively to `mathmap-curator-agent`.
+- Strictly zero Canvas for exercise/question-type/supplementary sources: never
+  create `.canvas` files, Canvas manifests, or structural Canvas notes, and
+  never honor `generate_canvas: true` in an adapter or profile. Single-source
+  Canvas creation belongs exclusively to `book-llmwiki-chunks-agent` for formal
+  textbooks; global fusion belongs to `mathmap-linker-agent`. Final audit and
+  handoff must reject any Canvas artifact.
 - Upon passing `final-audit`, always emit `handoff-report.json` (`schema_version: "qtg-handoff-report/v1"`) and `handoff-report.md` in `staging_root` so `mathmap-linker-agent` and `mathmap-pipeline-orchestrator` can rapidly inspect hierarchy, question/answer counts, and inventory digests without rescanning.
 - Leave knowledge-point linking disabled until a later explicit stage.
 - Keep staging outside published vault roots and create no backup directories.
@@ -304,12 +312,11 @@ the host platform's Codex skill location; do not maintain copied duplicates.
 - [`skills/question-type-markdown/SKILL.md`](skills/question-type-markdown/SKILL.md): **Markdown 标准化排版与语法清洗技能**。规范折叠 Callout（【答案】/【分析】/【解析】/【反思】）、KaTeX 数学公式与相对图片链接。
 - [`skills/question-type-markdown/references/preservation-contract.md`](skills/question-type-markdown/references/preservation-contract.md): **内容无损保护契约**。严格保证清洗排版过程中原始数学公式、中文推导字句与题干内容 0 丢失、0 篡改。
 
-#### 阶段 6：Canvas 白板编译
-- [`skills/question-type-canvas/SKILL.md`](skills/question-type-canvas/SKILL.md): **结构化 Obsidian Canvas 编译技能**。自动生成章节拓扑白板，仅包含结构与考点笔记，排除海量原子题目。
-- [`skills/question-type-canvas/references/canvas-contract.md`](skills/question-type-canvas/references/canvas-contract.md): **Canvas 白板契约**。定义节点坐标网格计算、父子连线拓扑与边界尺寸规范。
+#### 阶段 6（已下线）：Canvas 白板编译
+- 教辅、刷题库与真题严格执行零 Canvas：原 `skills/question-type-canvas` 技能已下线并删除，不得再生成任何 `.canvas`、Canvas manifest 或结构白板笔记。正式教材单源 Canvas 仅由 `book-llmwiki-chunks-agent` 创建，全库融合总图仅由 `mathmap-linker-agent` 生成；`mathmap-curator-agent` 只做审计与反链同步。
 
 #### 总控流程与适配器规范
-- [`skills/question-type-graph/SKILL.md`](skills/question-type-graph/SKILL.md): **总控编排技能**。统筹调度 0~6 全部阶段、管理断点续跑（`resume`）并执行最终全图谱审计（`audit_graph`）。
+- [`skills/question-type-graph/SKILL.md`](skills/question-type-graph/SKILL.md): **总控编排技能**。统筹调度 0~5 全部启用阶段、管理断点续跑（`resume`）并执行最终全图谱审计（`audit_graph`）。
 - [`skills/question-type-graph/references/pipeline-contract.md`](skills/question-type-graph/references/pipeline-contract.md): **总控流水线契约**。定义阶段间输入/输出状态机、Stage Fingerprint 哈希失效与零警告完成标准。
 - [`skills/question-type-graph/references/format-adapter.md`](skills/question-type-graph/references/format-adapter.md): **教辅格式适配器规范**。全面定义 `format-adapter.json` 中所有大纲规则、题号正则、解析边界与输出模板字段。
 - [`skills/question-type-graph/references/structured-monograph.md`](skills/question-type-graph/references/structured-monograph.md): **结构化专著与系列教辅批处理协议**。定义多卷丛书独立 staging、多层目录拓扑与逐册审计规范。

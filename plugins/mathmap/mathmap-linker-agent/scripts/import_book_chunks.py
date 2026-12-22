@@ -472,6 +472,11 @@ class BookChunksImport:
         for view in self.exposition_view_records:
             self._render_passthrough_organizer(view["path"], role="exposition-view", meta=view)
 
+        if (self.target / ".mathmap-linker/source-explanations.json").is_file():
+            from explanation_projection import preserve_consumers, registered_catalog
+            preserve_consumers(self.vault, self.output, self.outputs,
+                               registered_catalog(self.vault, self.output), self.state)
+
         # Pass D: Write `.mathmap-linker/concept-ownership/<KID>.json` & `article-reviews/<KID>.json`
         for local_kid, co in self.chunk_report.get("concept_ownership", {}).items():
             gkid = self.local_id_to_global_id[local_kid]
@@ -645,6 +650,9 @@ class BookChunksImport:
         current = _parse_yaml_map(fm)
         if current.get("id") != props.get("id") or current.get("kind") != props.get("kind"):
             raise ValueError("Published replay identity or kind changed: " + path)
+        if existing_body.strip() != body.strip() and (self.target / ".mathmap-linker/source-explanations.json").is_file():
+            from explanation_projection import restore_lesson_for_replay
+            existing_body = restore_lesson_for_replay(self.target, self.output, path[len(self.output)+1:], existing_body)
         if existing_body.strip() != body.strip():
             raise ValueError("Published replay body changed beyond frozen rendering: " + path)
         # Frozen source and identical rendered body: keep the registered current

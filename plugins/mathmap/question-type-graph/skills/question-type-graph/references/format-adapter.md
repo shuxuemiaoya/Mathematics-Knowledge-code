@@ -14,7 +14,7 @@ Minimum shape:
   "status": "passed",
   "reviewer_confirmed": true,
   "filename_policy": {"colon_replacement": "_"},
-  "output_policy": {"generate_index": true, "generate_canvas": true},
+  "output_policy": {"generate_index": true, "generate_canvas": false},
   "profile": "C:/absolute/question-type-profile.json",
   "hierarchy": {
     "source_role": "questions",
@@ -77,15 +77,15 @@ Minimum shape:
 }
 ```
 
-`output_policy` is optional for backward compatibility and both switches
-default to `true`. Set `generate_index: false` when a reviewed format should
-publish its hierarchy entry notes without a synthetic `root_output` note. Set
-`generate_canvas: false` when the format should not publish a structural
-Canvas, even if the profile was initialized with Canvas enabled. On transition
-from enabled to disabled, the coordinator removes only hash-matching outputs
-owned by the relevant stage; audit rejects a stale index, `.canvas`, or
-`graph-manifest.json`. Single-topic teacher editions such as
-`专题01 导数的运算(教师版)` use both switches as `false`.
+`output_policy` is optional for backward compatibility; `generate_canvas`
+MUST always be `false` for this agent and never enables a structural Canvas.
+Set `generate_index: false` when a reviewed format should publish its hierarchy
+entry notes without a synthetic `root_output` note. On transition from enabled
+to disabled, the coordinator removes only hash-matching outputs owned by the
+relevant stage; audit rejects a stale index, any `.canvas` file, or a stale
+Canvas manifest (`graph-manifest.json`). Single-topic teacher editions such as
+`专题01 导数的运算(教师版)` use `generate_index: false` with
+`generate_canvas: false`.
 For this format, when the source PDF already sits in a dedicated topic
 directory, bind the profile `graph_root` directly to that directory and record
 the reviewed direct-root layout in `inventory_evidence.output_layout`; do not

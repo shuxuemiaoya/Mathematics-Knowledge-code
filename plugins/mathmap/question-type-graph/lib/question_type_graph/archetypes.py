@@ -306,8 +306,17 @@ class TeacherInterleavedArchetype:
 
             m_kd = re.match(r"^\s*#{1,4}\s*【?((?:考[点一二三四五六七八九十0-9]+|题型\s*[一二三四五六七八九十0-9]+|专题\s*[一二三四五六七八九十0-9]+)[：:\s_._-]*[^\n]+)】?", line)
             if m_kd:
-                headings.append((i + 1, 2, m_kd.group(1).strip()))
+                kd_hashes = re.match(r"^\s*(#{1,4})", line)
+                kd_level = min(len(kd_hashes.group(1)), 4) if kd_hashes else 2
+                headings.append((i + 1, kd_level, m_kd.group(1).strip()))
                 continue
+
+            m_any = re.match(r"^\s*(#{1,4})\s*(.+?)\s*#*\s*$", line)
+            if m_any:
+                title = m_any.group(2).strip()
+                if title:
+                    headings.append((i + 1, len(m_any.group(1)), title))
+                    continue
 
         if not headings:
             headings = [(1, 1, clean_math_title(profile["title"]))]
@@ -386,6 +395,7 @@ class TeacherInterleavedArchetype:
                 "question_patterns": [
                     r"^\s*【?(?:例|例题|典例|典型例题)\s*(?P<number>[1-9]\d*)】?[.．、\s]*",
                     r"^\s*【?变式(?:训练|题)?\s*(?P<number>[1-9]\d*)?】?[.．、\s]*",
+                    r"^\s*(?:#{1,6}\s*)?(?P<number>[1-9]\d?)[.．、\s]+",
                 ],
                 "roles": [],
                 "question_kind_rules": [
@@ -428,6 +438,13 @@ class TeacherInterleavedArchetype:
                         ],
                         "sequence_policy": "none",
                         "metadata": {"重要程度": "重要"},
+                    },
+                    {
+                        "kind": "exercise",
+                        "pattern": r"^\s*(?:#{1,6}\s*)?(?P<number>[1-9]\d?)[.．、\s]+",
+                        "answer_handling": "external",
+                        "solution_layout": "tail",
+                        "sequence_policy": "continuous",
                     },
                 ],
             },

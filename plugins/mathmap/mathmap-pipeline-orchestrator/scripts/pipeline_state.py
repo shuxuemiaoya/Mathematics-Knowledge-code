@@ -137,7 +137,9 @@ def init_run(
         from runtime_guard import require_lock
         require_lock(runtime_lock, vault=Path(target_vault))
         state["runtime_lock"] = runtime_lock
-        if runtime_lock.get("subject_profile", {}).get("key") == "physics":
+        from subject_profiles import subject_profile
+        subject_key = runtime_lock.get("subject_profile", {}).get("key", "math")
+        if subject_profile(subject_key).get("local_only", False):
             state["stages"]["stage7_optional_beautify"]["status"] = "not_applicable"
             state["stages"]["stage8_github_publish"]["status"] = "not_applicable"
     _atomic_write_json(sp, state)
@@ -355,8 +357,11 @@ def configure_github_publish(
     from runtime_guard import digest, require_state
     require_state(state)
     if enabled and state.get("runtime_lock"):
-        if state["runtime_lock"].get("subject_profile", {}).get("key") == "physics":
-            raise RuntimeError("物理库首版流程只支持本地交付")
+        from subject_profiles import subject_profile
+        subject_key = state["runtime_lock"].get("subject_profile", {}).get("key", "math")
+        profile = subject_profile(subject_key)
+        if profile.get("local_only", False):
+            raise RuntimeError(f"{profile['display_name']}库首版流程只支持本地交付")
         if any(state["stages"][s]["status"] != "passed" for s in _required_core_stages(state)):
             raise RuntimeError("Publish requires all core stages to pass")
         if artifact:

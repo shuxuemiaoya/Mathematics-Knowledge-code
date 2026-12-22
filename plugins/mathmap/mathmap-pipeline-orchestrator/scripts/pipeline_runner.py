@@ -69,6 +69,15 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
             force_route="textbook-knowledge" if book_spec is not None else None,
         )
         write_processing_plan(pre_plan, Path(run_dir).resolve())
+        state["processing_plan"] = {
+            "schema_version": pre_plan["schema_version"],
+            "task_graph_schema": pre_plan.get("task_graph_schema"),
+            "subject": pre_plan["subject"],
+            "document_genre": pre_plan["document_genre"],
+            "collaboration_mode": pre_plan["collaboration_mode"],
+            "canvas_eligible": bool(pre_plan["canvas_policy"]["canvas_eligible"]),
+            "task_ids": [t["id"] for t in pre_plan.get("task_graph", [])],
+        }
         steps = [
             {
                 "id": "triage",
@@ -97,7 +106,7 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
     return status(run_dir)
 
 
-def _validate_step(step):
+def _validate_step(step, *, canvas_eligible=None):
     if not re.fullmatch(r"[A-Za-z0-9._-]+", step.get("id", "")) or step.get("stage") not in STAGES:
         raise ValueError("Step requires a safe ID and a known stage")
     argv = step.get("argv")
@@ -110,6 +119,30 @@ def _validate_step(step):
         raise ValueError("Use immutable inputs and reports as outputs; do not cache mutable in-place files")
     if step.get("complete_stage") and step.get("result") not in step["outputs"]:
         raise ValueError("Completing a stage requires a declared JSON result artifact")
+    if "depends_on" in step:
+        deps = step["depends_on"]
+        if not isinstance(deps, list) or any(not isinstance(d, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", d) for d in deps):
+            raise ValueError("Step depends_on must be a list of safe step IDs")
+        if step["id"] in deps:
+            raise ValueError("Step cannot depend on itself")
+    if "terminal" in step:
+        if type(step["terminal"]) is not bool:
+            raise ValueError("Step terminal flag must be a boolean")
+        if step["terminal"] and not step.get("complete_stage"):
+            raise ValueError("A terminal delivery step must also complete its stage")
+    if step.get("agent") is not None or step.get("capability") is not None or step.get("canvas_allowed") is not None:
+        registry = contract().get("agent_capabilities", {})
+        agent = step.get("agent")
+        cap = step.get("capability")
+        if agent is not None:
+            if agent not in registry:
+                raise ValueError("Step declares an unknown agent: " + str(agent))
+            if cap is not None and cap not in registry[agent].get("capabilities", []):
+                raise ValueError(f"Agent {agent} does not declare capability {cap}")
+        canvas_requested = bool(step.get("canvas_allowed")) or cap in {"source-canvas", "canvas-migrate-fuse"}
+        if canvas_requested:
+            if canvas_eligible is False or (agent is not None and not registry[agent].get("canvas_allowed", False)):
+                raise ValueError("Step violates Canvas asset boundary policy")
     handoff = step.get("handoff_codes", [])
     if (not isinstance(handoff, list) or any(type(n) is not int or n == 0 for n in handoff)
             or (handoff and not step.get("review_action"))):
@@ -134,15 +167,17 @@ def add_steps(run_dir, steps):
         state = _bound_state(run_dir)
         require_state(state)
         execution = state["execution"]
+        canvas_eligible = state.get("processing_plan", {}).get("canvas_eligible")
         known = {s["id"] for s in execution["steps"]}
+        stage_by_id = {s["id"]: STAGES.index(s["stage"]) for s in execution["steps"]}
         previous_stage = STAGES.index(execution["steps"][-1]["stage"]) if execution["steps"] else -1
         for step in steps:
-            _validate_step(step)
+            _validate_step(step, canvas_eligible=canvas_eligible)
             step["inputs"] = [str(Path(p).resolve()) for p in step["inputs"]]
             step["outputs"] = [str(Path(p).resolve()) for p in step["outputs"]]
             if step.get("result"):
                 step["result"] = str(Path(step["result"]).resolve())
-            _validate_step(step)
+            _validate_step(step, canvas_eligible=canvas_eligible)
             if (any(Path(p).name == "quality_gate.py" for p in step["argv"])
                     and step["stage"] in {STAGES[4], STAGES[6]} and "--run-dir" not in step["argv"]):
                 step["argv"].extend(["--run-dir", str(Path(run_dir).resolve())])
@@ -151,11 +186,17 @@ def add_steps(run_dir, steps):
                 step["argv"].extend(["--run-dir", str(Path(run_dir).resolve())])
             if step["id"] in known or STAGES.index(step["stage"]) < previous_stage:
                 raise ValueError("Steps must have unique IDs and follow stage order")
+            for dep in step.get("depends_on", []):
+                if dep not in stage_by_id:
+                    raise ValueError("Step depends on an unknown or later step: " + dep)
+                if stage_by_id[dep] > STAGES.index(step["stage"]):
+                    raise ValueError("Step cannot depend on a later stage: " + dep)
             if state["stages"][step["stage"]]["status"] == "passed":
                 raise ValueError("Do not append commands to a completed stage")
             if step["stage"] in CORE_STAGES and step["stage"] not in RUN_MODES[state["mode"]]:
                 raise ValueError("Stage is not applicable to the run mode")
             known.add(step["id"])
+            stage_by_id[step["id"]] = STAGES.index(step["stage"])
             previous_stage = STAGES.index(step["stage"])
         execution["steps"].extend(steps)
         completed = set()
@@ -269,7 +310,7 @@ def _execute(step, run_dir, attempt):
 
 def _next_required(state):
     for stage in RUN_MODES[state["mode"]]:
-        if state["stages"][stage]["status"] != "passed":
+        if state["stages"][stage]["status"] not in {"passed", "not_applicable"}:
             return stage
     return None
 
@@ -293,8 +334,14 @@ def resume(run_dir, *, retry=False):
         if state.get("status") == "awaiting_tier2_adaptation_approval":
             return {"status": state["status"], "next_action": "approve the prepared core adaptation"}
         execution = state["execution"]
+        canvas_eligible = state.get("processing_plan", {}).get("canvas_eligible")
         for step in execution["steps"]:
-            _validate_step(step)
+            _validate_step(step, canvas_eligible=canvas_eligible)
+            unmet_deps = [dep for dep in step.get("depends_on", [])
+                          if execution["results"].get(dep, {}).get("status") != "passed"]
+            if unmet_deps:
+                return {"status": "dependency_blocked", "step": step["id"], "blocked_by": unmet_deps,
+                        "next_action": "complete upstream dependencies before resuming"}
             try:
                 key = _fingerprint(step, state)
             except ValueError as exc:
@@ -419,6 +466,14 @@ def resume(run_dir, *, retry=False):
                     return {"status": "failed", "step": step["id"], "error": record["error"], "log": result["log"]}
                 state = load_state(run_dir)
                 execution = state["execution"]
+                if step.get("terminal"):
+                    cur_idx = STAGES.index(step["stage"])
+                    for later_stage in STAGES[cur_idx + 1:]:
+                        if state["stages"][later_stage]["status"] in {"pending", "disabled_by_default", "awaiting_user_confirmation"}:
+                            state["stages"][later_stage]["status"] = "not_applicable"
+                    state["status"] = "completed"
+                    _save(run_dir, state)
+                    return status(run_dir)
         return status(run_dir)
 
 
@@ -433,6 +488,48 @@ def _invalidate_state(state, first):
             state["execution"]["results"].pop(step["id"], None)
             state["execution"]["approvals"].pop(step["id"], None)
     state["status"] = "active"
+
+
+def invalidate_task(run_dir, step_id, reason):
+    """Invalidate one task and only its transitive downstream dependents, preserving unrelated cached siblings."""
+    if not step_id or not reason.strip():
+        raise ValueError("A target step ID and reviewed recovery reason are required")
+    with run_lock(run_dir):
+        state = _bound_state(run_dir)
+        require_state(state)
+        steps = state["execution"]["steps"]
+        by_id = {s["id"]: s for s in steps}
+        if step_id not in by_id:
+            raise ValueError("Unknown step ID: " + step_id)
+        affected = {step_id}
+        affected_outputs = set(by_id[step_id]["outputs"])
+        changed = True
+        while changed:
+            changed = False
+            for step in steps:
+                if step["id"] in affected:
+                    continue
+                dep_hit = bool(set(step.get("depends_on", [])) & affected)
+                io_hit = bool(set(step["inputs"]) & affected_outputs)
+                if dep_hit or io_hit:
+                    affected.add(step["id"])
+                    affected_outputs.update(step["outputs"])
+                    changed = True
+        affected_stages = {by_id[sid]["stage"] for sid in affected}
+        earliest = min(affected_stages, key=STAGES.index)
+        for stage in STAGES[STAGES.index(earliest):]:
+            row = state["stages"][stage]
+            if row["status"] == "passed":
+                row["previous_evidence"] = {"artifact": row.get("artifact"), "summary": row.get("summary")}
+                row["status"] = "pending"
+        for sid in affected:
+            state["execution"]["results"].pop(sid, None)
+            state["execution"]["approvals"].pop(sid, None)
+        state["status"] = "active"
+        _save(run_dir, state)
+        append_event(run_dir, {"kind": "task_invalidation", "step": step_id,
+                               "affected_steps": sorted(affected), "reason": reason})
+    return status(run_dir)
 
 
 def invalidate(run_dir, first, reason):
@@ -516,7 +613,7 @@ def main(argv=None):
     begin.add_argument("--subject", choices=__import__("subject_profiles").subject_keys(), default="math")
     begin.add_argument("--book-spec", type=Path, help="Schedule the shared textbook recipe with reviewed source metadata")
     begin.add_argument("--mode", choices=sorted(RUN_MODES), default="full-import")
-    for name in ("status", "resume", "add", "approve", "rebase-tools", "invalidate", "usage", "limits"):
+    for name in ("status", "resume", "add", "approve", "rebase-tools", "invalidate", "invalidate-task", "usage", "limits"):
         cmd = sub.add_parser(name)
         cmd.add_argument("run_dir", type=Path)
         if name == "resume":
@@ -530,6 +627,9 @@ def main(argv=None):
             cmd.add_argument("--reason", required=True)
         elif name == "invalidate":
             cmd.add_argument("--from-stage", choices=STAGES, required=True)
+            cmd.add_argument("--reason", required=True)
+        elif name == "invalidate-task":
+            cmd.add_argument("--step", required=True)
             cmd.add_argument("--reason", required=True)
         elif name == "usage":
             cmd.add_argument("--report", type=Path, required=True)
@@ -551,6 +651,8 @@ def main(argv=None):
             out = rebase_tools(args.run_dir, args.reason)
         elif args.action == "invalidate":
             out = invalidate(args.run_dir, args.from_stage, args.reason)
+        elif args.action == "invalidate-task":
+            out = invalidate_task(args.run_dir, args.step, args.reason)
         elif args.action == "usage":
             with run_lock(args.run_dir):
                 record_usage(args.run_dir, **json.loads(args.report.read_text(encoding="utf-8")))

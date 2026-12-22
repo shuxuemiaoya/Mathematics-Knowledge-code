@@ -79,8 +79,7 @@ def tool_snapshot(project_root=ROOT):
     dependencies["mathmap-pipeline-orchestrator"] = STAGES[0]
     result = {}
     for agent, first_stage in dependencies.items():
-        package_name = "question-type-graph" if agent == "Question Type Graph" else agent
-        locations = (project_root / "plugins" / MATHMAP_PLUGINS.name / package_name,
+        locations = (project_root / "plugins" / MATHMAP_PLUGINS.name / agent,
                      project_root / "plugins" / agent, project_root / agent)
         base = next((location for location in locations if location.is_dir()), locations[0])
         candidates = {base / "AGENT.md", base / "AGENTS.md", base / "plugin.json"}
@@ -102,7 +101,14 @@ def tool_snapshot(project_root=ROOT):
             # Run locks identify tools by agent and path within its package.
             key = (Path(agent) / p.relative_to(base)).as_posix()
             result[key] = {"sha256": file_sha(p), "stage": stage}
-    for name, stage in (("subject_profiles.py", STAGES[0]), ("physics_review.py", STAGES[1]), ("subject_review.py", STAGES[1]), ("textbook_review.py", STAGES[1])):
+    for name, stage in (
+        ("subject_profiles.py", STAGES[0]),
+        ("physics_review.py", STAGES[1]),
+        ("chemistry_review.py", STAGES[1]),
+        ("subject_review.py", STAGES[1]),
+        ("textbook_review.py", STAGES[1]),
+        ("source_explanation_inventory.py", STAGES[1]),
+    ):
         path = project_root / "plugins" / MATHMAP_PLUGINS.name / name
         if path.is_file():
             result[name] = {"sha256": file_sha(path), "stage": stage}

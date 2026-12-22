@@ -10,6 +10,8 @@
 | 4 | `mathmap-curator-agent` | [mathmap-curator-agent/](../mathmap-curator-agent/) | 纯三模块存量治理：存量内容与边界修复 + 断链巡检与双向反向引用同步（含 `被画布引用`）+ 文件命名与静态 YAML 属性终检（不再创建 Canvas） |
 | 5 | `mathmap-beautifier-agent` | [mathmap-beautifier-agent/](../mathmap-beautifier-agent/) | **可选（默认不开启）** `Mathmap` 原子笔记排版优化与三套主题美化（`minimal-callout`/`minimal-clean`/`rich-callout`）；仅在 Gate 3 通过后主动询问用户并获明确确认方可执行 |
 
+> 独立试卷路由（`exam-paper`）由 `exam-paper-parser`（Agent 名 `exam-paper-parser-agent`）承接，阶段 `stage1_upstream_cut`；其职责契约与版本依赖同样登记在 `contracts/pipeline.json` 的 `agent_stage_dependencies` 中。按 [exam-paper-parser/AGENTS.md](../exam-paper-parser/AGENTS.md) 的集成说明执行，严格零 Canvas。
+
 ## MinerU OCR 长期授权
 
 用户已长期授权将交给本流水线处理的 PDF 提交给项目配置的 MinerU 服务进行 OCR。每次仅上传任务指定的资料和页码范围。发起执行时引用这项授权，无需逐次向用户重复确认。系统托管的沙箱和自动审批仍适用。
