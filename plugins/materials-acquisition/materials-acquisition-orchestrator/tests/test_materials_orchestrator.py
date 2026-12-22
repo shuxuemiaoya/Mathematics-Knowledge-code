@@ -353,6 +353,40 @@ class TestAuditOrganizerAndGates(unittest.TestCase):
             self.assertEqual(act["comparison"]["target_pages"], 100)
             self.assertIn("只保留一份", act["comparison"]["recommendation"])
 
+    def test_organizer_normalize_names_reads_first_pages_and_shortens_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            vol, lib = _build_mock_whw(root)
+            staging = root / "staging"
+            staging.mkdir(parents=True)
+
+            import docx
+            raw_doc = staging / "简陋命名_选必一.docx"
+            d = docx.Document()
+            d.add_paragraph("2026-2027学年 教材帮 高中数学 选择性必修第一册 人教A版")
+            d.save(str(raw_doc))
+
+            book_dir = staging / "2027版《天星教育•一遍过》高中数学 必修第一册（人教A版）"
+            book_dir.mkdir(parents=True)
+            (book_dir / "主书.pdf").write_bytes(VALID_PDF)
+
+            plan = org.create_plan(
+                source=staging,
+                library_root=lib,
+                volume_root=vol,
+                allow_non_mount=True,
+                normalize_names=True,
+            )
+            by_src = {Path(a["source"]).name: a for a in plan["actions"]}
+            self.assertEqual(
+                Path(by_src[raw_doc.name]["target"]).name,
+                "2026-2027 教材帮 高中数学 选择性必修第一册（人教A版）.docx",
+            )
+            self.assertEqual(
+                Path(by_src[book_dir.name]["target"]).name,
+                "2026-2027 一遍过",
+            )
+
     def test_inventory_audit_catches_real_world_defects(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             vol, lib = _build_mock_whw(Path(td))

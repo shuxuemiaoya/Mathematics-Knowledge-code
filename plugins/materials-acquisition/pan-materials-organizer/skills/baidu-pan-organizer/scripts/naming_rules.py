@@ -1,6 +1,14 @@
 # -*- coding: utf-8 -*-
 import re
+import sys
+from pathlib import Path
 from typing import Dict, Any
+
+_QUARK_SCRIPTS = Path(__file__).resolve().parents[2] / "quark-pan-organizer" / "scripts"
+if str(_QUARK_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_QUARK_SCRIPTS))
+
+import doc_namer as _dn
 
 STAGE_PATTERNS = [
     (r"(高中|高一|高二|高三|高考|选修|必修|选择性必修)", "高中"),
@@ -68,54 +76,25 @@ ROLE_PATTERNS = [
     (r"课件|PPT|ppt|配套资源|讲义word|word版", "配套资源与课件"),
 ]
 
-def parse_material_name(filename: str) -> Dict[str, Any]:
-    clean_name = filename.strip()
-    
-    year_match = re.search(r"(202[4-9]|2[4-9])(?=年|版|届|《|高中|初中|必刷|53|)", clean_name)
-    year = None
-    if year_match:
-        y_str = year_match.group(1)
-        year = "20" + y_str if len(y_str) == 2 else y_str
-    
-    stage = "高中"
-    for pat, val in STAGE_PATTERNS:
-        if re.search(pat, clean_name, re.IGNORECASE):
-            stage = val
-            break
-            
-    subject = "数学"
-    for pat, val in SUBJECT_PATTERNS:
-        if re.search(pat, clean_name):
-            subject = val
-            break
-            
-    edition = "未知版本"
-    for pat, val in EDITION_PATTERNS:
-        if re.search(pat, clean_name, re.IGNORECASE):
-            edition = val
-            break
-            
-    volume = "未知册次"
-    for pat, val in VOLUME_PATTERNS:
-        if re.search(pat, clean_name):
-            volume = val
-            break
-            
-    brand = "通用教辅"
-    for pat, val in BRAND_PATTERNS:
-        if re.search(pat, clean_name):
-            brand = val
-            break
-            
-    role = "主书"
-    for pat, val in ROLE_PATTERNS:
-        if re.search(pat, clean_name):
-            role = val
-            break
 
-    y_prefix = year if year else "通用"
-    std_dir_name = y_prefix + "_" + brand + "_" + edition + "_" + volume
-    category_path = stage + "/" + subject + "/" + edition + "/" + volume + "/" + std_dir_name
+def parse_material_name(filename: str, first_pages_text: str = "") -> Dict[str, Any]:
+    clean_name = filename.strip()
+    ext = Path(clean_name).suffix if "." in clean_name else ""
+    meta = _dn.extract_naming_metadata(
+        first_pages_text=first_pages_text,
+        fallback_name=clean_name,
+    )
+    year = meta.get("academic_year")
+    stage = meta.get("stage") or "高中"
+    subject = meta.get("subject") or "数学"
+    edition = meta.get("edition") or "未知版本"
+    volume = meta.get("grade_or_volume") or "未知册次"
+    brand = meta.get("title") or "通用教辅"
+    role = meta.get("role") or "主书"
+
+    std_dir_name = _dn.format_short_folder_name(meta) or brand
+    std_file_name = _dn.format_standard_filename(meta, ext=ext) or clean_name
+    category_path = f"{stage}/{subject}/课堂同步/教辅/{std_dir_name}"
 
     return {
         "raw_name": clean_name,
@@ -127,8 +106,10 @@ def parse_material_name(filename: str) -> Dict[str, Any]:
         "brand": brand,
         "role": role,
         "standard_folder": std_dir_name,
-        "standard_relpath": category_path + "/" + role + "_" + clean_name
+        "standard_filename": std_file_name,
+        "standard_relpath": category_path + "/" + std_file_name,
     }
+
 
 if __name__ == "__main__":
     test_cases = [
@@ -136,10 +117,9 @@ if __name__ == "__main__":
         "2027《理想树•必刷题》（数学）（选择性必修第一册）（人教A版）答案.pdf",
         "2026春 高中必刷题【人教A版 数学选修二】狂K重点.pdf",
         "2027《曲一线•5年高考3年模拟高考总复习》（A版）（高考）（数学）（新高考版）",
-        "YZ-133-高中数学同步精讲B版高一二三基础+培优讲义+专题练习word版电子"
     ]
     for tc in test_cases:
         res = parse_material_name(tc)
         print(tc)
         print(" -> Folder:", res["standard_folder"])
-        print(" -> Path:", res["standard_relpath"])
+        print(" -> File:", res["standard_filename"])

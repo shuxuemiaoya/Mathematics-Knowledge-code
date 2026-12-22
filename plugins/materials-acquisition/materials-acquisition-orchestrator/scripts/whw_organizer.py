@@ -20,6 +20,20 @@ from whw_guard import (
     load_contract,
 )
 
+_PAN_NAMER_DIR = (
+    Path(__file__).resolve().parents[2]
+    / "pan-materials-organizer"
+    / "skills"
+    / "quark-pan-organizer"
+    / "scripts"
+)
+if _PAN_NAMER_DIR.is_dir() and str(_PAN_NAMER_DIR) not in sys.path:
+    sys.path.insert(0, str(_PAN_NAMER_DIR))
+try:
+    import doc_namer as _doc_namer
+except ImportError:
+    _doc_namer = None  # type: ignore
+
 
 EDITION_PATTERNS = [
     ("人教A版", ("人教A版", "人教a版", "RJA")),
@@ -334,12 +348,48 @@ def collect_candidate_units(source: Path) -> list[Path]:
     return units
 
 
+def _suggest_unit_naming(unit: Path) -> dict[str, Any] | None:
+    """使用 doc_namer 为本地文件（读前3页）或目录（极简 年份+名字/单名字）生成规范名建议。"""
+    if _doc_namer is None:
+        return None
+    if unit.is_file():
+        res = _doc_namer.standardize_local_file(unit, parent_context=unit.parent.name, max_pages=3)
+        meta = res["metadata"]
+        if res["suggested_name"] and meta.get("title") and meta.get("subject_full"):
+            return {
+                "original_name": unit.name,
+                "suggested_name": res["suggested_name"],
+                "needs_rename": res["needs_rename"],
+                "needs_ocr_or_qa": res["needs_ocr_or_qa"],
+                "extract_method": res["extract_method"],
+                "metadata": meta,
+            }
+        return None
+    if unit.is_dir():
+        sample_texts: list[str] = []
+        for child in sorted(unit.iterdir())[:3]:
+            if child.is_file() and child.suffix.lower() in (".pdf", ".docx", ".doc", ".txt"):
+                ext_res = _doc_namer.extract_first_pages_text(child, max_pages=3)
+                if ext_res.get("text"):
+                    sample_texts.append(ext_res["text"])
+        res = _doc_namer.standardize_folder_name(unit.name, sample_child_texts=sample_texts)
+        if res["suggested_name"]:
+            return {
+                "original_name": unit.name,
+                "suggested_name": res["suggested_name"],
+                "needs_rename": res["needs_rename"],
+                "metadata": res["metadata"],
+            }
+    return None
+
+
 def create_plan(
     source: Path,
     library_root: Path,
     volume_root: Path | None = None,
     mode: str = "move",
     allow_non_mount: bool = False,
+    normalize_names: bool = False,
 ) -> dict[str, Any]:
     """Build a read-only dry-run migration plan without mutating any files."""
     if mode not in ("copy", "move"):
@@ -378,17 +428,25 @@ def create_plan(
 
         cls = classify_item(unit, contract=contract)
         target_dir = library_root.resolve() / cls["relative_dir"]
-        target_path = target_dir / unit.name
+        naming_info = _suggest_unit_naming(unit)
+        unit_target_name = (
+            naming_info["suggested_name"]
+            if normalize_names and naming_info and naming_info.get("suggested_name")
+            else unit.name
+        )
+        target_path = target_dir / unit_target_name
         target_key = str(target_path)
 
         status = "ready"
         reason = cls["reason"]
         extra: dict[str, Any] = {}
+        if naming_info:
+            extra["naming_suggestion"] = naming_info
 
         if cls["confidence"] == "low":
             status = "needs_review"
         elif unit.is_dir():
-            matched_dir = _find_matching_existing_dir(target_dir, unit.name)
+            matched_dir = _find_matching_existing_dir(target_dir, unit_target_name)
             if matched_dir is not None:
                 target_path = matched_dir
                 target_key = str(matched_dir)
@@ -772,6 +830,7 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("--volume", type=Path, default=None)
     p_plan.add_argument("--mode", choices=("copy", "move"), default="move")
     p_plan.add_argument("--allow-non-mount", action="store_true")
+    p_plan.add_argument("--normalize-names", action="store_true", help="按前3页读取规范文件名，按 年份+名字/单名字 精简文件夹名")
     p_plan.add_argument("--out", "-o", type=Path, required=True)
 
     p_apply = sub.add_parser("apply", help="事务性执行已审阅的 plan.json 并写入回滚日志")
@@ -793,6 +852,7 @@ def main(argv: list[str] | None = None) -> int:
                 volume_root=args.volume,
                 mode=args.mode,
                 allow_non_mount=args.allow_non_mount,
+                normalize_names=args.normalize_names,
             )
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
