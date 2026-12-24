@@ -227,6 +227,7 @@ def inventory_markdown(
     image_count = 0
     table_line_count = 0
     wide_spacing_line_count = 0
+    long_lines: list[dict[str, Any]] = []
     for index, line in enumerate(lines, start=1):
         heading = HEADING_RE.match(line)
         title = heading.group(2).strip() if heading else line.strip()
@@ -249,6 +250,19 @@ def inventory_markdown(
         image_count += len(re.findall(r"!\[[^\]]*\]\([^)]+\)|<img\b", line, flags=re.IGNORECASE))
         table_line_count += int(line.count("|") >= 2)
         wide_spacing_line_count += int(bool(re.search(r"\S\s{4,}\S", line)))
+        stripped_line = line.strip()
+        if (
+            len(stripped_line) >= 300
+            and not stripped_line.startswith("<table")
+            and not stripped_line.startswith("|")
+        ):
+            long_lines.append(
+                {
+                    "line": index,
+                    "length": len(stripped_line),
+                    "preview": stripped_line[:80],
+                }
+            )
     repeated = [
         {
             "literal": key,
@@ -274,6 +288,7 @@ def inventory_markdown(
             "table_line_count": table_line_count,
             "wide_spacing_line_count": wide_spacing_line_count,
         },
+        "long_lines": sorted(long_lines, key=lambda item: item["length"], reverse=True)[:20],
     }
 
 
@@ -694,6 +709,29 @@ def build_review_worksheet(
                 f"| {cell(item.get('literal'))} | {cell(item.get('count'))} | {cell(item.get('proposed_role') or '—')} |"
             )
         lines.append("")
+    lines.extend(["## Long-line hints (possible merged multi-column or inline items)", ""])
+    found_long_lines = False
+    for source in inventory.get("sources", []):
+        long_items = source.get("long_lines") or []
+        if not long_items:
+            continue
+        found_long_lines = True
+        lines.extend(
+            [
+                f"### {cell(source.get('role'))} (top {len(long_items)} lines >= 300 chars; inspect for `implicit_answers` or `reviewed_semantic_line_splits`)",
+                "",
+                "| Raw line | Length | Preview |",
+                "| ---: | ---: | --- |",
+            ]
+        )
+        for item in long_items:
+            lines.append(
+                f"| {cell(item.get('line'))} | {cell(item.get('length'))} | {cell(item.get('preview'))} |"
+            )
+        lines.append("")
+    if not found_long_lines:
+        lines.extend(["No unusually long non-table lines (>= 300 chars) were detected.", ""])
+
     lines.extend(
         [
             "## Draft handoff",

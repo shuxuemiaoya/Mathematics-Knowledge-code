@@ -275,3 +275,178 @@ def write_provenance_index(profile_path: Path, output: Path) -> dict[str, Any]:
     value = build_provenance_index(profile_path)
     write_json_atomic(output, value, overwrite=output.exists())
     return value
+
+
+def _resolve_raw_line_page(
+    raw_line: int,
+    line_map: dict[str, list[dict[str, Any]]],
+    sorted_mapped_lines: list[int],
+) -> dict[str, Any]:
+    direct = line_map.get(str(raw_line))
+    if direct:
+        primary = direct[0]
+        return {
+            "match_type": "exact",
+            "source_page": primary.get("source_page"),
+            "bbox": primary.get("bbox"),
+            "block_id": primary.get("block_id"),
+            "candidates": direct,
+        }
+    if not sorted_mapped_lines:
+        return {
+            "match_type": "unmapped",
+            "source_page": None,
+            "bbox": None,
+            "block_id": None,
+            "candidates": [],
+        }
+    import bisect
+
+    pos = bisect.bisect_left(sorted_mapped_lines, raw_line)
+    prev_line = sorted_mapped_lines[pos - 1] if pos > 0 else None
+    next_line = sorted_mapped_lines[pos] if pos < len(sorted_mapped_lines) else None
+    chosen_line: int | None = None
+    if prev_line is not None and next_line is not None:
+        chosen_line = (
+            prev_line
+            if (raw_line - prev_line) <= (next_line - raw_line)
+            else next_line
+        )
+    else:
+        chosen_line = prev_line if prev_line is not None else next_line
+    assert chosen_line is not None
+    nearest = line_map[str(chosen_line)][0]
+    return {
+        "match_type": "nearest",
+        "nearest_raw_line": chosen_line,
+        "line_distance": abs(raw_line - chosen_line),
+        "source_page": nearest.get("source_page"),
+        "bbox": nearest.get("bbox"),
+        "block_id": nearest.get("block_id"),
+        "prev_mapped_page": line_map[str(prev_line)][0].get("source_page") if prev_line is not None else None,
+        "next_mapped_page": line_map[str(next_line)][0].get("source_page") if next_line is not None else None,
+    }
+
+
+def lookup_page_for(
+    profile_path: Path,
+    *,
+    context: str | None = None,
+    corpus_lines: list[int] | None = None,
+    raw_lines: list[int] | None = None,
+    role: str | None = None,
+) -> dict[str, Any]:
+    """Resolve corpus line(s) or raw Markdown line(s) to PDF source_page and bbox provenance."""
+    profile = load_profile(profile_path, verify_sources=False)
+    staging = Path(profile["paths"]["staging_root"])
+    coverage_path = staging / "hierarchy-coverage-manifest.json"
+    provenance_path = staging / "source-provenance-index.json"
+    if not corpus_lines and not raw_lines:
+        raise ConfigurationError("page-for requires at least one --corpus-line or --raw-line")
+    if corpus_lines and not context:
+        raise ConfigurationError("page-for requires --context when using --corpus-line")
+
+    coverage = load_json(coverage_path) if coverage_path.is_file() else {}
+    target_role = role or str(coverage.get("source_role") or "")
+    provenance = load_json(provenance_path) if provenance_path.is_file() else {"sources": []}
+    sources = provenance.get("sources", [])
+    source_entry = next(
+        (item for item in sources if target_role and str(item.get("role")) == target_role),
+        sources[0] if sources else None,
+    )
+    line_map: dict[str, list[dict[str, Any]]] = (
+        source_entry.get("line_map", {}) if source_entry else {}
+    )
+    sorted_mapped_lines = sorted(int(key) for key in line_map if str(key).isdigit())
+    raw_markdown_lines: list[str] = []
+    if source_entry and source_entry.get("markdown") and Path(source_entry["markdown"]).is_file():
+        raw_markdown_lines = Path(source_entry["markdown"]).read_text(encoding="utf-8-sig").splitlines()
+
+    results: list[dict[str, Any]] = []
+    if corpus_lines:
+        if not coverage_path.is_file():
+            raise ConfigurationError(
+                f"hierarchy-coverage-manifest.json is required for --corpus-line lookup: {coverage_path}"
+            )
+        notes = coverage.get("notes", [])
+        note = next(
+            (
+                item
+                for item in notes
+                if str(item.get("key")) == context or str(item.get("answer_context")) == context
+            ),
+            None,
+        )
+        if note is None:
+            raise ConfigurationError(f"Context not found in hierarchy-coverage-manifest.json: {context}")
+        source_line_map = note.get("source_line_map") or []
+        corpus_text_lines: list[str] = []
+        content_source = note.get("content_source")
+        if content_source and Path(content_source).is_file():
+            corpus_text_lines = Path(content_source).read_text(encoding="utf-8-sig").splitlines()
+        for line_no in corpus_lines:
+            if line_no < 1 or line_no > len(source_line_map):
+                results.append(
+                    {
+                        "context": note.get("key"),
+                        "corpus_line": line_no,
+                        "raw_line": None,
+                        "match_type": "out-of-range",
+                        "source_page": None,
+                        "corpus_line_count": len(source_line_map),
+                    }
+                )
+                continue
+            mapped_raw = source_line_map[line_no - 1]
+            preview = (
+                corpus_text_lines[line_no - 1][:120]
+                if 1 <= line_no <= len(corpus_text_lines)
+                else None
+            )
+            if mapped_raw is None:
+                results.append(
+                    {
+                        "context": note.get("key"),
+                        "corpus_line": line_no,
+                        "raw_line": None,
+                        "match_type": "synthetic-line",
+                        "source_page": None,
+                        "preview": preview,
+                    }
+                )
+                continue
+            resolved = _resolve_raw_line_page(int(mapped_raw), line_map, sorted_mapped_lines)
+            results.append(
+                {
+                    "context": note.get("key"),
+                    "corpus_line": line_no,
+                    "raw_line": int(mapped_raw),
+                    "preview": preview,
+                    **resolved,
+                }
+            )
+
+    for raw_no in raw_lines or []:
+        resolved = _resolve_raw_line_page(int(raw_no), line_map, sorted_mapped_lines)
+        preview = (
+            raw_markdown_lines[raw_no - 1][:120]
+            if 1 <= raw_no <= len(raw_markdown_lines)
+            else None
+        )
+        results.append(
+            {
+                "raw_line": int(raw_no),
+                "preview": preview,
+                **resolved,
+            }
+        )
+
+    return {
+        "schema_version": 1,
+        "stage": "page-for",
+        "status": "passed",
+        "profile": profile["_profile_path"],
+        "role": source_entry.get("role") if source_entry else target_role or None,
+        "provenance_available": bool(source_entry),
+        "results": results,
+    }

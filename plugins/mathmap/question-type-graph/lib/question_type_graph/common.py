@@ -576,18 +576,22 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
         kind = str(item.get("kind", "")).strip()
         count = item.get("count")
         key = (context, kind)
-        if (
-            not context
-            or kind not in configured_kinds
-            or not isinstance(count, int)
-            or isinstance(count, bool)
-            or count < 0
-            or item.get("reviewer_confirmed") is not True
-            or not str(item.get("evidence", "")).strip()
-            or key in seen_count_expectations
-        ):
+        problems: list[str] = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if kind not in configured_kinds:
+            problems.append(f"kind ({kind!r} not in {sorted(configured_kinds)})")
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            problems.append("count (required non-negative integer)")
+        if item.get("reviewer_confirmed") is not True:
+            problems.append("reviewer_confirmed (must be true)")
+        if not str(item.get("evidence", "")).strip():
+            problems.append("evidence (required non-empty string)")
+        if key in seen_count_expectations:
+            problems.append(f"duplicate (context, kind)={key}")
+        if problems:
             raise ConfigurationError(
-                f"Invalid content.question_count_expectations[{index}]"
+                f"Invalid content.question_count_expectations[{index}]: {'; '.join(problems)}"
             )
         seen_count_expectations.add(key)
     if "worked_example_solution_backtrack_fence" in content and not isinstance(
@@ -740,9 +744,22 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"content.question_number_overrides[{index}] coordinates must be positive integers"
             ) from exc
         key = (context, start_line, raw_column)
-        if not context or not number or start_line < 1 or raw_column < 1 or key in override_keys:
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if not number:
+            problems.append("number (required non-empty string)")
+        if start_line < 1:
+            problems.append("start_line (must be >= 1)")
+        if raw_column < 1:
+            problems.append("raw_column (must be >= 1)")
+        if key in override_keys:
+            problems.append(f"duplicate identity {key}")
+        if problems:
             raise ConfigurationError(
-                "question number override identity must be complete, positive, and unique"
+                f"Invalid content.question_number_overrides[{index}] "
+                f"(question number override identity must be complete, positive, and unique): "
+                f"{'; '.join(problems)}"
             )
         override_keys.add(key)
         if not str(item.get("anchor_text", "")).strip() and not item.get("anchor_pattern"):
@@ -774,17 +791,26 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"content.recovered_questions[{index}].after_line must be positive"
             ) from exc
         identity = (context, number)
-        if (
-            not context
-            or not number
-            or not body
-            or not source_page
-            or after_line < 1
-            or identity in recovered_keys
-            or item.get("reviewer_confirmed") is not True
-        ):
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if not number:
+            problems.append("number (required non-empty string)")
+        if not body:
+            problems.append("body (required non-empty string)")
+        if not source_page:
+            problems.append("source_page (required non-empty page provenance)")
+        if after_line < 1:
+            problems.append("after_line (must be >= 1)")
+        if identity in recovered_keys:
+            problems.append(f"duplicate (context, number)={identity}")
+        if item.get("reviewer_confirmed") is not True:
+            problems.append("reviewer_confirmed (must be true)")
+        if problems:
             raise ConfigurationError(
-                "recovered question identity, body, page provenance, anchor, and review are required"
+                f"Invalid content.recovered_questions[{index}] "
+                f"(recovered question identity, body, page provenance, anchor, and review are required): "
+                f"{'; '.join(problems)}"
             )
         recovered_keys.add(identity)
         _validate_optional_bbox(
@@ -823,18 +849,28 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"content.recovered_question_fragments[{index}] coordinates must be positive integers"
             ) from exc
         identity = (context, raw_line, raw_column, position)
-        if (
-            not context
-            or not text
-            or position not in {"before", "after"}
-            or not source_page
-            or raw_line < 1
-            or raw_column < 1
-            or identity in fragment_keys
-            or item.get("reviewer_confirmed") is not True
-        ):
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if not text:
+            problems.append("text (required non-empty string)")
+        if position not in {"before", "after"}:
+            problems.append("position (must be 'before' or 'after')")
+        if not source_page:
+            problems.append("source_page (required non-empty page provenance)")
+        if raw_line < 1:
+            problems.append("raw_line (must be >= 1)")
+        if raw_column < 1:
+            problems.append("raw_column (must be >= 1)")
+        if identity in fragment_keys:
+            problems.append(f"duplicate identity {identity}")
+        if item.get("reviewer_confirmed") is not True:
+            problems.append("reviewer_confirmed (must be true)")
+        if problems:
             raise ConfigurationError(
-                "recovered question fragment identity, text, position, page provenance, and review are required"
+                f"Invalid content.recovered_question_fragments[{index}] "
+                f"(recovered question fragment identity, text, position, page provenance, and review are required): "
+                f"{'; '.join(problems)}"
             )
         fragment_keys.add(identity)
         _validate_optional_bbox(
@@ -878,17 +914,24 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"content.reviewed_semantic_line_exclusions[{index}].raw_line must be positive"
             ) from exc
         identity = (context, raw_line, raw_column)
-        if (
-            not context
-            or raw_line < 1
-            or raw_column < 0
-            or not source_page
-            or not reason
-            or identity in exclusion_keys
-            or item.get("reviewer_confirmed") is not True
-        ):
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if raw_line < 1:
+            problems.append("raw_line (must be >= 1)")
+        if raw_column < 0:
+            problems.append("raw_column (must be >= 0)")
+        if not source_page:
+            problems.append("source_page (required non-empty page provenance)")
+        if not reason:
+            problems.append("reason (required non-empty string)")
+        if identity in exclusion_keys:
+            problems.append(f"duplicate identity {identity}")
+        if item.get("reviewer_confirmed") is not True:
+            problems.append("reviewer_confirmed (must be true)")
+        if problems:
             raise ConfigurationError(
-                f"Invalid content.reviewed_semantic_line_exclusions[{index}]"
+                f"Invalid content.reviewed_semantic_line_exclusions[{index}]: {'; '.join(problems)}"
             )
         exclusion_keys.add(identity)
         _validate_optional_bbox(
@@ -930,19 +973,28 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"content.reviewed_semantic_line_splits[{index}] coordinates must be positive integers"
             ) from exc
         identity = (context, raw_line)
-        if (
-            not context
-            or raw_line < 1
-            or not raw_columns
-            or any(value < 2 for value in raw_columns)
-            or len(set(raw_columns)) != len(raw_columns)
-            or not source_page
-            or not reason
-            or identity in split_keys
-            or item.get("reviewer_confirmed") is not True
-        ):
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if raw_line < 1:
+            problems.append("raw_line (must be >= 1)")
+        if not raw_columns:
+            problems.append("raw_columns (required non-empty list of ints >= 2)")
+        elif any(value < 2 for value in raw_columns):
+            problems.append("raw_columns (every column must be >= 2)")
+        elif len(set(raw_columns)) != len(raw_columns):
+            problems.append("raw_columns (columns must be unique)")
+        if not source_page:
+            problems.append("source_page (required non-empty page provenance)")
+        if not reason:
+            problems.append("reason (required non-empty string)")
+        if identity in split_keys:
+            problems.append(f"duplicate identity {identity}")
+        if item.get("reviewer_confirmed") is not True:
+            problems.append("reviewer_confirmed (must be true)")
+        if problems:
             raise ConfigurationError(
-                f"Invalid content.reviewed_semantic_line_splits[{index}]"
+                f"Invalid content.reviewed_semantic_line_splits[{index}]: {'; '.join(problems)}"
             )
         split_keys.add(identity)
         _validate_optional_bbox(
@@ -984,22 +1036,20 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"content.virtual_span_relocations[{index}] coordinates must be positive integers"
             ) from exc
         key = (context, start_line, start_column)
-        if (
-            not context
-            or min(
-                start_line,
-                start_column,
-                end_before_line,
-                end_before_column,
-                before_line,
-                before_column,
-            )
-            < 1
-            or key in relocation_keys
-            or item.get("reviewer_confirmed") is not True
-        ):
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if min(start_line, start_column, end_before_line, end_before_column, before_line, before_column) < 1:
+            problems.append("coordinates (start/end_before/before line and column must be >= 1)")
+        if key in relocation_keys:
+            problems.append(f"duplicate identity {key}")
+        if item.get("reviewer_confirmed") is not True:
+            problems.append("reviewer_confirmed (must be true)")
+        if problems:
             raise ConfigurationError(
-                "virtual span relocation identity, coordinates, and review must be complete and unique"
+                f"Invalid content.virtual_span_relocations[{index}] "
+                f"(virtual span relocation identity, coordinates, and review must be complete and unique): "
+                f"{'; '.join(problems)}"
             )
         relocation_keys.add(key)
         if not str(item.get("anchor_text", "")).strip() and not item.get("anchor_pattern"):
@@ -1041,15 +1091,24 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
             except (TypeError, ValueError) as exc:
                 raise ConfigurationError(f"{section_name}[{index}] has invalid coordinates or offset") from exc
             identity = (context, start_line, start_column, end_line, end_column)
-            if (
-                not context
-                or min(start_line, start_column, end_line, end_column) < 1
-                or (start_line, start_column) > (end_line, end_column)
-                or offset == 0
-                or identity in seen_ranges
-                or item.get("reviewer_confirmed") is not True
-            ):
-                raise ConfigurationError(f"{section_name}[{index}] must be reviewed, non-empty, ordered, and unique")
+            problems = []
+            if not context:
+                problems.append("context (required non-empty string)")
+            if min(start_line, start_column, end_line, end_column) < 1:
+                problems.append("coordinates (start/end line and column must be >= 1)")
+            if (start_line, start_column) > (end_line, end_column):
+                problems.append("range (start coordinate must be <= end coordinate)")
+            if offset == 0:
+                problems.append("offset (must be non-zero)")
+            if identity in seen_ranges:
+                problems.append(f"duplicate range {identity}")
+            if item.get("reviewer_confirmed") is not True:
+                problems.append("reviewer_confirmed (must be true)")
+            if problems:
+                raise ConfigurationError(
+                    f"{section_name}[{index}] must be reviewed, non-empty, ordered, and unique: "
+                    f"{'; '.join(problems)}"
+                )
             seen_ranges.add(identity)
             if not str(item.get("anchor_text", "")).strip() and not item.get("anchor_pattern"):
                 raise ConfigurationError(f"{section_name}[{index}] requires a start drift anchor")
@@ -1125,17 +1184,26 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"answers.recovered_answers[{index}].after_line must be positive"
             ) from exc
         identity = (context, number)
-        if (
-            not context
-            or not number
-            or not body
-            or not source_page
-            or after_line < 1
-            or identity in recovered_answer_keys
-            or item.get("reviewer_confirmed") is not True
-        ):
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if not number:
+            problems.append("number (required non-empty string)")
+        if not body:
+            problems.append("body (required non-empty string)")
+        if not source_page:
+            problems.append("source_page (required non-empty page provenance)")
+        if after_line < 1:
+            problems.append("after_line (must be >= 1)")
+        if identity in recovered_answer_keys:
+            problems.append(f"duplicate (context, number)={identity}")
+        if item.get("reviewer_confirmed") is not True:
+            problems.append("reviewer_confirmed (must be true)")
+        if problems:
             raise ConfigurationError(
-                "recovered answer identity, body, page provenance, anchor, and review are required"
+                f"Invalid answers.recovered_answers[{index}] "
+                f"(recovered answer identity, body, page provenance, anchor, and review are required): "
+                f"{'; '.join(problems)}"
             )
         recovered_answer_keys.add(identity)
         _validate_optional_bbox(
@@ -1174,15 +1242,22 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"answers.implicit_answers[{index}].raw_column must be a positive integer"
             ) from exc
         key = (context, number, start_line, raw_column)
-        if (
-            not context
-            or not number
-            or start_line < 1
-            or raw_column < 1
-            or key in implicit_keys
-        ):
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if not number:
+            problems.append("number (required non-empty string)")
+        if start_line < 1:
+            problems.append("start_line (must be >= 1)")
+        if raw_column < 1:
+            problems.append("raw_column (must be >= 1)")
+        if key in implicit_keys:
+            problems.append(f"duplicate identity {key}")
+        if problems:
             raise ConfigurationError(
-                "implicit answer identity must be complete, positive, and unique"
+                f"Invalid answers.implicit_answers[{index}] "
+                f"(implicit answer identity must be complete, positive, and unique): "
+                f"{'; '.join(problems)}"
             )
         implicit_keys.add(key)
         if not str(item.get("anchor_text", "")).strip() and not item.get(
@@ -1216,15 +1291,22 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"answers.choice_answer_overrides[{index}].start_line must be a positive integer"
             ) from exc
         key = (context, number, start_line)
-        if (
-            not context
-            or not number
-            or start_line < 1
-            or not re.fullmatch(r"[A-F]+", answer)
-            or key in override_keys
-        ):
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if not number:
+            problems.append("number (required non-empty string)")
+        if start_line < 1:
+            problems.append("start_line (must be >= 1)")
+        if not re.fullmatch(r"[A-F]+", answer):
+            problems.append(f"answer ({answer!r} must match [A-F]+)")
+        if key in override_keys:
+            problems.append(f"duplicate identity {key}")
+        if problems:
             raise ConfigurationError(
-                "choice answer override identity and A-F answer must be complete and unique"
+                f"Invalid answers.choice_answer_overrides[{index}] "
+                f"(choice answer override identity and A-F answer must be complete and unique): "
+                f"{'; '.join(problems)}"
             )
         override_keys.add(key)
         if not str(item.get("anchor_text", "")).strip() and not item.get(
@@ -1258,9 +1340,22 @@ def validate_adapter_contract(adapter: dict[str, Any], profile: dict[str, Any]) 
                 f"answers.short_answer_overrides[{index}].start_line must be a positive integer"
             ) from exc
         key = (context, number, start_line)
-        if not context or not number or not answer or start_line < 1 or key in short_override_keys:
+        problems = []
+        if not context:
+            problems.append("context (required non-empty string)")
+        if not number:
+            problems.append("number (required non-empty string)")
+        if not answer:
+            problems.append("answer (required non-empty string)")
+        if start_line < 1:
+            problems.append("start_line (must be >= 1)")
+        if key in short_override_keys:
+            problems.append(f"duplicate identity {key}")
+        if problems:
             raise ConfigurationError(
-                "short answer override identity and answer must be complete and unique"
+                f"Invalid answers.short_answer_overrides[{index}] "
+                f"(short answer override identity and answer must be complete and unique): "
+                f"{'; '.join(problems)}"
             )
         short_override_keys.add(key)
         if not str(item.get("anchor_text", "")).strip() and not item.get(
@@ -1297,3 +1392,55 @@ def require_reviewed_adapter(profile: dict[str, Any], adapter_path: Path) -> dic
         raise ConfigurationError("format-adapter is bound to another profile")
     validate_adapter_contract(adapter, profile)
     return adapter
+
+
+def validate_adapter_file(
+    profile_path: Path,
+    adapter_path: Path | None = None,
+    *,
+    allow_unreviewed: bool = False,
+) -> dict[str, Any]:
+    """Dry-run validate a format-adapter JSON against the profile without running pipeline stages."""
+    profile = load_profile(profile_path, verify_sources=False)
+    resolved_adapter = (adapter_path or Path(profile["format"]["adapter"])).resolve()
+    if not resolved_adapter.is_file():
+        raise ConfigurationError(f"format-adapter file not found: {resolved_adapter}")
+    adapter = load_json(resolved_adapter)
+    warnings: list[str] = []
+    if adapter.get("schema_version") != 1:
+        raise ConfigurationError("format-adapter schema_version must be 1")
+    expected = adapter.get("profile")
+    if expected and Path(str(expected)).resolve() != Path(profile["_profile_path"]).resolve():
+        raise ConfigurationError(
+            f"format-adapter is bound to another profile: {expected} != {profile['_profile_path']}"
+        )
+    if adapter.get("status") != "passed" or adapter.get("reviewer_confirmed") is not True:
+        if allow_unreviewed:
+            warnings.append(
+                f"adapter is not yet reviewed/passed (status={adapter.get('status')!r}, "
+                f"reviewer_confirmed={adapter.get('reviewer_confirmed')!r})"
+            )
+        else:
+            raise ReviewRequired("format-adapter must be passed and reviewer_confirmed")
+    validate_adapter_contract(adapter, profile)
+    content = adapter.get("content") or {}
+    answers = adapter.get("answers") or {}
+    return {
+        "schema_version": 1,
+        "stage": "validate-adapter",
+        "status": "passed",
+        "profile": profile["_profile_path"],
+        "adapter": str(resolved_adapter),
+        "warnings": warnings,
+        "summary": {
+            "hierarchy_entries": len((adapter.get("hierarchy") or {}).get("entries") or []),
+            "question_patterns": len(content.get("question_patterns") or []),
+            "inline_question_patterns": len(content.get("inline_question_patterns") or []),
+            "question_scopes": len(content.get("question_scopes") or []),
+            "recovered_questions": len(content.get("recovered_questions") or []),
+            "reviewed_semantic_line_exclusions": len(content.get("reviewed_semantic_line_exclusions") or []),
+            "reviewed_semantic_line_splits": len(content.get("reviewed_semantic_line_splits") or []),
+            "answer_contexts": len(answers.get("contexts") or []),
+            "choice_answer_overrides": len(answers.get("choice_answer_overrides") or []),
+        },
+    }

@@ -167,6 +167,11 @@ description: 专职负责将刷题库、教师版与多层目录教辅专著进�
       - 题干边界智能前瞻：填空符（`\_\_\_\_.`）及选项末尾自动切分题干；
       - 解答/点评行防倒流：凡以 `(1)`、`（1）` 引导的推导（`由...`、`设...`、`因为...`、`积不是定值...`、`问可能...`、`=` 等）严格识别为解答步骤，禁止作为题干小问反向召回；
       - 确保原子题目卡片（`Q*.md`）仅保留干净纯粹的题干，所有推导过程完整沉淀于独立答案笔记（`Q*A1.md`）。
+12. **Adapter 预检、页码溯源、正则模拟与静默假题自检**：
+    - 修改 `format-adapter.json` 后、执行 `resume` 前，先跑 `validate-adapter <profile>` 秒级检查字段级配置错误（如缺失 `source_page`、`reviewer_confirmed`、重复键或非法正则）；
+    - 为 `recovered_questions` / `reviewed_semantic_line_exclusions` / `reviewed_semantic_line_splits` 填写 `source_page` 时，统一使用 `page-for <profile> --context <key> --corpus-line <N>`（底层读取 `hierarchy-coverage-manifest.json` 的 `source_line_map` 与 `source-provenance-index.json`，避免因 `emit_title: true` 产生的前 2 行偏移误判）；
+    - 调整 `question_patterns` / `inline_question_patterns` 时，严禁盲写 CJK `\b`（Python 正则中汉字属 `\w`，汉字之间 `\b` 永不成立），必须先跑 `simulate-patterns <profile>` 检查全库 `added`/`removed` diff；
+    - 审阅 `answer-match-manifest.json` 时，除阻塞 `review_items` 外，也检查非阻断的 `suspicious_stems` 列表以排查短标题被误识别为静默假题的情况；`format-review-worksheet.md` 的超长行提示（>= 300 字符）可帮助提前定位双栏粘连答案行；长输出可附加 `--pretty --summary`。
 
 ---
 

@@ -2662,6 +2662,163 @@ def apply_content(profile_path: Path, adapter_path: Path, manifest_path: Path, o
     return result
 
 
+def _collect_simulated_hits(
+    profile: dict[str, Any],
+    adapter: dict[str, Any],
+    coverage: dict[str, Any],
+    *,
+    context_filter: str | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    sim_adapter = dict(adapter)
+    sim_adapter["_graph_root"] = profile["paths"]["graph_root"]
+    rules = compile_role_rules(sim_adapter)
+    patterns = compile_question_patterns(sim_adapter)
+    hierarchy_adapter = sim_adapter.get("hierarchy", {}).get("entries") or []
+    context_by_key = {
+        str(item.get("key")): item.get("answer_context", item.get("key"))
+        for item in hierarchy_adapter
+    }
+    hits: list[dict[str, Any]] = []
+    reviews: list[dict[str, Any]] = []
+    for note in coverage.get("notes", []):
+        if note.get("key") == "root" or note.get("structural_only") is True:
+            continue
+        ctx = str(context_by_key.get(str(note.get("key")), note.get("key")))
+        if context_filter and str(note.get("key")) != context_filter and ctx != context_filter:
+            continue
+        scoped_note = {**note, "answer_context": ctx}
+        _, note_questions, note_review = plan_note(scoped_note, rules, patterns, sim_adapter)
+        reviews.extend(note_review)
+        corpus_lines: list[str] = []
+        src_path = Path(str(note.get("content_source") or note.get("path") or ""))
+        if src_path.is_file():
+            corpus_lines = src_path.read_text(encoding="utf-8-sig").splitlines()
+        for q in note_questions:
+            start_ln = int(q.get("start_line", 0))
+            preview = (
+                corpus_lines[start_ln - 1].strip()[:100]
+                if 1 <= start_ln <= len(corpus_lines)
+                else str(q.get("title", ""))[:100]
+            )
+            hits.append(
+                {
+                    "context": str(q.get("context_key", ctx)),
+                    "source_note_key": str(q.get("source_note_key", note.get("key"))),
+                    "number": str(q.get("number", "")),
+                    "question_kind": str(q.get("question_kind", "exercise")),
+                    "start_line": start_ln,
+                    "end_line": int(q.get("end_line", 0)),
+                    "title": str(q.get("title", ""))[:100],
+                    "line_preview": preview,
+                }
+            )
+    return hits, reviews
+
+
+def simulate_question_patterns(
+    profile_path: Path,
+    *,
+    adapter_path: Path | None = None,
+    compare_adapter_path: Path | None = None,
+    context_filter: str | None = None,
+    override_patterns: list[str] | None = None,
+    override_inline_patterns: list[str] | None = None,
+) -> dict[str, Any]:
+    """Dry-run question_patterns across hierarchy-corpus and diff NEW/REMOVED hits."""
+    profile = load_profile(profile_path, verify_sources=False)
+    staging = Path(profile["paths"]["staging_root"])
+    coverage_path = staging / "hierarchy-coverage-manifest.json"
+    if not coverage_path.is_file():
+        raise ConfigurationError(
+            f"hierarchy-coverage-manifest.json is required for simulate-patterns: {coverage_path}"
+        )
+    coverage = load_json(coverage_path)
+    resolved_adapter = (adapter_path or Path(profile["format"]["adapter"])).resolve()
+    if not resolved_adapter.is_file():
+        raise ConfigurationError(f"format-adapter file not found: {resolved_adapter}")
+    base_adapter = load_json(resolved_adapter)
+    candidate_adapter = json.loads(json.dumps(base_adapter))
+    candidate_content = candidate_adapter.setdefault("content", {})
+    if override_patterns:
+        candidate_content["question_patterns"] = list(override_patterns)
+    if override_inline_patterns:
+        candidate_content["inline_question_patterns"] = list(override_inline_patterns)
+
+    candidate_hits, candidate_reviews = _collect_simulated_hits(
+        profile, candidate_adapter, coverage, context_filter=context_filter
+    )
+
+    baseline_hits: list[dict[str, Any]] | None = None
+    baseline_source: str | None = None
+    if compare_adapter_path is not None:
+        compare_adapter = load_json(compare_adapter_path.resolve())
+        baseline_hits, _ = _collect_simulated_hits(
+            profile, compare_adapter, coverage, context_filter=context_filter
+        )
+        baseline_source = str(compare_adapter_path.resolve())
+    elif override_patterns or override_inline_patterns:
+        baseline_hits, _ = _collect_simulated_hits(
+            profile, base_adapter, coverage, context_filter=context_filter
+        )
+        baseline_source = str(resolved_adapter)
+    else:
+        manifest_path = staging / "question-type-manifest.json"
+        if manifest_path.is_file():
+            manifest = load_json(manifest_path)
+            baseline_hits = [
+                {
+                    "context": str(q.get("context_key", "")),
+                    "source_note_key": str(q.get("source_note_key", "")),
+                    "number": str(q.get("number", "")),
+                    "question_kind": str(q.get("question_kind", "exercise")),
+                    "start_line": int(q.get("start_line", 0)),
+                    "end_line": int(q.get("end_line", 0)),
+                    "title": str(q.get("title", ""))[:100],
+                }
+                for q in manifest.get("questions", [])
+                if not context_filter
+                or str(q.get("source_note_key", "")) == context_filter
+                or str(q.get("context_key", "")) == context_filter
+            ]
+            baseline_source = str(manifest_path.resolve())
+
+    def _hit_key(item: dict[str, Any]) -> tuple[str, str, int]:
+        return (item["source_note_key"], item["number"], item["start_line"])
+
+    added: list[dict[str, Any]] = []
+    removed: list[dict[str, Any]] = []
+    unchanged_count = len(candidate_hits)
+    if baseline_hits is not None:
+        cand_map = {_hit_key(item): item for item in candidate_hits}
+        base_map = {_hit_key(item): item for item in baseline_hits}
+        added = [cand_map[k] for k in sorted(set(cand_map) - set(base_map))]
+        removed = [base_map[k] for k in sorted(set(base_map) - set(cand_map))]
+        unchanged_count = len(set(cand_map) & set(base_map))
+
+    by_context: dict[str, int] = {}
+    for item in candidate_hits:
+        by_context[item["context"]] = by_context.get(item["context"], 0) + 1
+
+    return {
+        "schema_version": 1,
+        "stage": "simulate-patterns",
+        "status": "passed",
+        "profile": profile["_profile_path"],
+        "adapter": str(resolved_adapter),
+        "context_filter": context_filter,
+        "total_hits": len(candidate_hits),
+        "by_context": by_context,
+        "review_item_count": len(candidate_reviews),
+        "baseline_source": baseline_source,
+        "added_count": len(added),
+        "removed_count": len(removed),
+        "unchanged_count": unchanged_count,
+        "added": added,
+        "removed": removed,
+        "hits": candidate_hits,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Plan or apply profile-driven functional and atomic-question segmentation.")
     sub = parser.add_subparsers(dest="command", required=True)

@@ -49,7 +49,24 @@ unowned output collisions, and insufficient working space.
 The first run stops after `format-inventory.json` and creates a schema-shaped
 `format-adapter.draft.json` plus `format-review-worksheet.md` until a
 reviewer-confirmed `format-adapter.json`
-exists. Resume with `resume`; unchanged stages are reused by input fingerprint,
+exists. Before resuming after authoring or editing `format-adapter.json`, use the
+fast read-only helper subcommands (all coordinator commands also accept `--pretty`
+and `--summary` for human-readable output):
+
+- `validate-adapter <profile> [--adapter <path>] [--allow-unreviewed]`: dry-run validates
+  the adapter contract with exact field/index diagnostics before running `resume`.
+- `page-for <profile> --context <key> --corpus-line <N>` (or `--raw-line <N>`): looks up
+  exact PDF `source_page` and `bbox` via `hierarchy-coverage-manifest.json` (`source_line_map`)
+  and `source-provenance-index.json` (`line_map`). Note that `emit_title: true` prepends 2
+  synthetic lines (`# Title` + blank line, mapped to `null` in `source_line_map`), so always
+  rely on `page-for` / `source_line_map` rather than guessing corpus-to-raw line offsets.
+- `simulate-patterns <profile> [--adapter <path>] [--compare <old_adapter>] [--context <key>] [--pattern <regex>]`:
+  simulates `question_patterns` / `inline_question_patterns` across `hierarchy-corpus` and
+  diffs `added` / `removed` hits without mutating any files. Beware of CJK `\b` traps in Python
+  regexes (`\b` never fires between two CJK characters because both are `\w`; use explicit
+  lookaheads such as `(?!\s*[$0-9A-Za-z(（\[])` and verify via `simulate-patterns`).
+
+Resume with `resume`; unchanged stages are reused by input fingerprint,
 while a drifted stage invalidates and rebuilds its descendants. Every invocation
 and stage attempt receives an append-only ID. Inspect durable run/attempt IDs,
 durations, fingerprints, and artifacts with `status`; rerun and

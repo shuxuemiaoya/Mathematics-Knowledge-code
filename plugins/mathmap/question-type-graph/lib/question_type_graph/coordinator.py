@@ -9,8 +9,19 @@ from typing import Any
 from .answers import apply_matches, plan_matches
 from .audit import audit_graph
 from .canvas import build_canvas
-from .common import adapter_output_policy, ConfigurationError, load_json, load_profile, require_reviewed_adapter, safe_name, sha256_file, write_json_atomic, write_text_atomic
-from .content import apply_content, plan_content
+from .common import (
+    adapter_output_policy,
+    ConfigurationError,
+    load_json,
+    load_profile,
+    require_reviewed_adapter,
+    safe_name,
+    sha256_file,
+    validate_adapter_file,
+    write_json_atomic,
+    write_text_atomic,
+)
+from .content import apply_content, plan_content, simulate_question_patterns
 from .formatting import standardize_corpus
 from .handoff import write_handoff_report
 from .hierarchy import apply_hierarchy, plan_hierarchy
@@ -18,7 +29,7 @@ from .inventory import build_adapter_draft, build_inventory, build_review_worksh
 from .mineru import DEFAULT_ENV_FILE, convert as convert_pdf
 from .preflight import build_preflight_report
 from .profile import create_profile
-from .provenance import write_provenance_index
+from .provenance import lookup_page_for, write_provenance_index
 from .runtime import (
     artifacts_current,
     begin_run,
@@ -735,10 +746,40 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--archetype", choices=["smartedu", "smartedu_synced", "teacher", "teacher_interleaved", "modular", "modular_topic"])
 
 
+def _add_output_format_flags(parser: argparse.ArgumentParser, *, is_subparser: bool = True) -> None:
+    default = argparse.SUPPRESS if is_subparser else False
+    parser.add_argument(
+        "--pretty",
+        action="store_true",
+        default=default,
+        help="Format JSON output with 2-space indentation.",
+    )
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        default=default,
+        help="Truncate large list fields in JSON output for compact human reading.",
+    )
+
+
+def _summarize_payload(payload: dict[str, Any], max_items: int = 10) -> dict[str, Any]:
+    summarized: dict[str, Any] = {}
+    for key, value in payload.items():
+        if isinstance(value, list) and len(value) > max_items:
+            summarized[f"{key}_total"] = len(value)
+            summarized[key] = value[:max_items]
+            summarized[f"{key}_truncated"] = len(value) - max_items
+        else:
+            summarized[key] = value
+    return summarized
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Coordinate the standalone Question Type Graph pipeline.")
+    _add_output_format_flags(parser, is_subparser=False)
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init")
+    _add_output_format_flags(init)
     init.add_argument("--source", action="append", required=True)
     init.add_argument("--title", required=True)
     init.add_argument("--staging-root", type=Path, required=True)
@@ -751,30 +792,59 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--output", type=Path, required=True)
     init.add_argument("--overwrite", action="store_true")
     inventory = sub.add_parser("inventory-format")
+    _add_output_format_flags(inventory)
     inventory.add_argument("profile", type=Path)
     inventory.add_argument("--output", type=Path)
     inventory.add_argument("--overwrite", action="store_true")
     preflight = sub.add_parser("preflight")
+    _add_output_format_flags(preflight)
     add_run_arguments(preflight)
     for command in ("run", "resume"):
-        add_run_arguments(sub.add_parser(command))
+        cmd = sub.add_parser(command)
+        _add_output_format_flags(cmd)
+        add_run_arguments(cmd)
     status = sub.add_parser("status")
+    _add_output_format_flags(status)
     status.add_argument("profile", type=Path)
     audit = sub.add_parser("audit")
+    _add_output_format_flags(audit)
     audit.add_argument("profile", type=Path)
     audit.add_argument("--output", type=Path)
     audit.add_argument("--overwrite", action="store_true")
+    validate_cmd = sub.add_parser("validate-adapter")
+    _add_output_format_flags(validate_cmd)
+    validate_cmd.add_argument("profile", type=Path)
+    validate_cmd.add_argument("--adapter", type=Path)
+    validate_cmd.add_argument("--allow-unreviewed", action="store_true")
+    page_for_cmd = sub.add_parser("page-for")
+    _add_output_format_flags(page_for_cmd)
+    page_for_cmd.add_argument("profile", type=Path)
+    page_for_cmd.add_argument("--context")
+    page_for_cmd.add_argument("--corpus-line", type=int, action="append")
+    page_for_cmd.add_argument("--raw-line", type=int, action="append")
+    page_for_cmd.add_argument("--role")
+    sim_cmd = sub.add_parser("simulate-patterns")
+    _add_output_format_flags(sim_cmd)
+    sim_cmd.add_argument("profile", type=Path)
+    sim_cmd.add_argument("--adapter", type=Path)
+    sim_cmd.add_argument("--compare", type=Path)
+    sim_cmd.add_argument("--context")
+    sim_cmd.add_argument("--pattern", action="append", dest="patterns")
+    sim_cmd.add_argument("--inline-pattern", action="append", dest="inline_patterns")
     knowledge_cmd = sub.add_parser("knowledge")
+    _add_output_format_flags(knowledge_cmd)
     knowledge_cmd.add_argument("profile", type=Path)
     knowledge_cmd.add_argument("--knowledge-root", type=Path)
     knowledge_cmd.add_argument("--no-reflow", action="store_true")
     knowledge_cmd.add_argument("--rewrite-hubs", action="store_true")
     knowledge_cmd.add_argument("--overwrite", action="store_true")
     coop_cmd = sub.add_parser("cooperative-handoff")
+    _add_output_format_flags(coop_cmd)
     coop_cmd.add_argument("profile", type=Path)
     coop_cmd.add_argument("--output", type=Path)
     coop_cmd.add_argument("--no-reflow", action="store_true")
     aux_cmd = sub.add_parser("auxiliary")
+    _add_output_format_flags(aux_cmd)
     aux_cmd.add_argument("profile", type=Path)
     aux_cmd.add_argument("--overwrite", action="store_true")
 
@@ -842,6 +912,29 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "status":
             profile = load_profile(args.profile)
             result = status_state(artifact_paths(profile)["state"])
+        elif args.command == "validate-adapter":
+            result = validate_adapter_file(
+                args.profile,
+                adapter_path=args.adapter,
+                allow_unreviewed=bool(args.allow_unreviewed),
+            )
+        elif args.command == "page-for":
+            result = lookup_page_for(
+                args.profile,
+                context=args.context,
+                corpus_lines=args.corpus_line,
+                raw_lines=args.raw_line,
+                role=args.role,
+            )
+        elif args.command == "simulate-patterns":
+            result = simulate_question_patterns(
+                args.profile,
+                adapter_path=args.adapter,
+                compare_adapter_path=args.compare,
+                context_filter=args.context,
+                override_patterns=args.patterns,
+                override_inline_patterns=args.inline_patterns,
+            )
         elif args.command == "knowledge":
             from .knowledge import extract_knowledge_from_profile, rewrite_cooperative_section_hubs
             result = extract_knowledge_from_profile(
@@ -867,12 +960,15 @@ def main(argv: list[str] | None = None) -> int:
             paths = artifact_paths(profile)
             result = audit_graph(args.profile, paths["hierarchy_coverage"], paths["content"], paths["answers"] if paths["answers"].exists() else None, paths["canvas"] if paths["canvas"].exists() else None)
             write_json_atomic(args.output or paths["audit"], result, overwrite=args.overwrite)
-        print(json.dumps(result, ensure_ascii=False))
+        output_payload = _summarize_payload(result) if getattr(args, "summary", False) else result
+        indent = 2 if getattr(args, "pretty", False) else None
+        print(json.dumps(output_payload, ensure_ascii=False, indent=indent))
         if result.get("status") == "review_required":
             return 2
         return 0 if result.get("status") != "failed" else 1
     except Exception as exc:
-        print(json.dumps({"schema_version": 1, "status": "failed", "error_type": type(exc).__name__, "message": str(exc)}, ensure_ascii=False))
+        indent = 2 if getattr(args, "pretty", False) else None
+        print(json.dumps({"schema_version": 1, "status": "failed", "error_type": type(exc).__name__, "message": str(exc)}, ensure_ascii=False, indent=indent))
         return 1
 
 

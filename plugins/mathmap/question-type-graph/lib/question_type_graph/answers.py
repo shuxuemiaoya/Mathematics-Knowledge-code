@@ -53,10 +53,16 @@ def in_ignored_range(line: int, ranges: list[dict[str, Any]]) -> bool:
     return any(int(item["start_line"]) <= line <= int(item["end_line"]) for item in ranges)
 
 
+ANSWER_TRIANGLE_SEP_RE = r"(?:[:：▶▷]|\$?\s*\\(?:black)?triangleright\s*\$?)"
+
+
 def extract_choice_answer(body: str) -> str | None:
     """Extract a publisher-stated choice answer without guessing from prose."""
-    # 1. Direct authoritative answer header (e.g. 【答案】 C, 答案: B, 【正确答案】 AD, 【答案】 $C$)
-    m_ans = re.search(r"(?:【(?:正确答案|答案)】|答案\s*[:：]?)\s*\$?([A-F]{1,4})\$?(?:\b|[。\s\n$])", body)
+    # 1. Direct authoritative answer header (e.g. 【答案】 C, 答案: B, 答案▶A, 答案$\blacktriangleright$AD, 【正确答案】 AD)
+    m_ans = re.search(
+        rf"(?:【(?:正确答案|答案)】|答案\s*{ANSWER_TRIANGLE_SEP_RE}?)\s*\$?([A-F]{{1,4}})\$?(?:\b|[。\s\n$])",
+        body,
+    )
     if m_ans:
         return m_ans.group(1).upper()
 
@@ -449,6 +455,37 @@ def strategy_candidates(
     return name, values
 
 
+_QUESTION_ACTION_RE = re.compile(
+    r"[?？。]|求|证|已知|若|设|如图|下列|判断|计算|解答|化简|比较|填空|选择|写出|画出|指出|说明|则|等于"
+)
+_CJK_HEADING_LIKE_RE = re.compile(r"^[\u4e00-\u9fff·、，,：:（）()\-\s]{2,30}$")
+
+
+def detect_suspicious_stem(body: str) -> str | None:
+    """Return a non-blocking advisory reason when a matched stem looks like a false-positive heading."""
+    raw = str(body or "").strip()
+    if not raw:
+        return "empty-stem"
+    if "\n" in raw:
+        return None
+    if "$" in raw or "\\(" in raw or "\\[" in raw or "![" in raw or "<img" in raw.lower():
+        return None
+    if re.search(r"(?:^|\s)A[.．、\s].*(?:^|\s)B[.．、\s]", raw):
+        return None
+    cleaned = re.sub(
+        r"^\s*(?:#{1,6}\s*)?(?:第\s*)?(?:\d+(?:\.\d+)?|\(\d+\)|（\d+）)[.．、)）\s]*",
+        "",
+        raw,
+    ).strip()
+    if not cleaned:
+        return "number-only-stem"
+    if _QUESTION_ACTION_RE.search(cleaned):
+        return None
+    if len(cleaned) <= 30 and _CJK_HEADING_LIKE_RE.fullmatch(cleaned):
+        return "short-cjk-heading-like-stem"
+    return None
+
+
 def plan_matches(profile_path: Path, adapter_path: Path, content_manifest_path: Path) -> dict[str, Any]:
     profile = load_profile(profile_path)
     adapter = require_reviewed_adapter(profile, adapter_path)
@@ -482,6 +519,7 @@ def plan_matches(profile_path: Path, adapter_path: Path, content_manifest_path: 
     indexes = build_answer_indexes(answers)
     strategies = adapter.get("answers", {}).get("matching_strategies") or ["hierarchy-number"]
     matches: list[dict[str, Any]] = []
+    suspicious_stems: list[dict[str, Any]] = []
     used_answer_ids: set[str] = set()
     for question in external_questions:
         question_note = Path(question["output"])
@@ -530,6 +568,19 @@ def plan_matches(profile_path: Path, adapter_path: Path, content_manifest_path: 
                 )
                 continue
             used_answer_ids.add(answer["id"])
+            suspicious_reason = detect_suspicious_stem(question_body)
+            if suspicious_reason:
+                suspicious_stems.append(
+                    {
+                        "kind": "suspicious-stem",
+                        "reason": suspicious_reason,
+                        "question_id": question["id"],
+                        "context": str(question.get("context_key")),
+                        "number": str(question.get("number")),
+                        "answer_id": answer["id"],
+                        "stem_preview": question_body.strip()[:100],
+                    }
+                )
             matches.append(
                 {
                     "question_id": question["id"],
@@ -604,6 +655,7 @@ def plan_matches(profile_path: Path, adapter_path: Path, content_manifest_path: 
         "answer_markdown": str(answer_markdown),
         "answer_markdown_sha256": sha256_file(answer_markdown),
         "matches": matches,
+        "suspicious_stems": suspicious_stems,
         "review_items": review,
         "review_summary": review_summary,
         "review_groups": [
@@ -615,6 +667,7 @@ def plan_matches(profile_path: Path, adapter_path: Path, content_manifest_path: 
             "separate_authoritative_count": len(content.get("questions", [])) - len(external_questions),
             "answer_block_count": len(answers),
             "matched_count": len(matches),
+            "suspicious_stem_count": len(suspicious_stems),
             "match_rate": round(len(matches) / len(external_questions), 4)
             if external_questions
             else 1.0,
@@ -635,7 +688,7 @@ def extract_nonchoice_answer_prefix(body: str) -> tuple[str | None, str]:
         "",
         analysis,
     ).strip()
-    prefix = re.sub(r"^(?:【答案】|答案\s*[：:])\s*", "", prefix).strip()
+    prefix = re.sub(rf"^(?:【答案】|答案\s*{ANSWER_TRIANGLE_SEP_RE})\s*", "", prefix).strip()
     prefix_lines = prefix.splitlines()
     leading_assets = [
         line.strip()
@@ -774,14 +827,16 @@ def format_answer_callout_with_metadata(
         if pre_analysis:
             resolution_body = f"{pre_analysis}\n{resolution_body}".strip()
 
-    # Check 故选: A / 选 C / 项正确 (authoritative conclusion wins over damaged header)
+    # Check 故选: A / 选 C / 项正确 / 答案▶A (authoritative conclusion wins over damaged header)
     if not answer_value:
         m_choice = re.search(
-            r"(?:故选|因此选|故选[：:]|选[：:]|选(?!项)|故答案为|答案为|故答案是|答案是)\s*[:：]?\s*\$?([A-D]+)\$?(?:\b|[。\s\n$])|(?:故|则)?\s*\$?([A-D])\$?\s*项正确",
+            rf"(?:故选|因此选|故选[：:]|选[：:]|选(?!项)|故答案为|答案为|故答案是|答案是)\s*[:：]?\s*\$?([A-D]+)\$?(?:\b|[。\s\n$])"
+            rf"|(?:故|则)?\s*\$?([A-D])\$?\s*项正确"
+            rf"|答案\s*{ANSWER_TRIANGLE_SEP_RE}\s*\$?([A-F]{{1,4}})\$?(?:\b|[。\s\n$])",
             resolution_body or source_body,
         )
         if m_choice:
-            answer_value = (m_choice.group(1) or m_choice.group(2)).strip().upper()
+            answer_value = (m_choice.group(1) or m_choice.group(2) or m_choice.group(3)).strip().upper()
             confidence = "HIGH"
 
     # Check leading 【正确答案】 or 【答案】 in resolution_body
@@ -809,9 +864,12 @@ def format_answer_callout_with_metadata(
                 answer_value = val
                 confidence = "MEDIUM"
 
-    # Check trailing or standalone 答案：...
+    # Check trailing or standalone 答案：... / 答案▶... / 答案$\blacktriangleright$...
     if not answer_value:
-        m_ans_line = re.search(r"(?m)^\s*(?:【答案】|答案\s*[：:])\s*(\S.*?)\s*$", resolution_body)
+        m_ans_line = re.search(
+            rf"(?m)^\s*(?:【答案】|答案\s*{ANSWER_TRIANGLE_SEP_RE})\s*(\S.*?)\s*$",
+            resolution_body,
+        )
         if m_ans_line:
             answer_value = m_ans_line.group(1).strip()
             resolution_body = resolution_body[:m_ans_line.start()] + "\n" + resolution_body[m_ans_line.end():]
@@ -905,7 +963,7 @@ def format_answer_callout_with_metadata(
             marker = re.search(r"【(?:解析|详解|分析|思路导航|解答|解法|证法|证明)】|(?<!见)(?:解析|详解)\s*[：:]", resolution_body)
             if marker:
                 prefix = re.sub(r"^【?\d+】?[\.、\s]*", "", resolution_body[:marker.start()]).strip()
-                prefix = re.sub(r"^(?:【答案】|答案\s*[：:])\s*", "", prefix).strip()
+                prefix = re.sub(rf"^(?:【答案】|答案\s*{ANSWER_TRIANGLE_SEP_RE})\s*", "", prefix).strip()
                 if prefix and len(prefix) <= 400 and not re.match(r"^\(\d+\)\s*[×√]", prefix):
                     answer_value = prefix
                     resolution_body = resolution_body[marker.start():].strip()
@@ -945,7 +1003,7 @@ def format_answer_callout_with_metadata(
         marker = re.search(r"【(?:解析|详解|分析|思路导航|解答|解法|证法|证明)】|(?<!见)(?:解析|详解)\s*[：:]", resolution_body)
         if marker:
             prefix = re.sub(r"^【?\d+】?[\.、\s]*", "", resolution_body[:marker.start()]).strip()
-            prefix = re.sub(r"^(?:【答案】|答案\s*[：:])\s*", "", prefix).strip()
+            prefix = re.sub(rf"^(?:【答案】|答案\s*{ANSWER_TRIANGLE_SEP_RE})\s*", "", prefix).strip()
             if prefix and len(prefix) <= 400 and not re.search(r"因为|所以|由题意|可得|解得|综上|当.*时", prefix):
                 leading_assets = [
                     line.strip()
