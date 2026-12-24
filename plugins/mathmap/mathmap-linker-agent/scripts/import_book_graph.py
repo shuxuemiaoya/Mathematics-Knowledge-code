@@ -1617,6 +1617,8 @@ class BookImport:
             "withdrawals": [p for p,q in self.retirements.items() if q is None]}
 
     def apply(self):
+        from textbook_review import require_approved_package
+        require_approved_package(self.source, vault=self.vault, destination=self.target)
         if not self.expected:
             raise RuntimeError("必须先 finalize 并审阅变更计划")
         if self.errors or self.conflicts:

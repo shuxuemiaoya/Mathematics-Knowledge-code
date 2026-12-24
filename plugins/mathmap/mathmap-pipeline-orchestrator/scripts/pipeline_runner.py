@@ -49,7 +49,20 @@ def _bound_state(run_dir):
 
 
 def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-import", project_root=ROOT,
-          subject="math", book_spec=None):
+          subject=None, book_spec=None, force_route=None):
+    from intake_triage import triage_source
+    route_hint = "textbook-knowledge" if book_spec is not None else force_route
+    intake = None
+    if mode in {"full-import", "reimport-migration"}:
+        intake = triage_source(Path(source), explicit_subject=subject, force_route=route_hint)
+        subject = intake["subject"]
+        if subject == "unknown":
+            raise ValueError("学科证据不足，请查看封面、目录或代表页，再用 --subject 绑定该学科")
+        if intake["route"] == "review-required":
+            raise ValueError("资料类型证据不足，请检查目录、代表页及答案入口后用 --force-route 绑定")
+    elif subject is None:
+        from subject_profiles import vault_subject
+        subject = vault_subject(Path(vault)) if vault else "math"
     lock = create_lock(source, vault, expected_remote=expected_remote, project_root=project_root, subject=subject)
     if book_spec is not None and mode != "full-import":
         raise ValueError("教材配方仅用于完整入库流程")
@@ -66,7 +79,8 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
         pre_plan = build_processing_plan(
             Path(lock["source"]["path"]),
             explicit_subject=subject,
-            force_route="textbook-knowledge" if book_spec is not None else None,
+            force_route=route_hint,
+            intake=intake,
         )
         write_processing_plan(pre_plan, Path(run_dir).resolve())
         state["processing_plan"] = {
@@ -78,6 +92,14 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
             "canvas_eligible": bool(pre_plan["canvas_policy"]["canvas_eligible"]),
             "task_ids": [t["id"] for t in pre_plan.get("task_graph", [])],
         }
+        from book_workflow import GENRES, prepare_adapter
+        from series_templates import observed_headings
+        prepared = book_spec and json.loads(Path(book_spec).read_text()).get("prepared_package")
+        if mode == "full-import" and pre_plan["document_genre"] in GENRES and not prepared:
+            state["book_workflow"] = {}
+            probe = Path(source)
+            headings = observed_headings(probe.read_text(encoding="utf-8-sig")[:16000]) if probe.suffix.lower() in {".md", ".txt"} else []
+            prepare_adapter(run_dir, state, probe.stem, headings, {})
         steps = [
             {
                 "id": "triage",
@@ -97,8 +119,8 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
                 "complete_stage": True,
             }
         ]
-    if book_spec is not None and steps:
-        steps[0]["argv"].extend(["--force-route", "textbook-knowledge"])
+    if steps and (book_spec is not None or force_route):
+        steps[0]["argv"].extend(["--force-route", "textbook-knowledge" if book_spec else force_route])
     state["execution"] = {"steps": steps, "results": {}, "approvals": {}, "limits": {}}
     _save(run_dir, state)
     if book_spec is not None:
@@ -172,6 +194,11 @@ def add_steps(run_dir, steps):
         stage_by_id = {s["id"]: STAGES.index(s["stage"]) for s in execution["steps"]}
         previous_stage = STAGES.index(execution["steps"][-1]["stage"]) if execution["steps"] else -1
         for step in steps:
+            if step.get("book_scope") == "pilot" and "book_workflow" in state:
+                pilot_input = state["book_workflow"].get("pilot_input", {}).get("path")
+                inputs = [str(Path(p).resolve()) for p in step["inputs"]]
+                if pilot_input not in inputs or state["runtime_lock"]["source"]["path"] in inputs:
+                    raise ValueError("首章步骤必须绑定 prepare-pilot 的截取文件")
             _validate_step(step, canvas_eligible=canvas_eligible)
             step["inputs"] = [str(Path(p).resolve()) for p in step["inputs"]]
             step["outputs"] = [str(Path(p).resolve()) for p in step["outputs"]]
@@ -243,6 +270,13 @@ def approve_step(run_dir, step_id, reason):
         from textbook_review import ACTION, approve_package, mark_approved
         if step["requires_approval"]["action"] == ACTION:
             approve_package(run_dir, state, step)
+        if step["stage"] == STAGES[3] and "book_workflow" in state:
+            from book_workflow import approve_review
+            full = state["book_workflow"].get("full", {})
+            package = step["requires_approval"].get("review_package")
+            if package and full.get("package") != str(Path(package).resolve()):
+                raise ValueError("该步骤的入库目录与提交的全书版本不一致")
+            approve_review(state, "full", reason)
         state["execution"]["approvals"][step_id] = {"fingerprint": _fingerprint(step, state),
                                                     "reason": reason, "payload": step["requires_approval"]}
         _save(run_dir, state)
@@ -335,7 +369,15 @@ def resume(run_dir, *, retry=False):
             return {"status": state["status"], "next_action": "approve the prepared core adaptation"}
         execution = state["execution"]
         canvas_eligible = state.get("processing_plan", {}).get("canvas_eligible")
+        from book_workflow import approved, required_review
+        verified_scopes = set()
         for step in execution["steps"]:
+            scope = required_review(state, step)
+            if scope and scope not in verified_scopes:
+                if not approved(state, scope):
+                    return {"status": "awaiting_" + scope + "_review", "step": step["id"],
+                            "next_action": "submit-review and request explicit user approval for this scope"}
+                verified_scopes.add(scope)
             _validate_step(step, canvas_eligible=canvas_eligible)
             unmet_deps = [dep for dep in step.get("depends_on", [])
                           if execution["results"].get(dep, {}).get("status") != "passed"]
@@ -467,17 +509,30 @@ def resume(run_dir, *, retry=False):
                 state = load_state(run_dir)
                 execution = state["execution"]
                 if step.get("terminal"):
-                    cur_idx = STAGES.index(step["stage"])
-                    for later_stage in STAGES[cur_idx + 1:]:
-                        if state["stages"][later_stage]["status"] in {"pending", "disabled_by_default", "awaiting_user_confirmation"}:
-                            state["stages"][later_stage]["status"] = "not_applicable"
-                    state["status"] = "completed"
-                    _save(run_dir, state)
-                    return status(run_dir)
+                    return _finish_delivery(run_dir, state, step["stage"])
+        if any(s.get("terminal") for s in execution["steps"]) and state.get("pending_delivery"):
+            return _finish_delivery(run_dir, state, state["pending_delivery"])
         return status(run_dir)
 
 
+def _finish_delivery(run_dir, state, stage):
+    from book_workflow import approved
+    if "book_workflow" in state and not approved(state, "full"):
+        state["pending_delivery"] = stage
+        _save(run_dir, state)
+        return {"status": "awaiting_full_review", "next_action": "submit the completed package for full review"}
+    state.pop("pending_delivery", None)
+    for later in STAGES[STAGES.index(stage) + 1:]:
+        if state["stages"][later]["status"] in {"pending", "disabled_by_default", "awaiting_user_confirmation"}:
+            state["stages"][later]["status"] = "not_applicable"
+    state["status"] = "completed"
+    _save(run_dir, state)
+    return status(run_dir)
+
+
 def _invalidate_state(state, first):
+    if "book_workflow" in state and STAGES.index(first) <= 2:
+        state["book_workflow"].pop("full", None)
     for stage in STAGES[STAGES.index(first):]:
         row = state["stages"][stage]
         if row["status"] == "passed":
@@ -517,6 +572,10 @@ def invalidate_task(run_dir, step_id, reason):
                     changed = True
         affected_stages = {by_id[sid]["stage"] for sid in affected}
         earliest = min(affected_stages, key=STAGES.index)
+        if "book_workflow" in state and STAGES.index(earliest) <= 2:
+            state["book_workflow"].pop("full", None)
+            if by_id[step_id].get("book_scope") == "pilot":
+                state["book_workflow"].pop("pilot", None)
         for stage in STAGES[STAGES.index(earliest):]:
             row = state["stages"][stage]
             if row["status"] == "passed":
@@ -584,7 +643,14 @@ def status(run_dir):
     elif execution.get("steps"):
         last = execution["results"].get(execution["steps"][-1]["id"], {})
         action = last.get("next_action", action)
-    return {"status": state["status"], "target_vault": state["target_vault"], "guard": guard,
+    display_status = state["status"]
+    if guard["ok"] and "book_workflow" in state and (pending or state.get("pending_delivery")):
+        from book_workflow import approved, required_review
+        scope = required_review(state, pending[0]) if pending else "full"
+        if scope and not approved(state, scope):
+            display_status = "awaiting_" + scope + "_review"
+            action = "prepare and present the " + scope + " package for explicit user approval"
+    return {"status": display_status, "target_vault": state["target_vault"], "guard": guard,
             "next_stage": _next_required(state), "next_action": action,
             "steps": {k: v["status"] for k, v in state.get("execution", {}).get("results", {}).items()},
             "metrics": summarize(run_dir)}
@@ -610,7 +676,8 @@ def main(argv=None):
     begin.add_argument("--source", type=Path, required=True)
     begin.add_argument("--target-vault", type=Path)
     begin.add_argument("--expected-remote")
-    begin.add_argument("--subject", choices=__import__("subject_profiles").subject_keys(), default="math")
+    begin.add_argument("--subject", choices=__import__("subject_profiles").subject_keys(), default=None)
+    begin.add_argument("--force-route", choices=["textbook-knowledge", "cooperative-hybrid", "exercise-question-type", "exam-paper", "paper-monograph"])
     begin.add_argument("--book-spec", type=Path, help="Schedule the shared textbook recipe with reviewed source metadata")
     begin.add_argument("--mode", choices=sorted(RUN_MODES), default="full-import")
     for name in ("status", "resume", "add", "approve", "rebase-tools", "invalidate", "invalidate-task", "usage", "limits"):
@@ -636,11 +703,54 @@ def main(argv=None):
         elif name == "limits":
             cmd.add_argument("--max-active-seconds", type=int)
             cmd.add_argument("--max-total-tokens", type=int)
+    for name in ("prepare-adapter", "prepare-pilot", "submit-review", "approve-review"):
+        cmd = sub.add_parser(name)
+        cmd.add_argument("run_dir", type=Path)
+        if name == "prepare-pilot":
+            cmd.add_argument("--first", type=int, required=True)
+            cmd.add_argument("--last", type=int, required=True)
+        elif name == "prepare-adapter":
+            cmd.add_argument("--series", required=True)
+            cmd.add_argument("--scope", choices=("pilot", "full"))
+            cmd.add_argument("--observations", type=Path)
+            cmd.add_argument("--raw", type=Path, help="本次范围的冻结 OCR Markdown")
+            cmd.add_argument("--questions", type=Path, help="本次范围的 question-type-manifest.json")
+            cmd.add_argument("--local", type=Path)
+        else:
+            cmd.add_argument("--scope", choices=("pilot", "full"), required=True)
+            if name == "submit-review":
+                cmd.add_argument("--package", required=True, type=Path)
+            else:
+                cmd.add_argument("--reason", required=True)
     args = parser.parse_args(argv)
     try:
         if args.action == "start":
             out = start(args.run_dir, args.source, vault=args.target_vault,
-                        expected_remote=args.expected_remote, mode=args.mode, subject=args.subject, book_spec=args.book_spec)
+                        expected_remote=args.expected_remote, mode=args.mode, subject=args.subject, book_spec=args.book_spec, force_route=args.force_route)
+        elif args.action in {"prepare-adapter", "prepare-pilot", "submit-review", "approve-review"}:
+            from book_workflow import prepare_adapter, prepare_pilot, submit, approve_review
+            with run_lock(args.run_dir):
+                state = _bound_state(args.run_dir)
+                require_state(state)
+                if "book_workflow" not in state:
+                    raise ValueError("此任务未绑定新书流程")
+                if args.action == "prepare-adapter":
+                    from series_templates import inspect_source
+                    rows = json.loads(args.observations.read_text()) if args.observations else []
+                    if args.raw:
+                        rows = inspect_source(args.raw, args.questions, rows)
+                    if not rows:
+                        raise ValueError("请提供 --raw 或 --observations 的原文结构证据")
+                    out = prepare_adapter(args.run_dir, state, args.series,
+                                          rows,
+                                          json.loads(args.local.read_text()) if args.local else {}, scope=args.scope)
+                elif args.action == "prepare-pilot":
+                    out = prepare_pilot(args.run_dir, state, args.first, args.last)
+                elif args.action == "submit-review":
+                    out = submit(args.run_dir, state, args.scope, args.package)
+                else:
+                    out = approve_review(state, args.scope, args.reason)
+                _save(args.run_dir, state)
         elif args.action == "resume":
             out = resume(args.run_dir, retry=args.retry)
         elif args.action == "add":

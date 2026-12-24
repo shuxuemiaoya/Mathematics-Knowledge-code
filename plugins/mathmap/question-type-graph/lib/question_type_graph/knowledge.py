@@ -941,6 +941,11 @@ def extract_knowledge_from_profile(
     profile = load_profile(profile_path.resolve(), verify_sources=False)
     staging_root = Path(profile["paths"]["staging_root"])
     graph_root = Path(profile["paths"]["graph_root"])
+    from .summary_units import enabled, render
+    configured = Path(profile.get("format", {}).get("adapter") or staging_root / "format-adapter.json")
+    summary_adapter = load_json(configured) if configured.is_file() else {}
+    if enabled(profile, summary_adapter):
+        return render(profile, summary_adapter)
     hm_path = staging_root / "hierarchy-manifest.json"
     if not hm_path.is_file():
         raise FileNotFoundError(f"Missing hierarchy-manifest.json in {staging_root}")
@@ -1204,6 +1209,8 @@ def rewrite_cooperative_section_hubs(
     if not km_path.is_file():
         return {"status": "skipped", "reason": "missing-knowledge-manifest", "rewritten": 0}
     km = load_json(km_path)
+    if km.get("presentation") == "numbered-summary":
+        return {"status": "completed", "rewritten": 0, "reason": "summary units already in hierarchy"}
     k_root = Path(str(km.get("knowledge_root") or (graph_root / "knowledge_atoms"))).resolve()
     hm = load_json(staging_root / "hierarchy-manifest.json")
 

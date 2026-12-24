@@ -34,7 +34,7 @@ def snapshot(package):
     for path in sorted(package.rglob("*")):
         if path.is_symlink():
             raise ValueError("Review package cannot contain symbolic links")
-        if path.is_file() and path.name not in {MARKER, ".DS_Store"}:
+        if path.is_file() and path.name not in {MARKER, ".mathmap-book-review.json", ".DS_Store"}:
             files[path.relative_to(package).as_posix()] = _sha(path)
     sha = hashlib.sha256(json.dumps(files, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     return {"sha256": sha, "files": files}
@@ -177,6 +177,19 @@ def mark_pending(run_dir):
 def require_approved_package(package, *, vault=None, destination=None):
     """Used at write boundaries, including direct Linker/Canvas invocations."""
     package = Path(package).resolve()
+    binding = package / ".mathmap-book-review.json"
+    if binding.is_file():
+        sys.path.insert(0, str(ROOT / "mathmap-pipeline-orchestrator/scripts"))
+        from pipeline_state import load_state
+        from runtime_guard import require_state
+        from book_workflow import approved
+        marker = json.loads(binding.read_text())
+        state = load_state(Path(marker["run_dir"]))
+        require_state(state, vault=vault)
+        record = state.get("book_workflow", {}).get("full", {})
+        if (marker["scope"] != "full" or record.get("package") != str(package)
+                or not approved(state, "full") or not approved(state, "pilot")):
+            raise RuntimeError("此书需要本版全书审核通过后才能入库")
     path = package / MARKER
     if not path.is_file():
         # Legacy packages outside the visible review area retain their old API.

@@ -219,6 +219,8 @@ class ExplanationPlan:
             raise ValueError("讲解需有经审核的关系或待审原因")
         meta = {"id": eid, "kind": "explanation", "title": title, "source_id": self.sid,
                 "source": self.label, "source_local_id": local, "章节": chapter, "讲解侧重": focus}
+        if source_props.get("知识属性") == "总结":
+            meta.update(知识属性="总结", 来源类型=source_props.get("来源类型", "同步教辅"))
         for rel in rels:
             note_path(self.root, rel["target"], {"知识点"})
             props = get_yaml_map(self.note(rel["target"]))

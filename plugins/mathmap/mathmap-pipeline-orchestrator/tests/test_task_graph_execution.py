@@ -19,6 +19,7 @@ from pipeline_state import STAGES, load_state
 from plan_processing import build_processing_plan, validate_task_graph
 from runtime_guard import contract
 from subject_profiles import VAULT_MARKER
+from test_series_workflow import submit_fixture
 
 
 class TestExecutableTaskGraph(unittest.TestCase):
@@ -89,6 +90,7 @@ class TestExecutableTaskGraph(unittest.TestCase):
         start(run_dir, source, vault=vault, subject="chemistry", project_root=self.tools)
         self.assertEqual(resume(run_dir)["status"], "active")
 
+        submit_fixture(run_dir, "pilot")
         exp_runs = self.root / "exp_count.txt"
         ans_runs = self.root / "ans_count.txt"
         ocr_out = self.root / "ocr.json"
@@ -179,7 +181,8 @@ class TestExecutableTaskGraph(unittest.TestCase):
         add_steps(run_dir, steps)
         # Pauses before linker_import waiting for explicit approval
         res = resume(run_dir)
-        self.assertEqual(res["status"], "awaiting_approval")
+        self.assertEqual(res["status"], "awaiting_full_review")
+        submit_fixture(run_dir, "full", approve=False)
         self.assertEqual(res["step"], "linker_import")
         self.assertEqual(int(exp_runs.read_text()), 1)
         self.assertEqual(int(ans_runs.read_text()), 1)
@@ -204,7 +207,7 @@ class TestExecutableTaskGraph(unittest.TestCase):
 
         # Resume re-runs answer matching & mapping, REUSES experiment card, and requires fresh approval!
         res3 = resume(run_dir)
-        self.assertEqual(res3["status"], "awaiting_approval")
+        self.assertEqual(res3["status"], "awaiting_full_review")
         self.assertEqual(res3["step"], "linker_import")
         self.assertEqual(int(exp_runs.read_text()), 1, "已通过的化学实验卡必须复用，不得重跑")
         self.assertEqual(int(ans_runs.read_text()), 2, "答案配对步骤应重跑一次")
@@ -225,6 +228,7 @@ class TestExecutableTaskGraph(unittest.TestCase):
         start(run_dir, source, vault=vault, expected_remote=remote, subject="math", project_root=self.tools)
         resume(run_dir)
 
+        submit_fixture(run_dir, "pilot")
         manifest = self.root / "exam-paper-manifest.json"
         audit_out = self.root / "final-audit-report.json"
         add_steps(
@@ -252,6 +256,8 @@ class TestExecutableTaskGraph(unittest.TestCase):
                 ),
             ],
         )
+        self.assertEqual(resume(run_dir)["status"], "awaiting_full_review")
+        submit_fixture(run_dir, "full")
         done = resume(run_dir)
         self.assertEqual(done["status"], "completed")
         self.assertIsNone(done["next_stage"])
@@ -286,6 +292,7 @@ class TestExecutableTaskGraph(unittest.TestCase):
         run_dir = self.root / "book_run"
         start(run_dir, source, vault=vault, expected_remote=remote, subject="math", project_root=self.tools)
         resume(run_dir)
+        submit_fixture(run_dir, "pilot")
         out = self.root / "approved_cut.json"
         add_steps(
             run_dir,

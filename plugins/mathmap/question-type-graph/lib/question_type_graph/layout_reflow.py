@@ -340,6 +340,33 @@ def reflow_page_blocks(
     }
 
 
+def select_flat_provenance_file(jsons: list[Path]) -> Path:
+    """Pick the flat-block provenance JSON by content, not by sort order.
+
+    A part directory can hold two JSON variants (MinerU raw middle format and
+    the normalized flat-block format). Sorting by filename makes the choice
+    depend on which file the converter wrote first; detect the flat schema
+    (list of dicts carrying ``page_idx`` + ``bbox``) instead.
+    """
+    import json as _json
+
+    for candidate in jsons:
+        try:
+            data = _json.loads(candidate.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if (
+            isinstance(data, list)
+            and data
+            and isinstance(data[0], dict)
+            and "page_idx" in data[0]
+            and "bbox" in data[0]
+            and "type" in data[0]
+        ):
+            return candidate
+    return jsons[0]
+
+
 def reflow_provenance_file(
     provenance_json: Path,
     *,

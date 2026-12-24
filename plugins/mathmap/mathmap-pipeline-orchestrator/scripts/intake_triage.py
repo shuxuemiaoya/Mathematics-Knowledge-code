@@ -108,9 +108,9 @@ def detect_subject(combined_text: str, explicit_subject: str | None = None) -> t
     if explicit_subject:
         return explicit_subject, counts
     best = max(counts.items(), key=lambda item: item[1])
-    if best[1] > 0:
+    if best[1] > 0 and list(counts.values()).count(best[1]) == 1:
         return best[0], counts
-    return "math", counts
+    return "unknown", counts
 
 
 def triage_source(
@@ -155,7 +155,10 @@ def triage_source(
     strong_tb_name = bool(TEXTBOOK_FILENAME_STRONG.search(name_text))
     strong_paper_name = bool(PAPER_FILENAME_STRONG.search(name_text))
 
-    subject, subject_hits = detect_subject(combined, explicit_subject=explicit_subject)
+    title_subjects = [key for key, label in (("math", "数学"), ("physics", "物理"), ("chemistry", "化学"),
+                                              ("biology", "生物")) if label in name_text]
+    title_subject = title_subjects[0] if len(title_subjects) == 1 else None
+    subject, subject_hits = detect_subject(combined, explicit_subject=explicit_subject or title_subject)
 
     if force_route:
         route = force_route

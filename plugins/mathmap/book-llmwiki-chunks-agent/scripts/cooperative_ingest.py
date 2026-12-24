@@ -72,6 +72,21 @@ def run_cooperative_ingest(
     if prepare_only:
         return prep
 
+    if profile_path.is_file():
+        from question_type_graph.common import load_json
+        from question_type_graph.summary_units import enabled, render
+        profile = load_json(profile_path)
+        adapter_path = Path(profile.get("format", {}).get("adapter") or staging_root / "format-adapter.json")
+        adapter = load_json(adapter_path) if adapter_path.is_file() else {}
+        if enabled(profile, adapter):
+            manifest = render(profile, adapter)
+            result = {"status": "completed", "canvas_generated": False, "counts": manifest["counts"],
+                      "knowledge_manifest": str(staging_root / "knowledge-manifest.json"),
+                      "example_bindings_count": len(manifest["example_bindings"])}
+            from question_type_graph.common import write_json_atomic
+            write_json_atomic(staging_root / "cooperative-knowledge-result.json", result, overwrite=True)
+            return result
+
     question_entries: list[dict[str, Any]] = []
     for sec in handoff.get("sections", []):
         sk = sec.get("key")

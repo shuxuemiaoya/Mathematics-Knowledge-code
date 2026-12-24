@@ -1738,13 +1738,16 @@ def plan_note(
             )
         q_id = f"{note_entry['key']}:question:{number}:{start}"
         q_meta = dict(question_config.get("metadata", {}))
+        typed_owner = owner
+        while typed_owner and typed_owner["role"] not in {"question-type", "question_type"}:
+            typed_owner = label_by_key.get(typed_owner.get("parent"))
         resolved_qtype, resolved_qtype_prov = resolve_question_type(
             q_id,
             context_key,
             str(number),
             q_meta,
             note_entry,
-            owner,
+            typed_owner,
             adapter,
         )
         questions.append(

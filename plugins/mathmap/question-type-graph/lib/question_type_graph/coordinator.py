@@ -634,6 +634,10 @@ def _run_pipeline(profile_path: Path, args: argparse.Namespace) -> dict[str, Any
         "running",
         fingerprint=audit_fingerprint,
     )
+    from .summary_units import enabled as summary_enabled, render as render_summaries
+    summaries = summary_enabled(profile, adapter)
+    if summaries:
+        render_summaries(profile, adapter)
     audit = audit_graph(
         profile_path,
         paths["hierarchy_coverage"],
@@ -653,7 +657,7 @@ def _run_pipeline(profile_path: Path, args: argparse.Namespace) -> dict[str, Any
         (profile.get("knowledge") or {}).get("enabled")
         or (adapter.get("knowledge") or {}).get("enabled")
     )
-    if audit["status"] == "passed" and knowledge_enabled:
+    if audit["status"] == "passed" and knowledge_enabled and not summaries:
         from .knowledge import extract_knowledge_from_profile
         extract_knowledge_from_profile(
             profile_path,

@@ -112,6 +112,11 @@ def organizer_targets(raw_text, owner, root, known):
         if target.as_posix() in known:
             yield target.as_posix()
             continue
+        if root.name in target.parts:
+            local = Path(*target.parts[target.parts.index(root.name)+1:]).as_posix()
+            if local in known:
+                yield local
+                continue
         if "knowledge_atoms" not in target.parts:
             continue
         # A QTG archive may move while its original vault-relative links stay intact.
@@ -126,14 +131,25 @@ def organizer_targets(raw_text, owner, root, known):
 
 def workbook_items(root):
     base = root / "knowledge_atoms/知识点"
-    if not base.is_dir():
-        raise ValueError("来源需要 chunking-report.json 或 knowledge_atoms/知识点 目录")
+
     all_paths = sorted(p for p in root.rglob("*.md") if not any(s.startswith(".") for s in p.relative_to(root).parts))
     items = {}
     qs = {}
-    for p in sorted(base.glob("*.md")):
+    candidates = set(base.glob("*.md"))
+    for path in all_paths:
+        if not path.resolve().is_relative_to(root.resolve()):
+            raise ValueError(f"来源路径越界: {path}")
+        with path.open(encoding="utf-8-sig") as stream:
+            header = stream.read(600).split("---", 2)
+        if len(header) >= 2 and not header[0].strip() and 'source_kind: "summary"' in header[1].splitlines():
+            candidates.add(path)
+    if not candidates and not base.is_dir():
+        raise ValueError("来源需要知识点总结或 knowledge_atoms/知识点 目录")
+    for p in sorted(candidates):
         rel = p.relative_to(root).as_posix()
         item, props = source_item(root, rel)
+        if props.get("source_kind") == "summary":
+            item.update(source_kind="summary", 知识属性="总结", 来源类型=props.get("来源类型"))
         items[rel] = item
         qs[rel] = props.get("关联例题") or []
     paths_by_name = defaultdict(list)

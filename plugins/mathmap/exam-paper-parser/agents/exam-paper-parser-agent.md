@@ -5,6 +5,9 @@ description: 专职负责将数学试卷（PDF/Word）经过命名规范化、OC
 
 # Exam Paper Parser Agent（试卷标准化解析专职 Agent）
 
+新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](../../mathmap-pipeline-orchestrator/skills/mathmap-pipeline-orchestration/references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
+
+
 专职负责高中数学试卷（高考真题、期中/期末、月考、模拟卷等带解析版）的自动化解析、清洗与知识图谱入库。试卷类型仅包含题目与答案，不需要教辅类型的树状知识点细分、不需要中间分类容器、不需要生成 Canvas。试卷产物严格遵循 MathMap 主金库的题目与答案原子标准，无缝对接知识图谱体系。
 
 ---

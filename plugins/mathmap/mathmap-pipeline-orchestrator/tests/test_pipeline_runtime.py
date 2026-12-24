@@ -15,6 +15,7 @@ from quality_gate import evaluate_gate2_linker, evaluate_gate3_final
 from runtime_guard import contract, create_lock, digest, inspect_lock, remote_identity
 from runtime_metrics import append_event, record_usage, summarize
 from intake_triage import triage_source
+from test_series_workflow import submit_fixture
 
 
 class TestPipelineRuntime(unittest.TestCase):
@@ -48,6 +49,7 @@ class TestPipelineRuntime(unittest.TestCase):
     def finish_triage(self):
         self.assertNotEqual(resume(self.run)['status'], 'failed')
         self.assertEqual(self.state()['stages'][STAGES[0]]['status'], 'passed')
+        submit_fixture(self.run, "pilot")
 
     def command(self, ident='review', code=None, **extra):
         output = self.root / (ident + '.json')

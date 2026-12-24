@@ -1,5 +1,8 @@
 # Question Type Graph Agent Contract
 
+新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](../mathmap-pipeline-orchestrator/skills/mathmap-pipeline-orchestration/references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
+
+
 This directory is a standalone, profile-driven supplementary-book agent. Do
 not import runtime code from `Book to Obsidian Wiki Graph` and do not modify
 that agent while operating here.

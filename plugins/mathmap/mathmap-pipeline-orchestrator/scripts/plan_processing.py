@@ -562,25 +562,26 @@ def build_processing_plan(
     explicit_subject: str | None = None,
     force_route: str | None = None,
     approved: bool = False,
+    intake: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Classify subject, genre, layout, and independent-vs-cooperative plan prior to execution."""
-    triage = triage_source(source, force_route=force_route, explicit_subject=explicit_subject)
+    triage = intake or triage_source(source, force_route=force_route, explicit_subject=explicit_subject)
     subj_key = triage["subject"]
     try:
         subj_cfg = subject_profile(subj_key)
     except Exception:
         subj_cfg = subject_profile("general_science")
-        subj_key = "general_science"
+        subj_key = triage["subject"]
 
     steps = _build_execution_steps(triage, subj_cfg)
     task_graph = _build_task_graph(triage, subj_cfg)
     printed_page_scan = scan_pdf_printed_page_gaps(source)
     section_blueprint = (
         [
-            {"order": 1, "unit": "图解课标要点→必备知识解读", "role": "section_mindmap_atom", "dir": "知识导图", "note": "整节知识导图保留为一整个知识概览原子，不切碎"},
+            {"order": 1, "unit": "图解课标要点→必备知识解读", "role": "section_overview", "dir": ".", "note": "原图内嵌节导航"},
             {"order": 2, "unit": "必备知识解读→关键能力构建(之前)", "role": "knowledge_atoms", "dir": "知识点", "note": "每个知识点一个独立原子层，严格止步于关键能力构建之前"},
             {"order": 3, "unit": "关键能力构建及后续题型", "role": "question_type_suborganizers", "dir": "题型", "note": "每个题型为一个小组织层，不让解题通法等独立成空兄弟目录"},
-            {"order": 4, "unit": "小节组织层笔记", "role": "section_organizer", "dir": ".", "note": "按原书顺序串联：知识导图整体 → 知识点原子 → 题型小组织层"},
+            {"order": 4, "unit": "小节组织层笔记", "role": "section_organizer", "dir": ".", "note": "节导航按原序引用整份知识总结、方法和考试栏目，不创建知识串联"},
         ]
         if triage["document_genre"] == "workbook-hybrid"
         else []
@@ -594,7 +595,7 @@ def build_processing_plan(
         "page_count": triage.get("page_count"),
         "subject": subj_key,
         "subject_code": subj_cfg["code"],
-        "subject_display_name": subj_cfg["display_name"],
+        "subject_display_name": subj_cfg["display_name"] if subj_key != "unknown" else "待看原图确认",
         "document_genre": triage["document_genre"],
         "collaboration_mode": triage["collaboration_mode"],
         "agents": {
@@ -656,6 +657,9 @@ def render_processing_plan_markdown(plan: dict[str, Any]) -> str:
         + (f"（总图 `{plan['canvas_policy']['target_master_canvas']}`）" if plan["canvas_policy"]["canvas_eligible"] else "（严禁生成任何 `.canvas`）"),
         "",
     ]
+    if plan["document_genre"] in {"textbook", "exercise-only", "workbook-hybrid", "exam-paper"}:
+        lines.extend(["先检查系列模板和首章差异，提交首个完整单元。首章获批后切全书，全书获批后归档系列规则。",
+                      "数学入库目标为 Mathmap；按已审学科和资料路由选择其他目标。", ""])
     if plan.get("section_blueprint"):
         lines.extend(["## 教辅小节结构规划（按原书顺序）", ""])
         for item in plan["section_blueprint"]:

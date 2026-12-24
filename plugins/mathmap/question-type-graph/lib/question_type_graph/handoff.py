@@ -204,7 +204,14 @@ def build_question_type_inventory(
     system_name = _infer_mathmap_system(title, graph_root)
     catalog = _load_mathmap_catalog(vault_root, system_name)
 
-    raw_entries = hierarchy.get("notes") or hierarchy.get("entries") or []
+    raw_entries = list(hierarchy.get("notes") or hierarchy.get("entries") or [])
+    typed_nodes = {}
+    blocks = {node["key"]: node for node in content.get("functional_nodes", [])}
+    for node in blocks.values():
+        if node.get("role") in {"question-type", "question_type"}:
+            typed_nodes[node["key"]] = {**node, "parent": node.get("source_note_key"),
+                                       "question_type": node.get("title")}
+    raw_entries.extend(typed_nodes.values())
     note_by_key: dict[str, dict[str, Any]] = {
         str(item["key"]): item for item in raw_entries if item.get("key")
     }
@@ -212,7 +219,14 @@ def build_question_type_inventory(
 
     qs_by_owner: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for q in questions:
-        qs_by_owner[str(q.get("source_note_key") or "")].append(q)
+        owner_key = str(q.get("source_note_key") or "")
+        block = blocks.get(q.get("owner"))
+        while block:
+            if block["key"] in typed_nodes:
+                owner_key = block["key"]
+                break
+            block = blocks.get(block.get("parent"))
+        qs_by_owner[owner_key].append(q)
 
     # Order leaf organizers cleanly in document order
     leaf_rows: list[dict[str, Any]] = []
@@ -283,7 +297,7 @@ def build_question_type_inventory(
 
         for q in owner_qs:
             qt = str(q.get("question_type") or "").strip() or "未命名题型"
-            prov = str(q.get("question_type_provenance") or "source")
+            prov = str(q.get("question_type_provenance") or "source") if q.get("question_type") else "unclassified"
             q_out = Path(str(q.get("output") or q.get("question_note") or ""))
             try:
                 q_vault_rel = q_out.resolve().relative_to(vault_root).as_posix()
@@ -319,7 +333,7 @@ def build_question_type_inventory(
 
     typed_leaf_count = sum(1 for r in leaf_rows if r["leaf_kind"] == "原书题型")
     band_leaf_count = len(leaf_rows) - typed_leaf_count
-    prov_counts = Counter(q.get("question_type_provenance", "source") for q in questions)
+    prov_counts = Counter((q.get("question_type_provenance") or "source") if q.get("question_type") else "unclassified" for q in questions)
     unique_type_list = list(agg_by_qtype.values())
 
     summary_data = {
@@ -371,7 +385,7 @@ def build_question_type_inventory(
         f"1. **全书目录总入口**：[[{(graph_root / 'index.md').resolve().relative_to(vault_root).as_posix()}|全书原序目录 index.md]]"
         + (f" · **图谱知识串联清单**：[[Mathmap/知识点清单.md|Mathmap 知识点清单]]（对应体系：`{system_name}`）" if has_mathmap_kb and system_name else ""),
         "2. **按叶子组织层浏览**（表 2）：每条独立 `题型` 或综合能力板块均对应一张叶子组织页，点击即可展开该组全部题目与独立解析。",
-        "3. **按 `所属题型` 精确对应知识点**（表 3）：已将能力觉醒、素养觉醒、强基自招、觉醒小卷等非题型板块内的大模型判型结果与原书题型统一聚合；`对应 Mathmap 知识串联 / 知识点候选` 为按章节点自动召回的参考链接，入库时仍需 `mathmap-linker-agent` 结合题干逐题终审确认。",
+        "3. **按 `所属题型` 精确对应知识点**（表 3）：分别记录原书题型及经审核推定的题型，未判定项单列；`对应 Mathmap 知识串联 / 知识点候选` 为按章节点自动召回的参考链接，入库时仍需 `mathmap-linker-agent` 结合题干逐题终审确认。",
         "",
         "## 表 1：本册题型规模总览",
         "",

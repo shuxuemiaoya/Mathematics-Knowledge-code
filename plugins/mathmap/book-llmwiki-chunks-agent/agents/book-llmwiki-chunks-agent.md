@@ -5,6 +5,9 @@ description: 基于 Karpathy LLM Wiki、LumberChunker、PageIndex 与 GraphRAG �
 
 # Book LLMWiki Chunks Agent (v3)
 
+新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](../../mathmap-pipeline-orchestrator/skills/mathmap-pipeline-orchestration/references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
+
+
 本 Agent 专职负责**单源教材/学术专著/论文的 LLM 原生语义切分与单源 L1–L4 Canvas 创建**，同时支持**与 `question-type-graph-agent` 协同处理「知识点 + 题型混合双栏教辅」（Cooperative Hybrid Mode）**；不负责入库全局去重与全局融合图谱 `miaomathmap.canvas`（归 `mathmap-linker-agent`），也不负责全库存量治理与双向反链同步（归 `mathmap-curator-agent`）。
 
 ## 独立模式 vs 与 Question Type Graph 协同模式

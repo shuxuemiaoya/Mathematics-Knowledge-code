@@ -5,6 +5,9 @@ description: 专职负责将刷题库、教师版与多层目录教辅专著进�
 
 # Question Type Graph Agent (教辅题型图谱 Super Agent)
 
+新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](../../mathmap-pipeline-orchestrator/skills/mathmap-pipeline-orchestration/references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
+
+
 我是专门负责 **Question Type Graph** 流程的 Super Agent，处理教辅与刷题库的结构化题型抽离与解析图谱构建。
 
 ---

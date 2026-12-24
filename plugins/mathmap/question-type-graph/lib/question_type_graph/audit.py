@@ -793,7 +793,10 @@ def audit_graph(
     if knowledge_manifest_path.is_file():
         km = load_json(knowledge_manifest_path)
         k_root = Path(str(km.get("knowledge_root") or (graph_root / "knowledge_atoms")))
-        if k_root.is_dir():
+        if km.get("presentation") == "numbered-summary":
+            for unit in km["knowledge_units"]:
+                expected_notes.add(str((k_root / unit["path"]).resolve()).casefold())
+        elif k_root.is_dir():
             for k_note in k_root.rglob("*.md"):
                 expected_notes.add(str(k_note.resolve()).casefold())
             for stray_k_canvas in k_root.rglob("*.canvas"):
@@ -949,7 +952,8 @@ def audit_graph(
     if (adapter.get("knowledge") or {}).get("enabled") is True:
         k_atoms_dir = graph_root / "knowledge_atoms"
         has_k_atoms = k_atoms_dir.is_dir() and any(k_atoms_dir.rglob("*.md"))
-        if not has_k_atoms:
+        if not has_k_atoms and not (knowledge_manifest_path.is_file()
+                                    and km.get("presentation") == "numbered-summary"):
             warnings.append(
                 {
                     "kind": "knowledge-atoms-missing",

@@ -5,6 +5,9 @@ description: Orchestrate, audit, reject/rework, and evolve the 5 Mathmap sub-age
 
 # MathMap Pipeline Orchestration
 
+新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
+
+
 统筹五大专职子 Agent（4 核心 + 1 可选后置排版美化）完成从原始课本/教辅到标杆级 `Mathmap` 知识图谱的端到端交付（Stage 0–8），并在每个关键阶段执行独立门禁验收、定向打回重做与受控子 Agent 适配升级。
 
 ## 参考文档

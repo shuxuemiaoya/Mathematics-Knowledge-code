@@ -181,6 +181,11 @@ def advance_stage(
     state = load_state(run_dir)
     from runtime_guard import require_state
     require_state(state)  # --force never bypasses source/repository/version identity.
+    if "book_workflow" in state and stage in {STAGES[1], STAGES[3]}:
+        from book_workflow import approved
+        scope = "pilot" if stage == STAGES[1] else "full"
+        if not approved(state, scope):
+            raise RuntimeError(f"缺少本版 {scope} 的用户审核")
     if stage == "stage3_linker_import":
         from textbook_review import ACTION, require_approved_package
         for step in state.get("execution", {}).get("steps", []):

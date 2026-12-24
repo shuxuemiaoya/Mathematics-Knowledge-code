@@ -1,5 +1,8 @@
 # MathMap Pipeline Orchestrator Contract
 
+新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](skills/mathmap-pipeline-orchestration/references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
+
+
 本仓库（`mathmap-pipeline-orchestrator`）是统筹协调以下五个专职子 Agent 的**顶层管理与质检总控 Agent**：
 
 | 序号 | 子 Agent | 源码目录 | 独占职责 |
