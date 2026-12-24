@@ -407,5 +407,56 @@ class TestDuplicatePolicy(unittest.TestCase):
         self.assertIsNone(ce.choose_duplicate_keeper([]))
 
 
+class TestJiaofuFlatten(unittest.TestCase):
+    """教辅/ 零品牌容器层：容器判定与散文件归套命名。"""
+
+    def test_brand_and_series_dirs_are_containers(self) -> None:
+        for name in ("53", "天星教育", "必刷题", "一本", "腾远", "其他精品"):
+            self.assertTrue(ce.is_container_layer(name, [], at_root=True), name)
+        self.assertTrue(ce.is_container_layer(
+            "2026版高中【必刷题】系列合集",
+            ["2026版理想树《必刷题•上分攻略》高考数学", "2026《高中必刷题》数学选修一RJA"]))
+
+    def test_atomic_book_and_resource_dirs_are_never_containers(self) -> None:
+        for name in (
+            "2026《高中必刷题》英语选修一二RJ",
+            "1_习题WORD",
+            "2_讲解PPT",
+            "专题十一人类与地理环境的协调发展",
+            "考前突击专题过关讲义",
+            "必修一",
+            "教师用书配套课件",
+        ):
+            self.assertFalse(ce.is_container_layer(name, [], at_root=True), name)
+
+    def test_series_container_requires_book_like_children(self) -> None:
+        self.assertFalse(ce.is_container_layer(
+            "应用文写作优质课件", ["【1】建议信优质课件", "【2】邀请信优质课件"]))
+
+    def test_generic_short_container_only_inside_chain(self) -> None:
+        self.assertTrue(ce.is_container_layer("英语", []))
+        self.assertFalse(ce.is_container_layer("英语", [], at_root=True))
+        self.assertTrue(ce.is_container_layer("2026版英语(1)", []))
+
+    def test_book_group_merges_companion_files(self) -> None:
+        a, ka = ce.derive_jiaofu_folder_name("2026《高中必刷题》英语必修三RJ.pdf")
+        b, kb = ce.derive_jiaofu_folder_name("2026《高中必刷题》英语必修三RJ答案解析(1).pdf")
+        self.assertEqual((a, ka), ("2026《高中必刷题》", "book"))
+        self.assertEqual((b, kb), (a, "book"))
+
+    def test_no_brand_keyword_grouping_and_single_file_folder(self) -> None:
+        name, kind = ce.derive_jiaofu_folder_name("6维解析册英语-52.pdf")
+        self.assertEqual(kind, "single")
+        self.assertEqual(name, "6维解析册英语")
+        self.assertNotIn("53（英语）", name)
+
+    def test_reuse_existing_unit_name(self) -> None:
+        unit = "2026《天星教育•单元双测卷》数学选修一"
+        name, kind = ce.derive_jiaofu_folder_name(
+            "2026《天星教育•单元双测卷》数学选修一答案解析.pdf", [unit])
+        self.assertEqual(kind, "unit-match")
+        self.assertEqual(name, unit)
+
+
 if __name__ == "__main__":
     unittest.main()

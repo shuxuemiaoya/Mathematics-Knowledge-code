@@ -9,6 +9,7 @@ Pan Materials Classifier Engine
 5. LLM 语义判断 Prompt 生成 (build_llm_classification_prompt)
 6. 无法判断时的未分类降级机制 (get_fallback_path)
 7. 重复文件取舍策略 (rank_duplicate_candidates / choose_duplicate_keeper)
+8. 教辅容器层扁平化判定与散文件归套 (is_container_layer / derive_jiaofu_folder_name)
 """
 
 from __future__ import annotations
@@ -1327,6 +1328,106 @@ def _candidate_rank(candidate: Dict[str, Any]) -> tuple:
 def rank_duplicate_candidates(candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """按保留优先级降序返回重复候选：先比页数（多优先），再比字节数（大优先）。"""
     return sorted(candidates, key=_candidate_rank, reverse=True)
+
+
+# ---------------------------------------------------------------------------
+# 教辅/ 存量结构扁平化：零品牌容器层，每个子文件夹只放一个教辅
+# ---------------------------------------------------------------------------
+
+# 明确的品牌/系列容器名（只允许这些名字在 教辅/ 下被当作容器拆解）
+CONTAINER_BRANDS = {
+    "53", "MST", "一数", "一本", "一遍过", "一飞冲天", "一英", "万向思维", "举一反三",
+    "优化设计", "作业帮", "全品", "其他精品", "其他品牌", "南方凤凰台", "天利38套",
+    "天星教育", "小题狂做", "张天德", "必刷题", "文脉教育", "春雨教育", "校本教材",
+    "步步高", "浙大优辅", "王后雄", "百题大过关", "育甲高考", "腾远", "蝶变",
+    "解题觉醒", "高考蓝皮书", "高途", "老孟系列", "薛金星", "北京西城", "高考帮",
+    "金版教程", "快捷英语", "PASS绿卡", "维克多英语", "星火英语", "凉学长数学",
+    "金太阳", "二十一世纪英文报",
+}
+_CONTAINER_SERIES_KW = ("系列合集", "系列", "合集", "套装", "全套", "9科全", "9科")
+_CONTAINER_SUBJECT_NAMES = {
+    "英语", "语文", "数学", "物理", "化学", "生物", "生物学", "政治", "思想政治", "历史", "地理",
+}
+# 按内容组织、不是品牌壳的目录：保留整体，另轮处理
+KEEP_WHOLE_DIRS = {
+    "必修一", "必修二", "选修一", "选修二", "选修三", "教师用书配套课件",
+    "中小学智慧平台题", "原子物理", "课堂笔记", "化学实验", "天星试题调研",
+    "解题觉醒数学", "金版新学案", "金版新学案一轮", "步步高大二轮复习",
+    "张天德让真题说话", "2026高考小题狂练",
+}
+
+
+def _looks_book_name(name: str) -> bool:
+    if re.match(r"^\d+_", name):
+        return False
+    if re.search(r"20\d\d", name) or re.match(r"^\d\d版", name):
+        return True
+    if "《" in name and len(name) >= 8:
+        return True
+    return "【" in name and len(name) >= 10
+
+
+def is_container_layer(name: str, child_names: Optional[List[str]] = None, at_root: bool = False) -> bool:
+    """判断 教辅/ 子树里某个目录是不是应被拆解的品牌/系列/通用容器层。
+
+    含年份/《》/【】的长名、数字前缀资源分类夹（1_习题WORD）、章节/专题夹
+    一律返回 False，作为原子教辅单元整体保留，禁止拆散。
+    """
+    child_names = child_names or []
+    if name in KEEP_WHOLE_DIRS:
+        return False
+    if name in CONTAINER_BRANDS:
+        return True
+    if re.match(r"^\d+_", name):
+        return False
+    if any(k in name for k in _CONTAINER_SERIES_KW) and "《" not in name and "》" not in name:
+        dirs = [c for c in child_names if c]
+        if not dirs:
+            return True
+        return sum(1 for d in dirs if _looks_book_name(d)) >= max(1, len(dirs) * 0.4)
+    if at_root:
+        return False
+    if name in _CONTAINER_SUBJECT_NAMES:
+        return True
+    if re.match(r"^20\d\d版?.{0,4}(\(\d+\))?$", name):
+        return True
+    if len(name) <= 10 and re.search(r"\(\d+\)$|（\d+）$", name) and not re.search(r"[《【]", name):
+        return True
+    return False
+
+
+def derive_jiaofu_folder_name(filename: str, existing_unit_names: Optional[List[str]] = None) -> Tuple[str, str]:
+    """为品牌壳里的散落文件推导教辅夹名，返回 (folder_name, kind)。
+
+    kind: unit-match（复用已有书夹）/ book（按《书名》归套）/ single（一文件一夹）。
+    绝不按品牌词/关键词做粗分组，避免一个子文件夹混放多套教辅。
+    """
+    existing_unit_names = existing_unit_names or []
+    stem = filename
+    if "." in stem and len(stem.rsplit(".", 1)[-1]) <= 5:
+        stem = stem.rsplit(".", 1)[0]
+    stem = re.sub(r"\(\d+\)$|（\d+）$", "", stem).strip()
+    stem = re.sub(r"[-－]\s*\d+$", "", stem).strip()
+
+    m = re.match(r"^(\d\d)版", stem)
+    ym = re.search(r"(20\d\d)", stem)
+    year = ym.group(1) if ym else ("20" + m.group(1) if m else "")
+
+    def _norm(s: str) -> str:
+        return re.sub(r"[\s()（）]", "", s).lower()
+
+    for unit in sorted(existing_unit_names, key=len, reverse=True):
+        a, b = _norm(unit), _norm(stem)
+        if len(a) >= 10 and len(b) >= 10 and (a[:14] in b or b[:14] in a):
+            return unit, "unit-match"
+
+    mb = re.search(r"[《【]([^》】]{2,60})[》】]", stem)
+    if mb:
+        core = re.sub(r"[-•·]?(第?\d+册|附赠册|大招解析册|解析册|合订本|手册)$", "", mb.group(1)).strip(" -•·")
+        if len(core) >= 2:
+            return (year + "《" if year else "《") + core + "》", "book"
+    # 无法归套：一文件一夹，夹名取文件名主体
+    return stem[:100], "single"
 
 
 def choose_duplicate_keeper(candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
