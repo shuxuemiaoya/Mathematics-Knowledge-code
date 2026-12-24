@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from .common import safe_name, write_json_atomic, write_text_atomic
+from .common import ConfigurationError, safe_name, write_json_atomic, write_text_atomic
 
 KNOWLEDGE_SCHEMA_VERSION = "qtg-knowledge-manifest/v1"
 
@@ -936,7 +936,7 @@ def extract_knowledge_from_profile(
 ) -> dict[str, Any]:
     """Run BBox column-reflow + Mathmap knowledge atomization for a QTG profile."""
     from .common import load_json, load_profile
-    from .layout_reflow import build_section_column_streams, reflow_provenance_file
+    from .layout_reflow import build_section_column_streams, reflow_provenance_file, select_flat_provenance_file
 
     profile = load_profile(profile_path.resolve(), verify_sources=False)
     staging_root = Path(profile["paths"]["staging_root"])
@@ -994,7 +994,7 @@ def extract_knowledge_from_profile(
                         jsons = sorted(part_dir.glob("*.json"))
                         if jsons:
                             img_prefix = f"images/{source_role}" if part_count == 1 else f"images/{source_role}/part-{part_idx:03d}"
-                            reflow_cache[part_idx] = reflow_provenance_file(jsons[0], image_prefix=img_prefix)["pages"]
+                            reflow_cache[part_idx] = reflow_provenance_file(select_flat_provenance_file(jsons), image_prefix=img_prefix)["pages"]
                 for pg in reflow_cache.get(part_idx, []):
                     if int(pg["page_idx"]) == part_pidx:
                         reflowed_by_source_page[sp] = pg
@@ -1017,12 +1017,20 @@ def extract_knowledge_from_profile(
             fake_pages = [{**reflowed_by_source_page[sp], "page_idx": sp} for sp in pages_in_sec]
             streams = build_section_column_streams(fake_pages, start_page_idx=pages_in_sec[0], end_page_idx=pages_in_sec[-1])
             left_trimmed = _trim_stream_to_section_title(streams["left_markdown"], str(entry.get("title", "")), nxt_title)
+            final_left = left_trimmed or raw_slice
+            final_right = streams["right_markdown"]
+            if len(final_left.strip()) > 500 and final_left.strip() == final_right.strip():
+                raise ConfigurationError(
+                    f"Provenance column reflow failed silently for section {entry['key']!r} "
+                    f"({entry.get('title')!r}): reflow_used=True produced identical left_markdown and "
+                    f"right_markdown ({len(final_left.strip())} chars)."
+                )
             sections.append({
                 "key": entry["key"],
                 "title": entry["title"],
                 "header_markdown": streams["header_markdown"],
-                "left_markdown": left_trimmed or raw_slice,
-                "right_markdown": streams["right_markdown"],
+                "left_markdown": final_left,
+                "right_markdown": final_right,
                 "reflow_used": True,
                 "pages": pages_in_sec,
             })
@@ -1053,7 +1061,7 @@ def extract_knowledge_from_profile(
 def _collect_reflowed_sections(profile_path: Path, *, use_provenance_reflow: bool = True) -> dict[str, Any]:
     """Build BBox-reflowed Left/Right section streams and question anchors from a QTG profile."""
     from .common import load_json, load_profile
-    from .layout_reflow import build_section_column_streams, reflow_provenance_file
+    from .layout_reflow import build_section_column_streams, reflow_provenance_file, select_flat_provenance_file
 
     profile = load_profile(profile_path.resolve(), verify_sources=False)
     staging_root = Path(profile["paths"]["staging_root"])
@@ -1096,7 +1104,7 @@ def _collect_reflowed_sections(profile_path: Path, *, use_provenance_reflow: boo
                     jsons = sorted(part_dir.glob("*.json")) if part_dir.is_dir() else []
                     if jsons:
                         img_prefix = f"images/{source_role}" if part_count == 1 else f"images/{source_role}/part-{part_idx:03d}"
-                        reflow_cache[part_idx] = reflow_provenance_file(jsons[0], image_prefix=img_prefix)["pages"]
+                        reflow_cache[part_idx] = reflow_provenance_file(select_flat_provenance_file(jsons), image_prefix=img_prefix)["pages"]
                 for pg in reflow_cache.get(part_idx, []):
                     if int(pg["page_idx"]) == part_pidx:
                         reflowed_by_source_page[sp] = pg
@@ -1117,8 +1125,16 @@ def _collect_reflowed_sections(profile_path: Path, *, use_provenance_reflow: boo
             streams = build_section_column_streams(fake_pages, start_page_idx=pages_in_sec[0], end_page_idx=pages_in_sec[-1])
             left_trimmed = _trim_stream_to_section_title(streams["left_markdown"], str(entry.get("title", "")), nxt_title)
             header_md, left_md, right_md = streams["header_markdown"], (left_trimmed or raw_slice), streams["right_markdown"]
+            reflow_used = True
+            if len(left_md.strip()) > 500 and left_md.strip() == right_md.strip():
+                raise ConfigurationError(
+                    f"Provenance column reflow failed silently for section {entry['key']!r} "
+                    f"({entry.get('title')!r}): reflow_used=True produced identical left_markdown and "
+                    f"right_markdown ({len(left_md.strip())} chars)."
+                )
         else:
             header_md, left_md, right_md = "", raw_slice, raw_slice
+            reflow_used = False
 
         sec_rel = str(entry.get("output") or "")
         sec_note_path = str((graph_root / sec_rel).resolve()) if sec_rel else ""
@@ -1129,6 +1145,7 @@ def _collect_reflowed_sections(profile_path: Path, *, use_provenance_reflow: boo
             "header_markdown": header_md,
             "left_markdown": left_md,
             "right_markdown": right_md,
+            "reflow_used": reflow_used,
             "pages": pages_in_sec,
             "question_anchors": [
                 {

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .common import (
+    anchor_text_matches,
     bounded_output_path,
     compile_number_patterns,
     ConfigurationError,
@@ -925,7 +926,7 @@ def apply_reviewed_virtual_span_relocations(
             if line_number < 1 or line_number > len(raw_lines):
                 raise ConfigurationError("Virtual span relocation is outside its hierarchy note")
             anchor_text = str(item.get(anchor_key, "")).strip()
-            if anchor_text and raw_lines[line_number - 1].strip() != anchor_text:
+            if anchor_text and not anchor_text_matches(raw_lines[line_number - 1], anchor_text):
                 raise ConfigurationError(f"Virtual span relocation {anchor_key} drifted")
             anchor_pattern = item.get(pattern_key)
             if anchor_pattern and not re.search(str(anchor_pattern), raw_lines[line_number - 1]):
@@ -983,7 +984,7 @@ def apply_reviewed_recovered_questions(
         if after_line < 1 or after_line > len(raw_lines):
             raise ConfigurationError("Recovered question anchor is outside its hierarchy note")
         anchor_text = str(item.get("anchor_text", "")).strip()
-        if anchor_text and raw_lines[after_line - 1].strip() != anchor_text:
+        if anchor_text and not anchor_text_matches(raw_lines[after_line - 1], anchor_text):
             raise ConfigurationError("Recovered question anchor_text drifted")
         anchor_pattern = item.get("anchor_pattern")
         if anchor_pattern and not re.search(str(anchor_pattern), raw_lines[after_line - 1]):
@@ -1083,7 +1084,7 @@ def apply_reviewed_recovered_question_fragments(
         if not fragment:
             raise ConfigurationError("Recovered question fragment text is empty")
         anchor_text = str(item.get("anchor_text", "")).strip()
-        if anchor_text and raw_lines[raw_line - 1].strip() != anchor_text:
+        if anchor_text and not anchor_text_matches(raw_lines[raw_line - 1], anchor_text):
             raise ConfigurationError(
                 "Recovered question fragment anchor_text drifted"
             )
@@ -1157,7 +1158,7 @@ def apply_reviewed_semantic_line_exclusions(
                 "Reviewed semantic line exclusion is outside its hierarchy note"
             )
         anchor_text = str(item.get("anchor_text", "")).strip()
-        if anchor_text and raw_lines[raw_line - 1].strip() != anchor_text:
+        if anchor_text and not anchor_text_matches(raw_lines[raw_line - 1], anchor_text):
             raise ConfigurationError(
                 "Reviewed semantic line exclusion anchor_text drifted"
             )
@@ -1230,7 +1231,7 @@ def apply_reviewed_semantic_line_splits(
                 "Reviewed semantic line split is outside its hierarchy note"
             )
         anchor_text = str(item.get("anchor_text", "")).strip()
-        if anchor_text and raw_lines[raw_line - 1].strip() != anchor_text:
+        if anchor_text and not anchor_text_matches(raw_lines[raw_line - 1], anchor_text):
             raise ConfigurationError(
                 "Reviewed semantic line split anchor_text drifted"
             )
@@ -1352,7 +1353,7 @@ def plan_note(
             if line_number < 1 or line_number > len(raw_lines):
                 raise ConfigurationError("Question number shift range is outside its hierarchy note")
             anchor_text = str(item.get(text_key, "")).strip()
-            if anchor_text and raw_lines[line_number - 1].strip() != anchor_text:
+            if anchor_text and not anchor_text_matches(raw_lines[line_number - 1], anchor_text):
                 raise ConfigurationError(f"Question number shift range {text_key} drifted")
             anchor_pattern = item.get(pattern_key)
             if anchor_pattern and not re.search(str(anchor_pattern), raw_lines[line_number - 1]):
@@ -1449,7 +1450,11 @@ def plan_note(
     question_folder = str(adapter.get("content", {}).get("question_folder", "questions"))
     path_by_label: dict[str, Path] = {}
     component_limit = int(adapter.get("content", {}).get("max_path_component_length", 35))
-    path_limit = int(adapter.get("content", {}).get("max_path_length", 160))
+    configured_path_limit = adapter.get("content", {}).get("max_path_length")
+    if configured_path_limit is None:
+        path_limit = max(160, min(320, len(str(graph_root.resolve())) + 120))
+    else:
+        path_limit = int(configured_path_limit)
     if component_limit < 12 or component_limit > 120:
         raise ConfigurationError("content.max_path_component_length must be between 12 and 120")
     functional_folder_template = str(adapter.get("content", {}).get("functional_folder_template", "{title}"))
@@ -1476,7 +1481,19 @@ def plan_note(
         output = folder / file_component
         if output.suffix.casefold() != ".md":
             output = output.with_suffix(".md")
+        desired_output = output
         output = bounded_output_path(graph_root, output, path_limit, label["key"])
+        if output != desired_output.resolve():
+            adapter.setdefault("_compacted_files", []).append(
+                {
+                    "kind": "functional-node",
+                    "id": label["key"],
+                    "desired_path": str(desired_output.resolve()),
+                    "compacted_path": str(output.resolve()),
+                    "desired_length": len(str(desired_output.resolve())),
+                    "max_path_length": path_limit,
+                }
+            )
         relative = output.relative_to(graph_root.resolve())
         label["output"] = str(output.resolve())
         label["output_relative"] = relative.as_posix()
@@ -1622,12 +1639,24 @@ def plan_note(
         output = base / safe_name(str(selected_question_folder), "questions")[:component_limit] / safe_name(file_name, f"{number}.md")[:component_limit]
         if output.suffix.casefold() != ".md":
             output = output.with_suffix(".md")
+        desired_q_output = output
         output = bounded_output_path(
             graph_root,
             output,
             path_limit,
             f"{note_entry['key']}:question:{number}:{start}",
         )
+        if output != desired_q_output.resolve():
+            adapter.setdefault("_compacted_files", []).append(
+                {
+                    "kind": "question",
+                    "id": f"{note_entry['key']}:question:{number}:{start}",
+                    "desired_path": str(desired_q_output.resolve()),
+                    "compacted_path": str(output.resolve()),
+                    "desired_length": len(str(desired_q_output.resolve())),
+                    "max_path_length": path_limit,
+                }
+            )
         body = "\n".join(lines[start - 1:end]).rstrip() + "\n"
         question_body = body
         answer_body = ""
@@ -2068,6 +2097,7 @@ def plan_content(profile_path: Path, adapter_path: Path, hierarchy_coverage_path
         "reviewed_semantic_line_splits": adapter.get(
             "_reviewed_semantic_line_splits_applied", []
         ),
+        "compacted_files": adapter.get("_compacted_files", []),
         "review_items": review,
     }
 
@@ -2476,6 +2506,7 @@ def apply_content(profile_path: Path, adapter_path: Path, manifest_path: Path, o
                                     str(question.get("number")),
                                 )
                             ),
+                            allow_low_confidence_choice=False,
                         ),
                         "",
                     ]

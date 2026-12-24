@@ -922,6 +922,41 @@ def audit_graph(
                 "gaps": printed_page_audit.get("gaps", []),
             }
         )
+    compacted_from_manifest = list(content.get("compacted_files") or [])
+    compact_dir = graph_root / "_compact"
+    compact_disk_files = (
+        sorted(str(p.resolve()) for p in compact_dir.rglob("*") if p.is_file())
+        if compact_dir.is_dir()
+        else []
+    )
+    compacted_count = max(len(compacted_from_manifest), len(compact_disk_files))
+    max_compacted_allowed = int(
+        (adapter.get("content") or {}).get("max_compacted_files_allowed", 20)
+    )
+    if compacted_count > 0:
+        compact_entry = {
+            "kind": "compacted-file-overflow",
+            "compacted_count": compacted_count,
+            "max_compacted_files_allowed": max_compacted_allowed,
+            "sample_paths": compact_disk_files[:10]
+            or [str(item.get("compacted_path", "")) for item in compacted_from_manifest[:10]],
+            "hint": "Increase content.max_path_length (up to 320) or shorten hierarchy folder/file names.",
+        }
+        if compacted_count > max_compacted_allowed:
+            errors.append(compact_entry)
+        else:
+            warnings.append(compact_entry)
+    if (adapter.get("knowledge") or {}).get("enabled") is True:
+        k_atoms_dir = graph_root / "knowledge_atoms"
+        has_k_atoms = k_atoms_dir.is_dir() and any(k_atoms_dir.rglob("*.md"))
+        if not has_k_atoms:
+            warnings.append(
+                {
+                    "kind": "knowledge-atoms-missing",
+                    "expected_dir": str(k_atoms_dir.resolve()),
+                    "hint": "adapter.knowledge.enabled is true but knowledge_atoms/ is missing or empty; run knowledge or cooperative-handoff -> cooperative_ingest.",
+                }
+            )
     return {
         "schema_version": 1,
         "stage": "final-audit",
@@ -930,6 +965,7 @@ def audit_graph(
         "source_hashes_unchanged": source_hashes_unchanged,
         "knowledge_linking": profile.get("knowledge_linking", {}).get("status"),
         "question_count": len(questions),
+        "compacted_file_count": compacted_count,
         "printed_page_audit": printed_page_audit,
         "canvas": canvas_metrics,
         "errors": errors,

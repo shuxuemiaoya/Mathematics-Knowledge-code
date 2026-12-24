@@ -514,9 +514,10 @@ def apply_hierarchy(profile_path: Path, adapter_path: Path, manifest_path: Path,
                 if (
                     entry.get("emit_title")
                     and line == entry["start_line"]
-                    and (
-                        re.match(r"^\s*#{1,6}\s+\S", lines[line - 1])
-                        or equivalent_boundary_title(lines[line - 1], entry["title"])
+                    and any(
+                        equivalent_boundary_title(lines[line - 1], cand)
+                        for cand in [entry["title"], *(entry.get("aliases") or [])]
+                        if str(cand).strip()
                     )
                 ):
                     line += 1

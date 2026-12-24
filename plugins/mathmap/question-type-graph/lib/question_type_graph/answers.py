@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .common import (
+    anchor_text_matches,
     compile_number_patterns,
     ConfigurationError,
     load_json,
@@ -135,7 +136,7 @@ def parse_answer_blocks(path: Path, adapter: dict[str, Any]) -> tuple[list[dict[
         if anchor_line < 1 or anchor_line > len(raw_lines):
             raise ConfigurationError(f"Answer context start_line is outside the raw Markdown: {item.get('key')}")
         anchor_text = str(item.get("anchor_text", "")).strip()
-        if anchor_text and raw_lines[anchor_line - 1].strip() != anchor_text:
+        if anchor_text and not anchor_text_matches(raw_lines[anchor_line - 1], anchor_text):
             raise ConfigurationError(f"Answer context anchor_text drifted: {item.get('key')}")
         anchor_pattern = item.get("anchor_pattern")
         if anchor_pattern and not re.search(str(anchor_pattern), raw_lines[anchor_line - 1]):
@@ -166,7 +167,7 @@ def parse_answer_blocks(path: Path, adapter: dict[str, Any]) -> tuple[list[dict[
             if line_number < 1 or line_number > len(raw_lines):
                 raise ConfigurationError("Answer number shift range is outside the raw Markdown")
             anchor_text = str(item.get(text_key, "")).strip()
-            if anchor_text and raw_lines[line_number - 1].strip() != anchor_text:
+            if anchor_text and not anchor_text_matches(raw_lines[line_number - 1], anchor_text):
                 raise ConfigurationError(f"Answer number shift range {text_key} drifted")
             anchor_pattern = item.get(pattern_key)
             if anchor_pattern and not re.search(str(anchor_pattern), raw_lines[line_number - 1]):
@@ -327,7 +328,7 @@ def parse_answer_blocks(path: Path, adapter: dict[str, Any]) -> tuple[list[dict[
         if after_line < 1 or after_line > len(raw_lines):
             raise ConfigurationError("Recovered answer anchor is outside the raw Markdown")
         anchor_text = str(item.get("anchor_text", "")).strip()
-        if anchor_text and raw_lines[after_line - 1].strip() != anchor_text:
+        if anchor_text and not anchor_text_matches(raw_lines[after_line - 1], anchor_text):
             raise ConfigurationError("Recovered answer anchor_text drifted")
         anchor_pattern = item.get("anchor_pattern")
         if anchor_pattern and not re.search(str(anchor_pattern), raw_lines[after_line - 1]):
@@ -759,6 +760,8 @@ def format_answer_callout_with_metadata(
     reviewed_choice_answer: str | None = None,
     reviewed_short_answer: str | None = None,
     question_body: str = "",
+    *,
+    allow_low_confidence_choice: bool = True,
 ) -> tuple[str, dict[str, Any]]:
     source_body = body.strip()
     scan_body = (question_body + "\n" + source_body) if question_body else source_body
@@ -1085,6 +1088,14 @@ def format_answer_callout_with_metadata(
     if conclusion_line:
         resolution_lines.extend(["", conclusion_line])
 
+    deduced_candidate: str | None = None
+    low_confidence_withheld = False
+    if confidence == "LOW" and not allow_low_confidence_choice and answer_value:
+        deduced_candidate = answer_value
+        answer_value = "详见解析"
+        confidence = "FALLBACK"
+        low_confidence_withheld = True
+
     # Build output
     callout_lines = [
         f"> [!success]- {callout_title}",
@@ -1121,6 +1132,14 @@ def format_answer_callout_with_metadata(
         "confidence": confidence,
         "has_analysis": bool(analysis_text and analysis_text.strip()),
         "has_summary": bool(sub_callouts),
+        **(
+            {
+                "low_confidence_withheld": True,
+                "deduced_candidate": deduced_candidate,
+            }
+            if low_confidence_withheld
+            else {}
+        ),
     }
     return "\n".join(callout_lines), meta
 
@@ -1131,6 +1150,8 @@ def format_answer_callout(
     reviewed_choice_answer: str | None = None,
     reviewed_short_answer: str | None = None,
     question_body: str = "",
+    *,
+    allow_low_confidence_choice: bool = True,
 ) -> str:
     rendered, _ = format_answer_callout_with_metadata(
         body,
@@ -1138,6 +1159,7 @@ def format_answer_callout(
         reviewed_choice_answer=reviewed_choice_answer,
         reviewed_short_answer=reviewed_short_answer,
         question_body=question_body,
+        allow_low_confidence_choice=allow_low_confidence_choice,
     )
     return rendered
 
@@ -1226,6 +1248,7 @@ def apply_matches(profile_path: Path, manifest_path: Path, overwrite: bool) -> d
                         break
         if not callout_title:
             callout_title = profile.get("title", "答案与解析")
+        low_confidence_reviews: list[dict[str, Any]] = []
         choice_answer_overrides = {
             (
                 str(item["context"]),
@@ -1316,13 +1339,25 @@ def apply_matches(profile_path: Path, manifest_path: Path, overwrite: bool) -> d
                         str(match.get("answer_number")),
                     )
                 )
-                callout_text = format_answer_callout(
+                callout_text, callout_meta = format_answer_callout_with_metadata(
                     rebased_body,
                     callout_title=callout_title,
                     reviewed_choice_answer=reviewed_choice_answer,
                     reviewed_short_answer=reviewed_short_answer,
                     question_body=question_body,
+                    allow_low_confidence_choice=False,
                 )
+                if callout_meta.get("low_confidence_withheld"):
+                    low_confidence_reviews.append(
+                        {
+                            "question_id": match.get("question_id"),
+                            "answer_id": match.get("answer_id"),
+                            "context": match.get("answer_context"),
+                            "number": match.get("answer_number"),
+                            "deduced_candidate": callout_meta.get("deduced_candidate"),
+                            "reason": "low-confidence-option-deduction-withheld",
+                        }
+                    )
                 answer_text = "\n".join(
                     [
                         "---",
@@ -1390,6 +1425,7 @@ def apply_matches(profile_path: Path, manifest_path: Path, overwrite: bool) -> d
             "mode": manifest.get("mode"),
             "applied_count": sum(1 for item in applied if item["answer_status"] == "matched"),
             "questions": applied,
+            "low_confidence_choice_reviews": low_confidence_reviews,
             "removed_stale_outputs": removed_stale,
         }
     result["removed_empty_directories"] = prune_empty_directories(graph_root)

@@ -243,6 +243,39 @@ def rebase_local_links(
     return HTML_IMAGE_RE.sub(replace_html, ALL_MARKDOWN_LINK_RE.sub(replace_markdown, text))
 
 
+def normalize_anchor_image_links(text: str) -> str:
+    """Normalize local image destinations to basenames so rebased relative paths don't break anchors."""
+    def _norm_md(match: re.Match[str]) -> str:
+        prefix, dest, suffix = match.group(1), match.group(2).strip(), match.group(3)
+        if not dest or dest.startswith(("http://", "https://", "data:", "#")):
+            return match.group(0)
+        base = Path(unquote(dest.split("#", 1)[0])).name
+        return f"{prefix}{base}{suffix}" if base else match.group(0)
+
+    def _norm_html(match: re.Match[str]) -> str:
+        prefix, dest, suffix = match.group(1), match.group(2).strip(), match.group(3)
+        if not dest or dest.startswith(("http://", "https://", "data:", "#")):
+            return match.group(0)
+        base = Path(unquote(dest.split("#", 1)[0])).name
+        return f"{prefix}{base}{suffix}" if base else match.group(0)
+
+    out = re.sub(r"(!\[[^\]]*\]\()([^)]+)(\))", _norm_md, text)
+    return HTML_IMAGE_RE.sub(_norm_html, out)
+
+
+def anchor_text_matches(actual_line: str, expected_anchor: str) -> bool:
+    """Compare a source line to a drift anchor, tolerating rebased local image paths."""
+    actual = str(actual_line).strip()
+    expected = str(expected_anchor).strip()
+    if actual == expected:
+        return True
+    if ("![" in actual or "<img" in actual.lower()) and (
+        "![" in expected or "<img" in expected.lower()
+    ):
+        return normalize_anchor_image_links(actual) == normalize_anchor_image_links(expected)
+    return False
+
+
 def local_markdown_destinations(text: str) -> Iterable[str]:
     for pattern in (MARKDOWN_LINK_RE, IMAGE_LINK_RE):
         for match in pattern.finditer(text):
@@ -1394,11 +1427,156 @@ def require_reviewed_adapter(profile: dict[str, Any], adapter_path: Path) -> dic
     return adapter
 
 
+def _recheck_adapter_anchors(profile: dict[str, Any], adapter: dict[str, Any]) -> dict[str, Any]:
+    """Verify row-level drift anchors in adapter against current hierarchy-corpus and raw answers."""
+    staging = Path(profile["paths"]["staging_root"])
+    coverage_path = staging / "hierarchy-coverage-manifest.json"
+    checked = 0
+    drifted: list[dict[str, Any]] = []
+    skipped_reasons: list[str] = []
+
+    corpus_by_context: dict[str, list[str]] = {}
+    if coverage_path.is_file():
+        coverage = load_json(coverage_path)
+        for note in coverage.get("notes", []):
+            src = Path(str(note.get("content_source") or note.get("path") or ""))
+            if not src.is_file():
+                continue
+            lines = src.read_text(encoding="utf-8-sig").splitlines()
+            for key_field in ("key", "answer_context"):
+                k = str(note.get(key_field) or "").strip()
+                if k:
+                    corpus_by_context.setdefault(k, lines)
+    else:
+        skipped_reasons.append(f"hierarchy-coverage-manifest.json not found: {coverage_path}")
+
+    def _check_one(
+        section: str,
+        index: int,
+        context: str,
+        line_no: int,
+        lines: list[str] | None,
+        anchor_text: str,
+        anchor_pattern: str | None,
+    ) -> None:
+        nonlocal checked
+        if lines is None:
+            drifted.append(
+                {
+                    "section": section,
+                    "index": index,
+                    "context": context,
+                    "line": line_no,
+                    "reason": "context-not-found-in-corpus",
+                }
+            )
+            return
+        checked += 1
+        if line_no < 1 or line_no > len(lines):
+            drifted.append(
+                {
+                    "section": section,
+                    "index": index,
+                    "context": context,
+                    "line": line_no,
+                    "reason": f"line-out-of-range (1..{len(lines)})",
+                }
+            )
+            return
+        actual = lines[line_no - 1]
+        if anchor_text and not anchor_text_matches(actual, anchor_text):
+            drifted.append(
+                {
+                    "section": section,
+                    "index": index,
+                    "context": context,
+                    "line": line_no,
+                    "reason": "anchor_text-drifted",
+                    "expected": anchor_text[:120],
+                    "actual": actual.strip()[:120],
+                }
+            )
+        elif anchor_pattern and not re.search(anchor_pattern, actual):
+            drifted.append(
+                {
+                    "section": section,
+                    "index": index,
+                    "context": context,
+                    "line": line_no,
+                    "reason": "anchor_pattern-drifted",
+                    "pattern": anchor_pattern,
+                    "actual": actual.strip()[:120],
+                }
+            )
+
+    content = adapter.get("content") or {}
+    if corpus_by_context:
+        for section, line_key in (
+            ("content.reviewed_semantic_line_exclusions", "raw_line"),
+            ("content.reviewed_semantic_line_splits", "raw_line"),
+            ("content.recovered_questions", "after_line"),
+            ("content.recovered_question_fragments", "raw_line"),
+            ("content.question_number_overrides", "start_line"),
+            ("content.virtual_span_relocations", "start_line"),
+        ):
+            for idx, item in enumerate(content.get(section.split(".", 1)[1]) or []):
+                ctx = str(item.get("context") or "").strip()
+                ln = int(item.get(line_key) or 0)
+                _check_one(
+                    section,
+                    idx,
+                    ctx,
+                    ln,
+                    corpus_by_context.get(ctx),
+                    str(item.get("anchor_text") or "").strip(),
+                    item.get("anchor_pattern"),
+                )
+
+    answers_cfg = adapter.get("answers") or {}
+    if profile.get("answers", {}).get("mode") != "unavailable" and answers_cfg:
+        role = str(
+            answers_cfg.get("source_role")
+            or ("combined" if profile.get("answers", {}).get("mode") == "embedded" else "answers")
+        )
+        ans_sources = [s for s in profile.get("sources", []) if s.get("role") == role]
+        ans_md = Path(ans_sources[0]["markdown_path"]) if ans_sources else None
+        if ans_md and ans_md.is_file():
+            ans_lines = ans_md.read_text(encoding="utf-8-sig").splitlines()
+            for section, line_key in (
+                ("answers.implicit_answers", "start_line"),
+                ("answers.choice_answer_overrides", "start_line"),
+                ("answers.short_answer_overrides", "start_line"),
+                ("answers.recovered_answers", "after_line"),
+            ):
+                for idx, item in enumerate(answers_cfg.get(section.split(".", 1)[1]) or []):
+                    ctx = str(item.get("context") or "").strip()
+                    ln = int(item.get(line_key) or 0)
+                    _check_one(
+                        section,
+                        idx,
+                        ctx,
+                        ln,
+                        ans_lines,
+                        str(item.get("anchor_text") or "").strip(),
+                        item.get("anchor_pattern"),
+                    )
+        else:
+            skipped_reasons.append(f"answer markdown not found for role {role!r}")
+
+    return {
+        "checked": checked,
+        "drifted_count": len(drifted),
+        "drifted": drifted,
+        "skipped_reasons": skipped_reasons,
+    }
+
+
 def validate_adapter_file(
     profile_path: Path,
     adapter_path: Path | None = None,
     *,
     allow_unreviewed: bool = False,
+    recheck_anchors: bool = False,
 ) -> dict[str, Any]:
     """Dry-run validate a format-adapter JSON against the profile without running pipeline stages."""
     profile = load_profile(profile_path, verify_sources=False)
@@ -1423,15 +1601,20 @@ def validate_adapter_file(
         else:
             raise ReviewRequired("format-adapter must be passed and reviewer_confirmed")
     validate_adapter_contract(adapter, profile)
+    anchor_check: dict[str, Any] | None = None
+    if recheck_anchors:
+        anchor_check = _recheck_adapter_anchors(profile, adapter)
     content = adapter.get("content") or {}
     answers = adapter.get("answers") or {}
+    status = "failed" if (anchor_check and anchor_check["drifted_count"] > 0) else "passed"
     return {
         "schema_version": 1,
         "stage": "validate-adapter",
-        "status": "passed",
+        "status": status,
         "profile": profile["_profile_path"],
         "adapter": str(resolved_adapter),
         "warnings": warnings,
+        **({"anchor_check": anchor_check} if anchor_check is not None else {}),
         "summary": {
             "hierarchy_entries": len((adapter.get("hierarchy") or {}).get("entries") or []),
             "question_patterns": len(content.get("question_patterns") or []),

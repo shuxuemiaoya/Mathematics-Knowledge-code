@@ -816,6 +816,7 @@ def build_parser() -> argparse.ArgumentParser:
     validate_cmd.add_argument("profile", type=Path)
     validate_cmd.add_argument("--adapter", type=Path)
     validate_cmd.add_argument("--allow-unreviewed", action="store_true")
+    validate_cmd.add_argument("--recheck-anchors", action="store_true")
     page_for_cmd = sub.add_parser("page-for")
     _add_output_format_flags(page_for_cmd)
     page_for_cmd.add_argument("profile", type=Path)
@@ -917,6 +918,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.profile,
                 adapter_path=args.adapter,
                 allow_unreviewed=bool(args.allow_unreviewed),
+                recheck_anchors=bool(args.recheck_anchors),
             )
         elif args.command == "page-for":
             result = lookup_page_for(
