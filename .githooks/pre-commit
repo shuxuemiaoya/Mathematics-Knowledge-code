@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 scripts/maintenance/check_agent_flows.py --staged

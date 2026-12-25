@@ -1,0 +1,28 @@
+name: Agent 流程图同步
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 核对变更涉及的 agent 分图
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          if [[ -n "$PR_HEAD" ]]; then
+            base=$(git merge-base "$PR_BASE" "$PR_HEAD")
+            head=$PR_HEAD
+          else
+            head=$GITHUB_SHA
+            base=$PUSH_BASE
+            if [[ "$base" =~ ^0+$ ]]; then
+              base=$(git rev-parse "$head^" 2>/dev/null) || base=$(git hash-object -w -t tree /dev/null)
+            fi
+          fi
+          python3 scripts/maintenance/check_agent_flows.py --base "$base" --head "$head"

@@ -1,5 +1,7 @@
 # Mathematics-Knowledge-code
 
+[查看 Agent 流程结构图与各插件详细分图](agent-flows/README.md)
+
 本仓库是 **MathMap 初高中数学知识图谱自动化生产与治理系统** 的核心代码库（各目录通过软链接注册为 `~/.gemini/config/plugins/` 插件），覆盖从**资料采集、教材/教辅/试卷切分、零篡改入库与图谱融合、存量治理、可选排版美化**到**全自动质检与 GitHub 发布同步**的完整工具链。
 
 插件分为 [`plugins/mathmap/`](../plugins/mathmap/) 与 [`plugins/materials-acquisition/`](../plugins/materials-acquisition/) 两组。每个插件用清单中的 `name` 命名，独立维护根目录的 `plugin.json`、`agents/` 中的 Agent 定义、`skills/<技能名>/SKILL.md` 和插件规则。目录布局依据 [Agent Plugins 开放规范](https://github.com/agentplugins/agent-plugins-spec/blob/main/spec/1.0.0.md#42-standard-layout) 和 [Google Antigravity 插件规范](https://antigravity.google/docs/build-plugins/#directory-structure)。
