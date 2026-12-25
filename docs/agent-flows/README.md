@@ -1,0 +1,70 @@
+# Agent 流程结构图
+
+从手头的资料选入口。实线表示这一条路线的处理或交接，虚线表示可选使用或另起任务。菱形标出需要作判断的地方。每个分图都链接到本仓库实际使用的脚本、技能或契约。可用 GitHub 或 Obsidian 阅读视图查看 Mermaid 图。
+
+```mermaid
+flowchart TB
+    request{"手头有什么，想得到什么？"}
+    request -->|教材下载、网盘或磁盘归档| acquisition["资料总控"]
+    acquisition -->|公开教材与智慧平台| web["公开资源采集"]
+    acquisition -->|百度或夸克| pan["网盘资料整理"]
+    acquisition -->|已有文件| local["本地暂存或盘内体检"]
+    web --> archive["获取验收 → 归档预检与执行 → 分类验收 → 终审"]
+    pan -->|需要本地交付| archive
+    local --> archive
+    pan -->|仅整理网盘| cloud["盘内分类与清单"]
+    archive -.选取归档资料另起知识生产任务.-> plan["MathMap 总控 · 学科与书型"]
+    request -->|已有教材、教辅、试卷或切分包| plan
+    request -->|扫描页要重排或要印刷版| layout["扫描试卷整理 → Markdown 与印刷 PDF"]
+    plan -->|教材或专著| book["教材切分 · 原子与单源画布"]
+    plan -->|习题库| qtg["题型切分 · 题目与答案"]
+    plan -->|混合教辅| both["题型切分与教材切分协作"]
+    plan -->|标准试卷| exam["试卷解析 → 独立题库与审计"]
+    plan -->|已有切分包| review["审核包与映射：常规题型挂载或总结型逐题对原子"]
+    book --> review
+    book -.API 请求用量回执.-> plan
+    qtg --> review
+    both --> review
+    review --> linker["Linker · 入库、台账与画布迁移融合"]
+    linker --> curator["入库验收 → Curator 治理 → 终审"]
+    curator -.确认启用.-> beauty["Beautifier · 排版与回验"]
+    curator --> delivery["本地交付"]
+    beauty --> delivery
+    delivery -.适用时确认上传.-> publish["工作记录与成果一次推送"]
+```
+
+## 按任务找分图
+
+| 手头的任务 | 流程图 | 读完可以定位 |
+| --- | --- | --- |
+| 下载、网盘转存、本地入库或磁盘盘点 | [资料获取总控](materials-acquisition-orchestrator.md) | 五类来源、Stage 0–5、三道验收、回滚和打回 |
+| 找某一版课本或下载平台习题 | [公开资源采集](data-acquisition.md) | 两个下载器、分卷合并、清单和本地暂存 |
+| 归位百度或夸克资料 | [网盘资料整理](pan-materials-organizer.md) | 分享转存、盘内整理、本地下载、QQ 收件与预检 |
+| 从无序扫描件制作可打印的卷面 | [扫描试卷整理](exam-paper-organizer.md) | 排序、强制 OCR、缺答案、图片备份、逐页视觉验收 |
+| 接手新书、续跑、质检或发布 | [MathMap 总控](mathmap-pipeline-orchestrator.md) | 首章与全书审批、Stage 0–8、局部重验、独立交付 |
+| 将教材内容拆成可追溯的笔记 | [教材切分与单源画布](book-llmwiki-chunks-agent.md) | 原文边界、语义审核、题解配对、课时与画布 |
+| 切纯习题或知识讲解混排教辅 | [题型切分与协作](question-type-graph.md) | 版式审核、答案冲突、双线汇合及总结型教辅 |
+| 将标准试卷做成可检索题库 | [标准试卷解析](exam-paper-parser.md) | 原卷题号、元数据、独立答案与终点 |
+| 将审核后的包写入知识库 | [Linker 入库融合](mathmap-linker-agent.md) | 两类交接包、题型映射、全局编号、单源与总图 |
+| 修复库内笔记或链接 | [Curator 存量治理](mathmap-curator-agent.md) | 内容、静态属性、反链三个模块与复验 |
+| 对通过终审的一批笔记美化 | [Beautifier 可选排版](mathmap-beautifier-agent.md) | 启用条件、范围、主题、备份与幂等回验 |
+
+## 资料在哪一层落盘
+
+| 位置 | 写入者与内容 | 后续读者 |
+| --- | --- | --- |
+| 下载暂存目录 | 下载器保存 PDF、附件及可用的来源清单 | 资料总控 Gate 1 |
+| 外盘教研库及文件清单目录 | 资料总控按学段、模块归档并同步目录 | 盘点、检索，或从中指定资料开始新任务 |
+| 运行目录与切分暂存区 | MathMap 总控保存状态、批准与门禁证据；切分 agent 保存冻结原文、原子、题目及交接报告 | 审核者、恢复执行器与 Linker |
+| 学科目标库与其台账 | Linker 写知识组织、笔记、对应画布与来源登记；Curator 同步规范和引用 | 终审、可选排版与后续增量导入 |
+| 试卷输出目录 | 试卷整理器写排版成果；试卷解析器写主笔记、题解与清单 | 分别面向印刷交付和独立题库 |
+
+### 学科配置与仓库外围
+
+数学默认指向 `miaomathmap`。物理、化学、生物、综合学科各有独立目标；锁定为 `local_only` 的任务以本地验收结束。物理可产生实验与模型，化学可产生实验与反应；特有审核与提示由学科配置载入。[学科契约](../../plugins/mathmap/mathmap-pipeline-orchestrator/contracts/subjects.json) · [多学科来源规则](../../plugins/mathmap/MULTI-SUBJECT.md)
+
+网盘收件与入库脚本接到网盘分图。视频的压缩、清单生成与上传可单独运行；文件名清理和链接修复属于仓库维护工具。历史报告、工作日志和 `output/` 用于查证既有交付。[视频同步](../../scripts/cloud-video-sync/README.md) · [维护脚本](../../scripts/maintenance/) · [工作日志](../工作日志.md)
+
+## 随 agent 修改一起维护
+
+修改哪个 agent，就在同一提交更新上表对应分图的 Mermaid 节点、连线、判断或验收条件。改变跨 agent 交接时，同时更新上下游分图和本页总图。新增、改名、删除插件时，同步维护入口与目录。提交检查读取 Git 暂存内容，多插件变更逐个检查；图意与实际代码的对应关系由修改者核对。[仓库维护约定](../../AGENTS.md)

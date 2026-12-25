@@ -55,3 +55,21 @@ class NumberedSummaryTests(unittest.TestCase):
                                 ["节", "知识点 2 线性运算", "注意", "例2-3 如图", "解析"])
             self.assertEqual(result[0]["blocks"], [{"lines": [3, 3]}, {"example": "2-3"}])
             self.assertEqual(result[0]["printed_pages"], ["003"])
+
+    def test_inherit_knowledge_item_question_type(self):
+        from question_type_graph.content import resolve_question_type
+
+        note_entry = {"key": "k-1-1", "role": "knowledge-item", "title": "1 函数的基本概念 ★★★"}
+        qtype_off, prov_off = resolve_question_type("k-1-1:q:1:10", "k-1-1", "1", {}, note_entry, note_entry, {"content": {}})
+        self.assertIsNone(qtype_off)
+        self.assertIsNone(prov_off)
+        qtype_on, prov_on = resolve_question_type(
+            "k-1-1:q:1:10",
+            "k-1-1",
+            "1",
+            {},
+            note_entry,
+            note_entry,
+            {"content": {"inherit_knowledge_item_question_type": True}},
+        )
+        self.assertEqual((qtype_on, prov_on), ("函数的基本概念", "source"))

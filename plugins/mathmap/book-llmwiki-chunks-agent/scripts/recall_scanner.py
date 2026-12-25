@@ -490,6 +490,25 @@ def audit_semantics_gleaning(
     }
 
 
+def _line_block_safety(lines: list[str]) -> list[bool]:
+    """Return 1-based boolean flags (`safe[ln]`) indicating whether a split AFTER `ln` avoids open math/table blocks."""
+    safe = [True] * (len(lines) + 1)
+    in_math = False
+    table_depth = 0
+    for ln, raw in enumerate(lines, start=1):
+        s = raw.strip()
+        if DISPLAY_MATH_DELIM_RE.match(s):
+            in_math = not in_math
+        elif s.count("$$") % 2 == 1:
+            in_math = not in_math
+        if "<table" in s.lower():
+            table_depth += s.lower().count("<table")
+        if "</table>" in s.lower():
+            table_depth = max(0, table_depth - s.lower().count("</table>"))
+        safe[ln] = (not in_math) and (table_depth == 0)
+    return safe
+
+
 def build_lumber_windows(
     lines: list[str],
     scope: dict[str, Any],
@@ -498,21 +517,43 @@ def build_lumber_windows(
     overlap_lines: int = 12,
     skip_lines: set[int] | None = None,
 ) -> list[dict[str, Any]]:
-    """Split a structural scope into bounded LumberChunker sliding windows with attached recall signals."""
+    """Split a structural scope into bounded structure-aware sliding windows (Docling/HiChunk/LumberChunker).
+
+    Avoids severing display math (`$$...$$`) and HTML `<table>` blocks, and prefers snapping window ends
+    right before a Markdown heading (`##`) or example start (`例 ...`) in the trailing probe zone.
+    """
     s, e = scope["range"]
     total = len(lines)
+    safe_after = _line_block_safety(lines)
+    snap_heading_re = re.compile(r"^(?:#{1,3}\s+\S|例\s*[0-9０-９]*)")
     windows: list[dict[str, Any]] = []
     cur = s
     w_idx = 0
     while cur <= e:
         w_idx += 1
         win_end = min(e, cur + max_window_lines - 1)
-        # Prefer ending window at a blank line within the last 25 lines if not at scope end
         if win_end < e:
-            for probe in range(win_end, max(cur + 40, win_end - 25), -1):
-                if not lines[probe - 1].strip():
-                    win_end = probe
+            floor = max(cur + 40, win_end - max(25, max_window_lines // 3))
+            chosen: int | None = None
+            # Priority 1: snap right BEFORE a section/topic heading or worked example
+            for probe in range(win_end, floor, -1):
+                if probe + 1 <= e and snap_heading_re.match(lines[probe].strip()) and safe_after[probe]:
+                    chosen = probe
                     break
+            # Priority 2: safe blank line outside display math / tables
+            if chosen is None:
+                for probe in range(win_end, max(cur + 40, win_end - 25), -1):
+                    if not lines[probe - 1].strip() and safe_after[probe]:
+                        chosen = probe
+                        break
+            # Priority 3: any safe non-atomic boundary line
+            if chosen is None and not safe_after[win_end]:
+                for probe in range(win_end, floor, -1):
+                    if safe_after[probe]:
+                        chosen = probe
+                        break
+            if chosen is not None:
+                win_end = chosen
         ctx_s = max(1, cur - overlap_lines)
         ctx_e = min(total, win_end + overlap_lines)
         sigs = scan_lines_for_signals(lines, cur, win_end, skip_lines=skip_lines)
@@ -528,6 +569,81 @@ def build_lumber_windows(
         )
         cur = win_end + 1
     return windows
+
+
+def scan_double_column_anomalies(lines: list[str]) -> list[dict[str, Any]]:
+    """Zero-token deterministic preflight scan for common double-column OCR layout hazards.
+
+    Surfaces candidate anomalies for LLM normalization review without altering text:
+    1. `heading_inside_example_stem`: a `#`/`##` heading interleaved between `例` and `解析/证明`.
+    2. `multiple_answers_in_example`: two or more explicit `答案` markers inside one example block.
+    3. `duplicate_section_numbering_reset`: sibling `## <N> ...` numbering jumping backward.
+    """
+    anomalies: list[dict[str, Any]] = []
+    ex_start_re = re.compile(r"^(?:#{1,4}\s*)?例(?:\s*\d+(?:[-–—.]\d+)?(?!\d)|(?=\s|[（(]))")
+    sol_start_re = re.compile(r"^(?:#{1,4}\s*)?(?:解析|解答|证明|思路点拨)(?=$|[\s▶▷:：(（\[【\$∵])")
+    ans_line_re = re.compile(r"(?:^(?:##\s*)?|[。\s$])答案\s*[▶▷:：\s]?\s*\S")
+    h2_num_re = re.compile(r"^##\s*(\d+)\s+(\S+)")
+    sec_re = re.compile(r"^##\s*(\d+\.\d+(?:\.\d+)?)\s+")
+
+    ex_starts: list[int] = [i for i, raw in enumerate(lines, 1) if ex_start_re.match(raw.strip())]
+    for idx, st in enumerate(ex_starts):
+        nxt = ex_starts[idx + 1] - 1 if idx + 1 < len(ex_starts) else len(lines)
+        sol_line: int | None = None
+        h2_before_sol: list[int] = []
+        ans_lines: list[int] = []
+        for ln in range(st + 1, min(nxt + 1, st + 120)):
+            s = lines[ln - 1].strip()
+            if sol_line is None and sol_start_re.match(s):
+                sol_line = ln
+            elif sol_line is None and s.startswith("## ") and not s.startswith("## 答案"):
+                h2_before_sol.append(ln)
+            if ans_line_re.search(s):
+                ans_lines.append(ln)
+            if sol_line is not None and s.startswith("## ") and not s.startswith("## 答案"):
+                break
+        if h2_before_sol and sol_line is not None:
+            anomalies.append({
+                "kind": "heading_inside_example_stem",
+                "example_line": st,
+                "heading_lines": h2_before_sol,
+                "sol_line": sol_line,
+                "snippet": _clip(lines[h2_before_sol[0] - 1]),
+            })
+        if len(ans_lines) >= 2:
+            anomalies.append({
+                "kind": "multiple_answers_in_example",
+                "example_line": st,
+                "answer_lines": ans_lines,
+                "snippet": _clip(lines[ans_lines[-1] - 1]),
+            })
+
+    prev_num: int | None = None
+    in_ext = False
+    for ln, raw in enumerate(lines, 1):
+        s = raw.strip()
+        if sec_re.match(s) or re.match(r"^#\s+", s):
+            prev_num = None
+            in_ext = False
+            continue
+        if re.match(r"^##\s*关键能力\s*拓展", s):
+            prev_num = None
+            in_ext = True
+            continue
+        m = h2_num_re.match(s)
+        if m and not re.match(r"^##\s*\d+\.", s):
+            num = int(m.group(1))
+            if prev_num is not None and num < prev_num:
+                anomalies.append({
+                    "kind": "duplicate_section_numbering_reset",
+                    "line": ln,
+                    "band": "ext" if in_ext else "knowledge",
+                    "prev_number": prev_num,
+                    "number": num,
+                    "snippet": _clip(s),
+                })
+            prev_num = num
+    return anomalies
 
 def scan_exercise_return_candidates(lines: list[str]) -> list[dict[str, Any]]:
     """Recall an exercise label followed by an example; never decide lesson boundaries.

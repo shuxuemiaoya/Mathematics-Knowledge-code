@@ -75,3 +75,15 @@ class SeriesWorkflowTests(unittest.TestCase):
             (run / "fixture-pilot/entry.md").write_text("changed")
             self.assertFalse(approved(state, "pilot"))
             self.assertEqual(detect_subject("扫描资料")[0], "unknown")
+
+    def test_cross_ref_and_reviewed_boundary_diff_filtering(self):
+        rules = {"content": {"roles": [{"role": "band", "pattern": "^方法帮"}]}}
+        obs = [
+            {"text": "1 元素与集合", "line": 10, "expected_role": "knowledge-item", "band": True, "reviewed_boundary": True},
+            {"text": "例5(2)", "line": 88, "file": "Q1A1.md", "resolution": "source-cross-reference", "evidence": "原文回引"},
+            {"text": "未定界新栏目", "line": 99, "band": True},
+        ]
+        diffs = differences(rules, obs)
+        self.assertEqual(len(diffs), 1)
+        self.assertEqual(diffs[0]["kind"], "new-band")
+        self.assertEqual(diffs[0]["excerpt"], "未定界新栏目")

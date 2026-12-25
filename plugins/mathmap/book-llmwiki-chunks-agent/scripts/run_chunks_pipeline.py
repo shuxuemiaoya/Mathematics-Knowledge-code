@@ -44,7 +44,7 @@ from convert_pdf import DEFAULT_ENV_FILE, convert_pdf_to_markdown, load_settings
 from extract_semantics import finalize_semantics, prepare_semantics_jobs
 from generate_report import generate_chunking_report
 from init_chunks import default_source_folder_name, init_chunks_profile
-from llm_driver import STAGE_PROMPTS, invoke_llm_json
+from llm_driver import STAGE_PROMPTS, build_delta_gleaning_payload, invoke_llm_json, merge_gleaning_delta
 from materialize_chunks import materialize_chunks
 from plan_structure import finalize_structure, prepare_structure_job
 from validate_chunks import validate_chunk_corpus
@@ -276,18 +276,19 @@ def run_pipeline(
                                    "upstream_review": str(chunk_dec)})
                     if llm_mode == "api" and gleaning_round < max_gleaning_rounds:
                         gleaning_round += 1
-                        refined = invoke_llm_json(
+                        prev_rev = load_json(sem_rev)
+                        delta_payload = build_delta_gleaning_payload(prev_rev, pending)
+                        delta_resp = invoke_llm_json(
                             "gleaning",
-                            {
-                                "previous_review": load_json(sem_rev),
-                                "gleaning_job": load_json(gleaning_job_path),
-                            },
+                            delta_payload,
                             extra_instruction=(
-                                f"GraphRAG Gleaning Round {gleaning_round}: merge missed concepts/formulas "
-                                "(especially standard notation tables and symbolic formulas into subtype='formula') "
-                                "or explicit signal_dispositions into the full updated semantics-review.json."
+                                f"GraphRAG Delta Gleaning Round {gleaning_round}: output ONLY the newly extracted "
+                                "concepts/formulas (subtype='formula' for notation tables and formulas) and "
+                                "signal_dispositions for `target_knowledge_ids`; Python will merge them cleanly "
+                                "with already-complete items."
                             ),
                         )
+                        refined = merge_gleaning_delta(prev_rev, delta_resp)
                         refined.setdefault("schema_version", "chunks-semantics-review/v2")
                         refined.setdefault("chunk_final_sha256", sha256_file(chunk_fin))
                         atomic_write_json(sem_rev, refined)

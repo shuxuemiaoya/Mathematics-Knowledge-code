@@ -51,16 +51,28 @@ def portable(adapter):
 
 def observed_headings(text):
     """Cheap provisional probe. Image/OCR observations replace this during pilot review."""
-    return [{"text": line.strip().lstrip("#").strip(), "line": n,
-             "band": bool(re.search(r"(?:帮|专练|新考法|题型|专题|训练)", line))}
-            for n, line in enumerate(text.splitlines(), 1)
-            if re.match(r"^\s*#{1,6}\s+\S", line)]
+    rows, parents = [], []
+    for n, line in enumerate(text.splitlines(), 1):
+        heading = re.match(r"^\s*(#{1,6})\s+(\S.*)", line)
+        if not heading:
+            continue
+        depth, label = len(heading[1]), heading[2].strip()
+        while parents and parents[-1][0] >= depth:
+            parents.pop()
+        row = {"text": label, "line": n, "layout": f"h{depth}",
+               "band": bool(re.search(r"(?:帮|专练|新考法|题型|专题|训练)", label))}
+        if parents:
+            row["parent"] = " / ".join(title for _, title in parents)
+        rows.append(row)
+        parents.append((depth, label))
+    return rows
 
 
 def inspect_source(raw_path, manifest_path=None, reviewed=()):
     """Identify source markers even inside OCR tables; compare with the generated Q ledger."""
     lines = raw_path.read_text(encoding="utf-8-sig").splitlines()
     rows = observed_headings("\n".join(lines))
+    headings = {(row["line"], row["text"]): row for row in rows}
     examples = re.compile(r"(?:^|<t[dh][^>]*>|(?<=\s))例\s*(\d+(?:\s*[-－–—]\s*\d+)?)(?=\s|[.【（(\[]|[\u4e00-\u9fff])")
     questions = json.loads(manifest_path.read_text())["questions"] if manifest_path else []
     by_location = {}
@@ -79,7 +91,14 @@ def inspect_source(raw_path, manifest_path=None, reviewed=()):
             if actual != [row["expected_entry"]]:
                 row.update(issue="wrong-owner" if actual else "missing-question",
                            actual_role=", ".join(actual), expected_role=row["expected_entry"])
-        rows.append(row)
+        # The image review can supply the true parent of a flat OCR heading.
+        # Bind only an exact line/title pair, preserving distinct conflicts.
+        structural = not any(row.get(k) for k in ("question", "issue", "resolution", "missing"))
+        heading = headings.pop((row.get("line"), row["text"].strip()), None) if structural else None
+        if heading is not None:
+            heading.update(row)
+        else:
+            rows.append(row)
     return rows
 
 
@@ -93,17 +112,24 @@ def answer_boundary_diffs(package):
         for line, text in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
             for m in pattern.finditer(text):
                 rows.append({"issue": "example-in-answer", "text": "例" + m[1],
-                             "question": m[1], "line": line, "file": path.relative_to(package).as_posix()})
+                             "question": m[1], "line": line, "char_column": text.index("例", m.start()) + 1,
+                             "file": path.relative_to(package).as_posix()})
     return rows
 
 
+def matching_rules(rules, label):
+    return [r for r in rules.get("content", {}).get("roles", [])
+            if re.search(r["pattern"], label) or re.search(r["pattern"], "## " + label)]
+
+
 def differences(rules, observations):
-    roles = rules.get("content", {}).get("roles", [])
     found = {}
     for row in observations:
+        if row.get("resolution") == "source-cross-reference" and row.get("evidence"):
+            continue
         label = row["text"].strip()
-        hit = [r["role"] for r in roles if re.search(r["pattern"], label)
-               or re.search(r["pattern"], "## " + label)]
+        matched = matching_rules(rules, label)
+        hit = [r["role"] for r in matched]
         actual = row.get("actual_role")
         expected = row.get("expected_role")
         issue = row.get("issue")
@@ -119,13 +145,28 @@ def differences(rules, observations):
             elif expected and hit and expected not in hit:
                 issue = "role-mismatch"
             elif not hit:
+                if row.get("reviewed_boundary") and expected and (actual is None or actual == expected):
+                    continue
                 issue = "new-band" if row.get("band") else "unmatched-line"
         if issue:
-            key = (issue, label, expected, actual, tuple(hit))
-            entry = found.setdefault(key, {"kind": issue, "excerpt": label, "matched_roles": hit,
+            shape = label
+            has_context = row.get("parent") and (row.get("layout") or row.get("region"))
+            if issue in {"new-band", "unmatched-line", "role-mismatch", "overlapping-rules"} and has_context:
+                ordinal = re.match(r"^(知识点|题型|考向|专题)\s*[0-9]+(?=\s|$)", label)
+                if ordinal:
+                    # Different titles share a decision only with an observed common role.
+                    shape = ordinal[1] + " #" + ("" if expected else label[ordinal.end():])
+            context = {k: row[k] for k in ("parent", "layout", "region", "file") if k in row}
+            if not has_context or issue in {"example-in-answer", "missing-question", "wrong-owner", "missing-required"}:
+                context.update({k: row[k] for k in ("pdf_page", "line", "char_column", "question") if k in row})
+            key = digest([issue, shape, expected, actual, matched, context])
+            entry = found.setdefault(key, {"id": key[:16], "kind": issue, "excerpt": label, "matched_roles": hit,
                                            "expected": expected, "actual": actual, "locations": []})
-            entry["locations"].append({k: row[k] for k in
-                ("pdf_page", "printed_page", "line", "end_line", "region", "parent", "question", "file") if k in row})
+            location = {k: row[k] for k in ("pdf_page", "printed_page", "line", "end_line", "char_column",
+                        "layout", "region", "parent", "question", "file") if k in row}
+            if label != entry["excerpt"]:
+                location["excerpt"] = label
+            entry["locations"].append(location)
     return list(found.values())
 
 

@@ -646,6 +646,97 @@ class TestV3LLMGleaning(unittest.TestCase):
             self.assertIn("attachments/", rewritten)
             self.assertNotIn("images/fig.jpg", rewritten)
 
+    def test_prompt_token_compaction_and_delta_gleaning_and_window_safety(self) -> None:
+        from llm_driver import (
+            build_delta_gleaning_payload,
+            compact_job_for_prompt,
+            compose_stage_messages,
+            measure_prompt_savings,
+            merge_gleaning_delta,
+        )
+        from recall_scanner import build_lumber_windows, scan_double_column_anomalies
+
+        # 1. Verify LumberChunker/PageIndex-style prompt compaction strips duplicated text & line wrappers
+        chunk_job = {
+            "subject_rules": "RULES " * 40,
+            "jobs": [
+                {
+                    "job_id": "chunk-job-0001",
+                    "numbered_lines": [{"line": i, "text": f"正文第 {i} 行内容 $x^{i}$" if i % 2 else ""} for i in range(1, 81)],
+                    "windows": [
+                        {
+                            "window_index": 1,
+                            "range": [1, 80],
+                            "context_before": [],
+                            "numbered_lines": [{"line": i, "text": f"正文第 {i} 行内容 $x^{i}$" if i % 2 else ""} for i in range(1, 81)],
+                            "context_after": [],
+                        }
+                    ],
+                }
+            ],
+        }
+        savings = measure_prompt_savings("chunking", chunk_job)
+        self.assertGreater(savings["saved_ratio"], 0.45)
+        compact_payload = compact_job_for_prompt("chunking", chunk_job)
+        self.assertNotIn("subject_rules", compact_payload)
+        self.assertNotIn("numbered_lines", compact_payload["jobs"][0])
+        self.assertIn("lines_block", compact_payload["jobs"][0]["windows"][0])
+        self.assertIn("L1| 正文第 1 行内容", compact_payload["jobs"][0]["windows"][0]["lines_block"])
+        sys_p, usr_p = compose_stage_messages("chunking", chunk_job)
+        self.assertIn("RULES", sys_p)
+        self.assertNotIn("RULES", usr_p)
+
+        # 2. Verify delta-only gleaning payload & merge preserve existing complete KPs
+        prev_rev = {
+            "concepts": [
+                {"local_id": "LC_done", "subtype": "concept", "title": "已完成", "source_knowledge_ids": ["LK_ok"], "covered_signal_ids": ["SIG-1"]},
+                {"local_id": "LC_part", "subtype": "concept", "title": "部分完成", "source_knowledge_ids": ["LK_gap"], "covered_signal_ids": ["SIG-2"]},
+            ],
+            "signal_dispositions": [{"signal_id": "SIG-1", "disposition": "covered", "reason": "ok"}],
+            "relations": [{"type": "prerequisite", "from_local_id": "LC_done", "to_local_id": "LC_part", "evidence": {"rationale": "r"}}],
+        }
+        gleaning_job = {"items_needing_gleaning": [{"knowledge_local_id": "LK_gap", "unaccounted_formula_signals": [{"signal_id": "SIG-F9"}]}]}
+        delta_in = build_delta_gleaning_payload(prev_rev, gleaning_job)
+        self.assertEqual(delta_in["target_knowledge_ids"], ["LK_gap"])
+        self.assertIn("LK_gap", delta_in["existing_concepts_for_targets"])
+        self.assertNotIn("LK_ok", delta_in["existing_concepts_for_targets"])
+        merged = merge_gleaning_delta(
+            prev_rev,
+            {
+                "concepts": [{"local_id": "LC_formula9", "subtype": "formula", "title": "补提公式", "source_knowledge_ids": ["LK_gap"], "covered_signal_ids": ["SIG-F9"]}],
+                "signal_dispositions": [{"signal_id": "SIG-F9", "disposition": "formula", "reason": "added"}],
+            },
+        )
+        self.assertEqual(len(merged["concepts"]), 3)
+        self.assertEqual(len(merged["signal_dispositions"]), 2)
+        self.assertEqual(len(merged["relations"]), 1)
+
+        # 3. Verify structure-aware build_lumber_windows never cuts inside $$ math or <table> blocks & snaps before headings
+        sample_lines = (
+            [f"正文 {i}" for i in range(1, 51)]
+            + ["$$", "a+b=c", "$$", "## 新节标题"]
+            + [f"新节行 {i}" for i in range(1, 41)]
+        )
+        wins = build_lumber_windows(sample_lines, {"range": [1, len(sample_lines)]}, max_window_lines=60, overlap_lines=4)
+        self.assertEqual(wins[0]["range"][1], 53)  # snaps right before `## 新节标题` (L54), after closing `$$` (L53)
+        self.assertEqual(wins[1]["range"][0], 54)
+
+        # 4. Verify zero-token dual-column OCR anomaly scanner
+        bad_lines = [
+            "## 1 集合",
+            "例 1 已知...",
+            "## 知识归纳",
+            "解析 解得 答案 A",
+            "答案 B",
+            "## 3 高号项",
+            "## 2 乱序回退子项",
+        ]
+        anomalies = scan_double_column_anomalies(bad_lines)
+        kinds = {a["kind"] for a in anomalies}
+        self.assertIn("heading_inside_example_stem", kinds)
+        self.assertIn("multiple_answers_in_example", kinds)
+        self.assertIn("duplicate_section_numbering_reset", kinds)
+
 
 if __name__ == "__main__":
     unittest.main()

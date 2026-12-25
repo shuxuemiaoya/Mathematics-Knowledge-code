@@ -227,6 +227,13 @@ def resolve_question_type(
         )
     if owner and owner.get("role") in {"question-type", "question_type"} and owner.get("title"):
         return normalize_question_type_label(str(owner["title"])), "source"
+    if adapter.get("content", {}).get("inherit_knowledge_item_question_type", False):
+        for candidate in (note_entry, owner):
+            if candidate and str(candidate.get("role") or "") in {"knowledge-item", "knowledge_item"} and candidate.get("title"):
+                raw_ktitle = str(candidate["title"]).strip()
+                cleaned_ktitle = re.sub(r"^(?:知识(?:点)?\s*)?\d+\s+", "", raw_ktitle)
+                cleaned_ktitle = re.sub(r"\s*[★☆]+\s*$", "", cleaned_ktitle).strip()
+                return normalize_question_type_label(cleaned_ktitle or raw_ktitle), "source"
     return None, None
 
 
@@ -1021,12 +1028,14 @@ def apply_reviewed_recovered_questions(
             ),
             default=1,
         ) + ordinal
-        result.insert(
-            insertion,
+        # Keep one virtual line per recovered body line so solution-boundary
+        # offsets (split_authoritative_solution_body) address real virtual lines.
+        recovered_lines = body.splitlines() or [body]
+        inserted = [
             {
-                "text": body,
+                "text": line,
                 "raw_line": after_line,
-                "raw_column": raw_column,
+                "raw_column": raw_column + line_index,
                 "subline": ordinal,
                 "evidence": {
                     "reviewed_pdf_recovery": str(item.get("source_page", "reviewed")),
@@ -1037,8 +1046,10 @@ def apply_reviewed_recovered_questions(
                     "type": "reviewed-recovery",
                     "match": "reviewed-pdf-recovery",
                 },
-            },
-        )
+            }
+            for line_index, line in enumerate(recovered_lines)
+        ]
+        result[insertion:insertion] = inserted
     return result
 
 
