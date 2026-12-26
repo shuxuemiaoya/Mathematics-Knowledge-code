@@ -4,7 +4,8 @@
 
 ```mermaid
 flowchart TB
-    request{"手头有什么，想得到什么？"}
+    master["仓库级总控 · repo-master-orchestrator\n统一接管、跨总控调度、全局联动与任务后复盘优化"] --> request{"手头有什么，想得到什么？"}
+    request -->|局部修改、流程/Agent改造或流程图维护| eng["全局影响面扫描 → 联动同步插件/测试 → 流程图门禁 → 自动复盘优化"]
     request -->|教材下载、网盘或磁盘归档| acquisition["资料总控"]
     acquisition -->|公开教材与智慧平台| web["公开资源采集"]
     acquisition -->|百度或夸克| pan["网盘资料整理"]
@@ -16,6 +17,7 @@ flowchart TB
     archive -.选取归档资料另起知识生产任务.-> plan["MathMap 总控 · 学科与书型"]
     request -->|已有教材、教辅、试卷或切分包| plan
     request -->|扫描页要重排或要印刷版| layout["扫描试卷整理 → Markdown 与印刷 PDF"]
+    request -->|视觉优先 PDF 扁平卡片化| cardify["PDF 视觉卡片化 → 扁平卡片、审计框图与总书页"]
     plan -->|教材或专著| book["教材切分 · 原子与单源画布"]
     plan -->|习题库| qtg["题型切分 · 题目与答案"]
     plan -->|混合教辅| both["题型切分与教材切分协作"]
@@ -34,16 +36,22 @@ flowchart TB
     curator -->|Gate 3 通过 · 仅本地学科| delivery["本地交付"]
     release -->|暂不上传| delivery
     release -->|确认上传| publish["工作记录与成果一次推送"]
+    delivery -.任务收尾自动复盘.-> master
+    publish -.任务收尾自动复盘.-> master
+    cardify -.任务收尾自动复盘.-> master
+    eng -.优化闭环与流程图同步.-> master
 ```
 
 ## 按任务找分图
 
 | 手头的任务 | 流程图 | 读完可以定位 |
 | --- | --- | --- |
+| 统一交付任意任务、局部改动全局联动、维护流程图或全仓自动优化 | [仓库级总控指挥官](repo-master-orchestrator.md) | 顶层路由、跨总控编排、影响面分析、流程图治理与自动复盘 |
 | 下载、网盘转存、本地入库或磁盘盘点 | [资料获取总控](materials-acquisition-orchestrator.md) | 五类来源、Stage 0–5、三道验收、回滚和打回 |
 | 找某一版课本或下载平台习题 | [公开资源采集](data-acquisition.md) | 两个下载器、分卷合并、清单和本地暂存 |
 | 归位百度或夸克资料 | [网盘资料整理](pan-materials-organizer.md) | 分享转存、盘内整理、本地下载、QQ 收件与预检 |
 | 从无序扫描件制作可打印的卷面 | [扫描试卷整理](exam-paper-organizer.md) | 排序、强制 OCR、缺答案、图片备份、逐页视觉验收 |
+| 不经整书转 MD，直接看 PDF 页面图生成扁平卡片与总书页 | [PDF 视觉直切卡片化](book-cardification.md) | 页面渲染、VLM 读图分块、视觉审计图、跨页缝合与零 Canvas 校验 |
 | 接手新书、续跑、质检或发布 | [MathMap 总控](mathmap-pipeline-orchestrator.md) | 首章与全书审批、Stage 0–8、局部重验、独立交付 |
 | 将教材内容拆成可追溯的笔记 | [教材切分与单源画布](book-llmwiki-chunks-agent.md) | 原文边界、语义审核、题解配对、课时与画布 |
 | 切纯习题或知识讲解混排教辅 | [题型切分与协作](question-type-graph.md) | 版式审核、答案冲突、双线汇合及总结型教辅 |

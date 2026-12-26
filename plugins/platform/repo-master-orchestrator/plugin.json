@@ -1,0 +1,12 @@
+{
+  "name": "repo-master-orchestrator",
+  "displayName": "仓库级总控指挥官（Meta-Orchestrator）",
+  "version": "1.0.0",
+  "description": "Top-level meta-orchestrator for Mathematics-Knowledge-code: dispatches domain orchestrators, propagates local edits across dependent plugins/contracts, maintains all Mermaid flowcharts, and runs post-task optimization retrospectives.",
+  "author": "Oven",
+  "suggestedPrompts": [
+    "接管本次全链路任务：自动分流给对应领域总控执行，完成后复盘并优化所有相关 Agent 与流程",
+    "扫描当前局部修改的全局影响面，联动同步所有受影响的上下游插件、契约、测试与 Mermaid 流程图",
+    "全面体检仓库所有插件的流程图与跨插件契约一致性，补齐缺失流程图并产出本轮优化清单"
+  ]
+}

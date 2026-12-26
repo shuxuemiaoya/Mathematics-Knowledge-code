@@ -29,9 +29,10 @@ python3 scripts/pipeline_runner.py start <run_dir> --source <source_path>
 python3 scripts/pipeline_runner.py resume <run_dir>
 python3 scripts/pipeline_runner.py status <run_dir>
 
-# 0. Stage -1/0 前置制定处理计划（先判断学科/体裁/双栏版面/独立或合作模式，再执行后续流水线）
-python3 scripts/plan_processing.py <source_path> --run-dir <run_dir>
-python3 scripts/intake_triage.py <source_path> --out <run_dir>/triage-report.json
+# 0. Stage -1/0 前置三维分类与处理计划（5学科 × 知识点总结/讲解/无 × 例题与按题型/按章节/整卷）
+# 冲突或无文本层扫描件会挂起 review-required（空任务图），由总控 LLM 读代表页后写 triage-decision.json 再绑定：
+python3 scripts/plan_processing.py <source_path> --run-dir <run_dir> [--triage-decision <run_dir>/triage-decision.json]
+python3 scripts/intake_triage.py <source_path> [--triage-decision <run_dir>/triage-decision.json] --out <run_dir>/triage-report.json
 
 # 2. 初始化与推进运行状态机（推荐 run_dir 放在 <vault>/.mathmap-runs/<run-id>，严禁堆积在插件源码仓内）
 # --mode 支持 full-import（默认）| reimport-migration | chapter-repair | canvas-refresh

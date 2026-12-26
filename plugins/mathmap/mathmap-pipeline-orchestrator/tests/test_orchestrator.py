@@ -307,21 +307,22 @@ class TestOrchestrator(unittest.TestCase):
     def test_intake_triage_pdf_safety_and_exam_routing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            # Supplementary PDF whose name also includes "必修" MUST route to exercise-question-type (no Canvas!)
+            # Textless / scanned PDFs MUST pause at review-required (never silently auto-dispatch with Canvas!)
+            # while preserving filename hints in candidate_routes for Layer-2 LLM review.
             ex_pdf = root / "高中必刷题_必修第一册.pdf"
             ex_pdf.write_bytes(b"%PDF-1.4 dummy")
             r_ex = triage_source(ex_pdf)
-            self.assertEqual(r_ex["route"], "exercise-question-type")
-            self.assertEqual(r_ex["dispatch_plan"]["stage1_upstream_agent"], "question-type-graph-agent")
+            self.assertEqual(r_ex["route"], "review-required")
+            self.assertIn("no_extractable_text", r_ex["review_reasons"])
             self.assertFalse(r_ex["dispatch_plan"]["canvas_eligible"])
+            self.assertTrue(any(c["route"] == "exercise-question-type" for c in r_ex["candidate_routes"]))
 
-            # Exam paper PDF MUST route to exam-paper-parser-agent (no Canvas!)
             exam_pdf = root / "2026高一期末数学试卷.pdf"
             exam_pdf.write_bytes(b"%PDF-1.4 dummy")
             r_exam = triage_source(exam_pdf)
-            self.assertEqual(r_exam["route"], "exam-paper")
-            self.assertEqual(r_exam["dispatch_plan"]["stage1_upstream_agent"], "exam-paper-parser-agent")
+            self.assertEqual(r_exam["route"], "review-required")
             self.assertFalse(r_exam["dispatch_plan"]["canvas_eligible"])
+            self.assertTrue(any(c["route"] == "exam-paper" for c in r_exam["candidate_routes"]))
 
             # Opaque/unknown PDF MUST NOT default to textbook-knowledge with Canvas enabled
             unk_pdf = root / "scan_001.pdf"
@@ -330,10 +331,15 @@ class TestOrchestrator(unittest.TestCase):
             self.assertEqual(r_unk["route"], "review-required")
             self.assertFalse(r_unk["dispatch_plan"]["canvas_eligible"])
 
-            # Textbook PDF routes cleanly to book-llmwiki-chunks-agent
+            # Scanned textbook PDF pauses until LLM/user confirms via triage-decision or force-route
             tb_pdf = root / "【人教版】高中必修第一册电子课本.pdf"
             tb_pdf.write_bytes(b"%PDF-1.4 dummy")
-            r_tb = triage_source(tb_pdf)
+            r_tb_pending = triage_source(tb_pdf)
+            self.assertEqual(r_tb_pending["route"], "review-required")
+            self.assertFalse(r_tb_pending["dispatch_plan"]["canvas_eligible"])
+            self.assertTrue(any(c["route"] == "textbook-knowledge" for c in r_tb_pending["candidate_routes"]))
+
+            r_tb = triage_source(tb_pdf, force_route="textbook-knowledge", explicit_subject="math")
             self.assertEqual(r_tb["route"], "textbook-knowledge")
             self.assertTrue(r_tb["dispatch_plan"]["canvas_eligible"])
 

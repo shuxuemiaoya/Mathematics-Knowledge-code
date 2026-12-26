@@ -1,0 +1,193 @@
+{
+  "schema_version": "repo-master-topology/v1",
+  "repo_root": "/Users/oven/Documents/Mathematics-Knowledge-code",
+  "flowchart_index": "docs/agent-flows/README.md",
+  "flowchart_dir": "docs/agent-flows",
+  "shared_modules": {
+    "plugins/mathmap": {
+      "owner_orchestrator": "mathmap-pipeline-orchestrator",
+      "impacted_plugins": [
+        "mathmap-pipeline-orchestrator",
+        "book-llmwiki-chunks-agent",
+        "question-type-graph",
+        "mathmap-linker-agent",
+        "mathmap-curator-agent",
+        "mathmap-beautifier-agent",
+        "exam-paper-parser"
+      ],
+      "description": "多学科配置、审核接口与共享教材审核模块（subject_profiles.py / textbook_review.py / MULTI-SUBJECT.md）"
+    },
+    "plugins/materials-acquisition": {
+      "owner_orchestrator": "materials-acquisition-orchestrator",
+      "impacted_plugins": [
+        "materials-acquisition-orchestrator",
+        "data-acquisition",
+        "pan-materials-organizer",
+        "exam-paper-organizer"
+      ],
+      "description": "资料采集、网盘整理与外盘归档共享模块"
+    },
+    "scripts/maintenance": {
+      "owner_orchestrator": "repo-master-orchestrator",
+      "impacted_plugins": [
+        "repo-master-orchestrator"
+      ],
+      "description": "全仓库流程图同步检查与维护工具"
+    }
+  },
+  "plugins": {
+    "repo-master-orchestrator": {
+      "group": "platform",
+      "role": "meta-orchestrator",
+      "agent_name": "repo-master-orchestrator",
+      "test_dir": "plugins/platform/repo-master-orchestrator/tests",
+      "manages": [
+        "materials-acquisition-orchestrator",
+        "mathmap-pipeline-orchestrator",
+        "exam-paper-organizer",
+        "book-cardification"
+      ]
+    },
+    "materials-acquisition-orchestrator": {
+      "group": "materials-acquisition",
+      "role": "domain-orchestrator",
+      "agent_name": "materials-acquisition-orchestrator",
+      "test_dir": "plugins/materials-acquisition/materials-acquisition-orchestrator/tests",
+      "manages": [
+        "data-acquisition",
+        "pan-materials-organizer"
+      ]
+    },
+    "data-acquisition": {
+      "group": "materials-acquisition",
+      "role": "worker",
+      "agent_name": "data-acquisition-agent",
+      "test_dir": "plugins/materials-acquisition/data-acquisition/tests"
+    },
+    "pan-materials-organizer": {
+      "group": "materials-acquisition",
+      "role": "worker",
+      "agent_name": "pan-materials-agent",
+      "test_dir": "plugins/materials-acquisition/pan-materials-organizer/tests"
+    },
+    "exam-paper-organizer": {
+      "group": "materials-acquisition",
+      "role": "standalone-workflow",
+      "agent_name": "exam-paper-organizer-agent",
+      "test_dir": "plugins/materials-acquisition/exam-paper-organizer/tests"
+    },
+    "mathmap-pipeline-orchestrator": {
+      "group": "mathmap",
+      "role": "domain-orchestrator",
+      "agent_name": "mathmap-pipeline-orchestrator",
+      "test_dir": "plugins/mathmap/mathmap-pipeline-orchestrator/tests",
+      "manages": [
+        "book-llmwiki-chunks-agent",
+        "question-type-graph",
+        "exam-paper-parser",
+        "mathmap-linker-agent",
+        "mathmap-curator-agent",
+        "mathmap-beautifier-agent"
+      ]
+    },
+    "book-llmwiki-chunks-agent": {
+      "group": "mathmap",
+      "role": "worker",
+      "agent_name": "book-llmwiki-chunks-agent",
+      "test_dir": "plugins/mathmap/book-llmwiki-chunks-agent/tests"
+    },
+    "question-type-graph": {
+      "group": "mathmap",
+      "role": "worker",
+      "agent_name": "question-type-graph-agent",
+      "test_dir": "plugins/mathmap/question-type-graph/tests"
+    },
+    "exam-paper-parser": {
+      "group": "mathmap",
+      "role": "worker",
+      "agent_name": "exam-paper-parser-agent",
+      "test_dir": "plugins/mathmap/exam-paper-parser/tests"
+    },
+    "mathmap-linker-agent": {
+      "group": "mathmap",
+      "role": "worker",
+      "agent_name": "mathmap-linker-agent",
+      "test_dir": "plugins/mathmap/mathmap-linker-agent/tests"
+    },
+    "mathmap-curator-agent": {
+      "group": "mathmap",
+      "role": "worker",
+      "agent_name": "mathmap-curator-agent",
+      "test_dir": "plugins/mathmap/mathmap-curator-agent/tests"
+    },
+    "mathmap-beautifier-agent": {
+      "group": "mathmap",
+      "role": "worker",
+      "agent_name": "mathmap-beautifier-agent",
+      "test_dir": "plugins/mathmap/mathmap-beautifier-agent/tests"
+    },
+    "book-cardification": {
+      "group": "mathmap",
+      "role": "standalone-workflow",
+      "agent_name": null,
+      "test_dir": "plugins/mathmap/book-cardification/tests"
+    }
+  },
+  "handoff_edges": [
+    {
+      "from": "data-acquisition",
+      "to": "materials-acquisition-orchestrator",
+      "contract": "download-manifest + staging files -> Gate 1 acceptance"
+    },
+    {
+      "from": "pan-materials-organizer",
+      "to": "materials-acquisition-orchestrator",
+      "contract": "pan download manifest -> Gate 1 acceptance & WHW archive"
+    },
+    {
+      "from": "materials-acquisition-orchestrator",
+      "to": "mathmap-pipeline-orchestrator",
+      "contract": "archived source PDF/DOCX/MD in /Volumes/Whw -> Stage 0 intake triage"
+    },
+    {
+      "from": "mathmap-pipeline-orchestrator",
+      "to": "book-llmwiki-chunks-agent",
+      "contract": "Stage 0 triage/processing-plan/adapter -> Stage 1 textbook/summary/monograph cut"
+    },
+    {
+      "from": "mathmap-pipeline-orchestrator",
+      "to": "question-type-graph",
+      "contract": "Stage 0 triage/processing-plan/adapter -> Stage 1 exercise/hybrid cut"
+    },
+    {
+      "from": "mathmap-pipeline-orchestrator",
+      "to": "exam-paper-parser",
+      "contract": "Stage 0 exam-paper route -> standalone exam parsing & audit"
+    },
+    {
+      "from": "question-type-graph",
+      "to": "book-llmwiki-chunks-agent",
+      "contract": "cooperative-hybrid layout-reflow-handoff.json / qtg-to-chunks-handoff.json"
+    },
+    {
+      "from": "book-llmwiki-chunks-agent",
+      "to": "mathmap-linker-agent",
+      "contract": "chunking-report.json + 11-dir package + optional L1-L4 Canvas -> verbatim import"
+    },
+    {
+      "from": "question-type-graph",
+      "to": "mathmap-linker-agent",
+      "contract": "handoff-report.json + type-knowledge-mapping.json -> exercise-tree import (zero Canvas)"
+    },
+    {
+      "from": "mathmap-linker-agent",
+      "to": "mathmap-curator-agent",
+      "contract": "linker-report.json + registry -> content/schema/backlink governance"
+    },
+    {
+      "from": "mathmap-curator-agent",
+      "to": "mathmap-beautifier-agent",
+      "contract": "Gate 3 passed vault -> optional user-confirmed Stage 7 typography"
+    }
+  ]
+}

@@ -21,12 +21,16 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
 
 新任务执行入口为 `scripts/pipeline_runner.py start/resume/status`，先用 `scripts/contract_audit.py` 校验职责；目标身份、代码版本和审核输入必须绑定。按[可恢复执行规范](../skills/mathmap-pipeline-orchestration/references/runtime-workflow.md)登记公共脚本步骤、保存语义审核交接，复用未变证据，禁止靠重复全量扫描恢复现场。
 
-1. **Stage -1 / Stage 0 · 前置诊断与制定处理计划（Mandatory Pre-Execution Plan）**：处理任何 PDF/文档前，必须先运行 `scripts/plan_processing.py <source> --run-dir <run_dir>` 与 `scripts/intake_triage.py <source>`，完成三维研判并落盘 `processing-plan.json` / `processing-plan.md`：
-   - **学科识别**：数学（`070`）、物理（`080`）、化学（`090`）、生物（`100`）、综合学科/论文（`000`）；
-   - **体裁识别**：正式课本（`textbook`）、纯习题库（`exercise-only`）、**知识点+题型混合双栏教辅**（`workbook-hybrid`，如《教材帮》《全解》《同步讲义》）、学术论文/专著（`paper-monograph`）、考试试卷（`exam-paper`）；
+1. **Stage -1 / Stage 0 · 三维正交诊断、分层 LLM 复核与处理计划（Mandatory Pre-Execution Plan）**：处理任何 PDF/文档前，必须先运行 `scripts/plan_processing.py <source> --run-dir <run_dir>` 与 `scripts/intake_triage.py <source>`，完成三维研判并落盘 `processing-plan.json` / `processing-plan.md`：
+   - **学科识别（5 学科防污染）**：数学（`070`）、物理（`080`）、化学（`090`）、生物（`100`）、综合学科/论文（`000`）；分离文件名与正文通道，区分各科专属核心词与跨学科数学工具词（防物理/化学书误判为数学），按词种多样性防单道跨学科题干扰；学科冲突或无正文挂起 `review-required`；
+   - **知识点 × 题目二维正交体裁判定**：
+     - 知识点维度：`explanatory`（讲解性知识点）/ `summary`（总结性知识点）/ `none`（无系统知识点；`解题通法`/`特别提醒`/`方法点拨`/`易错警示` 等辅助点拨独立计数，绝不升格为混合教辅）；
+     - 题目维度：`has_worked_examples`（是否含例题）+ `exercise_organization`（`by_question_type` 按题型 / `by_chapter` 仅按章节 / `exam_structure` 整卷 / `none` 无习题）；
+     - 细分子类覆盖：正式教材（`textbook-explanatory`）、学术论文/专著（`paper-monograph`）、纯总结知识手册（`summary-knowledge-only`，独立交 `book-llmwiki-chunks-agent`，严禁知识串联与 Canvas）、**4 类混合教辅**（`hybrid-summary-by-type`、`hybrid-summary-by-chapter`、`hybrid-explanatory-by-type`、`hybrid-explanatory-by-chapter`）、**2 类纯习题库**（`exercise-by-question-type`、`exercise-by-chapter`）与单份试卷（`exam-paper`）；
+   - **分层混合复核（冲突/无正文护栏）**：正文结构高置信度胜出时自动直判（如《数学专题测试卷》正文满足整卷结构压倒文件名“专题”）；遇纯扫描无正文 PDF、跨体裁/学科冲突或模糊边界时，一律返回 `review-required` 与空任务图，由总控 LLM 读封面/目录/中段代表页后落盘绑定 `source_sha256` 的 `triage-decision.json` 再以 `--triage-decision` 绑定继续；
    - **独立 vs 合作决策**：
-     - 独立模式（`independent`）：课本/论文 → `book-llmwiki-chunks-agent`；纯刷题库 → `question-type-graph-agent`；试卷 → `exam-paper-parser-agent`；
-     - **协同合作模式（`cooperative`）**：混合双栏教辅 → 先由 `question-type-graph-agent` 执行 OCR（含源 PDF 印刷页码连续性核验 `audit_printed_page_continuity` 标记缺页）、BBox 左右分栏复原与题型/Q*/A1 切割并导出 `qtg-to-chunks-handoff.json`，再由 `book-llmwiki-chunks-agent`（`scripts/cooperative_ingest.py`）与 `question_type_graph.py auxiliary` 协同切分知识导图（`图解课标要点→必备知识解读` 保持整体）、知识点原子（严格止步于 `关键能力构建` 之前）、关键能力构建题型小组织层，并将每道题除答案解析外的辅助模块按前置计划独立拆分为 `解题思路`(`T`)、`总结方法`(`M`)、`反思知识点`(`R`)、`类似题目`(`S`) 四类原子（**严禁生成 `.canvas`**）。
+     - 独立模式（`independent`）：课本/论文 → `book-llmwiki-chunks-agent`（允许 Canvas）；纯总结知识手册 → `book-llmwiki-chunks-agent`（`knowledge_mode=summary`，严禁知识串联与 Canvas）；纯刷题库（按题型或按章节）→ `question-type-graph-agent`（严格零 Canvas）；试卷 → `exam-paper-parser-agent`（严格零 Canvas）；
+     - **协同合作模式（`cooperative`）**：4 类混合教辅 → `question-type-graph-agent`（OCR/分栏复原 + 按原书题型或章节切题与答案配对，不伪造题型）与 `book-llmwiki-chunks-agent`（按 `summary` 总结契约或 `explanatory` 讲解逻辑提取知识原子，并拆分 `解题思路`/`总结方法`/`反思知识点`/`类似题目` 四类辅助原子，**严禁生成 `.canvas`**）。
    - 初始化运行状态机 `scripts/pipeline_state.py init` 并在前置计划审定后推进上游。
 2. **Stage 1 · 派发上游切分与单源建图**：
    - 教材知识流 / 论文专著（独立模式）→ 调用 `book-llmwiki-chunks-agent` 切分，正式教材按需调用 `book-canvas-builder` 构建单源 L1–L4 Canvas，产出 `chunking-report.json/.md`；

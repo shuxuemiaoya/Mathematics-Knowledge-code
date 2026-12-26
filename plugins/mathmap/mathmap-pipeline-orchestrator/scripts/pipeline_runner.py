@@ -49,17 +49,30 @@ def _bound_state(run_dir):
 
 
 def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-import", project_root=ROOT,
-          subject=None, book_spec=None, force_route=None):
+          subject=None, book_spec=None, force_route=None, triage_decision=None):
     from intake_triage import triage_source
     route_hint = "textbook-knowledge" if book_spec is not None else force_route
     intake = None
+    decision_path = Path(triage_decision).expanduser().resolve() if triage_decision else None
     if mode in {"full-import", "reimport-migration"}:
-        intake = triage_source(Path(source), explicit_subject=subject, force_route=route_hint)
+        intake = triage_source(
+            Path(source),
+            explicit_subject=subject,
+            force_route=route_hint,
+            triage_decision=decision_path,
+        )
         subject = intake["subject"]
         if subject == "unknown":
-            raise ValueError("学科证据不足，请查看封面、目录或代表页，再用 --subject 绑定该学科")
+            conflicts = intake.get("subject_conflicts") or []
+            cands = [c["subject"] for c in intake.get("subject_candidates") or []]
+            detail = f"（冲突：{conflicts[0]['detail']}）" if conflicts else (f"（候选：{cands}）" if cands else "")
+            raise ValueError(f"学科证据不足或存在冲突{detail}，请查看封面、目录或代表页，再用 --subject 或 --triage-decision 绑定该学科")
         if intake["route"] == "review-required":
-            raise ValueError("资料类型证据不足，请检查目录、代表页及答案入口后用 --force-route 绑定")
+            reasons = ", ".join(intake.get("review_reasons") or ["evidence_insufficient"])
+            cands = [c.get("route") for c in intake.get("candidate_routes") or [] if c.get("route")]
+            raise ValueError(
+                f"资料体裁需要复核（原因：{reasons}；候选路由：{cands}），请检查封面、目录、代表页及答案入口后用 --triage-decision 或 --force-route 绑定"
+            )
     elif subject is None:
         from subject_profiles import vault_subject
         subject = vault_subject(Path(vault)) if vault else "math"
@@ -80,6 +93,7 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
             Path(lock["source"]["path"]),
             explicit_subject=subject,
             force_route=route_hint,
+            triage_decision=decision_path,
             intake=intake,
         )
         write_processing_plan(pre_plan, Path(run_dir).resolve())
@@ -88,6 +102,10 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
             "task_graph_schema": pre_plan.get("task_graph_schema"),
             "subject": pre_plan["subject"],
             "document_genre": pre_plan["document_genre"],
+            "document_subtype": pre_plan.get("document_subtype"),
+            "knowledge_kind": pre_plan.get("knowledge_profile", {}).get("kind"),
+            "has_worked_examples": pre_plan.get("question_profile", {}).get("has_worked_examples"),
+            "exercise_organization": pre_plan.get("question_profile", {}).get("exercise_organization"),
             "collaboration_mode": pre_plan["collaboration_mode"],
             "canvas_eligible": bool(pre_plan["canvas_policy"]["canvas_eligible"]),
             "task_ids": [t["id"] for t in pre_plan.get("task_graph", [])],
@@ -113,12 +131,14 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
                     "--out",
                     report,
                 ],
-                "inputs": [lock["source"]["path"]],
+                "inputs": [lock["source"]["path"]] + ([str(decision_path)] if decision_path else []),
                 "outputs": [report],
                 "result": report,
                 "complete_stage": True,
             }
         ]
+    if steps and decision_path is not None:
+        steps[0]["argv"].extend(["--triage-decision", str(decision_path)])
     if steps and (book_spec is not None or force_route):
         steps[0]["argv"].extend(["--force-route", "textbook-knowledge" if book_spec else force_route])
     state["execution"] = {"steps": steps, "results": {}, "approvals": {}, "limits": {}}
@@ -677,7 +697,8 @@ def main(argv=None):
     begin.add_argument("--target-vault", type=Path)
     begin.add_argument("--expected-remote")
     begin.add_argument("--subject", choices=__import__("subject_profiles").subject_keys(), default=None)
-    begin.add_argument("--force-route", choices=["textbook-knowledge", "cooperative-hybrid", "exercise-question-type", "exam-paper", "paper-monograph"])
+    begin.add_argument("--force-route", choices=["textbook-knowledge", "summary-knowledge", "cooperative-hybrid", "exercise-question-type", "exam-paper", "paper-monograph"])
+    begin.add_argument("--triage-decision", type=Path, help="Path to verified orchestrator-triage-decision/v1 JSON")
     begin.add_argument("--book-spec", type=Path, help="Schedule the shared textbook recipe with reviewed source metadata")
     begin.add_argument("--mode", choices=sorted(RUN_MODES), default="full-import")
     for name in ("status", "resume", "add", "approve", "rebase-tools", "invalidate", "invalidate-task", "usage", "limits"):
@@ -726,7 +747,9 @@ def main(argv=None):
     try:
         if args.action == "start":
             out = start(args.run_dir, args.source, vault=args.target_vault,
-                        expected_remote=args.expected_remote, mode=args.mode, subject=args.subject, book_spec=args.book_spec, force_route=args.force_route)
+                        expected_remote=args.expected_remote, mode=args.mode, subject=args.subject,
+                        book_spec=args.book_spec, force_route=args.force_route,
+                        triage_decision=args.triage_decision)
         elif args.action in {"prepare-adapter", "prepare-pilot", "submit-review", "approve-review"}:
             from book_workflow import prepare_adapter, prepare_pilot, submit, approve_review
             with run_lock(args.run_dir):

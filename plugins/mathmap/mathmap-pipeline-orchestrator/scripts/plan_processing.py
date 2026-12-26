@@ -91,14 +91,25 @@ def validate_task_graph(
 def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[dict[str, Any]]:
     mode = triage["collaboration_mode"]
     genre = triage["document_genre"]
+    subtype = triage.get("document_subtype") or genre
+    kp = triage.get("knowledge_profile", {})
+    qp = triage.get("question_profile", {})
     canvas_eligible = bool(triage["dispatch_plan"]["canvas_eligible"])
+    if mode == "review-required" or genre == "unknown" or triage.get("route") == "review-required":
+        return []
     scope = {
         "source_path": triage["source_path"],
         "subject": triage["subject"],
         "subject_code": subj_cfg["code"],
         "document_genre": genre,
+        "document_subtype": subtype,
+        "knowledge_kind": kp.get("kind", "unknown"),
+        "has_worked_examples": bool(qp.get("has_worked_examples", False)),
+        "exercise_organization": qp.get("exercise_organization", "unknown"),
     }
     if mode == "cooperative":
+        k_kind = kp.get("kind", "summary")
+        ex_org = qp.get("exercise_organization", "by_question_type")
         tasks = [
             {
                 "id": "ocr_provenance",
@@ -117,7 +128,11 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "stage": STAGES[1],
                 "agent": "book-llmwiki-chunks-agent",
                 "capability": "experiment-extract" if subj_cfg.get("derived_atoms") else "knowledge-extract",
-                "source_scope": {**scope, "slice": "knowledge-and-subject-atoms"},
+                "source_scope": {
+                    **scope,
+                    "slice": f"{k_kind}-knowledge-and-subject-atoms",
+                    "knowledge_mode": k_kind,
+                },
                 "depends_on": ["ocr_provenance"],
                 "inputs": ["layout-reflow-handoff.json"],
                 "deliverables": ["knowledge-atoms-bundle.json"],
@@ -129,7 +144,10 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "stage": STAGES[1],
                 "agent": "question-type-graph",
                 "capability": "exercise-cut",
-                "source_scope": {**scope, "slice": "exercises-and-question-types"},
+                "source_scope": {
+                    **scope,
+                    "slice": "exercises-and-question-types" if ex_org == "by_question_type" else "chapter-exercises",
+                },
                 "depends_on": ["ocr_provenance"],
                 "inputs": ["layout-reflow-handoff.json"],
                 "deliverables": ["exercise-questions-bundle.json"],
@@ -238,6 +256,82 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "terminal": True,
             },
         ]
+    elif genre == "summary-knowledge":
+        tasks = [
+            {
+                "id": "book_summary_extract",
+                "stage": STAGES[1],
+                "agent": "book-llmwiki-chunks-agent",
+                "capability": "experiment-extract" if subj_cfg.get("derived_atoms") else "knowledge-extract",
+                "source_scope": {**scope, "slice": "summary-knowledge-only", "knowledge_mode": "summary"},
+                "depends_on": [],
+                "inputs": [triage["source_path"]],
+                "deliverables": ["chunking-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "gate1_chunks",
+                "stage": STAGES[2],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate1-summary-audit"},
+                "depends_on": ["book_summary_extract"],
+                "inputs": ["chunking-report.json"],
+                "deliverables": ["gate1-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "linker_import",
+                "stage": STAGES[3],
+                "agent": "mathmap-linker-agent",
+                "capability": "source-explanation-import",
+                "source_scope": {**scope, "slice": "vault-import"},
+                "depends_on": ["gate1_chunks"],
+                "inputs": ["chunking-report.json", "gate1-report.json"],
+                "deliverables": ["linker-report.json"],
+                "canvas_allowed": False,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
+                "id": "gate2_linker",
+                "stage": STAGES[4],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate2-linker-audit"},
+                "depends_on": ["linker_import"],
+                "inputs": ["linker-report.json"],
+                "deliverables": ["gate2-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "curator_govern",
+                "stage": STAGES[5],
+                "agent": "mathmap-curator-agent",
+                "capability": "backlink-sync",
+                "source_scope": {**scope, "slice": "vault-governance"},
+                "depends_on": ["gate2_linker"],
+                "inputs": ["gate2-report.json"],
+                "deliverables": ["curator-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "gate3_final",
+                "stage": STAGES[6],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate3-final-audit"},
+                "depends_on": ["curator_govern"],
+                "inputs": ["curator-report.json"],
+                "deliverables": ["gate3-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+        ]
     elif genre in {"textbook", "paper-monograph"}:
         tasks = [
             {
@@ -314,14 +408,18 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "terminal": False,
             },
         ]
-    else:
+    elif genre == "exercise-only":
+        ex_org = qp.get("exercise_organization", "by_question_type")
         tasks = [
             {
                 "id": "qtg_exercise_cut",
                 "stage": STAGES[1],
                 "agent": "question-type-graph",
                 "capability": "exercise-cut",
-                "source_scope": {**scope, "slice": "exercise-tree"},
+                "source_scope": {
+                    **scope,
+                    "slice": "exercise-question-type-tree" if ex_org == "by_question_type" else "exercise-chapter-tree",
+                },
                 "depends_on": [],
                 "inputs": [triage["source_path"]],
                 "deliverables": ["exercise-questions-bundle.json"],
@@ -403,6 +501,8 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "terminal": False,
             },
         ]
+    else:
+        return []
     return validate_task_graph(tasks, canvas_eligible=canvas_eligible)
 
 
@@ -485,12 +585,40 @@ def scan_pdf_printed_page_gaps(source: Path) -> dict[str, Any]:
 def _build_execution_steps(triage: dict[str, Any], subject_cfg: dict[str, Any]) -> list[dict[str, str]]:
     mode = triage["collaboration_mode"]
     genre = triage["document_genre"]
+    subtype = triage.get("document_subtype") or genre
+    kp = triage.get("knowledge_profile", {})
+    qp = triage.get("question_profile", {})
+    k_kind = kp.get("kind", "unknown")
+    ex_org = qp.get("exercise_organization", "unknown")
     canvas_note = (
         f"生成单源 L1-L4 Canvas（总图 {subject_cfg['master_canvas']}）"
         if triage["dispatch_plan"]["canvas_eligible"]
         else "严格禁止生成任何 .canvas 文件"
     )
+    if mode == "review-required" or genre == "unknown" or triage.get("route") == "review-required":
+        reasons = "、".join(triage.get("llm_review_request", {}).get("reasons") or triage.get("review_reasons") or ["evidence_insufficient"])
+        return [
+            {
+                "step": "0. Stage 0 · 总控 LLM 复核封面/目录/代表页并绑定路由",
+                "agent": "mathmap-pipeline-orchestrator",
+                "action": (
+                    f"自动取证触发复核（原因：{reasons}），已阻断直接派发。"
+                    "请查看封面、目录、中段代表页及答案入口，确认学科、知识点类型（总结性/讲解性/无）与题目组织方式（例题+按题型/按章节/整卷），"
+                    "落盘绑定 source_sha256 的 `triage-decision.json` 后使用 `--triage-decision` 或 `--force-route` 重新生成计划。"
+                ),
+            }
+        ]
     if mode == "cooperative":
+        knowledge_desc = (
+            "按总结型知识点契约（numbered-summary，知识属性=总结，严禁建知识串联）提取独立知识点原子"
+            if k_kind == "summary"
+            else "按讲解性知识点逻辑提取独立知识点与概念/公式原子（可沉淀来源讲法，但属教辅严禁建单源 Canvas）"
+        )
+        exercise_desc = (
+            "按原书题型/考向建小组织层并切分例题/习题与答案匹配"
+            if ex_org == "by_question_type"
+            else "严格保留原书章节/课时层级切分例题/习题与答案匹配（不伪造题型分类）"
+        )
         return [
             {
                 "step": "1. PDF MinerU 强制 OCR、页码连续性审计与 BBox 留痕",
@@ -498,19 +626,32 @@ def _build_execution_steps(triage: dict[str, Any], subject_cfg: dict[str, Any]) 
                 "action": "按 <=50 页分片转写 PDF，保留 raw/provenance 块级 bbox 坐标，并核验源 PDF 印刷页码连续性与缺页清单。",
             },
             {
-                "step": "2. BBox 左右双栏复原与题型/习题切割",
+                "step": f"2. 版面复原与题解切割（细分子类：{subtype}）",
                 "agent": "question-type-graph-agent",
-                "action": "使用 layout_reflow.py 分离左栏知识流与右栏想一想/典例，保持「图解课标要点→必备知识解读」导图整体、知识点止步于「关键能力构建」、关键能力构建内按「题型」建小组织层并导出 qtg-to-chunks-handoff.json。",
+                "action": f"使用 layout_reflow.py 分离双栏内容（若适用），{exercise_desc}，并导出 qtg-to-chunks-handoff.json。",
             },
             {
                 "step": "3. 协同知识点与四类辅助原子独立切分",
                 "agent": "book-llmwiki-chunks-agent",
-                "action": f"以 cooperative-hybrid 模式接收去交错知识流，提取 知识导图/知识点 原子，将每道题的 解题思路/总结方法/反思知识点/类似题目 独立成原子并清洗小节组织层（{canvas_note}）。",
+                "action": f"以 cooperative-hybrid 模式接收去交错知识流，{knowledge_desc}，并将每道题的 解题思路/总结方法/反思知识点/类似题目 独立成原子（{canvas_note}）。",
             },
             {
                 "step": "4. 联合质检与入库前审阅交付",
                 "agent": "mathmap-pipeline-orchestrator",
                 "action": "验证缺页审计记录、0 错位文本、0 断链、0 Canvas，产出 type-knowledge-mapping 与 knowledge-expansion-review 待人工审核后交 Linker。",
+            },
+        ]
+    if genre == "summary-knowledge":
+        return [
+            {
+                "step": "1. 纯总结性知识手册独立切分（禁建知识串联与 Canvas）",
+                "agent": "book-llmwiki-chunks-agent",
+                "action": f"按总结型知识点契约（knowledge_mode=summary，学科：{subject_cfg['display_name']}）切分条理化知识点、概念/公式与随附示范例题（若存在），不创建知识串联，{canvas_note}。",
+            },
+            {
+                "step": "2. Gate 1–Gate 3 质量门禁与融合入库",
+                "agent": "mathmap-pipeline-orchestrator",
+                "action": "核验零漏提、零断链、零 Canvas 后经人工审核交 Linker/Curator 入库。",
             },
         ]
     if genre == "paper-monograph":
@@ -547,12 +688,49 @@ def _build_execution_steps(triage: dict[str, Any], subject_cfg: dict[str, Any]) 
                 "action": f"切分试卷题干与独立解析，规范难度与标签（{canvas_note}）；在 staging 产出 `exam-paper-manifest.json` 与 `final-audit-report.json`，按 `output-contract.md` 写入试卷原子库（独立产出型，当前不自动转入 Linker/Curator 入库流）。",
             }
         ]
+    ex_step_desc = (
+        "按原书题型/考向建立题型树、原子 Q*/A1 匹配与辅助点拨原子提取"
+        if ex_org == "by_question_type"
+        else "严格按原书章节/课时建立习题树与原子 Q*/A1 匹配（不强造题型分类）"
+    )
     return [
         {
-            "step": "1. 习题与题型图谱切分",
+            "step": f"1. 习题图谱切分（细分子类：{subtype}）",
             "agent": "question-type-graph-agent",
-            "action": f"完成目录树、题型划分、原子 Q*/A1 匹配与终审审计（{canvas_note}）。",
+            "action": f"完成目录树、{ex_step_desc}与终审审计（{canvas_note}）。",
         }
+    ]
+
+
+def _build_section_blueprint(triage: dict[str, Any]) -> list[dict[str, Any]]:
+    if triage["document_genre"] != "workbook-hybrid":
+        return []
+    subtype = triage.get("document_subtype", "hybrid-summary-by-type")
+    kp = triage.get("knowledge_profile", {})
+    qp = triage.get("question_profile", {})
+    is_summary = kp.get("kind") == "summary"
+    by_type = qp.get("exercise_organization") == "by_question_type"
+
+    if subtype == "hybrid-summary-by-type" or (is_summary and by_type):
+        return [
+            {"order": 1, "unit": "图解课标要点→必备知识解读", "role": "section_overview", "dir": ".", "note": "原图内嵌节导航"},
+            {"order": 2, "unit": "必备知识解读→关键能力构建(之前)", "role": "summary_knowledge_atoms", "dir": "知识点", "note": "每个总结性知识点一个独立原子（知识属性=总结），禁建知识串联"},
+            {"order": 3, "unit": "关键能力构建及后续题型", "role": "question_type_suborganizers", "dir": "题型", "note": "按原书题型建小组织层，不让解题通法等独立成空兄弟目录"},
+            {"order": 4, "unit": "小节组织层笔记", "role": "section_organizer", "dir": ".", "note": "节导航按原序引用整份知识总结、方法和考试栏目，不创建知识串联"},
+        ]
+    if is_summary and not by_type:
+        return [
+            {"order": 1, "unit": "章节知识梳理/要点总结", "role": "summary_knowledge_atoms", "dir": "知识点", "note": "按总结型知识点契约独立落盘，禁建知识串联"},
+            {"order": 2, "unit": "同步章节例题与课后习题", "role": "chapter_exercise_organizers", "dir": "题型/按章节分类", "note": "严格按章节/课时归集，不伪造题型分类"},
+        ]
+    if not is_summary and by_type:
+        return [
+            {"order": 1, "unit": "讲解性知识主干与概念推导", "role": "explanatory_knowledge_atoms", "dir": "知识点", "note": "按讲解性逻辑拆原子（属教辅严禁单源 Canvas）"},
+            {"order": 2, "unit": "按题型分类例题与练习", "role": "question_type_suborganizers", "dir": "题型", "note": "按原书题型建小组织层并沉淀 T/M/R/S 辅助原子"},
+        ]
+    return [
+        {"order": 1, "unit": "讲解性知识主干与概念推导", "role": "explanatory_knowledge_atoms", "dir": "知识点", "note": "按讲解性逻辑拆原子（属教辅严禁单源 Canvas）"},
+        {"order": 2, "unit": "按章节/课时配套例题与练习", "role": "chapter_exercise_organizers", "dir": "题型/按章节分类", "note": "保留原书章节/课时层级，不强造题型"},
     ]
 
 
@@ -561,11 +739,17 @@ def build_processing_plan(
     *,
     explicit_subject: str | None = None,
     force_route: str | None = None,
+    triage_decision: Path | dict[str, Any] | None = None,
     approved: bool = False,
     intake: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Classify subject, genre, layout, and independent-vs-cooperative plan prior to execution."""
-    triage = intake or triage_source(source, force_route=force_route, explicit_subject=explicit_subject)
+    """Classify subject, knowledge/question profiles, layout, and independent-vs-cooperative plan prior to execution."""
+    triage = intake or triage_source(
+        source,
+        force_route=force_route,
+        explicit_subject=explicit_subject,
+        triage_decision=triage_decision,
+    )
     subj_key = triage["subject"]
     try:
         subj_cfg = subject_profile(subj_key)
@@ -573,30 +757,43 @@ def build_processing_plan(
         subj_cfg = subject_profile("general_science")
         subj_key = triage["subject"]
 
+    needs_triage_review = (
+        triage.get("route") == "review-required"
+        or triage.get("subject_status") == "review_required"
+        or triage.get("document_genre") == "unknown"
+    )
+    approval_status = (
+        "triage_review_required"
+        if needs_triage_review
+        else ("approved" if approved else "pending_review")
+    )
+
     steps = _build_execution_steps(triage, subj_cfg)
     task_graph = _build_task_graph(triage, subj_cfg)
     printed_page_scan = scan_pdf_printed_page_gaps(source)
-    section_blueprint = (
-        [
-            {"order": 1, "unit": "图解课标要点→必备知识解读", "role": "section_overview", "dir": ".", "note": "原图内嵌节导航"},
-            {"order": 2, "unit": "必备知识解读→关键能力构建(之前)", "role": "knowledge_atoms", "dir": "知识点", "note": "每个知识点一个独立原子层，严格止步于关键能力构建之前"},
-            {"order": 3, "unit": "关键能力构建及后续题型", "role": "question_type_suborganizers", "dir": "题型", "note": "每个题型为一个小组织层，不让解题通法等独立成空兄弟目录"},
-            {"order": 4, "unit": "小节组织层笔记", "role": "section_organizer", "dir": ".", "note": "节导航按原序引用整份知识总结、方法和考试栏目，不创建知识串联"},
-        ]
-        if triage["document_genre"] == "workbook-hybrid"
-        else []
-    )
+    section_blueprint = _build_section_blueprint(triage)
     return {
         "schema_version": "orchestrator-processing-plan/v2",
         "stage": "pre_execution_plan",
-        "approval_status": "approved" if approved else "pending_review",
+        "approval_status": approval_status,
         "source_path": triage["source_path"],
         "file_kind": triage["file_kind"],
         "page_count": triage.get("page_count"),
         "subject": subj_key,
+        "subject_status": triage.get("subject_status", "auto_dispatched"),
+        "subject_confidence": triage.get("subject_confidence", "high"),
         "subject_code": subj_cfg["code"],
         "subject_display_name": subj_cfg["display_name"] if subj_key != "unknown" else "待看原图确认",
         "document_genre": triage["document_genre"],
+        "document_subtype": triage.get("document_subtype", triage["document_genre"]),
+        "knowledge_profile": triage.get("knowledge_profile", {}),
+        "question_profile": triage.get("question_profile", {}),
+        "decision_status": triage.get("decision_status", "auto_dispatched"),
+        "review_reasons": triage.get("review_reasons", []),
+        "conflicts": triage.get("conflicts", []),
+        "subject_conflicts": triage.get("subject_conflicts", []),
+        "candidate_routes": triage.get("candidate_routes", []),
+        "llm_review_request": triage.get("llm_review_request", {}),
         "collaboration_mode": triage["collaboration_mode"],
         "agents": {
             "primary": triage["dispatch_plan"]["stage1_upstream_agent"],
@@ -609,7 +806,7 @@ def build_processing_plan(
             "bbox_column_reflow": triage["layout"]["recommended_bbox_reflow"],
         },
         "printed_page_audit_plan": {
-            "enabled": triage["file_kind"] == ".pdf",
+            "enabled": triage["file_kind"] == "pdf",
             "pre_scan": printed_page_scan,
             "post_ocr_provenance_check": "audit_printed_page_continuity",
         },
@@ -631,11 +828,12 @@ def build_processing_plan(
 
 def render_processing_plan_markdown(plan: dict[str, Any]) -> str:
     partner = plan["agents"].get("partner")
-    collab_desc = (
-        f"合作模式（`{plan['agents']['primary']}` + `{partner}`）"
-        if plan["collaboration_mode"] == "cooperative" and partner
-        else f"独立模式（`{plan['agents']['primary']}`）"
-    )
+    if plan["collaboration_mode"] == "review-required":
+        collab_desc = "待复核（`review-required`，已阻断自动派发）"
+    elif plan["collaboration_mode"] == "cooperative" and partner:
+        collab_desc = f"合作模式（`{plan['agents']['primary']}` + `{partner}`）"
+    else:
+        collab_desc = f"独立模式（`{plan['agents']['primary']}`）"
     pre_scan = plan.get("printed_page_audit_plan", {}).get("pre_scan", {})
     if pre_scan.get("missing_printed_pages"):
         page_audit_desc = f"前置预检发现缺失印刷页：`{pre_scan['missing_printed_pages'][:20]}`（并在 MinerU provenance 后二次全量核验）"
@@ -644,12 +842,17 @@ def render_processing_plan_markdown(plan: dict[str, Any]) -> str:
     else:
         page_audit_desc = "文本层连续，MinerU 后仍执行 provenance 页码连续性复核"
 
+    kp = plan.get("knowledge_profile", {})
+    qp = plan.get("question_profile", {})
     lines = [
         f"# 文档前置处理计划 · {Path(plan['source_path']).name}",
         "",
-        f"- **审批状态**：`{plan['approval_status']}`",
-        f"- **识别学科**：{plan['subject_display_name']}（`{plan['subject']}` / `{plan['subject_code']}`）",
-        f"- **文档体裁**：`{plan['document_genre']}`" + (f"（共 {plan['page_count']} 页）" if plan.get("page_count") else ""),
+        f"- **审批状态**：`{plan['approval_status']}`（裁决状态：`{plan.get('decision_status', 'auto_dispatched')}`）",
+        f"- **识别学科**：{plan['subject_display_name']}（`{plan['subject']}` / `{plan['subject_code']}`，状态：`{plan.get('subject_status', 'auto_dispatched')}`）",
+        f"- **文档体裁**：`{plan['document_genre']}` / 细分：`{plan.get('document_subtype', plan['document_genre'])}`"
+        + (f"（共 {plan['page_count']} 页）" if plan.get("page_count") else ""),
+        f"- **知识点维度**：`{kp.get('kind', 'unknown')}`（呈现：`{kp.get('presentation', 'unknown')}`，权威性：`{kp.get('source_authority', 'unknown')}`）",
+        f"- **题目维度**：含例题=`{bool(qp.get('has_worked_examples', False))}`，习题组织=`{qp.get('exercise_organization', 'unknown')}`",
         f"- **Agent 调度模式**：{collab_desc}",
         f"- **双栏 BBox 复原**：`{plan['layout_strategy']['bbox_column_reflow']}`",
         f"- **源 PDF 缺页检测**：{page_audit_desc}",
@@ -657,7 +860,21 @@ def render_processing_plan_markdown(plan: dict[str, Any]) -> str:
         + (f"（总图 `{plan['canvas_policy']['target_master_canvas']}`）" if plan["canvas_policy"]["canvas_eligible"] else "（严禁生成任何 `.canvas`）"),
         "",
     ]
-    if plan["document_genre"] in {"textbook", "exercise-only", "workbook-hybrid", "exam-paper"}:
+    if plan["approval_status"] == "triage_review_required":
+        req = plan.get("llm_review_request", {})
+        lines.extend(["## Stage 0 复核要求（自动派发已挂起）", ""])
+        if req.get("reasons"):
+            lines.append(f"- **挂起原因**：`{', '.join(req['reasons'])}`")
+        if plan.get("subject_conflicts"):
+            lines.append(f"- **学科冲突**：{json.dumps(plan['subject_conflicts'], ensure_ascii=False)}")
+        if plan.get("conflicts"):
+            lines.append(f"- **体裁冲突**：{json.dumps(plan['conflicts'], ensure_ascii=False)}")
+        if plan.get("candidate_routes"):
+            lines.append(f"- **候选路由**：{json.dumps(plan['candidate_routes'], ensure_ascii=False)}")
+        for target in req.get("inspect_targets", []):
+            lines.append(f"- **核查建议**：{target}")
+        lines.append("")
+    if plan["document_genre"] in {"textbook", "exercise-only", "workbook-hybrid", "exam-paper", "summary-knowledge"}:
         lines.extend(["先检查系列模板和首章差异，提交首个完整单元。首章获批后切全书，全书获批后归档系列规则。",
                       "数学入库目标为 Mathmap；按已审学科和资料路由选择其他目标。", ""])
     if plan.get("section_blueprint"):
@@ -702,6 +919,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--subject", help="Explicit subject key (math, physics, chemistry, biology, general_science)")
     parser.add_argument("--force-route", help="Optional explicit route override")
+    parser.add_argument("--triage-decision", type=Path, help="Path to verified orchestrator-triage-decision/v1 JSON")
     parser.add_argument("--approve", action="store_true", help="Mark plan approved immediately")
     args = parser.parse_args(argv)
 
@@ -709,13 +927,16 @@ def main(argv: list[str] | None = None) -> int:
         args.source,
         explicit_subject=args.subject,
         force_route=args.force_route,
+        triage_decision=args.triage_decision,
         approved=bool(args.approve),
     )
     json_path, md_path = write_processing_plan(plan, args.run_dir.expanduser().resolve())
     print(json.dumps({
         "status": plan["approval_status"],
         "subject": plan["subject"],
+        "subject_status": plan["subject_status"],
         "document_genre": plan["document_genre"],
+        "document_subtype": plan["document_subtype"],
         "collaboration_mode": plan["collaboration_mode"],
         "primary_agent": plan["agents"]["primary"],
         "partner_agent": plan["agents"].get("partner"),
