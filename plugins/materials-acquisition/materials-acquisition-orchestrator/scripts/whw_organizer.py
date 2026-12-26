@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import archive_journal as journal_io
+
 from whw_guard import (
     GuardError,
     assert_safe_write_target,
@@ -585,170 +587,189 @@ def _safe_move_unit(src: Path, dst: Path) -> None:
         src.unlink()
 
 
-def apply_plan(
-    plan: dict[str, Any],
-    journal_path: Path,
-    include_unclassified: bool = False,
-    allow_non_mount: bool = False,
-) -> dict[str, Any]:
-    """Transactionally execute an approved plan and persist a rollback journal."""
-    contract = load_contract()
-    vol = Path(plan["volume_root"])
-    lib = Path(plan["library_root"])
-    mode = plan["mode"]
+def _prepare_action(action, mode, include_unclassified):
+    """Freeze exact content and undo destinations before any filesystem mutation."""
+    status = action["status"]
+    src, dst = Path(action["source"]), Path(action["target"])
+    record = {"source": str(src), "target": str(dst), "unit_type": action["unit_type"],
+              "mode": mode, "ops": [], "state": "active", "directories": []}
 
-    assert_safe_write_target(
-        lib,
-        volume_root=vol,
-        require_inside_library=True,
-        allow_non_mount=allow_non_mount,
-        contract=contract,
-    )
+    def skip(reason):
+        record.update(state="skipped", skip_reason=reason)
+        return record
 
-    executed: list[dict[str, Any]] = []
-    skipped: list[dict[str, Any]] = []
-
-    for act in plan["actions"]:
-        st = act["status"]
-        if st == "blocked" or st == "conflict":
-            skipped.append({**act, "skip_reason": st})
-            continue
-        if st == "needs_review" and not include_unclassified:
-            skipped.append({**act, "skip_reason": "needs_review_not_approved"})
-            continue
-
-        src = Path(act["source"])
-        dst = Path(act["target"])
-        assert_safe_write_target(
-            dst,
-            volume_root=vol,
-            require_inside_library=True,
-            allow_non_mount=allow_non_mount,
-            contract=contract,
-        )
-        if st == "duplicate":
-            if mode == "move" and src.is_file() and dst.is_file() and _sha256_file(src) == _sha256_file(dst):
-                src.unlink()
-                executed.append(
-                    {
-                        "mode": "dedup_remove",
-                        "unit_type": act["unit_type"],
-                        "source": str(src),
-                        "target": str(dst),
-                        "executed_at": _now_iso(),
-                    }
-                )
-            elif mode == "move" and src.is_dir() and dst.is_dir():
-                src_map = _dir_file_hashes(src)
-                dst_map = _dir_file_hashes(dst)
-                dst_hash_to_path = {h: str(p) for _, (p, h) in dst_map.items()}
-                if src_map and all(h in dst_hash_to_path for _, h in src_map.values()):
-                    restore_map = [
-                        {"source": str(p), "target": dst_hash_to_path[h]}
-                        for _, (p, h) in src_map.items()
-                    ]
-                    shutil.rmtree(src)
-                    executed.append(
-                        {
-                            "mode": "dedup_remove_dir",
-                            "unit_type": "atomic_dir",
-                            "source": str(src),
-                            "target": str(dst),
-                            "restore_map": restore_map,
-                            "executed_at": _now_iso(),
-                        }
-                    )
-                else:
-                    skipped.append({**act, "skip_reason": "dir_duplicate_recheck_failed"})
-            else:
-                skipped.append({**act, "skip_reason": "exact_duplicate_in_target"})
-            continue
-        if st == "merge_missing":
-            if not (src.is_dir() and dst.is_dir()):
-                skipped.append({**act, "skip_reason": "merge_missing_dir_unavailable"})
+    if status in {"blocked", "conflict"}:
+        return skip(status)
+    if status == "needs_review" and not include_unclassified:
+        return skip("needs_review_not_approved")
+    if not src.exists():
+        return skip("source_missing")
+    if status in {"duplicate", "merge_missing"} and src.is_dir() and dst.is_dir():
+        if status == "duplicate" and mode == "copy":
+            return skip("exact_duplicate_in_target")
+        source = journal_io.snapshot(src)
+        target = journal_io.snapshot(dst)
+        by_hash = {digest: dst / rel for rel, digest in target.items() if digest is not None}
+        record["mode"] = "dedup_remove_dir" if status == "duplicate" else "merge_missing_dir"
+        for rel, digest in source.items():
+            if digest is None:
+                if mode == "move":
+                    record["directories"].append(str(src / rel))
                 continue
-            src_map = _dir_file_hashes(src)
-            dst_map = _dir_file_hashes(dst)
-            dst_hash_to_path = {h: str(p) for _, (p, h) in dst_map.items()}
-            moved_files: list[dict[str, str]] = []
-            dedup_files: list[dict[str, str]] = []
-            for rel, (sp, sh) in src_map.items():
-                if sh in dst_hash_to_path:
-                    if mode == "move":
-                        sp.unlink()
-                        dedup_files.append({"source": str(sp), "target": dst_hash_to_path[sh]})
-                else:
-                    dp = dst / rel
-                    if dp.exists():
-                        continue
-                    if mode == "move":
-                        _safe_move_unit(sp, dp)
-                    else:
-                        dp.parent.mkdir(parents=True, exist_ok=True)
-                        _copy_file_ntfs_safe(sp, dp)
-                    moved_files.append({"source": str(sp), "target": str(dp)})
-            if mode == "move" and src.exists():
-                remaining = [p for p in src.rglob("*") if p.is_file() and not p.name.startswith(".")]
-                if not remaining:
-                    shutil.rmtree(src)
-            executed.append(
-                {
-                    "mode": "merge_missing_dir",
-                    "unit_type": "atomic_dir",
-                    "source": str(src),
-                    "target": str(dst),
-                    "transfer_mode": mode,
-                    "moved_files": moved_files,
-                    "dedup_files": dedup_files,
-                    "executed_at": _now_iso(),
-                }
-            )
-            continue
-        if dst.exists():
-            skipped.append({**act, "skip_reason": "target_exists_at_apply"})
-            continue
-        if not src.exists():
-            skipped.append({**act, "skip_reason": "source_missing"})
-            continue
-
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        if mode == "move":
-            _safe_move_unit(src, dst)
-        else:
-            if src.is_dir():
-                shutil.copytree(src, dst)
+            if digest in by_hash:
+                if mode == "move":
+                    record["ops"].append(journal_io.operation(
+                        src / rel, by_hash[digest], "dedup", {".": digest}))
+            elif status == "duplicate" or os.path.lexists(dst / rel):
+                return skip("dir_content_changed_or_conflicting")
             else:
-                shutil.copy2(src, dst)
-
-        executed.append(
-            {
-                "mode": mode,
-                "unit_type": act["unit_type"],
-                "source": str(src),
-                "target": str(dst),
-                "executed_at": _now_iso(),
-            }
-        )
-
-    journal = {
-        "schema_version": "1.0",
-        "applied_at": _now_iso(),
-        "volume_root": str(vol),
-        "library_root": str(lib),
-        "mode": mode,
-        "executed_count": len(executed),
-        "skipped_count": len(skipped),
-        "executed": executed,
-        "skipped": skipped,
-    }
-    journal_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = journal_path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(journal, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(tmp, journal_path)
-    return journal
+                record["ops"].append(journal_io.operation(src / rel, dst / rel, mode, {".": digest}))
+        return record
+    if status == "duplicate":
+        if mode != "move" or not (src.is_file() and dst.is_file()):
+            return skip("exact_duplicate_in_target")
+        content = journal_io.snapshot(src)
+        if journal_io.snapshot(dst) != content:
+            return skip("duplicate_recheck_failed")
+        record["mode"] = "dedup_remove"
+        record["ops"].append(journal_io.operation(src, dst, "dedup", content))
+    elif status == "merge_missing":
+        return skip("merge_missing_dir_unavailable")
+    elif os.path.lexists(dst):
+        return skip("target_exists_at_apply")
+    else:
+        record["ops"].append(journal_io.operation(src, dst, mode, journal_io.snapshot(src)))
+    return record
 
 
-def rollback_journal(
+def _guard_action(action, vol, lib, journal_path, allow_non_mount):
+    if action["status"] in {"blocked", "conflict"}:
+        return
+    src, dst = Path(action["source"]).resolve(), Path(action["target"]).resolve()
+    if not dst.is_relative_to(lib) or src.is_relative_to(dst) or dst.is_relative_to(src):
+        raise GuardError(f"源与目标重叠或超出归档范围：{src} → {dst}")
+    if any(journal_path.is_relative_to(p) for p in (src, dst)):
+        raise GuardError("请将归档日志放在本次搬移单元以外")
+    for path in (src, dst):
+        assert_safe_write_target(path, volume_root=vol, require_inside_library=path == dst,
+                                 allow_non_mount=allow_non_mount)
+
+
+def apply_plan(plan, journal_path, include_unclassified=False, allow_non_mount=False):
+    """Start or resume an approved plan with the same journal and options."""
+    vol, lib = Path(plan["volume_root"]), Path(plan["library_root"]).resolve()
+    journal_path = Path(journal_path).resolve()
+    for path in (lib, journal_path):
+        assert_safe_write_target(path, volume_root=vol, require_inside_library=path == lib,
+                                 allow_non_mount=allow_non_mount)
+    signature = hashlib.sha256(json.dumps([plan, include_unclassified], sort_keys=True).encode()).hexdigest()
+    for action in plan["actions"]:
+        _guard_action(action, vol, lib, journal_path, allow_non_mount)
+
+    with journal_io.journal_lock(lib / ".materials-runs" / "archive"), journal_io.journal_lock(journal_path):
+        if journal_path.exists():
+            state = json.loads(journal_path.read_text(encoding="utf-8"))
+            if state.get("plan_sha256") != signature:
+                raise GuardError("日志与计划或选项不匹配，请使用原计划恢复或为新任务指定新日志")
+            if state["status"] in {"rolling_back", "rolled_back"}:
+                raise GuardError("本次归档已进入回滚，不能继续 apply")
+        else:
+            state = {"schema_version": "2.0", "plan_sha256": signature, "status": "applying",
+                     "volume_root": str(vol), "library_root": str(lib), "mode": plan["mode"],
+                     "actions": [{"state": "pending", "source": a["source"], "target": a["target"]}
+                                 for a in plan["actions"]],
+                     "executed": [], "skipped": [], "executed_count": 0, "skipped_count": 0}
+            journal_io.save(journal_path, state)
+
+        def checkpoint():
+            journal_io.save(journal_path, state)
+
+        if state["status"] == "completed":
+            return state
+        for i, action in enumerate(plan["actions"]):
+            rec = state["actions"][i]
+            if rec["state"] in {"completed", "skipped"}:
+                continue
+            if rec["state"] == "pending":
+                rec = _prepare_action(action, plan["mode"], include_unclassified)
+                # On rollback remove only empty target folders created for this action.
+                missing_dirs = set()
+                if rec["state"] != "skipped":
+                    for op in rec["ops"]:
+                        parent = Path(op["target"]).parent
+                        while parent != lib and not parent.exists():
+                            missing_dirs.add(parent)
+                            parent = parent.parent
+                rec["new_target_dirs"] = [str(p) for p in sorted(
+                    missing_dirs, key=lambda p: (-len(p.parts), str(p)))]
+                state["actions"][i] = rec
+                if rec["state"] == "skipped":
+                    state["skipped"].append({**action, "skip_reason": rec["skip_reason"]})
+                    state["skipped_count"] += 1
+                checkpoint()
+            if rec["state"] == "skipped":
+                continue
+            for op in rec["ops"]:
+                journal_io.advance(op, checkpoint)
+            for directory in reversed(rec["directories"]):
+                p = Path(directory)
+                if p.is_dir() and not any(p.iterdir()):
+                    p.rmdir()
+            rec["state"] = "completed"
+            state["executed"].append({k: rec[k] for k in ("source", "target", "mode", "unit_type")})
+            state["executed_count"] += 1
+            checkpoint()
+        state.update(status="completed", applied_at=_now_iso())
+        checkpoint()
+        return state
+
+
+def rollback_journal(journal_path: Path, allow_non_mount: bool = False) -> dict[str, Any]:
+    journal_path = Path(journal_path).resolve()
+    if not journal_path.is_file():
+        raise FileNotFoundError(journal_path)
+    header = json.loads(journal_path.read_text(encoding="utf-8"))
+    vol, lib = Path(header["volume_root"]), Path(header["library_root"])
+    assert_safe_write_target(lib, volume_root=vol, allow_non_mount=allow_non_mount)
+    with journal_io.journal_lock(lib / ".materials-runs" / "archive"), journal_io.journal_lock(journal_path):
+        state = json.loads(journal_path.read_text(encoding="utf-8"))
+        if state.get("schema_version") != "2.0":
+            return _rollback_legacy(journal_path, allow_non_mount)
+
+        def checkpoint():
+            journal_io.save(journal_path, state)
+
+        restored, errors = [], []
+        state["status"] = "rolling_back"
+        checkpoint()
+        for rec in reversed(state["actions"]):
+            if rec["state"] not in {"completed", "active"}:
+                continue
+            try:
+                _guard_action({**rec, "status": "ready"}, vol, lib, journal_path, allow_non_mount)
+                for op in reversed(rec["ops"]):
+                    journal_io.undo(op, checkpoint)
+                for directory in rec["new_target_dirs"]:
+                    p = Path(directory)
+                    if p.is_dir() and not any(p.iterdir()):
+                        p.rmdir()
+                for directory in rec["directories"]:
+                    Path(directory).mkdir(parents=True, exist_ok=True)
+                rec["state"] = "undone"
+                restored.append({k: rec[k] for k in ("source", "target", "mode")})
+                checkpoint()
+            except (OSError, GuardError) as exc:
+                errors.append(f"回滚失败 {rec['target']}: {exc}")
+                break
+        if not errors:
+            state["status"] = "rolled_back"
+            checkpoint()
+        return {"journal": str(journal_path), "rolled_back_at": _now_iso(),
+                "restored_count": len(restored), "error_count": len(errors),
+                "restored": restored, "errors": errors}
+
+
+def _rollback_legacy(
     journal_path: Path,
     allow_non_mount: bool = False,
 ) -> dict[str, Any]:
@@ -843,8 +864,18 @@ def main(argv: list[str] | None = None) -> int:
     p_rb.add_argument("--journal", type=Path, required=True)
     p_rb.add_argument("--allow-non-mount", action="store_true")
 
+    p_status = sub.add_parser("status", help="只读查看每项归档的状态")
+    p_status.add_argument("--journal", type=Path, required=True)
+
     args = parser.parse_args(argv)
     try:
+        if args.cmd == "status":
+            journal = json.loads(args.journal.read_text(encoding="utf-8"))
+            actions = [{k: item[k] for k in ("source", "target", "state")} for item in journal.get("actions", [])]
+            print(json.dumps({"status": journal.get("status", "legacy"), "actions": actions,
+                              "executed_count": journal["executed_count"], "skipped_count": journal["skipped_count"]},
+                             ensure_ascii=False, indent=2))
+            return 0
         if args.cmd == "plan":
             plan = create_plan(
                 source=args.source,

@@ -57,3 +57,17 @@ python3 scripts/whw_organizer.py plan \
 # 5. 运行全量单元测试
 python3 -m unittest discover -s tests -v
 ```
+
+
+## 中断后的续跑、回滚与终审
+
+在插件目录下执行，沿用本次运行的计划和日志。
+
+```bash
+python3 scripts/whw_organizer.py status --journal "$RUN_DIR/move-journal.json"
+python3 scripts/whw_organizer.py apply --plan "$RUN_DIR/plan.json" --journal "$RUN_DIR/move-journal.json"
+```
+
+状态按资料列出 `pending`（待处理）、`active`（核对后继续）、`completed`（已完成）、`skipped`（已跳过）和 `undone`（已撤销）。选项需与首次执行一致。内容不符时保留现场，核对报告中的具体路径。要撤销时运行 `rollback --journal`；回滚被打断可用同一命令继续。旧版 1.0 日志仍支持原回滚入口。
+
+初始化运行时将 `--target` 指向本次实际验收的目录。最终使用 `advance --stage stage5_gate3_final_acceptance --artifact <Gate 3 JSON>`。总控先核对前序阶段，再检查报告范围、时间、得分及阻塞项。报告丢失或失效时，状态查询显示待验。[完整调用顺序](skills/materials-acquisition-orchestration/SKILL.md)

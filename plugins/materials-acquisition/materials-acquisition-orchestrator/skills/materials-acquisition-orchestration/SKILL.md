@@ -39,14 +39,18 @@ RUN_DIR="/Volumes/Whw/数学妙呀资料/.materials-runs/run-$(date +%Y%m%d-%H%M
 python3 "$ORCH/pipeline_state.py" init "$RUN_DIR" \
   --route <web-textbook|smartedu-sync|pan-materials|local-ingest|whw-audit-organize> \
   --source "<来源描述或路径>" \
-  --target "/Volumes/Whw/数学妙呀资料"
+  --target "<target_scope>"
 
 # 3. Stage 1 -> 派发 data-acquisition-agent 或 pan-materials-agent 至 staging 目录
 #    完成后推进状态机：
 python3 "$ORCH/pipeline_state.py" advance "$RUN_DIR" --stage stage1_subagent_acquisition --artifact "<staging_dir>"
 
+# 本地已有资料时，把 Stage 1 标为 skipped；盘内治理可将 Stage 2 也标为 skipped。
+
 # 4. Stage 2 · Gate 1: 独立获取产物验收（校验 PDF/ZIP 魔数、零 .part/未合并分卷、SHA256、零 .canvas）
 python3 "$ORCH/acceptance_gate.py" acquisition "<staging_dir>" --out "$RUN_DIR/gate1-acquisition.json"
+#    通过后登记验收：
+python3 "$ORCH/pipeline_state.py" advance "$RUN_DIR" --stage stage2_gate1_acquisition_qa --artifact "$RUN_DIR/gate1-acquisition.json"
 #    若未通过，签发 ReworkTicket 打回对应子 Agent（最多 3 轮）：
 python3 "$ORCH/pipeline_state.py" reject "$RUN_DIR" \
   --stage stage2_gate1_acquisition_qa \
@@ -65,17 +69,25 @@ python3 "$ORCH/whw_organizer.py" plan \
 python3 "$ORCH/whw_organizer.py" apply \
   --plan "$RUN_DIR/plan.json" \
   --journal "$RUN_DIR/move-journal.json"
-#    如需撤销本次全部移动：
+#    中断后先查看逐项状态，再用同一个 plan、journal 和选项重新运行 apply。
+python3 "$ORCH/whw_organizer.py" status --journal "$RUN_DIR/move-journal.json"
+#    整批执行完成后登记归档阶段：
+python3 "$ORCH/pipeline_state.py" advance "$RUN_DIR" --stage stage3_whw_organization --artifact "$RUN_DIR/move-journal.json"
+#    如需取消本次归档（也可处理执行到一半的新日志）：
 python3 "$ORCH/whw_organizer.py" rollback --journal "$RUN_DIR/move-journal.json"
 
 # 7. Stage 4 · Gate 2: 目标作用域分类与卫生验收
 python3 "$ORCH/acceptance_gate.py" archive "<target_scope>" --volume /Volumes/Whw --out "$RUN_DIR/gate2-archive.json"
+
+python3 "$ORCH/pipeline_state.py" advance "$RUN_DIR" --stage stage4_gate2_archive_qa --artifact "$RUN_DIR/gate2-archive.json"
 
 # 8. Stage 5 · Gate 3: 100 分终审交付与验收报告
 python3 "$ORCH/acceptance_gate.py" final "<target_scope>" \
   --volume /Volumes/Whw \
   --out "$RUN_DIR/gate3-final.json" \
   --md "$RUN_DIR/acceptance-report.md"
+
+python3 "$ORCH/pipeline_state.py" advance "$RUN_DIR" --stage stage5_gate3_final_acceptance --artifact "$RUN_DIR/gate3-final.json"
 
 # 9. 刷新资料库《文件清单目录》并自动标记 miaomathmap 转化状态（README / 分学段 MD / CSV / JSON）
 python3 "$ORCH/whw_catalog_sync.py" \

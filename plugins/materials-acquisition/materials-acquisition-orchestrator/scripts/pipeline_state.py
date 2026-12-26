@@ -6,11 +6,12 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
-import os
 import sys
+from functools import wraps
 from pathlib import Path
 from typing import Any
 
+from archive_journal import journal_lock, save
 from whw_guard import load_contract
 
 
@@ -25,9 +26,7 @@ def _state_file(run_dir: Path) -> Path:
 def _save_state(run_dir: Path, state: dict[str, Any]) -> Path:
     run_dir.mkdir(parents=True, exist_ok=True)
     path = _state_file(run_dir)
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    save(path, state)
     return path
 
 
@@ -35,9 +34,29 @@ def load_state(run_dir: Path) -> dict[str, Any]:
     path = _state_file(run_dir)
     if not path.is_file():
         raise FileNotFoundError(f"运行状态文件不存在: {path}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    state = json.loads(path.read_text(encoding="utf-8"))
+    if state["status"] == "passed":
+        contract = load_contract()
+        stages = contract["stages"]
+        final = state["stages"][stages[-1]]
+        try:
+            _check_final_report(state, stages, next(reversed(final["artifacts"]), None),
+                                contract["acceptance_policy"]["pass_score_threshold"])
+        except ValueError as exc:
+            final.update(status="pending", note=str(exc))
+            state.update(status="awaiting_final", current_stage=stages[-1])
+    return state
 
 
+def _locked_update(func):
+    @wraps(func)
+    def update(run_dir, *args, **kwargs):
+        with journal_lock(_state_file(run_dir)):
+            return func(run_dir, *args, **kwargs)
+    return update
+
+
+@_locked_update
 def init_run(
     run_dir: Path,
     route: str,
@@ -75,6 +94,60 @@ def init_run(
     return state
 
 
+def _require_finished_journal(artifact):
+    if artifact:
+        try:
+            journal = json.loads(Path(artifact).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ValueError("归档日志不可读，请先核对归档进度") from exc
+        if not isinstance(journal, dict) or not isinstance(journal.get("executed"), list) or (
+            journal.get("schema_version") != "1.0" and journal.get("status") != "completed"
+        ):
+            raise ValueError("归档仍在执行或已撤销，请先核对归档进度")
+
+
+def _check_final_report(state, stages, artifact, threshold):
+    optional = set()
+    if state["route"] in {"local-ingest", "whw-audit-organize"}:
+        optional.add(stages[1])
+    if state["route"] == "whw-audit-organize":
+        optional.add(stages[2])
+    for prior in stages[:-1]:
+        status = state["stages"][prior]["status"]
+        if status != "completed" and not (prior in optional and status == "skipped"):
+            raise ValueError(f"前序阶段尚未验收：{prior}")
+    archive = state["stages"][stages[3]]
+    if archive.get("journal"):
+        _require_finished_journal(archive["journal"])
+    if not artifact:
+        raise ValueError("终审待验：请用 --artifact 提供 Gate 3 JSON 报告")
+    try:
+        report = json.loads(Path(artifact).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"终审待验：无法读取报告 {artifact}") from exc
+    if not isinstance(report, dict) or report.get("gate") != "gate3_final":
+        raise ValueError("终审待验：报告类型应为 gate3_final")
+    target = report.get("target")
+    if not isinstance(target, str) or not target or Path(target).resolve() != Path(state["target"]).resolve():
+        raise ValueError("终审待验：报告目标与本次归档作用域不一致")
+    score = report.get("score")
+    if (report.get("passed") is not True or report.get("status") != "passed"
+            or type(score) is not int or not threshold <= score <= 100
+            or type(report.get("blocking_count")) is not int or report["blocking_count"] != 0
+            or report.get("blocking") != []):
+        raise ValueError("终审待验：评分或阻塞项未达到验收条件")
+    # Timestamps are UTC ISO strings emitted by both the gate and state writer.
+    try:
+        evaluated = dt.datetime.fromisoformat(report["evaluated_at"].replace("Z", "+00:00"))
+        last_change = max(state["created_at"], *(state["stages"][s]["updated_at"] or "" for s in stages[:-1]))
+        started = dt.datetime.fromisoformat(last_change.replace("Z", "+00:00"))
+        if evaluated < started:
+            raise ValueError("报告早于本次运行")
+    except (KeyError, AttributeError, TypeError, ValueError) as exc:
+        raise ValueError("终审待验：需要本轮生成的有效报告") from exc
+
+
+@_locked_update
 def advance_stage(
     run_dir: Path,
     stage: str,
@@ -91,10 +164,34 @@ def advance_stage(
     if status not in ("completed", "skipped", "in_progress"):
         raise ValueError(f"不支持的推进状态: {status}")
 
+    if stage == stages[3] and status == "completed" and artifact:
+        path = Path(artifact)
+        looks_like_journal = path.name == "move-journal.json"
+        if not looks_like_journal and path.is_file() and path.suffix == ".json":
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                looks_like_journal = isinstance(data, dict) and "plan_sha256" in data and "executed" in data
+            except ValueError:
+                pass
+        if looks_like_journal:
+            _require_finished_journal(path)
+            state["stages"][stage]["journal"] = str(path.resolve())
+    if stage == stages[-1]:
+        if status == "skipped":
+            raise ValueError("终审需要有效报告，不能跳过")
+        if status == "completed":
+            _check_final_report(state, stages, artifact, contract["acceptance_policy"]["pass_score_threshold"])
+            artifact = str(Path(artifact).resolve())
+    if state["status"] == "passed" and (stage != stages[-1] or status != "completed"):
+        state["status"] = "running"
+        state["stages"][stages[-1]]["status"] = "pending"
+
     rec = state["stages"][stage]
     rec["status"] = status
     rec["updated_at"] = _now_iso()
-    if artifact and artifact not in rec["artifacts"]:
+    if artifact:
+        if artifact in rec["artifacts"]:
+            rec["artifacts"].remove(artifact)
         rec["artifacts"].append(artifact)
     if note:
         rec["note"] = note
@@ -114,6 +211,7 @@ def advance_stage(
     return state
 
 
+@_locked_update
 def reject_stage(
     run_dir: Path,
     stage: str,
@@ -193,7 +291,11 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "status":
         res = load_state(args.run_dir)
     elif args.cmd == "advance":
-        res = advance_stage(args.run_dir, stage=args.stage, status=args.status, artifact=args.artifact, note=args.note)
+        try:
+            res = advance_stage(args.run_dir, stage=args.stage, status=args.status, artifact=args.artifact, note=args.note)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     elif args.cmd == "reject":
         res = reject_stage(
             args.run_dir,

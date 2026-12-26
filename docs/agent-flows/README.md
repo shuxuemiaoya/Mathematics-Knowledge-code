@@ -9,7 +9,7 @@ flowchart TB
     acquisition -->|公开教材与智慧平台| web["公开资源采集"]
     acquisition -->|百度或夸克| pan["网盘资料整理"]
     acquisition -->|已有文件| local["本地暂存或盘内体检"]
-    web --> archive["获取验收 → 归档预检与执行 → 分类验收 → 终审"]
+    web --> archive["获取验收 → 可续跑的逐项归档 → 分类验收 → 核对终审报告"]
     pan -->|需要本地交付| archive
     local --> archive
     pan -->|仅整理网盘| cloud["盘内分类与清单"]
@@ -26,11 +26,14 @@ flowchart TB
     qtg --> review
     both --> review
     review --> linker["Linker · 入库、台账与画布迁移融合"]
-    linker --> curator["入库验收 → Curator 治理 → 终审"]
-    curator -.确认启用.-> beauty["Beautifier · 排版与回验"]
-    curator --> delivery["本地交付"]
-    beauty --> delivery
-    delivery -.适用时确认上传.-> publish["工作记录与成果一次推送"]
+    linker --> curator["入库验收 → Curator 治理 → S6 知识库终审"]
+    curator -->|Gate 3 通过且适用| choose{"S7 是否启用笔记排版美化？"}
+    choose -->|确认范围与主题| beauty["Beautifier · 预检、备份并美化笔记"]
+    beauty -->|Gate 4 美化回验通过| release{"S8 是否记录并上传？"}
+    choose -->|跳过美化| release
+    curator -->|Gate 3 通过 · 仅本地学科| delivery["本地交付"]
+    release -->|暂不上传| delivery
+    release -->|确认上传| publish["工作记录与成果一次推送"]
 ```
 
 ## 按任务找分图
@@ -47,7 +50,7 @@ flowchart TB
 | 将标准试卷做成可检索题库 | [标准试卷解析](exam-paper-parser.md) | 原卷题号、元数据、独立答案与终点 |
 | 将审核后的包写入知识库 | [Linker 入库融合](mathmap-linker-agent.md) | 两类交接包、题型映射、全局编号、单源与总图 |
 | 修复库内笔记或链接 | [Curator 存量治理](mathmap-curator-agent.md) | 内容、静态属性、反链三个模块与复验 |
-| 对通过终审的一批笔记美化 | [Beautifier 可选排版](mathmap-beautifier-agent.md) | 启用条件、范围、主题、备份与幂等回验 |
+| 对通过终审的一批笔记美化 | [S7 笔记排版美化（Beautifier）](mathmap-beautifier-agent.md) | 启用条件、范围、主题、备份与幂等回验 |
 
 ## 资料在哪一层落盘
 
