@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from runtime_guard import MATHMAP_PLUGINS
-from subject_profiles import content_directory, master_canvas_rel
+from subject_profiles import content_directory, linker_state_dir_name, master_canvas_rel
 
 ORCH_SCRIPTS = Path(__file__).resolve().parent
 CHUNKS_SCRIPTS = MATHMAP_PLUGINS / "book-llmwiki-chunks-agent/scripts"
@@ -423,7 +423,7 @@ def evaluate_gate1_chunks(chunk_out: Path) -> dict[str, Any]:
             sys.path.insert(0, str(CARDIFICATION_SCRIPTS))
         from validate_cards import validate_book_dir
 
-        audit = validate_book_dir(chunk_out)
+        audit = validate_book_dir(chunk_out, write_report=False)
         if audit.get("status") != "passed":
             blocking.append({"code": "cardification_validation_failed", "errors": audit.get("errors", [])[:15]})
             score = max(0, score - 20 * len(audit.get("errors", [])))
@@ -434,7 +434,20 @@ def evaluate_gate1_chunks(chunk_out: Path) -> dict[str, Any]:
         if not report_md.is_file():
             blocking.append({"code": "missing_cardification_report", "detail": str(report_md)})
         manifest_data = _load_json(card_manifest)
+        if str(LINKER_SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(LINKER_SCRIPTS))
+        from cardification_review import knowledge_role, package_sha256
+        role = package_hash = None
+        if not blocking:
+            try:
+                role = knowledge_role(manifest_data)
+                package_hash = package_sha256(chunk_out)
+            except (OSError, ValueError) as exc:
+                blocking.append({"code": "invalid_cardification_package", "detail": str(exc)})
         return {
+            "book_dir": str(chunk_out),
+            "knowledge_role": role,
+            "package_sha256": package_hash,
             "gate": "gate1_chunks",
             "source_kind": "book-cardification-v2",
             "passed": not blocking and score >= 95,
@@ -547,7 +560,7 @@ def evaluate_gate2_linker(
     blocking: list[dict[str, Any]] = []
 
     mm = vault / output_dir
-    source_rec = mm / f".mathmap-linker/sources/{source_id}.json"
+    source_rec = mm / linker_state_dir_name(vault, output_dir) / "sources" / f"{source_id}.json"
     sdata: dict[str, Any] | None = _load_json(source_rec) if source_rec.is_file() else None
 
     source_format = str(
@@ -625,6 +638,10 @@ def evaluate_gate2_linker(
         }
 
     if is_cardification:
+        if res.get("applied") is not True or res.get("source_id") != source_id:
+            blocking.append({"code": "missing_applied_cardification_result"})
+        if chunk_out is None:
+            blocking.append({"code": "missing_cardification_replay_package"})
         if res.get("body_immutability_policy") != "preserve-chunks-verbatim/v1":
             blocking.append({"code": "missing_verbatim_policy", "value": res.get("body_immutability_policy")})
         if res.get("canvas_generated") is True or res.get("canvas_included") is True:

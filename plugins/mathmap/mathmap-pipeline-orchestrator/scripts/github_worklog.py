@@ -23,7 +23,8 @@ EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 STATE_MARKER_RE = re.compile(r"<!--\s*mathmap-github-worklog:\s*(\{.*?\})\s*-->", re.DOTALL)
 UPSTREAM_PACKAGE_SUBDIRS = ("课本", "教辅", "刷题", "习题", "试卷")
 MAX_FULL_DETAIL_ENTRIES = 50
-FORBIDDEN_PUSH_PREFIXES = (".mathmap-runs/", "Mathmap/.mathmap-runs/")
+FORBIDDEN_PUSH_PREFIXES = (".mathmap-runs/", "Mathmap/.mathmap-runs/", "KnowledgeGraph/.mathmap-runs/")
+CONTENT_ROOT_NAMES = ("KnowledgeGraph", "Mathmap")
 FORBIDDEN_PUSH_FILENAMES = {".env", ".env.local", ".DS_Store"}
 
 
@@ -132,49 +133,51 @@ def _snapshot_from_tree(repo: Path, commit_sha: str) -> dict[str, Any]:
         parts = Path(p).parts
         if len(parts) >= 3 and parts[0] in ("高中", "初中", "小学") and parts[1] in UPSTREAM_PACKAGE_SUBDIRS:
             counts["chunk_packages"].add(f"{parts[1]}/{parts[2]}" if parts[1] != "课本" else parts[2])
-        if parts[0] != "Mathmap":
+        if parts[0] not in CONTENT_ROOT_NAMES:
             continue
-        if p in ("Mathmap/mathmap.canvas", "Mathmap/canvas/miaomathmap.canvas"):
+        root_name = parts[0]
+        sub_p = p[len(root_name) + 1 :]
+        if sub_p in ("mathmap.canvas", "canvas/miaomathmap.canvas"):
             counts["canvas_root"] += 1
         elif len(parts) == 2 and parts[1].endswith(".md"):
             counts["root_docs"] += 1
-        elif p.startswith("Mathmap/知识点/attachments/") or "/attachments/" in p:
+        elif "/attachments/" in p:
             counts["attachments"] += 1
-        elif p.startswith("Mathmap/知识点/") and parts[-1].startswith("知识点-") and p.endswith(".md"):
+        elif sub_p.startswith(("讲解性知识点/", "知识点/")) and parts[-1].startswith("知识点-") and p.endswith(".md"):
             counts["knowledge"] += 1
-        elif p.startswith("Mathmap/概念或公式/概念/") and p.endswith(".md"):
+        elif sub_p.startswith("概念或公式/概念/") and p.endswith(".md"):
             counts["concept"] += 1
-        elif p.startswith("Mathmap/概念或公式/公式/") and p.endswith(".md"):
+        elif sub_p.startswith("概念或公式/公式/") and p.endswith(".md"):
             counts["formula"] += 1
-        elif p.startswith("Mathmap/概念或公式/重点/") and p.endswith(".md"):
+        elif sub_p.startswith("概念或公式/重点/") and p.endswith(".md"):
             counts["focus"] += 1
-        elif p.startswith("Mathmap/约定与规定/") and p.endswith(".md"):
+        elif sub_p.startswith("约定与规定/") and p.endswith(".md"):
             counts["convention"] += 1
-        elif p.startswith("Mathmap/小提示/") and p.endswith(".md"):
+        elif sub_p.startswith("小提示/") and p.endswith(".md"):
             counts["tip"] += 1
-        elif p.startswith("Mathmap/问题袋/") and p.endswith(".md"):
+        elif sub_p.startswith("问题袋/") and p.endswith(".md"):
             counts["problem"] += 1
-        elif p.startswith("Mathmap/习题/解析/") and parts[-1].startswith("A") and p.endswith(".md"):
+        elif sub_p.startswith("习题/解析/") and parts[-1].startswith("A") and p.endswith(".md"):
             counts["answer"] += 1
-        elif p.startswith("Mathmap/习题/") and parts[-1].startswith("Q") and p.endswith(".md"):
+        elif sub_p.startswith("习题/") and parts[-1].startswith("Q") and p.endswith(".md"):
             counts["question"] += 1
-        elif p.startswith("Mathmap/知识串联/") and p.endswith(".md"):
+        elif sub_p.startswith("知识串联/") and p.endswith(".md"):
             counts["lesson"] += 1
             if len(parts) >= 3:
                 counts["systems"].add(parts[2])
-        elif p.startswith("Mathmap/题型/") and p.endswith(".md"):
+        elif sub_p.startswith("题型/") and p.endswith(".md"):
             counts["exercise_page"] += 1
-        elif p.startswith("Mathmap/组织层/") and p.endswith(".md"):
+        elif sub_p.startswith("组织层/") and p.endswith(".md"):
             counts["organization_page"] += 1
-        elif p.startswith("Mathmap/canvas/一层/") and p.endswith(".canvas"):
+        elif sub_p.startswith("canvas/一层/") and p.endswith(".canvas"):
             counts["canvas_l1"] += 1
-        elif p.startswith("Mathmap/canvas/二层/") and p.endswith(".canvas"):
+        elif sub_p.startswith("canvas/二层/") and p.endswith(".canvas"):
             counts["canvas_l2"] += 1
-        elif p.startswith("Mathmap/canvas/三层/") and p.endswith(".canvas"):
+        elif sub_p.startswith("canvas/三层/") and p.endswith(".canvas"):
             counts["canvas_l3"] += 1
-        elif p.startswith("Mathmap/canvas/四层/") and p.endswith(".canvas"):
+        elif sub_p.startswith("canvas/四层/") and p.endswith(".canvas"):
             counts["canvas_l4"] += 1
-        elif (p.startswith("Mathmap/canvas/五层/") or p.startswith("Mathmap/canvas/六层/")) and p.endswith(".canvas"):
+        elif sub_p.startswith(("canvas/五层/", "canvas/六层/")) and p.endswith(".canvas"):
             counts["canvas_l5_plus"] += 1
 
     counts["canvas_total"] = (
@@ -194,9 +197,9 @@ def _classify_path(rel_path: str) -> str:
     parts = Path(rel_path).parts
     if not parts:
         return "其他"
-    if parts[0] == "Mathmap":
+    if parts[0] in CONTENT_ROOT_NAMES:
         if len(parts) >= 2 and parts[1].startswith("."):
-            return "台账与归档 (.mathmap-linker)"
+            return f"台账与归档 ({parts[1]})"
         if len(parts) == 2 and parts[1].endswith(".md"):
             return "规范与索引文档"
         if len(parts) >= 2:
@@ -249,14 +252,14 @@ def _collect_diff_summary(
         cat = _classify_path(p)
         by_cat[cat][st] += 1
         parts = Path(p).parts
-        if p.startswith("Mathmap/知识串联/") and len(parts) >= 4:
+        if p.startswith(("Mathmap/知识串联/", "KnowledgeGraph/知识串联/")) and len(parts) >= 4:
             books_touched.add(parts[2])
             chapters_touched.add(f"{parts[2]} / {parts[3]}")
         elif len(parts) >= 3 and parts[0] in ("高中", "初中", "小学") and parts[1] in UPSTREAM_PACKAGE_SUBDIRS:
             books_touched.add(f"{parts[1]}/{parts[2]}" if parts[1] != "课本" else parts[2])
         elif cat in ("规范与索引文档", "根目录文件") and len(docs_touched) < 20:
             docs_touched.append(f"{st}:{p}")
-        if "/attachments/" not in p and not p.startswith("Mathmap/.mathmap-linker/") and len(cat_samples[cat]) < 6:
+        if "/attachments/" not in p and not p.startswith(("Mathmap/.mathmap-linker/", "KnowledgeGraph/.mathmap-linker/", "KnowledgeGraph/.kg-linker/")) and len(cat_samples[cat]) < 6:
             cat_samples[cat].append(f"{st}:{Path(p).name}")
 
     tip = log_tip if content_tree else new_sha

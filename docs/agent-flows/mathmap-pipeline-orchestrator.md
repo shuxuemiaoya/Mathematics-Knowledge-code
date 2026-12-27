@@ -42,11 +42,21 @@ flowchart TB
     UPG --> S1P
     PRD -->|approve_for_full_book 放行全书| S1["S1c 全书切分 · book-cardification-agent\n复用审定策略切分其余章节（零 Canvas）"]
     route -->|单份标准试卷| EX["exam-paper-parser-agent → 独立试卷审计 → 交付原子题库（零 Canvas）"]
-    S1 --> G1{"S2 · Gate 1\nvalidate_cards.py + 零 Canvas + 视觉审计图抽检"}
+    route -->|已有 v2 summary-checklist| PKG["绑定 manifest 的学科与来源，复核全书包、总书页和审计图"]
+    PKG --> PKGOK{"用户批准当前包版本？"}
+    PKGOK -->|否| WAIT["暂停，保留原包"]
+    PKGOK -->|是| G1
+    S1 --> G1{"S2 · Gate 1\n只读校验窗口覆盖、题解双向 ID、零 Canvas 与视觉审计图抽检"}
     G1 -->|不合格| R["指定责任 book-cardification-agent、缺陷、范围与重验条件"]
     R -->|上游缺陷| S1
     G1 -->|通过 + 用户审阅卡片包与总书页| S25["S2.5 入库前预检 · pre_ingest_audit.py\n比对大库总清单 / 习题与辅助去重 / 讲解与总结对齐 / 缺失讲解知识点缺口清单 / 虚拟可达性模拟"]
-    S25 -->|用户批准 pre-ingest-plan & 缺口处置| S3["S3 Linker import_cardification.py v3 多源共存零篡改入库（讲解性知识点/多源讲解 & 总结性知识点）"]
+    S25 --> ALIGN["总结卡逐项复核 S→K 与缺口处置，按对齐表重算方案"]
+    ALIGN --> OK{"用户批准且零孤岛、无暂缓依赖？"}
+    OK -->|否| WAIT
+    OK -->|是| LOCK["approve-pre-ingest 锁定方案和对齐表"]
+    LOCK --> CHECK{"写入前核验包、路径及两份文件指纹"}
+    CHECK -->|变化| WAIT
+    CHECK -->|一致| S3["S3 Linker import_cardification.py v3 多源共存零篡改入库（讲解性知识点/多源讲解 & 总结性知识点）"]
     S3 --> G2{"S4 · Gate 2\n正文保真、零跨源覆写、全局台账、零 Canvas 与幂等校验"}
     G2 -->|发现上游切分缺陷| R
     G2 -->|入库缺陷| S3

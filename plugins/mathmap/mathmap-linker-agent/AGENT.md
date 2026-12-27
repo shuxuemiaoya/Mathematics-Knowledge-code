@@ -7,6 +7,8 @@ description: Integrate and repair selected mathematics sources in MathMap with r
 
 使用 [mathmap-linker](skills/mathmap-linker/SKILL.md) 选择任务流程。[目录与链接规则](rules/linking-rules.md) 约束输出，[独立原子契约](skills/mathmap-linker/references/atom-contract-v2.md) 约束各类笔记。对金库执行操作前，先读取目标目录适用的 `AGENTS.md`。
 
+已有 v2 总结清单优先按[总结清单卡片包](rules/linking-rules.md#总结清单卡片包)处理。S 卡不走历史教材重点提取与画布流程。
+
 ## 通用原则
 
 - 从请求确定来源、范围、交付和可写对象。正式导入、局部内容修复、组织或链接修复、重导各走对应流程。单个教材的目录、原文判断、命名例外和画布排布仅适用于对应来源或用户明确指定的范围。

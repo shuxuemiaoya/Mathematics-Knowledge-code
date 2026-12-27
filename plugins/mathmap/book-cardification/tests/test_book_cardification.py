@@ -18,6 +18,7 @@ from common import parse_frontmatter, parse_page_range, serialize_frontmatter, w
 from emit_cards import _normalize_section_key, emit_book_cards, insert_safe_inline_link
 from profile_adapter import resolve_book_profile
 from render_pdf_pages import render_pdf
+from semantic_windows import load_window_pages
 from sharded_workflow import filter_pending_jobs, plan_shard_waves, render_workflow_script
 from stitch_and_crop import _join_stitched_markdown
 from validate_cards import validate_book_dir
@@ -38,6 +39,29 @@ def _make_sample_pdf(pdf_path: Path, num_pages: int = 2) -> None:
 
 
 class TestBookCardification(unittest.TestCase):
+    def test_old_visual_package_rejects_duplicate_pages_and_unbound_answer_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            book = Path(tmp)
+            work = book / "_cardification"
+            write_json(work / "pages-index.json", {"selected_pages": [475, 476, 477, 478], "pages": []})
+            for start in (475, 477):
+                write_json(work / f"windows/window-p{start:04d}-{start+1:04d}-blocks.json",
+                           {"window_id": "window-p0477-0478", "pages": [{"page_number": 477}, {"page_number": 478}]})
+            with self.assertRaisesRegex(ValueError, r"Duplicate page 477.*missing=\[475, 476\]"):
+                load_window_pages(work)
+            (book / "书.md").write_text("# 书")
+            card = {"id": "LA662", "kind": "answer", "title": "续解", "subject_code": "070",
+                    "question_id": "LQ662", "来源": ["清单"]}
+            (book / "解.md").write_text(serialize_frontmatter(card) + "\n\n> [!faq]- 解析\n> 续解。")
+            write_json(work / "cardification-manifest.json", {"book_index_file": "书.md", "cards": [
+                {**card, "rel_path": "解.md", "pages": [477]}]})
+            report = work / "validation-report.json"
+            report.write_text("历史报告")
+            audit = validate_book_dir(book, write_report=False)
+            self.assertEqual(report.read_text(), "历史报告")
+            self.assertEqual({e["code"] for e in audit["errors"]},
+                             {"invalid_window_coverage", "broken_question_binding"})
+
     def test_page_range_and_yaml_roundtrip(self) -> None:
         self.assertEqual(parse_page_range("1-3,5,7-8", 10), [1, 2, 3, 5, 7, 8])
         fm = {
@@ -688,8 +712,13 @@ class TestBookCardification(unittest.TestCase):
             self.assertEqual(jobs[1]["previous_page_ref"]["page_number"], 2)
             self.assertEqual(jobs[2]["previous_page_ref"]["page_number"], 4)
 
-            # Mark first window complete; resume planner should skip it
-            write_json(Path(jobs[0]["expected_output"]), {"window_id": jobs[0]["window_id"], "pages": [{"page_number": 1}]})
+            # Neither a partial result nor a neighbouring window is a cache hit.
+            for wid, numbers in [(0, [1]), (1, [3, 4]), (0, [3, 4]), (0, [2, 1])]:
+                write_json(Path(jobs[0]["expected_output"]),
+                           {"window_id": jobs[wid]["window_id"], "pages": [{"page_number": n} for n in numbers]})
+                self.assertEqual(len(filter_pending_jobs(book_dir)[1]), 3)
+            write_json(Path(jobs[0]["expected_output"]), {"window_id": jobs[0]["window_id"],
+                                                          "pages": [{"page_number": 1}, {"page_number": 2}]})
             mode, pending, total = filter_pending_jobs(book_dir)
             self.assertEqual(mode, "visual")
             self.assertEqual(total, 3)

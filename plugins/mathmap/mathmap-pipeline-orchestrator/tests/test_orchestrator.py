@@ -126,6 +126,13 @@ class TestOrchestrator(unittest.TestCase):
             self.assertFalse(p1["requires_user_confirmation"])
             self.assertEqual(p1["approval_status"], "auto_approved_tier1")
 
+            visual = create_proposal(
+                run_dir, target_agent="book-cardification-agent", tier="tier-2-core-code",
+                root_cause="旧版错窗", patch_summary="核对逐页归属",
+                affected_files=["scripts/validate_cards.py"], test_command="unittest", test_status="passed",
+            )
+            self.assertEqual(visual["approval_status"], "pending_user_confirmation")
+
             p2 = create_proposal(
                 run_dir,
                 target_agent="book-llmwiki-chunks-agent",

@@ -90,6 +90,7 @@ def _build_sample_cardification_pkg(root: Path) -> Path:
                             "block_type": "question",
                             "title": "例1",
                             "question_role": "worked-example",
+                            "related_block_ids": ["p0001-b03"],
                             "bbox": [700, 100, 820, 850],
                             "markdown": "判断方程 $x^2 - 1 = 0$ 的解集元素个数。",
                         },
@@ -126,7 +127,13 @@ class TestImportCardification(unittest.TestCase):
             vault = root / "vault"
             (vault / "Mathmap").mkdir(parents=True)
 
-            imp = CardificationImport(vault, pkg, output="Mathmap", source_id="checklist-2026")
+            manifest = json.loads((pkg / "_cardification/cardification-manifest.json").read_text())
+            summary = next(c for c in manifest["cards"] if c["kind"] in {"summary_knowledge", "knowledge"})
+            review = {"status": "approved", "entries": [
+                {"local_id": summary["id"], "decision": "CREATE_STUB_K", "stub_title": "集合基本概念"}
+            ]}
+            imp = CardificationImport(vault, pkg, output="Mathmap", source_id="checklist-2026",
+                                      alignment_review=review)
             dry = imp.report()
             self.assertEqual(dry["errors"], [])
             self.assertGreater(dry["summary"]["create"], 0)
@@ -153,6 +160,12 @@ class TestImportCardification(unittest.TestCase):
 
             q_text = (mm / "习题/Q070000000001.md").read_text(encoding="utf-8")
             self.assertIn("解析/A070000000001-01.md", q_text)
+            from curator_core import get_yaml_map
+            sm = get_yaml_map(summary_files[0].read_text())
+            self.assertNotIn("knowledge_number", sm)
+            self.assertTrue(sm["id"].startswith("S"))
+            self.assertEqual(get_yaml_map(q_text)["knowledge_points"], [sm["id"]])
+            self.assertNotIn(summary["id"], q_text)
             idx_text = (mm / "组织层/2026高中知识清单数学.md").read_text(encoding="utf-8")
             self.assertIn("../习题/Q070000000001.md", idx_text)
             self.assertIn("../二次理解/二次理解-集合三特性的本质解读.md", idx_text)
@@ -162,6 +175,43 @@ class TestImportCardification(unittest.TestCase):
             self.assertEqual(replay["errors"], [])
             self.assertEqual(replay["summary"]["create"], 0)
             self.assertEqual(replay["summary"]["update"], 0)
+
+    def test_legacy_summary_needs_complete_review_and_real_knowledge_targets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = _build_sample_cardification_pkg(root)
+            path = pkg / "_cardification/cardification-manifest.json"
+            manifest = json.loads(path.read_text())
+            manifest.pop("knowledge_role", None)
+            path.write_text(json.dumps(manifest))
+            summary = next(c for c in manifest["cards"] if c["kind"] in {"summary_knowledge", "knowledge"})
+            vault = root / "vault"
+            mm = vault / "Mathmap"
+            (mm / "知识点").mkdir(parents=True)
+            k = mm / "知识点/知识点-原教材.md"
+            k.write_text('---\nid: "K123"\nkind: "knowledge"\ntitle: "原教材"\n---\n正文。')
+            valid = {"local_id": summary["id"], "decision": "MATCHED", "targets": ["知识点/知识点-原教材.md"]}
+            for review in [None, {"status": "pending_review", "entries": [valid]}] + [
+                {"status": "approved", "entries": entries} for entries in (
+                    [], [valid, valid], [dict(valid, targets=[])], [dict(valid, decision="NEEDS_LLM_REVIEW")],
+                    [dict(valid, targets=["知识点/不存在.md"])], [dict(valid, targets=["../其他.md"])],
+                    [dict(valid, disposition="DEFER_HOLD_OUT")], [dict(valid, decision="ATTACH_PARENT_K", targets=[])],
+                    [dict(valid, decision="DEFER_HOLD_OUT", targets=[])],
+                )
+            ]:
+                result = CardificationImport(vault, pkg, alignment_review=review).apply()
+                self.assertFalse(result["applied"], review)
+                self.assertTrue(result["errors"])
+                self.assertEqual(list(mm.iterdir()), [k.parent])
+            review = {"status": "approved", "entries": [dict(valid, decision="ATTACH_PARENT_K")]}
+            result = CardificationImport(vault, pkg, alignment_review=review).apply()
+            self.assertTrue(result["applied"], result)
+            self.assertIn("来源总结（拓展）", k.read_text())
+            target = next((mm / "总结性知识点").glob("*.md"))
+            self.assertIn("summarizes_extension:", target.read_text())
+            target.write_text(target.read_text() + "用户笔记")
+            self.assertFalse(CardificationImport(vault, pkg).apply()["applied"])
+            self.assertIn("用户笔记", target.read_text())
 
     def test_rogue_canvas_blocks_cardification_import(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

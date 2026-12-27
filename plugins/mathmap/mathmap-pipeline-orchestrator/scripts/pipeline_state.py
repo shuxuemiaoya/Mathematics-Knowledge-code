@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -177,6 +179,79 @@ def _recompute_post_core_status(state: dict[str, Any]) -> str:
     return "completed"
 
 
+def require_pre_ingest_review(state, step=None):
+    """Check the same approved artifacts before spawning Linker and when advancing."""
+    from runtime_guard import file_sha, MATHMAP_PLUGINS
+    from subject_profiles import content_directory
+
+    gate = state["stages"][STAGES[2]]
+    evidence = gate.get("summary") or {}
+    review = state.get("pre_ingest_review") or {}
+    prepared = state.get("processing_plan", {}).get("prepared_book_dir")
+    import_command = step and any(Path(arg).name == "import_cardification.py" for arg in step["argv"])
+    if (not prepared and not import_command and evidence.get("source_kind") != "book-cardification-v2"
+            and review.get("status", "not_required") == "not_required"):
+        return
+    if (gate.get("status") != "passed" or review.get("status") != "approved"
+            or review.get("approved_by_user") is not True):
+        raise RuntimeError("Stage 2.5 pre-ingest plan and gap review require user approval")
+    for name in ("plan", "alignment"):
+        path = review.get(name + "_artifact")
+        if name == "alignment" and not path and not review.get("alignment_sha256"):
+            continue
+        if not path or not Path(path).is_file() or file_sha(path) != review.get(name + "_sha256"):
+            raise RuntimeError(f"Stage 2.5 {name} drifted since approval")
+    plan = json.loads(Path(review["plan_artifact"]).read_text(encoding="utf-8"))
+    signature = plan.pop("plan_sha256", None)
+    if (plan.get("schema_version") != "kg-pre-ingest-plan/v1" or
+            signature != hashlib.sha256(json.dumps(plan, ensure_ascii=False, sort_keys=True).encode()).hexdigest()):
+        raise RuntimeError("Invalid Stage 2.5 plan fingerprint")
+    vault = Path(state["target_vault"]).resolve()
+    book = Path(plan["book_dir"]).resolve()
+    if (plan["vault"] != str(vault) or plan["output_dir"] != content_directory(vault)
+            or evidence.get("book_dir") != str(book) or (prepared and prepared != str(book))):
+        raise RuntimeError("Stage 2.5 source or target mismatch")
+    if plan.get("blocked_deferred_references"):
+        raise RuntimeError("Stage 2.5 live cards still reference held-out summaries")
+    if plan.get("virtual_reachability", {}).get("passed") is not True:
+        raise RuntimeError("Stage 2.5 virtual reachability failed")
+    linker = MATHMAP_PLUGINS / "mathmap-linker-agent/scripts"
+    if str(linker) not in sys.path:
+        sys.path.insert(0, str(linker))
+    from cardification_review import package_sha256
+    if (not plan.get("package_sha256") or plan["package_sha256"] != evidence.get("package_sha256")
+            or plan["package_sha256"] != package_sha256(book)):
+        raise RuntimeError("Stage 2.5 package changed since Gate 1")
+    if plan.get("alignment_sha256") != review.get("alignment_sha256"):
+        raise RuntimeError("Recompute Stage 2.5 plan with the reviewed alignment")
+    if plan.get("knowledge_role") == "summary" or evidence.get("knowledge_role") == "summary":
+        if not review.get("alignment_sha256") or any(
+            not row.get("reviewed") or row.get("decision") not in
+            {"MATCHED", "ATTACH_PARENT_K", "CREATE_STUB_K", "DEFER_HOLD_OUT"}
+            for row in plan["knowledge_alignments"]
+        ):
+            raise RuntimeError("Stage 2.5 summary alignment incomplete")
+        alignment = json.loads(Path(review["alignment_artifact"]).read_text(encoding="utf-8"))
+        if alignment.get("status") != "approved":
+            raise RuntimeError("Stage 2.5 alignment pending review")
+    if step:
+        argv = step["argv"]
+        if (len(argv) < 4 or not Path(argv[1]).is_absolute()
+                or Path(argv[1]).resolve() != linker / "import_cardification.py"):
+            raise RuntimeError("Stage 3 requires the reviewed cardification importer")
+        from import_cardification import cli_parser
+        try:
+            args = cli_parser().parse_args(argv[2:])
+        except SystemExit as exc:
+            raise RuntimeError("Invalid Stage 3 importer arguments") from exc
+        cwd = Path(step.get("cwd") or Path.cwd())
+        if ((cwd / args.vault).resolve() != vault or (cwd / args.book_dir).resolve() != book
+                or content_directory(vault, args.output) != plan["output_dir"]
+                or (str((cwd / args.alignment_review).resolve()) if args.alignment_review else None)
+                != review.get("alignment_artifact")):
+            raise RuntimeError("Stage 3 arguments differ from approved Stage 2.5 inputs")
+
+
 def advance_stage(
     run_dir: Path,
     stage: str,
@@ -196,6 +271,7 @@ def advance_stage(
         if not approved(state, scope):
             raise RuntimeError(f"缺少本版 {scope} 的用户审核")
     if stage == "stage3_linker_import":
+        require_pre_ingest_review(state)
         from textbook_review import ACTION, require_approved_package
         for step in state.get("execution", {}).get("steps", []):
             approval = step.get("requires_approval", {})
@@ -245,23 +321,12 @@ def advance_stage(
                         raise RuntimeError(
                             "Cannot advance 'stage3_linker_import' before pre-import 题型清单 vs Mathmap/知识点清单 mapping is approved by the user."
                         )
-                    import hashlib
                     actual_sha = hashlib.sha256(mart.read_bytes()).hexdigest()
                     if actual_sha != mrev.get("mapping_sha256"):
                         raise RuntimeError("Pre-import mapping artifact drifted since user approval; re-review required.")
                     mdata = json.loads(mart.read_text(encoding="utf-8-sig"))
                     if mdata.get("user_approved") is not True or mdata.get("reviewer_confirmed") is not True:
                         raise RuntimeError("Pre-import mapping JSON lacks explicit user_approved=true and reviewer_confirmed=true.")
-                pre_rev = state.get("pre_ingest_review") or {}
-                if pre_rev.get("status") == "pending":
-                    raise RuntimeError(
-                        "Cannot advance 'stage3_linker_import' before Stage 2.5 pre-ingest comparison & gap review is approved by user."
-                    )
-                if pre_rev.get("status") == "approved" and pre_rev.get("plan_artifact"):
-                    import hashlib
-                    part = Path(str(pre_rev["plan_artifact"]))
-                    if not part.is_file() or hashlib.sha256(part.read_bytes()).hexdigest() != pre_rev.get("plan_sha256"):
-                        raise RuntimeError("Stage 2.5 pre-ingest plan drifted since user approval; re-review required.")
         elif stage == "stage7_optional_beautify":
             unmet = [s for s in req_core if state["stages"][s]["status"] != "passed"]
             if unmet:
@@ -271,6 +336,16 @@ def advance_stage(
             if unmet:
                 raise RuntimeError(f"Cannot advance Stage 8 before core stages pass: {', '.join(unmet)}")
 
+    if stage == STAGES[2]:
+        if artifact and Path(artifact).suffix == ".json" and Path(artifact).is_file():
+            data = json.loads(Path(artifact).read_text(encoding="utf-8"))
+            if data.get("source_kind") == "book-cardification-v2":
+                if data.get("passed") is not True:
+                    raise RuntimeError("Cardification Gate 1 failed")
+                summary = {**(summary or {}), **{k: data.get(k) for k in
+                           ("source_kind", "book_dir", "knowledge_role", "package_sha256")}}
+        if (summary or {}).get("source_kind") == "book-cardification-v2":
+            state["pre_ingest_review"] = {"status": "pending", "approved_by_user": False}
     now = _now_iso()
     state["stages"][stage]["status"] = "passed"
     state["stages"][stage]["artifact"] = artifact
@@ -314,18 +389,19 @@ def approve_pre_ingest_review(
     pp = Path(plan_artifact).expanduser().resolve()
     if not pp.is_file():
         raise FileNotFoundError(f"Pre-ingest plan artifact not found: {pp}")
-    import hashlib
     p_sha = hashlib.sha256(pp.read_bytes()).hexdigest()
     now = _now_iso()
     state["pre_ingest_review"] = {
         "status": "approved",
         "plan_artifact": str(pp),
         "plan_sha256": p_sha,
+        "alignment_sha256": hashlib.sha256(Path(alignment_artifact).expanduser().read_bytes()).hexdigest() if alignment_artifact else None,
         "alignment_artifact": str(Path(alignment_artifact).expanduser().resolve()) if alignment_artifact else None,
         "approved_by_user": True,
         "approved_by": approver,
         "approved_at": now,
     }
+    require_pre_ingest_review(state)
     state["updated_at"] = now
     _atomic_write_json(_state_path(run_dir), state)
     return state

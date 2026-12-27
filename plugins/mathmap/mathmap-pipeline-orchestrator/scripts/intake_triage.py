@@ -1229,6 +1229,20 @@ def triage_source(
     if not source.exists():
         raise FileNotFoundError(f"Source does not exist: {source}")
 
+    # Prepared v2 checklists may predate the top-level knowledge_role field.
+    # Bind the actual manifest as a file, without sampling arbitrary card names.
+    manifest_path = source / "_cardification/cardification-manifest.json" if source.is_dir() else source
+    prepared = None
+    if (upstream_engine == "cardification" and manifest_path.is_file()
+            and manifest_path.name == "cardification-manifest.json" and manifest_path.parent.name == "_cardification"):
+        data = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+        if (data.get("book_profile") or {}).get("book_type") == "summary-checklist":
+            if (data.get("schema_version") != "book-cardification/v2" or not data.get("cards")
+                    or data.get("knowledge_role") not in (None, "", "summary") or data.get("canvas_included")):
+                raise ValueError("总结清单包版本、知识角色或 Canvas 声明冲突，需复核")
+            source = manifest_path.resolve()
+            prepared = data
+
     name_text = source.name
     file_sha = _sha256_file(source) if source.is_file() else None
     sample_info = _sample_source(source)
@@ -1251,6 +1265,19 @@ def triage_source(
                 raise ValueError(f"非法的 selected_route: {decision_record.get('selected_route')!r}")
         else:
             decision_record = load_triage_decision(Path(triage_decision), file_sha)
+
+    if prepared:
+        subjects = [k for k in subject_keys() if subject_profile(k)["code"] == prepared.get("subject_code")]
+        decision = decision_record or {}
+        if (len(subjects) != 1 or any(v and v != subjects[0] for v in (explicit_subject, decision.get("selected_subject")))
+                or any(v and v != "summary-knowledge" for v in (force_route, decision.get("selected_route")))
+                or decision.get("knowledge_kind", "summary") != "summary"):
+            raise ValueError("已切总结清单的学科或书型与任务不一致，需复核")
+        explicit_subject = subjects[0]
+        force_route = "summary-knowledge"
+        kp.update(kind="summary", presentation="numbered-summary")
+        qp.update(has_worked_examples=any(c["kind"] == "question" for c in prepared["cards"]),
+                  exercise_organization="none")
 
     effective_explicit_subject = explicit_subject or (
         decision_record.get("selected_subject") if decision_record else None
@@ -1343,6 +1370,7 @@ def triage_source(
     return {
         "schema_version": "orchestrator-triage/v3",
         "source_path": str(source),
+        "prepared_book_dir": str(source.parent.parent) if prepared else None,
         "file_kind": sample_info["file_kind"],
         "page_count": sample_info["page_count"],
         "source_sha256": file_sha,

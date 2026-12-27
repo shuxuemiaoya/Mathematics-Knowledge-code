@@ -23,4 +23,4 @@ description: Mathmap 默认视觉优先 PDF 书籍/教辅/知识清单/刷题库
    - `--merge --pages <范围>` 增量准备新章节。每个分片仅写自身 `expected_output`；主控统一执行 `build` 校验源 ID、自动愈合跨页 KaTeX `$`/`$$`、归一化匹配 `所属小节` 并恢复正文和坐标。保留历史视觉窗口的页码，重做同一页的另一种模式时选独立输出目录。
 5. **出卡、视觉审计图与严格门禁**：
    - 运行 `scripts/run_cardification.py build`（千卡以上大书可选 `--book-index-mode details` 按章折叠总书页防 Obsidian 卡顿）完成跨页缝合（含跨页 KaTeX 自动愈合）、配图无损裁剪入 SHA-256 哈希池、扁平卡片落盘、根总书页 `<完整书名>.md` 生成与 `_cardification/audit-pages/` 彩色框线审计图渲染；
-   - 必须通过 `scripts/validate_cards.py`（`status: "passed"`、0 错误、严格 0 `.canvas`，并对缺失解析的例题及孤立解析输出非阻塞 `pairing_audit` 告警），产出 `_cardification/cardification-manifest.json` 与 `_cardification/cardification-report.md` 交回 `mathmap-pipeline-orchestrator` Gate 1 验收，并供 `mathmap-linker-agent`（`scripts/import_cardification.py`）零篡改入库。
+   - 必须通过 `scripts/validate_cards.py`（`status: "passed"`、0 错误、严格 0 `.canvas`，窗口 ID 和逐页页码一致、选中页无漏无重、题解 ID 双向存在。缺解例题保留告警，悬空解析阻断交付），产出 `_cardification/cardification-manifest.json` 与 `_cardification/cardification-report.md` 交回 `mathmap-pipeline-orchestrator` Gate 1 验收，并供 `mathmap-linker-agent`（`scripts/import_cardification.py`）零篡改入库。

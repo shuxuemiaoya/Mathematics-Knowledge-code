@@ -20,7 +20,7 @@ description: 控制整个 /Users/oven/Documents/Mathematics-Knowledge-code 仓�
 
 ### Phase 1 · 顶层任务接管与跨总控调度
 - 运行 `scripts/dispatch_router.py --task "<任务描述>"`（必要时结合 `--source` / `--changed`）判定任务类型并生成顶层执行拓扑：
-  - 用户要求优化 agent 并明确禁止执行时，仅检查仓库实现、本地历史证据及离线测试。网盘路径和教辅名作为故障线索，跳过领域 agent 调度与网盘操作。
+  - “先不执行，先优化 agent”“只优化 agent”“暂不入库”与维护要求同时出现时，优先走仓库工程。资料路径只供读取既有证据，即使出现多次“入库”也不派发领域生产、不启动预检或写库。
   - 资料采集/网盘/外盘归档 → 派发 `materials-acquisition-orchestrator`；
   - 教材/教辅/试卷/专著切分、入库、治理、美化与发布 → 派发 `mathmap-pipeline-orchestrator`；
   - 跨总控长链路（如“下载/整理资料并直接入库 Mathmap”）→ 串行编排 `materials-acquisition-orchestrator`（先过三道归档验收）→ `mathmap-pipeline-orchestrator`（再过 S0–S8 知识生产与人工审核）；

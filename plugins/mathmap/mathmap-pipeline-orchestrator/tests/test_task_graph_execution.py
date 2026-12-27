@@ -68,6 +68,45 @@ class TestExecutableTaskGraph(unittest.TestCase):
             **extra,
         }
 
+    def test_existing_summary_package_stops_before_linker(self):
+        vault, remote = self._init_vault("vault")
+        book = self.root / "旧版知识清单"
+        work = book / "_cardification"
+        work.mkdir(parents=True)
+        manifest = work / "cardification-manifest.json"
+        manifest.write_text(json.dumps({
+            "schema_version": "book-cardification/v2", "subject_code": "070",
+            "book_profile": {"book_type": "summary-checklist"},
+            "cards": [{"kind": "knowledge", "id": "LK1", "rel_path": "知识点/知识点-元素.md"},
+                      {"kind": "question", "id": "LQ1", "rel_path": "习题/LQ1.md"}],
+        }))
+        (work / "cardification-report.md").write_text("旧版包")
+        run = self.root / "review"
+        start(run, book, vault=vault, expected_remote=remote, project_root=self.tools)
+        state = load_state(run)
+        self.assertEqual(state["source"], str(manifest))
+        self.assertNotIn("book_workflow", state)
+        self.assertEqual(state["processing_plan"]["cardification_profile"], "summary-checklist")
+        review = self._write_step("review_existing_package", STAGES[1], [str(manifest)],
+                                  run / "package-review.json", complete_stage=True)
+        with self.assertRaisesRegex(ValueError, "explicit user review"):
+            add_steps(run, [review])
+        review["requires_approval"] = {"action": "review-package", "destination": str(vault), "scope": str(book)}
+        gate = self._write_step("gate1", STAGES[2], [str(manifest)], run / "gate1.json", complete_stage=True,
+                                payload={"passed": True, "source_kind": "book-cardification-v2",
+                                         "book_dir": str(book), "knowledge_role": "summary"})
+        attempt = run / "attempt"
+        linker = self._write_step("linker", STAGES[3], [str(manifest)], run / "result.json",
+                                  complete_stage=True, counter_file=attempt)
+        add_steps(run, [review, gate, linker])
+        self.assertEqual(resume(run)["status"], "awaiting_approval")
+        approve_step(run, review["id"], "测试包审核")
+        self.assertEqual(resume(run)["status"], "awaiting_pre_ingest_review")
+        self.assertFalse(attempt.exists())
+        (book / "总书页.md").write_text("已变化")
+        self.assertEqual(resume(run)["status"], "evidence_changed")
+        self.assertFalse(attempt.exists())
+
     def test_hybrid_chemistry_workbook_reuses_experiment_branch_on_answer_rework(self):
         source = self.root / "2026教材帮_化学必修第一册_实验与典例.md"
         source.write_text(

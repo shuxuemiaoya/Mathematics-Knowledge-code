@@ -37,6 +37,7 @@ python3 $PLUGIN/scripts/post_task_retro.py analyze \
 ## 执行协议
 
 ### 1. 接管并调度其他总控 Agent
+- 用户明确暂缓执行并要求优化时，只用资料路径核对既有证据，测试使用临时样本。不得启动真实切分、入库预检、迁移或写库。
 - 收到用户任务后，先运行 `dispatch_router.py` 确定主执行路由，再通过 `invoke_subagent` 派发对应领域总控（如 `mathmap-pipeline-orchestrator`、`materials-acquisition-orchestrator`）或专项 Agent（如 `exam-paper-organizer-agent`）。
 - 若任务跨越多个领域（例如“网盘下载并整理后，直接切分入库 Mathmap”），按依赖顺序先执行上游总控、核验其交付清单与质量报告，再将验收通过的产物路径交给下游总控。
 - 严禁绕过下级总控的既有审批点（如首章/全书审核、切分包审核、Gate 1–3、外盘 dry-run）。

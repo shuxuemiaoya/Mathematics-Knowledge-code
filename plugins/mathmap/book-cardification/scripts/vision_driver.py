@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from common import SCHEMA_VERSION, read_json, write_json
+from semantic_windows import matches_window
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 PROMPT_CARDIFY = PLUGIN_ROOT / "prompts" / "01_visual_cardify_window.md"
@@ -335,10 +336,14 @@ def run_api_windows(
         job = read_json(Path(job_file))
         out_path = Path(job["expected_output"])
         if resume and out_path.exists():
-            existing = read_json(out_path)
-            prev_open = _extract_open_tail_blocks(existing)
-            outputs.append(out_path)
-            continue
+            try:
+                existing = read_json(out_path)
+            except json.JSONDecodeError:
+                existing = {}
+            if matches_window(job, existing, "visual"):
+                prev_open = _extract_open_tail_blocks(existing)
+                outputs.append(out_path)
+                continue
 
         prompt = _compose_window_instructions(job, prev_open)
         image_paths = [Path(p["vlm_image"]) for p in job["pages"]]
@@ -375,6 +380,8 @@ def run_api_windows(
         parsed = _extract_json_object(raw_text)
         parsed.setdefault("schema_version", SCHEMA_VERSION)
         parsed.setdefault("window_id", job["window_id"])
+        if not matches_window(job, parsed, "visual"):
+            raise ValueError(f"Window ID or pages mismatch: {job['window_id']}")
         write_json(out_path, parsed)
         prev_open = _extract_open_tail_blocks(parsed)
         outputs.append(out_path)

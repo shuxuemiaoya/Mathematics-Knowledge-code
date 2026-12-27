@@ -27,8 +27,9 @@
 
 新任务先执行契约检查，再使用 `scripts/pipeline_runner.py start/resume/status`；[可恢复执行规范](skills/mathmap-pipeline-orchestration/references/runtime-workflow.md) 规定目标身份、版本重验、审核交接和实际成本记账。不得沿用未核实目标的旧任务状态，`--force` 不得绕过身份检查。规则一致性以 `contracts/pipeline.json` 为规范源。
 
-1. **文档探查与路由分流**：收到新资料先运行 `scripts/intake_triage.py`，按资料本质路由至教材切分流（`book-llmwiki-chunks-agent`）或教辅题型流（`question-type-graph-agent`）。
+1. **文档探查与分流**。新书默认交 book-cardification，独立试卷走 exam-paper-parser。已切 `summary-checklist` 走[卡片包复核与入库预检](skills/mathmap-pipeline-orchestration/references/new-book-workflow.md#已切总结清单)，保留人工审核。旧引擎只用于显式历史回放。
 2. **分阶段调度与状态机托管**：使用 `scripts/pipeline_state.py` 持久记录每一轮运行的阶段状态、产物哈希、质检报告与重做历史，绝不跳关或合并阶段盲跑。
+   - **卡片包预检**。Gate 1 通过后，Stage 2.5 比对、对齐与缺口必须获用户批准。总结卡独立为 S，保留原有题解与辅助卡关系。禁止生成知识串联、衍生重点或 Canvas。
    - **题型/章节习题入库前强制预匹配与用户审核门禁**：凡教辅题型、章节习题等习题组织层资料（`exercise-question-type` / `exercise-tree` / `chapter-exercise`）通过 Gate 1 后、在启动 `mathmap-linker-agent`（Stage 3）写库前，必须先运行 `scripts/match_type_knowledge.py` 将上游题型组织层清单（`<graph_root>/题型清单.md` 或章节习题组织目录）与 `Mathmap/知识点清单.md` 做预匹配，产出 `type-knowledge-mapping.md` 与 `type-knowledge-mapping.json`；**必须暂停并提交用户审核确认，经 `pipeline_state.py approve-mapping <run_dir> --mapping <path>` 锁定批准后方可进入 Stage 3 入库**。
 3. **独立质检门禁与打回重做闭环**：每个关键节点之后必须独立运行 `scripts/quality_gate.py` 并结合 LLM 抽检（对标「人教A选必一第二章」标杆）。凡不达标立即签发结构化 `ReworkTicket`，明确指出失败阶段、缺陷文件与验收标准，要求对应子 Agent 仅重做受影响范围（最多 3 轮自动打回，超限升级人工决策）。
 4. **分级自治的子 Agent 适配与升级**：

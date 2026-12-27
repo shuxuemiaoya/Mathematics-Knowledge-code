@@ -33,6 +33,14 @@ Each textbook's complete directory and organization belong directly in one `组�
 
 Source wording belongs in the body for K/C atoms. C atoms additionally require a nonempty, deduplicated YAML `来源` list of actual source display names, inherited from the original note or answer for manual extractions; source names do not determine the stable concept identity. For Q/A exercise atoms and P problem atoms, keep bodies completely free of `#` headings, `## 相关知识点`, `## 所属组织`, `对应题目：` and `> 来源：` footers, storing `相关知识点`/`引出知识点` and `来源` in YAML properties instead. Precise provenance stays in hidden import records. Organization pages retain source metadata. Render existing motivating problems before knowledge explanations, with ordinary return links and no note-embed cycles. Legacy sources are replayed unchanged until separately migrated.
 
+## 总结清单卡片包
+
+1. `book-cardification/v2` 使用 `pre_ingest_audit.py` 与 `import_cardification.py`。此节优先于历史教材八目录、重点提取、课时及画布规则。设计审查不授权执行。原包和总书页留在原处，禁止原地改 YAML。
+2. `summary-checklist` 支持旧的 `知识点/` 和新的 `总结性知识点/`。每张总结卡单独分配 S，保留来源、学习目标、原文及所属小节，去除本地 knowledge_number。题目 knowledge_points 与相关链接同步改到全局 ID 和路径。严禁把原书导图转成 Canvas。
+3. 对齐表按 local_id 完整覆盖，保留包指纹、来源和证据。标题相同或分数高只作候选。逐项比较定义、成立条件、范围、结论与学习目标。向用户展示批准范围后才能标记 approved。与现有 K 内容对应时用 MATCHED，可列多个有证据的规范 K 路径。仅属上位知识的拓展用 ATTACH_PARENT_K，写 summarizes_extension 及来源总结（拓展）。两者都不得指向其他 S、讲法 E、课时或库外文件。
+4. 无合适 K 时提交缺口，写明理由。用户选择 CREATE_STUB_K 才创建标明待补的占位讲解，选择 DEFER_HOLD_OUT 则保留缺口与总书页位置，不发布该 S。若其他活动卡依赖暂缓项，先解决依赖再提交。禁止自动挂靠、静默建占位或替用户选择暂缓。
+5. 由总控核验已批准的方案与对齐表。同一来源重放复用已登记的对齐，输入变化重新审核。检查来源登记、习题多解绑定、总书页、辅助卡与图片，确认零跨源覆盖、零断链、零孤岛、复跑零变更。禁止用目录导航替代语义连接。
+
 ## Legacy layout and Canvas
 
 Published Mathmap Canvas basenames are `canvas-内容名称.canvas`, without chapter/section numbering, serials, IDs or hashes; same-name graphs use meaningful parent directories. Every `知识串联/` note has a YAML `canvas` Wiki-link list. Resolve lessons to the most specific source-backed scope covering all lesson knowledge identities; do not let an inherited organizer key choose a same-named overview over its detail. Guides retain valid source maps or a book atlas. Use `repair_canvas_links.py --properties-only` for link corrections without changing Canvas bytes; synchronize replay properties and registry hashes. The legacy rules below do not replace this contract.

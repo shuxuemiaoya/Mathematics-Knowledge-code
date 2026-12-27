@@ -33,6 +33,10 @@ for _p in (SCRIPT_DIR, MATHMAP_PLUGINS, CARD_SCRIPTS, CURATOR_SCRIPTS, ORCH_SCRI
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from cardification_review import (
+    is_knowledge, knowledge_role as _effective_knowledge_role, package_sha256,
+    remap_wikilinks, reviewed_summaries, stub_path,
+)
 from common import make_source_short_label, question_fingerprint, sanitize_filename, strip_known_prefix
 from curator_core import get_yaml_map, split_frontmatter
 from knowledge_catalog import build_full_vault_inventory
@@ -88,18 +92,6 @@ def _load_or_scan_vault_inventory(vault: Path, output_dir: str) -> dict[str, Any
         if rel.endswith("vault-inventory.json"):
             return json.loads(txt)
     return {"items": [], "category_counts": {}}
-
-
-def _effective_knowledge_role(manifest: dict[str, Any]) -> str:
-    role = str(manifest.get("knowledge_role") or "").strip().lower()
-    if role in {"explanatory", "summary", "none"}:
-        return role
-    btype = str((manifest.get("book_profile") or {}).get("book_type") or "").strip().lower()
-    if btype in {"summary-checklist", "workbook-hybrid"}:
-        return "summary"
-    if btype == "exercise-exam":
-        return "none"
-    return "explanatory"
 
 
 def _compute_source_short_label(manifest: dict[str, Any], book_dir: Path) -> str:
@@ -178,11 +170,17 @@ def run_pre_ingest_audit(
 
     # Load optional reviewed alignment decisions
     reviewed_align: dict[str, dict[str, Any]] = {}
-    if alignment_review_path and Path(alignment_review_path).is_file():
+    package_hash = package_sha256(book_dir)
+    alignment_hash = None
+    if alignment_review_path:
+        alignment_hash = hashlib.sha256(Path(alignment_review_path).read_bytes()).hexdigest()
         rdata = json.loads(Path(alignment_review_path).read_text(encoding="utf-8"))
-        for entry in rdata.get("entries") or []:
-            if isinstance(entry, dict) and entry.get("local_id"):
-                reviewed_align[str(entry["local_id"])] = entry
+        if knowledge_role == "summary":
+            reviewed_align = reviewed_summaries(rdata, manifest, root, exp_dir, package_hash)
+        else:
+            for entry in rdata.get("entries") or []:
+                if isinstance(entry, dict) and entry.get("local_id"):
+                    reviewed_align[str(entry["local_id"])] = entry
 
     cards: list[dict[str, Any]] = list(manifest.get("cards") or [])
 
@@ -258,11 +256,7 @@ def run_pre_ingest_audit(
                     else:
                         asset_stats["new_assets"] += 1
 
-        is_knowledge_card = kind in {"knowledge", "summary_knowledge"} or Path(src_rel).parts[0] in {
-            "知识点",
-            "讲解性知识点",
-            "总结性知识点",
-        }
+        is_knowledge_card = is_knowledge(c)
 
         if kind == "question":
             qfp = str(c.get("question_fingerprint") or question_fingerprint(body_clean))
@@ -364,7 +358,8 @@ def run_pre_ingest_audit(
                 if rev:
                     decision = str(rev.get("decision") or "MATCHED")
                     targets = list(rev.get("targets") or [])
-                elif candidates and candidates[0]["score"] >= 0.85:
+                elif (len(exact_hits) == 1 and title.strip() == exact_hits[0]["title"].strip()
+                      and candidates[0]["target_rel"] == exact_hits[0]["rel_path"]):
                     decision = "MATCHED"
                     targets = [candidates[0]["target_rel"]]
                 elif candidates and candidates[0]["score"] >= 0.45:
@@ -413,9 +408,15 @@ def run_pre_ingest_audit(
                 if target_sum_rel not in deferred_rels:
                     # Inject planned summarizes link into virtual note for reachability simulation
                     sim_text = raw_text
+                    if decision == "CREATE_STUB_K":
+                        stub_rel = stub_path(rev, title, exp_dir)
+                        targets = [stub_rel]
+                        if not (root / stub_rel).exists():
+                            planned_virtual_notes[stub_rel] = '---\nkind: "knowledge"\n---\n'
                     if targets:
                         links_yaml = json.dumps([f"[[{output_dir}/{t}]]" for t in targets], ensure_ascii=False)
-                        sim_text = re.sub(r"^---\n", f"---\nsummarizes: {links_yaml}\n", sim_text, count=1)
+                        relation = "summarizes_extension" if decision == "ATTACH_PARENT_K" else "summarizes"
+                        sim_text = f"---\n{relation}: {links_yaml}\n" + sim_text.removeprefix("---\n")
                     planned_virtual_notes[target_sum_rel] = sim_text
             else:
                 # Explanatory knowledge card
@@ -503,13 +504,17 @@ def run_pre_ingest_audit(
                 planned_virtual_notes[src_rel] = raw_text
 
     # Rewrite internal wikilinks inside planned_virtual_notes so multi-hop simulation reflects remapped paths
-    rewritten_virtual: dict[str, str] = {}
-    for vrel, vtext in planned_virtual_notes.items():
-        updated = vtext
-        for old_r, new_r in planned_rel_remap.items():
-            if old_r != new_r and old_r in updated:
-                updated = updated.replace(old_r, new_r)
-        rewritten_virtual[vrel] = updated
+    rewritten_virtual = {rel: remap_wikilinks(text, planned_rel_remap)
+                         for rel, text in planned_virtual_notes.items()}
+    # A held-out summary must not leave a live card referencing a nonexistent S.
+    deferred_sources = {src for src, dst in planned_rel_remap.items() if dst in deferred_rels}
+    blocked_refs = []
+    if deferred_sources:
+        for rel, text in planned_virtual_notes.items():
+            decoded = unquote(text)
+            for src in sorted(deferred_sources):
+                if src in decoded:
+                    blocked_refs.append({"referrer": rel, "held_out": src})
 
     # 3. Pre-Apply Virtual Graph Reachability Simulation (scoped to incoming notes)
     incoming_scopes = [f"{output_dir}/{r}" for r in sorted(rewritten_virtual.keys())]
@@ -537,6 +542,7 @@ def run_pre_ingest_audit(
         "auxiliary_title_disambiguated": sum(1 for a in auxiliary_dedup if a["action"] == "TITLE_COLLISION_DISAMBIGUATE"),
         "missing_explanatory_gaps_count": len(missing_explanatory_gaps),
         "needs_llm_review_count": sum(1 for k in knowledge_alignments if k["decision"] == "NEEDS_LLM_REVIEW"),
+        "blocked_deferred_references": len(blocked_refs),
         "virtual_reachability_passed": virtual_reach["passed"],
         "virtual_island_count": virtual_reach["island_count"],
         "asset_stats": asset_stats,
@@ -544,6 +550,8 @@ def run_pre_ingest_audit(
 
     plan_payload: dict[str, Any] = {
         "schema_version": "kg-pre-ingest-plan/v1",
+        "package_sha256": package_hash,
+        "alignment_sha256": alignment_hash,
         "vault": str(vault),
         "output_dir": output_dir,
         "book_dir": str(book_dir),
@@ -558,6 +566,7 @@ def run_pre_ingest_audit(
         "auxiliary_dedup": auxiliary_dedup,
         "knowledge_alignments": knowledge_alignments,
         "missing_explanatory_gaps": missing_explanatory_gaps,
+        "blocked_deferred_references": blocked_refs,
         "virtual_reachability": {
             "passed": virtual_reach["passed"],
             "evaluated_nodes": virtual_reach["evaluated_nodes"],
@@ -601,14 +610,15 @@ def run_pre_ingest_audit(
             "source_label": source_label,
             "knowledge_role": knowledge_role,
             "status": "pending_review",
+            "package_sha256": package_hash,
             "entries": [
                 {
                     "local_id": k["local_id"],
                     "src_rel": k["src_rel"],
                     "title": k["title"],
                     "decision": k["decision"],
-                    "targets": k["targets"],
-                    "disposition": "ATTACH_PARENT_K" if k["decision"] == "MISSING_EXPLANATORY_K" and k["candidates"] else ("DEFER_HOLD_OUT" if k["decision"] == "MISSING_EXPLANATORY_K" else None),
+                    "targets": k["targets"] if k["decision"] != "NEEDS_LLM_REVIEW" else [],
+                    "disposition": None,
                     "candidates": k["candidates"][:3],
                     "reason": k["reason"],
                 }
@@ -682,6 +692,10 @@ def run_pre_ingest_audit(
                 "",
             ]
         )
+        if blocked_refs:
+            rpt.append(f"### 暂缓后仍被引用的总结卡（{len(blocked_refs)} 条，阻断入库）")
+            for row in blocked_refs[:30]:
+                rpt.append(f"- {row['referrer']} → {row['held_out']}")
         if virtual_reach["islands"]:
             rpt.append("### 潜在孤岛样例（前 30 项，须补全挂载或审定对齐后方可入库）")
             rpt.append("")

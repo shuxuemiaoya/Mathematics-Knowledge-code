@@ -107,11 +107,42 @@ def grouping_snapshot(work: Path) -> str | None:
     return sha256_bytes(json.dumps(hashes).encode()) if hashes else None
 
 
+def matches_window(job: dict, data: dict, mode: str) -> bool:
+    """Check identity and ordered coverage before caching or accepting a window."""
+    if not isinstance(data, dict) or not isinstance(data.get("pages"), list) or not data["pages"]:
+        return False
+    if mode == "mineru":
+        if not job.get("job_id") or data.get("job_id") != job["job_id"]:
+            return False
+    elif data.get("window_id") != job["window_id"]:
+        return False
+    actual = [p.get("page_number") if isinstance(p, dict) else None for p in data["pages"]]
+    expected = job.get("page_numbers") or [p["page_number"] for p in job.get("pages", [])]
+    return all(type(n) is int for n in actual) and len(set(actual)) == len(actual) and actual == expected
+
+
 def load_window_pages(work: Path) -> dict:
     pages = {}
+    issues = []
     for path in sorted((work / "windows").glob("window-*-blocks.json")):
-        for page in read_json(path)["pages"]:
-            pages[int(page["page_number"])] = page
+        data = read_json(path)
+        window = path.name.removesuffix("-blocks.json")
+        job_path = work / "jobs" / f"{window}-job.json"
+        if not isinstance(data, dict) or not isinstance(data.get("pages"), list):
+            raise ValueError(f"Malformed window: {path.name}")
+        # Legacy numbered windows may omit window_id. Never override a conflicting ID.
+        data.setdefault("window_id", window)
+        if (data["window_id"] != window or not data["pages"]
+                or (job_path.is_file() and not matches_window(read_json(job_path), data, "visual"))):
+            issues.append(f"Window ID or pages mismatch: {path.name}")
+        for page in data["pages"]:
+            n = page["page_number"]
+            if type(n) is not int:
+                raise ValueError(f"Invalid page number: {path.name}")
+            if n in pages:
+                issues.append(f"Duplicate page {n}: {path.name}")
+            else:
+                pages[n] = page
     jobs = sorted((work / "semantic-jobs").glob("*-job.json"))
     for path in jobs:
         job = read_json(path)
@@ -143,6 +174,12 @@ def load_window_pages(work: Path) -> dict:
                 for field in ("related_block_ids", "motivates_block_ids", "applied_knowledge_ids"):
                     if block.get(field):
                         block[field] = [aliases.get(ref, ref) for ref in block[field]]
-    if jobs and set(pages) != set(read_json(work / "pages-index.json")["selected_pages"]):
-        raise ValueError("Window coverage differs from the prepared PDF pages")
+    index_path = work / "pages-index.json"
+    if index_path.is_file():
+        index = read_json(index_path)
+        expected = set(index.get("selected_pages", [p["page_number"] for p in index.get("pages", [])]))
+        if expected != set(pages):
+            issues.append(f"Window coverage: missing={sorted(expected - pages.keys())}, extra={sorted(pages.keys() - expected)}")
+    if issues:
+        raise ValueError("; ".join(issues))
     return pages

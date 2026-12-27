@@ -55,6 +55,9 @@ class TestCardificationFullPipelineE2E(unittest.TestCase):
             self.assertEqual(plan["agents"]["primary"], "book-cardification-agent")
             self.assertEqual(plan["cardification_profile"], "summary-checklist")
             self.assertFalse(plan["canvas_policy"]["canvas_eligible"])
+            tasks = {t["id"]: t for t in plan["task_graph"]}
+            self.assertEqual(tasks["pre_ingest_audit"]["depends_on"], ["gate1_cardification"])
+            self.assertEqual(tasks["linker_import"]["depends_on"], ["pre_ingest_audit"])
             plan_json, _ = write_processing_plan(plan, run_dir)
 
             # Stage 1: book-cardification reads processing-plan.json & builds v2 cards (知识图谱 + 二次理解 + 知识点 + Q/A)
@@ -160,6 +163,46 @@ class TestCardificationFullPipelineE2E(unittest.TestCase):
                     }
                 ],
             }
+
+            # Stage 2.5 is checked before execution as well as on stage advance.
+            from pipeline_state import (init_run, advance_stage, approve_pre_ingest_review,
+                                        require_pre_ingest_review, STAGES)
+            prepared = build_processing_plan(book_dir)
+            self.assertEqual(prepared["subject"], "math")
+            self.assertEqual(prepared["knowledge_profile"]["kind"], "summary")
+            self.assertEqual([t["id"] for t in prepared["task_graph"]][:3],
+                             ["review_existing_package", "gate1_cardification", "pre_ingest_audit"])
+            with self.assertRaises(ValueError):
+                build_processing_plan(book_dir, explicit_subject="physics")
+            audit_run = root / "audit-run"
+            init_run(audit_run, source=str(book_dir), route="summary-knowledge", target_vault=str(vault))
+            gate_file = run_dir / "gate1.json"
+            write_json(gate_file, g1)
+            for stage in STAGES[:3]:
+                advance_stage(audit_run, stage, artifact=str(gate_file) if stage == STAGES[2] else None)
+            with self.assertRaisesRegex(RuntimeError, "2.5"):
+                advance_stage(audit_run, STAGES[3], force=True)
+            table = run_dir / "alignment.json"
+            write_json(table, align_review)
+            plan_file = run_dir / "pre-ingest/pre-ingest-plan.json"
+            with self.assertRaises(RuntimeError):
+                approve_pre_ingest_review(audit_run, plan_artifact=plan_file, alignment_artifact=table)
+            checked = run_pre_ingest_audit(vault, book_dir, alignment_review_path=table,
+                                           out_dir=run_dir / "pre-ingest")
+            self.assertTrue(checked["virtual_reachability"]["passed"], checked["virtual_reachability"])
+            approved = approve_pre_ingest_review(audit_run, plan_artifact=plan_file, alignment_artifact=table)
+            argv = [sys.executable, str(LINKER_SCRIPTS / "import_cardification.py"),
+                    str(vault), str(book_dir), "--alignment-review", str(table)]
+            require_pre_ingest_review(approved, {"argv": argv})
+            with self.assertRaises(RuntimeError):
+                require_pre_ingest_review(approved, {"argv": argv[:-1] + [str(gate_file)]})
+            for artifact in (table, plan_file, book_dir / pre["knowledge_alignments"][0]["src_rel"]):
+                original = artifact.read_bytes()
+                artifact.write_bytes(original + b" ")
+                with self.assertRaises(RuntimeError):
+                    advance_stage(audit_run, STAGES[3])
+                artifact.write_bytes(original)
+            advance_stage(audit_run, STAGES[3])
 
             # Stage 3: Linker imports cardification package verbatim into 总结性知识点/ without overwriting 知识点/
             linker_res = CardificationImport(

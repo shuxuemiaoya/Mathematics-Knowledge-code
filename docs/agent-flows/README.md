@@ -4,7 +4,9 @@
 
 ```mermaid
 flowchart TB
-    master["仓库级总控 · repo-master-orchestrator\n统一接管、跨总控调度、全局联动与任务后复盘优化"] --> request{"手头有什么，想得到什么？"}
+    master["仓库级总控 · repo-master-orchestrator\n统一接管、跨总控调度、全局联动与任务后复盘优化"] --> hold{"要求先不执行、仅优化 agent？"}
+    hold -->|是，只读资料、隔离测试| eng
+    hold -->|否| request{"手头有什么，想得到什么？"}
     request -->|局部修改、仅优化 agent 或维护流程图| eng["全局影响面扫描 → 联动同步插件/测试 → 流程图门禁 → 自动复盘优化"]
     request -->|教材下载、网盘或磁盘归档| acquisition["资料总控"]
     acquisition -->|公开教材与智慧平台| web["公开资源采集"]
@@ -20,10 +22,14 @@ flowchart TB
     plan -->|教材、总结清单、混合教辅、刷题库或专著（默认）| cardify["book-cardification v2（默认唯一上游）\nMinerU 页面块 → 按 ID 分组试切第一章 → pilot-chapter-review 五维评价与反哺修订\n→ 批准后切全书（开放分类/审计图/扁平卡片/零 Canvas）"]
     plan -->|单份标准试卷| exam["试卷解析 → 独立题库与审计（零 Canvas）"]
     plan -.仅显式 --engine legacy 历史回放.-> legacy["[DEPRECATED] 旧教材切分 / 题型切分"]
-    cardify --> review["Gate 1 validate_cards.py 门禁 + 视觉审计图与总书页人工审核"]
+    plan -->|已有 v2 总结清单目录或清单文件| prepared["绑定 manifest，复核现有全书卡片包和用户审核证据"]
+    prepared --> review
+    cardify --> review["Gate 1 只读复核选页无漏无重、题解 ID 双向一致 + 视觉审计图与总书页人工审核"]
     legacy --> review
     review --> preingest["Stage 2.5 pre_ingest_audit.py 入库前预检\n目录比对 / 习题指纹去重 / 辅助消歧 / 讲解与总结对齐 / 缺失讲解缺口清单 / 虚拟可达性零孤岛预检"]
-    preingest -->|用户审批 pre-ingest-plan 与缺口处置| linker["Linker · import_cardification.py v3 多源共存零篡改入库\n讲解性知识点（含多源讲解） / 总结性知识点 / 独立窗口迁移 Mathmap→KnowledgeGraph"]
+    preingest --> confirmed{"对齐与缺口已审、无孤岛，方案和包指纹一致？"}
+    confirmed -->|否，修订对齐或重验原包| review
+    confirmed -->|是，用户批准最终方案| linker["Linker · import_cardification.py v3 多源共存零篡改入库\n讲解性知识点（含多源讲解） / 总结性知识点 / 独立窗口迁移 Mathmap→KnowledgeGraph"]
     linker --> curator["Gate 2 验收 → Curator 治理（含 使用方法/二次理解/知识图谱 + reachability_audit 零孤岛）→ S6 终审 & 全库比对总清单"]
     curator -->|Gate 3 通过且适用| choose{"S7 是否启用笔记排版美化？"}
     choose -->|确认范围与主题| beauty["Beautifier · 预检、备份并美化笔记"]

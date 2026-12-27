@@ -15,7 +15,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from pipeline_state import (CORE_STAGES, RUN_MODES, STAGES, _atomic_write_json, advance_stage,
+from pipeline_state import (CORE_STAGES, RUN_MODES, STAGES, _atomic_write_json, advance_stage, require_pre_ingest_review,
                             configure_github_publish, configure_optional_beautify, init_run, load_state)
 from runtime_guard import (CONTRACT_PATH, ROOT, contract, create_lock, digest, file_sha,
                            inspect_lock, require_state, tool_snapshot)
@@ -61,6 +61,8 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
             force_route=route_hint,
             triage_decision=decision_path,
         )
+        if intake.get("prepared_book_dir"):
+            source = Path(intake["source_path"])
         subject = intake["subject"]
         if subject == "unknown":
             conflicts = intake.get("subject_conflicts") or []
@@ -114,7 +116,9 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
         }
         from book_workflow import GENRES, prepare_adapter
         from series_templates import observed_headings
-        prepared = book_spec and json.loads(Path(book_spec).read_text()).get("prepared_package")
+        prepared = pre_plan.get("prepared_book_dir") or (book_spec and json.loads(Path(book_spec).read_text()).get("prepared_package"))
+        if pre_plan.get("prepared_book_dir"):
+            state["processing_plan"]["prepared_book_dir"] = prepared
         if mode == "full-import" and pre_plan["document_genre"] in GENRES and not prepared:
             state["book_workflow"] = {}
             probe = Path(source)
@@ -226,6 +230,9 @@ def add_steps(run_dir, steps):
                 if pilot_input not in inputs or state["runtime_lock"]["source"]["path"] in inputs:
                     raise ValueError("首章步骤必须绑定 prepare-pilot 的截取文件")
             _validate_step(step, canvas_eligible=canvas_eligible)
+            if (state.get("processing_plan", {}).get("prepared_book_dir") and step["stage"] == STAGES[1]
+                    and step.get("complete_stage") and not step.get("requires_approval")):
+                raise ValueError("Existing cardification package requires explicit user review")
             step["inputs"] = [str(Path(p).resolve()) for p in step["inputs"]]
             step["outputs"] = [str(Path(p).resolve()) for p in step["outputs"]]
             if step.get("result"):
@@ -275,6 +282,14 @@ def _fingerprint(step, state):
     review_snapshot = None
     from textbook_review import ACTION, MARKER, snapshot
     approval = step.get("requires_approval", {})
+    prepared = state.get("processing_plan", {}).get("prepared_book_dir")
+    if prepared and step["stage"] == STAGES[1] and step.get("complete_stage"):
+        from runtime_guard import MATHMAP_PLUGINS
+        linker = str(MATHMAP_PLUGINS / "mathmap-linker-agent/scripts")
+        if linker not in sys.path:
+            sys.path.insert(0, linker)
+        from cardification_review import package_sha256
+        review_snapshot = {"content": package_sha256(prepared)}
     if approval.get("action") == ACTION:
         package = Path(approval["review_package"])
         if not package.is_dir() or not (package / MARKER).is_file():
@@ -440,6 +455,16 @@ def resume(run_dir, *, retry=False):
             if step["stage"] in CORE_STAGES and step["stage"] != required and not refresh_gate:
                 return {"status": "review_required", "next_stage": required}
             if step["stage"] == STAGES[3]:
+                argv = step["argv"]
+                audit_script = Path(__file__).resolve().parents[2] / "mathmap-linker-agent/scripts/pre_ingest_audit.py"
+                precheck = (len(argv) >= 2 and Path(argv[1]).resolve() == audit_script
+                            and not step.get("complete_stage"))
+                if not precheck:
+                    try:
+                        require_pre_ingest_review(state, step)
+                    except (RuntimeError, OSError, ValueError, KeyError) as exc:
+                        return {"status": "awaiting_pre_ingest_review", "step": step["id"],
+                                "detail": str(exc), "next_action": "核对预检方案和缺口，经用户批准后登记 approve-pre-ingest"}
                 g1_sum = state["stages"].get(STAGES[2], {}).get("summary") or {}
                 needs_map = (
                     state.get("route") in {"exercise-question-type", "exercise-tree", "chapter-exercise"}

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
-from semantic_windows import grouping_snapshot
+from semantic_windows import grouping_snapshot, load_window_pages
 from common import (
     FORBIDDEN_YAML_KEYS,
     YAML_KEY_ORDER,
@@ -49,7 +49,7 @@ def _check_katex(body: str) -> list[str]:
     return errors
 
 
-def validate_book_dir(book_dir: Path) -> dict[str, Any]:
+def validate_book_dir(book_dir: Path, *, write_report: bool = True) -> dict[str, Any]:
     errors: list[dict[str, str]] = []
     warnings: list[dict[str, str]] = []
 
@@ -71,6 +71,12 @@ def validate_book_dir(book_dir: Path) -> dict[str, Any]:
             add_err("stale_grouping", str(work_dir), "Grouping jobs or decisions changed. Rebuild the book.")
     except FileNotFoundError as exc:
         add_err("missing_grouping", str(exc.filename), "A prepared window still needs grouping decisions.")
+
+    if (work_dir / "pages-index.json").is_file() or (work_dir / "windows").is_dir():
+        try:
+            load_window_pages(work_dir)
+        except (KeyError, TypeError, OSError, ValueError) as exc:
+            add_err("invalid_window_coverage", str(work_dir), str(exc))
 
     # 1. Strict Zero Canvas rule
     for canvas_file in book_dir.rglob("*.canvas"):
@@ -138,6 +144,9 @@ def validate_book_dir(book_dir: Path) -> dict[str, Any]:
     knowledge_ids_with_focus: set[str] = set()
     knowledge_ids_all: set[str] = set()
 
+    questions = {}
+    answers = {}
+    seen_ids = set()
     for cinfo in cards:
         rel_path = cinfo["rel_path"]
         card_path = book_dir / rel_path
@@ -155,6 +164,23 @@ def validate_book_dir(book_dir: Path) -> dict[str, Any]:
         if not kind:
             add_err("missing_yaml_key", rel_path, "Missing required YAML key `kind`")
             continue
+
+        local_id = fm.get("id")
+        if (not isinstance(local_id, str) or not local_id or local_id in seen_ids
+                or local_id != cinfo.get("id") or kind != cinfo.get("kind")):
+            add_err("card_identity_mismatch", rel_path, "Missing, duplicate or inconsistent card ID/kind")
+            continue
+        seen_ids.add(local_id)
+        if kind == "question":
+            aids = fm.get("answer_ids")
+            if not isinstance(aids, list) or not all(isinstance(a, str) for a in aids) or len(set(aids)) != len(aids):
+                add_err("invalid_answer_ids", rel_path, "Expected a list of unique answer IDs")
+                aids = []
+            questions[local_id] = (rel_path, aids)
+            if (fm.get("solution_status") == "provided" and not aids) or (fm.get("solution_status") == "not-in-source" and aids):
+                add_err("solution_status_mismatch", rel_path, "solution_status disagrees with answer_ids")
+        elif kind == "answer":
+            answers[local_id] = (rel_path, str(fm.get("question_id") or ""), cinfo.get("pages", []))
 
         if kind == "knowledge":
             knowledge_ids_all.add(str(fm.get("id", "")))
@@ -225,6 +251,15 @@ def validate_book_dir(book_dir: Path) -> dict[str, Any]:
         for kid in sorted(missing_focus):
             add_err("d9_missing_focus", kid, f"Knowledge card `{kid}` is missing its unique focus card")
 
+    # Legacy manifests may omit pairing_audit. Check actual endpoints in both directions.
+    for qid, (rel, aids) in questions.items():
+        for aid in aids:
+            if aid not in answers or answers[aid][1] != qid:
+                add_err("broken_answer_binding", rel, f"{qid} -> {aid} has no matching reverse binding")
+    for aid, (rel, qid, pages) in answers.items():
+        if qid not in questions or aid not in questions[qid][1]:
+            add_err("broken_question_binding", rel, f"{aid} -> {qid} has no matching question (pages {pages})")
+
     # Q/A pairing diagnostics (non-blocking warnings for cross-shard/cross-page boundary gaps)
     pairing_audit = manifest.get("pairing_audit") or {}
     for item in pairing_audit.get("worked_examples_without_answer", []):
@@ -260,7 +295,8 @@ def validate_book_dir(book_dir: Path) -> dict[str, Any]:
         "errors": errors,
         "warnings": warnings,
     }
-    write_json(work_dir / "validation-report.json", result)
+    if write_report:
+        write_json(work_dir / "validation-report.json", result)
     return result
 
 

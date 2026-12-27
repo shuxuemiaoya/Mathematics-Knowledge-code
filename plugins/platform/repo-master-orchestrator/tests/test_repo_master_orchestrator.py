@@ -89,6 +89,13 @@ class TestRepoMasterOrchestrator(unittest.TestCase):
         self.assertEqual(plan["route_kind"], "repo-engineering-and-sync")
         self.assertEqual([step["agent"] for step in plan["execution_chain"]], ["repo-master-orchestrator"])
 
+    def test_deferred_summary_import_is_maintenance(self) -> None:
+        source = "/vault/miaomathmap/高中/公式总结/2026高中知识清单数学"
+        for request in ("先不执行，先优化agent", "暂不入库，只优化 Agent", "先优化agent，先不执行入库"):
+            plan = route_task("进行入库操作，第一次执行总结性知识点为主的教辅入库，" + request, source=source)
+            self.assertEqual([s["agent"] for s in plan["execution_chain"]], ["repo-master-orchestrator"])
+        self.assertEqual(route_task("现在执行知识清单入库", source=source)["route_kind"], "knowledge-production")
+
     def test_impact_analyzer_propagates_local_edit_to_downstream_and_cross_refs(self) -> None:
         self._build_mini_repo()
         report = analyze_impact(

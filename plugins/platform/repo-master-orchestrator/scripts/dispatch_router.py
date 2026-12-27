@@ -16,7 +16,7 @@ ACQUISITION_CUES = re.compile(
 )
 MATHMAP_PRODUCTION_CUES = re.compile(
     r"(?:入库|切分|知识图谱|Mathmap|miaomathmap|Canvas|画布|题型图谱|Linker|Curator|Beautifier|排版美化|"
-    r"教材帮|必刷题|同步练习|试卷解析|首章试切|全书切分|双向链接|知识点清单)"
+    r"教材帮|必刷题|同步练习|试卷解析|首章试切|全书切分|双向链接|知识点清单|知识清单|总结性知识点)"
 )
 SCAN_LAYOUT_CUES = re.compile(
     r"(?:扫描件|扫描试卷|无序图片|页面排序|去噪|降噪|LaTeX\s*PDF|印刷版|重排试卷|exam-paper-organizer)",
@@ -47,8 +47,11 @@ def route_task(task: str, *, source: str | None = None, changed_files: list[str]
     execution_chain: list[dict[str, Any]] = []
     route_kind = "repo-engineering-and-sync"
 
+    # Explicit scope belongs to the request, never infer a prohibition from a path.
     maintenance_only = hit_eng > 0 and re.search(
-        r"(?:不要|禁止|不用|不需(?:要)?|不)(?:再|实际)?(?:执行|运行|启动|调度)\s*(?:任何|该|此)?\s*agents?",
+        r"(?:不要|禁止|不用|不需(?:要)?|不)\s*(?:再|实际|直接)?\s*"
+        r"(?:执行|运行|启动|调度|入库|写库)(?=\s|$|[，。！？、,.;；]|(?:任何|该|此)?(?:agents?|入库|任务|流程|生产))"
+        r"|(?:仅|只)\s*(?:修改|优化|检查)\s*agents?",
         task, re.IGNORECASE,
     )
     if maintenance_only or (hit_eng >= max(hit_acq, hit_mm, hit_scan, hit_card) and hit_eng > 0):
@@ -57,7 +60,7 @@ def route_task(task: str, *, source: str | None = None, changed_files: list[str]
             {
                 "phase": 1,
                 "agent": "repo-master-orchestrator",
-                "role": "执行局部代码/规则改造并触发全局联动分析",
+                "role": "执行局部代码/规则改造并触发全局联动分析，资料路径仅作只读证据",
                 "preserve_gates": ["impact_analyzer", "flow_governor", "unit_tests"],
             }
         )

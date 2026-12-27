@@ -59,11 +59,17 @@ python3 skills/pilot-chapter-review/scripts/pilot_review.py emit-feedback \
 
 # 3. 独立质量门禁审计（位置子命令：chunks / linker / final / beautify；Canvas 生成支持传入 LLM `--layout-spec <run_dir>/canvas-layout-spec.json`）
 python3 scripts/quality_gate.py chunks <chunk_out> --out <run_dir>/gate1-chunks.json
+# v2 卡片包 Stage 2.5，先审全书包。总结清单的初检与复核分开输出，禁止原样批准模板。
+python3 ../mathmap-linker-agent/scripts/pre_ingest_audit.py <vault> <book_dir> --out-dir <run_dir>/candidates
+# 用户核对逐卡关系及缺口后，使用已审 alignment-review.json 重算
+python3 ../mathmap-linker-agent/scripts/pre_ingest_audit.py <vault> <book_dir> --alignment-review <run_dir>/alignment-review.json --out-dir <run_dir>/reviewed
+# 仅在用户明确批准最终方案后登记。S3 通过 runner 登记相同的绝对路径、对齐表，先预览，写入时备份。
+python3 scripts/pipeline_state.py approve-pre-ingest <run_dir> --plan <run_dir>/reviewed/pre-ingest-plan.json --alignment <run_dir>/alignment-review.json
 # 3.5 题型/章节习题入库前强制预匹配与用户审核门禁（必须用户批准后才允许 advance stage3_linker_import）：
 python3 scripts/match_type_knowledge.py --vault /Users/oven/Documents/miaomathmap --source <graph_root_or_题型清单.md> --out-dir <run_dir>
 # 暂停展示 <run_dir>/type-knowledge-mapping.md，获用户明确批准后执行：
 python3 scripts/pipeline_state.py approve-mapping <run_dir> --mapping <run_dir>/type-knowledge-mapping.json --approver user
-python3 scripts/quality_gate.py linker <linker_result_json> --vault <vault> --source-id <sid> --run-dir <run_dir> --out <run_dir>/gate2-linker.json
+python3 scripts/quality_gate.py linker <linker_result_json> --chunk-out <chunk_out> --vault <vault> --source-id <sid> --run-dir <run_dir> --out <run_dir>/gate2-linker.json
 python3 scripts/quality_gate.py final <vault> --system "<体系名>" --scope "<Mathmap章节路径>" --run-dir <run_dir> --out <run_dir>/gate3-final.json
 # 全书重导/整章终检可附加 --layout-spec、--advisory-disposition --require-advisory-review、--check-catalog、--lesson-manifest 与 --deletion-manifest：
 python3 scripts/quality_gate.py final <vault> --system "<体系名>" \
@@ -83,7 +89,7 @@ python3 scripts/pipeline_state.py beautify <run_dir> --skip
 
 # 5. Tier 2 子 Agent 公共代码适配升级提案（推荐加 --run-tests 真实执行并落盘测试日志，必须用户审批）
 python3 scripts/adaptation_proposal.py create <run_dir> \
-  --target-agent <book-llmwiki-chunks-agent|question-type-graph-agent|mathmap-linker-agent|mathmap-curator-agent|mathmap-beautifier-agent> \
+  --target-agent <book-cardification-agent|book-llmwiki-chunks-agent|question-type-graph-agent|mathmap-linker-agent|mathmap-curator-agent|mathmap-beautifier-agent> \
   --tier tier-2-core-code \
   --root-cause "<新文档排版导致的共性缺口>" \
   --patch-summary "<最小改动方案>" \

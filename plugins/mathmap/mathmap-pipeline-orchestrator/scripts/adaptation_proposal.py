@@ -23,6 +23,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 from pipeline_state import record_proposal_approval, register_adaptation_proposal
 
 VALID_SUBAGENTS = (
+    "book-cardification-agent",
     "book-llmwiki-chunks-agent",
     "question-type-graph-agent",
     "question-type-graph",  # legacy alias preserved for backward compatibility

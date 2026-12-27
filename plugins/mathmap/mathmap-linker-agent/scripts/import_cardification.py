@@ -47,6 +47,10 @@ from atom_contract import (
     validate_exercise_ledger,
 )
 from chunk_verbatim_guard import POLICY as VERBATIM_POLICY
+from cardification_review import (
+    is_knowledge, knowledge_role as _effective_knowledge_role, package_sha256,
+    remap_wikilinks, reviewed_summaries, stub_path,
+)
 from common import make_source_short_label, question_fingerprint, sanitize_filename, strip_known_prefix
 from curator_core import get_yaml_map, update_frontmatter_keys
 from knowledge_number_ledger import LEDGER as KP_LEDGER, reserve_number, validate_ledger
@@ -165,11 +169,7 @@ def _rewrite_frontmatter_fields(
             seen_extras.add(matched_extra)
             continue
 
-        updated = line
-        for old_rel, new_rel in remap.items():
-            if old_rel != new_rel and old_rel in updated:
-                updated = updated.replace(old_rel, new_rel)
-        out_lines.append(updated)
+        out_lines.append(remap_wikilinks(line, remap))
 
     if new_id is not None and not seen_id:
         out_lines.insert(0, f'id: "{new_id}"')
@@ -236,18 +236,6 @@ def _strip_link_targets_for_verbatim_check(text: str) -> str:
     return s
 
 
-def _effective_knowledge_role(manifest: dict[str, Any]) -> str:
-    role = str(manifest.get("knowledge_role") or "").strip().lower()
-    if role in {"explanatory", "summary", "none"}:
-        return role
-    btype = str((manifest.get("book_profile") or {}).get("book_type") or "").strip().lower()
-    if btype in {"summary-checklist", "workbook-hybrid"}:
-        return "summary"
-    if btype == "exercise-exam":
-        return "none"
-    return "explanatory"
-
-
 class CardificationImport:
     def __init__(
         self,
@@ -270,11 +258,11 @@ class CardificationImport:
         self.explicit_source_id = source_id
         self.alignment_review_input = alignment_review
 
-    def _load_alignment_review(self, source_id: str | None = None) -> dict[str, dict[str, Any]]:
+    def _load_alignment_review(self, source_id, manifest, role, package_hash) -> dict[str, dict[str, Any]]:
         data: dict[str, Any] | None = None
         if isinstance(self.alignment_review_input, dict):
             data = self.alignment_review_input
-        elif isinstance(self.alignment_review_input, Path) and self.alignment_review_input.is_file():
+        elif isinstance(self.alignment_review_input, Path):
             data = json.loads(self.alignment_review_input.read_text(encoding="utf-8"))
         elif source_id:
             prev_src = self.state_dir / "sources" / f"{source_id}.json"
@@ -286,6 +274,8 @@ class CardificationImport:
                         data = saved
                 except Exception:
                     pass
+        if role == "summary" and any(is_knowledge(c) for c in manifest["cards"]):
+            return reviewed_summaries(data, manifest, self.mm, self.exp_dir, package_hash)
         out: dict[str, dict[str, Any]] = {}
         if isinstance(data, dict):
             for entry in data.get("entries") or []:
@@ -306,7 +296,7 @@ class CardificationImport:
 
         from validate_cards import validate_book_dir
 
-        audit = validate_book_dir(self.book_dir)
+        audit = validate_book_dir(self.book_dir, write_report=False)
         if audit.get("status") != "passed":
             errors.append({"code": "cardification_validation_failed", "errors": audit.get("errors", [])[:10]})
 
@@ -342,6 +332,15 @@ class CardificationImport:
 
     def _plan(self) -> dict[str, Any]:
         manifest, errors = self._load_and_validate_package()
+        if not errors:
+            book_title = str(manifest.get("book_title") or self.book_dir.name)
+            source_id = _slug_source_id(book_title, self.explicit_source_id)
+            try:
+                knowledge_role = _effective_knowledge_role(manifest)
+                package_hash = package_sha256(self.book_dir)
+                align_map = self._load_alignment_review(source_id, manifest, knowledge_role, package_hash)
+            except (OSError, ValueError) as exc:
+                errors.append({"code": "invalid_alignment_review", "detail": str(exc)})
         if errors:
             return {
                 "schema_version": "mathmap-linker-cardification-result/v1",
@@ -356,15 +355,11 @@ class CardificationImport:
                 "summary": {"create": 0, "update": 0, "unchanged": 0},
             }
 
-        book_title = str(manifest.get("book_title") or self.book_dir.name)
         source_label = str(manifest.get("source_label") or book_title)
         short_label = str(manifest.get("source_short_label") or "").strip() or make_source_short_label(
             source_label, book_title
         )
         subject_code = str(manifest.get("subject_code") or DEFAULT_SUBJECT)
-        source_id = _slug_source_id(book_title, self.explicit_source_id)
-        knowledge_role = _effective_knowledge_role(manifest)
-        align_map = self._load_alignment_review(source_id)
 
         kp_ledger_path = self.state_dir / "knowledge-number-ledger.json"
         if not kp_ledger_path.is_file() and (self.mm / KP_LEDGER).is_file():
@@ -391,6 +386,7 @@ class CardificationImport:
         rel_remap: dict[str, str] = {}
         card_plans: list[dict[str, Any]] = []
         deferred_local_ids: set[str] = set()
+        deferred_titles: dict[str, str] = {}
         stub_k_creations: dict[str, dict[str, Any]] = {}  # stub_rel -> metadata
         target_k_projections: dict[str, dict[str, set[str]]] = {}  # target_k_rel -> {yaml_key: {wiki_links}}
         reused_questions: dict[str, dict[str, Any]] = {}  # existing_q_rel -> {qid, new_aids, source_label}
@@ -413,11 +409,7 @@ class CardificationImport:
             fm_text, body = _split_frontmatter(raw_text)
             body_clean = body.strip()
 
-            is_knowledge_card = kind in {"knowledge", "summary_knowledge"} or Path(src_rel).parts[0] in {
-                "知识点",
-                "讲解性知识点",
-                "总结性知识点",
-            }
+            is_knowledge_card = is_knowledge(card)
 
             if kind == "question":
                 qfp = str(card.get("question_fingerprint") or question_fingerprint(body_clean))
@@ -494,6 +486,7 @@ class CardificationImport:
 
                 if decision == "DEFER_HOLD_OUT" or disposition == "DEFER_HOLD_OUT":
                     deferred_local_ids.add(local_id)
+                    deferred_titles[src_rel] = title
                     gap_entry = {
                         "source_id": source_id,
                         "source_label": source_label,
@@ -514,15 +507,17 @@ class CardificationImport:
                 dst_rel = f"{self.sum_dir}/总结-{clean_t}（{short_label}）.md"
                 gid = _stable_global_id("S", source_id, local_id)
 
-                extra_fields: dict[str, Any] = {"来源": [source_label]}
+                extra_fields: dict[str, Any] = {"来源": [source_label], "knowledge_role": "summary"}
                 proj_key = "来源总结"
                 if decision == "CREATE_STUB_K" or disposition == "CREATE_STUB_K":
-                    stub_title = sanitize_filename(
-                        strip_known_prefix(str(rev.get("stub_title") or clean_t), ("知识点-", "讲解-", "总结-")),
-                        max_len=72,
-                    )
-                    stub_rel = f"{self.exp_dir}/知识点-{stub_title}.md"
+                    stub_rel = stub_path(rev, title, self.exp_dir)
+                    stub_title = Path(stub_rel).stem.removeprefix("知识点-")
                     stub_gid = _stable_global_id("K", f"stub:{stub_title}", stub_title)
+                    if (self.mm / stub_rel).is_file():
+                        existing = get_yaml_map((self.mm / stub_rel).read_text(encoding="utf-8"))
+                        if existing.get("id") != stub_gid or existing.get("status") != "stub-awaiting-explanation":
+                            errors.append({"code": "stub_collides_with_existing_knowledge", "path": stub_rel})
+                            continue
                     if stub_rel not in stub_k_creations and not (self.mm / stub_rel).is_file():
                         stub_knum = reserve_number(kp_ledger, stub_gid)
                         stub_k_creations[stub_rel] = {
@@ -635,6 +630,7 @@ class CardificationImport:
                     _, existing_body = _split_frontmatter(existing_abs.read_text(encoding="utf-8", errors="ignore"))
                     if existing_body.strip() == body_clean:
                         # Exact same content already in vault -> reuse without overwrite
+                        gid = get_yaml_map(existing_abs.read_text(encoding="utf-8")).get("id") or gid
                         local_to_global_id[local_id] = gid
                         rel_remap[src_rel] = dst_rel
                         card_plans.append(
@@ -664,6 +660,16 @@ class CardificationImport:
                         "mode": "write",
                     }
                 )
+
+        # Reject collisions before the write dictionary can silently drop a source card.
+        destinations = set()
+        for item in card_plans:
+            if item["mode"] != "write":
+                continue
+            dest = item["dst_rel"]
+            if dest in destinations:
+                errors.append({"code": "duplicate_card_destination", "path": dest})
+            destinations.add(dest)
 
         # Pass 2: Build target bytes with strict verbatim prose guard & attachments
         planned_writes: dict[str, bytes] = {}
@@ -723,6 +729,24 @@ class CardificationImport:
                     orig_q = m_qid.group(1).strip()
                     new_question_id = local_to_global_id.get(orig_q, orig_q)
 
+            # A v2 question can reference local LK/LS identifiers as well as Wiki links.
+            fields = get_yaml_map(raw_text)
+            updates = dict(item.get("extra_fields") or {})
+            if isinstance(fields.get("knowledge_points"), list):
+                ids = fields["knowledge_points"]
+                unresolved = [k for k in ids if k not in local_to_global_id and str(k).startswith("L")]
+                if unresolved:
+                    errors.append({"code": "unresolved_local_knowledge", "path": src_rel, "ids": unresolved})
+                updates["knowledge_points"] = [local_to_global_id.get(k, k) for k in ids]
+            if fields.get("knowledge_id") in local_to_global_id:
+                updates["knowledge_id"] = local_to_global_id[fields["knowledge_id"]]
+            if item.get("new_kind") == "summary_knowledge":
+                # Only reviewed, vault-relative relations may survive.
+                fm_text, _ = _split_frontmatter(update_frontmatter_keys(
+                    raw_text, {}, remove_keys={"summarizes", "summarizes_extension"}))
+            decoded = unquote(raw_text) if deferred_titles else ""
+            if any(r in decoded for r in deferred_titles):
+                errors.append({"code": "referenced_deferred_summary", "path": src_rel})
             new_fm = _rewrite_frontmatter_fields(
                 fm_text,
                 new_id=item["global_id"],
@@ -731,7 +755,7 @@ class CardificationImport:
                 drop_knowledge_number=bool(item.get("drop_knowledge_number")),
                 new_answer_ids=new_answer_ids,
                 new_question_id=new_question_id,
-                extra_fields=item.get("extra_fields"),
+                extra_fields=updates,
                 rel_remap=rel_remap,
             )
             new_body = _rewrite_markdown_links(body, src_rel=src_rel, dst_rel=dst_rel, rel_remap=rel_remap)
@@ -803,7 +827,15 @@ class CardificationImport:
             idx_fm, idx_body = _split_frontmatter(raw_idx)
             dst_idx_rel = f"组织层/{book_index_file}"
             new_idx_fm = _rewrite_frontmatter_fields(idx_fm, rel_remap=rel_remap)
+            if deferred_titles:
+                # Keep the reading position, without embedding a note that was held out.
+                def held_out(match):
+                    key = unquote(match.group(2).split("#", 1)[0])
+                    return f"〔暂缓入库：{deferred_titles[key]}〕" if key in deferred_titles else match.group(0)
+
+                idx_body = WIKI_LINK_RE.sub(held_out, MD_LINK_RE.sub(held_out, idx_body))
             new_idx_body = _rewrite_markdown_links(idx_body, src_rel=book_index_file, dst_rel=dst_idx_rel, rel_remap=rel_remap)
+            destinations.add(dst_idx_rel)
             planned_writes[dst_idx_rel] = (new_idx_fm + new_idx_body).encode("utf-8")
 
         # Late-binding gap resolution detection when new canonical explanatory Ks are added
@@ -839,6 +871,10 @@ class CardificationImport:
                 if old_sha == new_sha:
                     unchanged_n += 1
                 else:
+                    if rel_dst in destinations:
+                        entry = (prov.get("files") or {}).get(f"{self.output}/{rel_dst}") or {}
+                        if entry.get("source_id") != source_id or entry.get("sha256") != old_sha:
+                            errors.append({"code": "unowned_or_modified_destination", "path": rel_dst})
                     update_n += 1
                     changes.append({"action": "update", "destination": rel_dst, "sha256": new_sha, "before_sha256": old_sha})
 
@@ -856,7 +892,10 @@ class CardificationImport:
             "canvas_included": False,
             "book_index_destination": f"组织层/{book_index_file}",
             "deferred_local_ids": sorted(deferred_local_ids),
-            "alignment_review": {"entries": list(align_map.values())} if align_map else None,
+            "alignment_review": (
+                {"status": "approved", "package_sha256": package_hash, "entries": list(align_map.values())}
+                if knowledge_role == "summary" else {"entries": list(align_map.values())}
+            ) if align_map else None,
             "units": units_record,
             "imported_at": utc_now(),
         }
@@ -963,17 +1002,21 @@ class CardificationImport:
         return result
 
 
-def main(argv: list[str] | None = None) -> int:
+def cli_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("vault", type=Path, help="Target KnowledgeGraph/Mathmap vault root")
     parser.add_argument("book_dir", type=Path, help="book-cardification output directory")
     parser.add_argument("--output", default="Mathmap", help="Content directory inside vault (auto-detects KnowledgeGraph)")
     parser.add_argument("--source-id", help="Optional stable source_id override")
-    parser.add_argument("--alignment-review", type=Path, help="Optional reviewed Stage 2.5 alignment JSON")
+    parser.add_argument("--alignment-review", type=Path, help="Approved Stage 2.5 alignment JSON (required for new summaries)")
     parser.add_argument("--apply", action="store_true", help="Apply writes (default is read-only dry-run)")
     parser.add_argument("--backup", type=Path, help="Optional backup directory for overwritten files")
     parser.add_argument("--out", type=Path, help="Optional output path for linker-result.json")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = cli_parser().parse_args(argv)
 
     importer = CardificationImport(
         args.vault,

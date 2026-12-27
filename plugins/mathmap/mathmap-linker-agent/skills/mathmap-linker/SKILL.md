@@ -11,6 +11,7 @@ description: Import, repair, or link selected mathematics materials in MathMap. 
 
 | 任务 | 规则与现有入口 |
 | --- | --- |
+| 总结清单，含旧版知识点目录 | [逐卡对齐、缺口处置与验收](../../rules/linking-rules.md#总结清单卡片包)。先由总控组织 Stage 2.5 预检和用户批准，再以同一份 `--alignment-review` 导入独立 S 卡。 |
 | 默认视觉卡片包导入（`book-cardification-v2`，首选） | `scripts/import_cardification.py`（读取 `_cardification/cardification-manifest.json`，严格 `preserve-chunks-verbatim/v1` 零篡改 + 零 Canvas，支持 `二次理解/`、`知识图谱/` 与开放自定义分类，原书总书页入 `组织层/`） |
 | 历史课本切分包导入（`book-chunks-v2`，兼容） | [课本切分包零篡改导入](references/book-chunks-import.md)，`scripts/import_book_chunks.py`（严格遵守 `preserve-chunks-verbatim/v1`；记录上游单源 `canvas/` 交由迁移步骤） |
 | 单源 Canvas 迁移与全库 `miaomathmap.canvas` 融合 | [mathmap-canvas-fusion](../mathmap-canvas-fusion/SKILL.md) / [Canvas 迁移与融合流程](references/canvas-layer.md)，`scripts/migrate_source_canvases.py` 与 `scripts/fuse_master_canvas.py`（仅负责迁移单源画布 + 融合全部知识串联知识点入 `Mathmap/canvas/miaomathmap.canvas`，不自行新建单源 L1–L4 画布） |

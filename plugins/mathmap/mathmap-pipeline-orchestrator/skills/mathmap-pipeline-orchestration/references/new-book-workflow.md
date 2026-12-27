@@ -2,6 +2,15 @@
 
 收到新书先看封面、目录、代表页和答案入口，确定学科，再按正文的教学功能选择路由。知识讲解走教材切分；知识总结＋题型走协同切分；只有题和题型走题型切分；试卷走试卷解析。学术专著沿用既有专著路由。对文件名、目录和正文有冲突的材料，自动补看原图，并将复核结果通过 start 的 --subject、--force-route 绑定。书中的一道跨学科题不能决定整本书的学科。遇到无文本层的扫描件先读原图。
 
+## 已切总结清单
+
+- 仅审查或优化 agent 时只读现有文件。下列步骤仅适用于用户已启动知识生产的任务。
+- `pipeline_runner.py start` 可接收已有 `summary-checklist` 目录或其中的 `_cardification/cardification-manifest.json`。核对版本、学科、来源标签、总书页和首中尾样页、审计图与既有审核记录。缺少原 PDF 哈希时注明证据边界，绑定当前卡片包，禁止补造原书哈希。书型或学科冲突先复核。
+- 按任务图登记步骤。已有包的 S1 完成步骤 `review_existing_package` 声明 `requires_approval`，提交本版给用户审核，保留审阅证据。运行器将包内容计入批准指纹。S2 以当前包运行 `quality_gate.py chunks`。原包的 validation-report 只作历史证据。
+- 旧包可能没有顶层 `knowledge_role`，知识卡位于 `知识点/` 且带本地 LK 与 knowledge_number。由 `book_profile.book_type=summary-checklist` 确定总结角色。按原栏目保留例题、多解、原书无解、使用方法、二次理解、知识图谱及其他辅助卡。按 question_id 和 answer_ids 对账，不按题数与解答数之差判漏解。存在例题不能单独触发历史题型树或章节练习流程。
+- Gate 1 通过后，在 S3 开始处登记只读 `pre_ingest_audit.py` 步骤，禁止标为完成 S3。先生成候选，再按[总结卡对齐规则](../../../../mathmap-linker-agent/rules/linking-rules.md#总结清单卡片包)逐项审阅，向用户展示多对一、一对多、未匹配项、缺口选择、题解去重和孤岛。确认对齐后使用 `--alignment-review` 重算，初稿与复核结果用不同输出目录。保留用户对最终方案的明确批准，调用 `approve-pre-ingest` 绑定两份文件。审批前、文件变化或还有孤岛时暂停。
+- 仅向已绑定的金库写入。按现有目录识别 `Mathmap/知识点` 或 `KnowledgeGraph/讲解性知识点`，根迁移另开任务。Gate 2 对同包、同来源复跑。终审核对来源台账、总书页、S→K 与反向引用、题解关系、零孤岛及零 Canvas 增量。契约不一致时报告具体文件，禁止绕过。
+
 ## 首章试切
 
 1. 用 pipeline_runner.py start 绑定书籍、学科和目标。按目录和正文末页辨认首个完整章，包含章末专题，试卷集取首份完整试卷。调用 prepare-pilot RUN --first N --last M。PDF 使用原文件的物理页，Markdown 用原文件行号，DOCX 用段落序号。首轮只将返回的截取文件送入对应切分 agent。可另外查询本章引用的后置答案。登记首章命令时指定 book_scope 为 pilot，将截取文件列入 inputs；首章不完成全书 stage1。全书命令可以预先登记，runner 会在执行前等待批准。

@@ -174,13 +174,28 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "terminal": False,
             },
             {
+                "id": "pre_ingest_audit",
+                "stage": STAGES[3],
+                "agent": "mathmap-linker-agent",
+                "capability": "pre-ingest-audit",
+                "source_scope": {**scope, "slice": "pre-ingest-comparison"},
+                "depends_on": ["gate1_cardification"],
+                "inputs": ["_cardification/cardification-manifest.json", "gate1-report.json"],
+                "deliverables": ["pre-ingest-plan.json", "alignment-review-template.json",
+                                 "missing-explanatory-knowledge-gaps.json", "pre-ingest-report.md"],
+                "canvas_allowed": False,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
                 "id": "linker_import",
                 "stage": STAGES[3],
                 "agent": "mathmap-linker-agent",
                 "capability": "cardification-import",
                 "source_scope": {**scope, "slice": "cardification-vault-import"},
-                "depends_on": ["gate1_cardification"],
-                "inputs": ["_cardification/cardification-manifest.json", "gate1-report.json"],
+                "depends_on": ["pre_ingest_audit"],
+                "inputs": ["_cardification/cardification-manifest.json", "gate1-report.json", "pre-ingest-plan.json"]
+                          + (["alignment-review.json"] if kp.get("kind") == "summary" else []),
                 "deliverables": ["linker-report.json"],
                 "canvas_allowed": False,
                 "requires_approval": True,
@@ -223,6 +238,18 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "terminal": False,
             },
         ]
+        if triage.get("prepared_book_dir"):
+            # Existing package review replaces creation tasks only. Gate 1 remains mandatory.
+            tasks = [t for t in tasks if t["stage"] != STAGES[1]]
+            tasks[0]["depends_on"] = ["review_existing_package"]
+            tasks.insert(0, {
+                "id": "review_existing_package", "stage": STAGES[1],
+                "agent": "mathmap-pipeline-orchestrator", "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "existing-package-review"},
+                "depends_on": [], "inputs": [triage["source_path"], "_cardification/cardification-report.md"],
+                "deliverables": ["package-review.json"], "requires_approval": True,
+                "canvas_allowed": False, "terminal": False,
+            })
         return validate_task_graph(tasks, canvas_eligible=False)
     if mode == "cooperative":
         k_kind = kp.get("kind", "summary")
@@ -727,7 +754,7 @@ def _build_execution_steps(triage: dict[str, Any], subject_cfg: dict[str, Any]) 
         ]
     if triage["dispatch_plan"].get("stage1_upstream_agent") == "book-cardification-agent":
         card_profile = triage["dispatch_plan"].get("recommended_cardification_profile") or "workbook-hybrid"
-        return [
+        steps = [
             {
                 "step": f"1. 第一章试切 · 视觉优先 PDF 卡片化分块与书型自适应（profile={card_profile}）",
                 "agent": "book-cardification-agent",
@@ -752,6 +779,11 @@ def _build_execution_steps(triage: dict[str, Any], subject_cfg: dict[str, Any]) 
                 "action": "按第一章审定并反哺固化后的策略切分全书其余章节，再由总控运行 `quality_gate.py chunks <book_dir>` 调用 `validate_cards.py` 校验扁平目录、YAML、KaTeX、SHA-256 图片池、覆盖率与零 Canvas。",
             },
             {
+                "step": "Stage 2.5 入库前比对与缺口审核",
+                "agent": "mathmap-linker-agent",
+                "action": "全书包通过用户审核后运行 pre_ingest_audit.py；逐项核对总结与讲解、缺口处置、去重和虚拟可达性，按审定对齐表重算方案，获用户批准后登记 approve-pre-ingest。",
+            },
+            {
                 "step": "4. 零篡改卡片包入库与全局台账登记",
                 "agent": "mathmap-linker-agent",
                 "action": "经用户确认后运行 `import_cardification.py` 事务性零篡改入库（合并哈希图池、总书页入 `组织层/`、分配全局编号与复跑幂等核验，零 Canvas）。",
@@ -762,6 +794,13 @@ def _build_execution_steps(triage: dict[str, Any], subject_cfg: dict[str, Any]) 
                 "action": "执行命名/静态属性规范化与直接双向反链同步，通过 Gate 3 后按需询问 S7 美化与 S8 发布。",
             },
         ]
+        if triage.get("prepared_book_dir"):
+            steps[:3] = [{
+                "step": "1–3. 已切总结清单复核与 Gate 1",
+                "agent": "mathmap-pipeline-orchestrator",
+                "action": "绑定原卡片包，核查既有审核证据、总书页、边界和审计图；复跑 quality_gate.py chunks，提交全书包审核，不重切。",
+            }]
+        return steps
     if mode == "cooperative":
         knowledge_desc = (
             "按总结型知识点契约（numbered-summary，知识属性=总结，严禁建知识串联）提取独立知识点原子"
@@ -933,6 +972,7 @@ def build_processing_plan(
         "stage": "pre_execution_plan",
         "approval_status": approval_status,
         "source_path": triage["source_path"],
+        "prepared_book_dir": triage.get("prepared_book_dir"),
         "file_kind": triage["file_kind"],
         "page_count": triage.get("page_count"),
         "subject": subj_key,

@@ -12,11 +12,13 @@ Solves two large-book production issues observed on 500+ page cardification runs
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 from pathlib import Path
 from typing import Any
 
 from common import read_json
+from semantic_windows import matches_window
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 VISUAL_PROMPT_PATH = PLUGIN_ROOT / "prompts" / "01_visual_cardify_window.md"
@@ -33,14 +35,7 @@ def is_valid_window_output(job: dict[str, Any], mode: str) -> bool:
         data = read_json(out_path)
     except Exception:
         return False
-    pages = data.get("pages")
-    if not isinstance(pages, list) or not pages:
-        return False
-    if mode == "mineru":
-        expected_jid = job.get("job_id")
-        if expected_jid and data.get("job_id") != expected_jid:
-            return False
-    return True
+    return matches_window(job, data, mode)
 
 
 def filter_pending_jobs(book_dir: Path, *, force: bool = False) -> tuple[str, list[str], int]:
@@ -119,6 +114,8 @@ MODE = str(manifest.get("mode") or "visual").strip().lower()
 all_jobs = manifest.get("jobs", [])
 
 
+{inspect.getsource(matches_window)}
+
 def _is_done(job: dict) -> bool:
     if FORCE_RERUN:
         return False
@@ -129,12 +126,7 @@ def _is_done(job: dict) -> bool:
         data = json.loads(out.read_text(encoding="utf-8"))
     except Exception:
         return False
-    pages = data.get("pages")
-    if not isinstance(pages, list) or not pages:
-        return False
-    if MODE == "mineru" and job.get("job_id") and data.get("job_id") != job.get("job_id"):
-        return False
-    return True
+    return matches_window(job, data, MODE)
 
 
 pending_jobs = []
@@ -175,7 +167,7 @@ def make_prompt(shard_idx: int, job_paths: list[str]) -> str:
 
 ### 执行步骤
 1. 对分片内的每个 `*-job.json`：
-   - 若 `job["expected_output"]` 已存在、为合法 JSON 且 `job_id == job["job_id"]`，直接跳过（断点续跑）；
+   - 若 `job["expected_output"]` 已存在、为合法 JSON 且逐页页码序列一致、`job_id == job["job_id"]`，直接跳过（断点续跑）；
    - 按 `job["guidance"]` 书型策略，仅输出块 ID 分组与 Mathmap 语义属性；
    - 参考 `job["previous_page_tail"]` 判断跨页/跨分片延续块（`continues_from_prev_page`）与例题/解析配对（`pair_with_block_id`），切勿为上一页生成分组；
    - 遇到图表、空块页、跨栏或 OCR 可疑页时，用 `read_file` 查看对应页 `preview` 图复核；
@@ -192,7 +184,7 @@ def make_prompt(shard_idx: int, job_paths: list[str]) -> str:
 
 ### 执行步骤
 1. 对分片内的每个 `*-job.json`：
-   - 若 `job["expected_output"]` 已存在且为包含非空 `pages` 的合法 JSON，直接跳过（断点续跑）；
+   - 仅当已有合法结果的 window_id 和逐页 page_number 序列与任务完全一致时才复用；
    - 如本分片首页存在 `job["previous_page_ref"]`，可按需只读查看该前一页尾部以确认跨分片延续块（`continues_from_prev_page`）或例题/解析配对，但**严禁为该前一页输出任何 blocks**；
    - 读取 `job["pages"]` 的每一张 `vlm_image`，严格遵循 `job["book_profile"]` 书型策略输出 `book-cardification/v2` JSON；
    - 保证行内公式 `$...$` 绝不跨行换行，`$ `与 `$$` 成对闭合；
