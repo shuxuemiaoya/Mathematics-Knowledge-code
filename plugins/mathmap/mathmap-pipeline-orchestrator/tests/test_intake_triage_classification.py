@@ -132,8 +132,14 @@ class TestIntakeTriageClassificationV3(unittest.TestCase):
         self.assertEqual(r2["document_subtype"], "hybrid-summary-by-chapter")
         self.assertEqual(r2["knowledge_profile"]["kind"], "summary")
         self.assertEqual(r2["question_profile"]["exercise_organization"], "by_chapter")
+        # Default engine routes all books/workbooks to book-cardification-agent (zero Canvas)
         p2 = build_processing_plan(s_chap)
-        self.assertIn("不伪造题型", p2["steps"][1]["action"])
+        self.assertEqual(p2["agents"]["primary"], "book-cardification-agent")
+        self.assertEqual(p2["cardification_profile"], "workbook-hybrid")
+        self.assertEqual(p2["task_graph"][0]["id"], "book_cardify")
+        # Explicit legacy engine preserves cooperative step guidance
+        p2_legacy = build_processing_plan(s_chap, upstream_engine="legacy")
+        self.assertIn("不伪造题型", p2_legacy["steps"][1]["action"])
 
         # 3. Explanatory + by_question_type
         e_type = self.root / "高中数学同步精讲讲义.md"
@@ -178,7 +184,8 @@ class TestIntakeTriageClassificationV3(unittest.TestCase):
         self.assertEqual(res["document_genre"], "summary-knowledge")
         self.assertEqual(res["document_subtype"], "summary-knowledge-only")
         self.assertEqual(res["collaboration_mode"], "independent")
-        self.assertEqual(res["dispatch_plan"]["stage1_upstream_agent"], "book-llmwiki-chunks-agent")
+        self.assertEqual(res["dispatch_plan"]["stage1_upstream_agent"], "book-cardification-agent")
+        self.assertEqual(res["dispatch_plan"]["recommended_cardification_profile"], "summary-checklist")
         self.assertFalse(res["dispatch_plan"]["canvas_eligible"])
         self.assertTrue(res["question_profile"]["has_worked_examples"])
         self.assertEqual(res["question_profile"]["exercise_organization"], "none")
@@ -186,7 +193,7 @@ class TestIntakeTriageClassificationV3(unittest.TestCase):
         plan = build_processing_plan(p)
         self.assertEqual(plan["document_genre"], "summary-knowledge")
         self.assertFalse(plan["canvas_policy"]["canvas_eligible"])
-        self.assertEqual(plan["task_graph"][0]["id"], "book_summary_extract")
+        self.assertEqual(plan["task_graph"][0]["id"], "book_cardify")
         self.assertTrue(all(not t["canvas_allowed"] for t in plan["task_graph"]))
 
     def test_pure_exercise_with_auxiliary_tips_stays_exercise_only(self) -> None:

@@ -2,6 +2,8 @@
 """执行未分类文档入库：check 取 digest → apply；记录结果到 apply-intake1.json。"""
 import json, os, subprocess
 
+from build_intake_proposal import validate_intake_proposal
+
 ROOT = "/Users/oven/Documents/Mathematics-Knowledge-code/.work/quark-intake"
 TASK_DIR = ROOT + "/organize-o4Bage"
 PROP = TASK_DIR + "/proposal-intake1.json"
@@ -15,6 +17,9 @@ SINPUT = "未分类文档入库：扫描→预检→确认→入库→更新清�
 def run(args):
     return subprocess.run([NODE, CLI] + args, env=ENV, capture_output=True, text=True)
 
+
+with open(PROP, encoding="utf-8") as stream:
+    validate_intake_proposal(json.load(stream))
 
 chk = run(["file-organize", "check", "--task-dir", TASK_DIR, "--proposal-file", PROP,
            "--session-input", SINPUT, "--session-id", SID])

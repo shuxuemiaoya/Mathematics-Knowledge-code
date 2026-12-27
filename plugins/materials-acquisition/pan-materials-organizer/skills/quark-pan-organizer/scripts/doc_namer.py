@@ -30,6 +30,10 @@ KNOWN_TITLES = [
     "数学思维导图",
     "思维导图",
     "289个公式",
+    "53高中知识清单",
+    "53单元突破卷",
+    "53高考基础题",
+    "53高考总复习",
     "53全优卷",
     "53天天练",
     "必刷上分卷",
@@ -80,8 +84,6 @@ KNOWN_TITLES = [
 
 _TITLE_CANONICAL_MAP = {
     "五年高考三年模拟": "5年高考3年模拟",
-    "5·3": "5年高考3年模拟",
-    "五三": "5年高考3年模拟",
     "万维": "万唯",
 }
 
@@ -382,9 +384,14 @@ def _extract_role(text: str) -> Optional[str]:
 
 
 def _extract_clean_title(primary_text: str, fallback_name: str = "") -> str:
+    cover_titles = set(re.findall(r"《([^《》\n]+)》", primary_text))
+    if len(cover_titles) == 1:
+        title = cover_titles.pop().strip()
+        return _TITLE_CANONICAL_MAP.get(title, title)
     combined = f"{primary_text}\n{fallback_name}"
+    title_text = combined.replace("5·3", "53")
     for t in KNOWN_TITLES:
-        if t.lower() in combined.lower():
+        if t.lower() in title_text.lower():
             return _TITLE_CANONICAL_MAP.get(t, t)
     for alias, canon in _TITLE_CANONICAL_MAP.items():
         if alias in combined:

@@ -15,8 +15,10 @@ from question_type_graph.handoff import build_question_type_inventory
 from question_type_graph.hierarchy import plan_hierarchy
 from question_type_graph.knowledge import extract_and_materialize_knowledge
 from question_type_graph.layout_reflow import (
+    audit_symmetric_banner_order,
     build_section_column_streams,
     detect_column_split,
+    inspect_page_symmetric_banners,
     reflow_page_blocks,
 )
 from question_type_graph.mineru import audit_printed_page_continuity
@@ -333,6 +335,119 @@ class TestLayoutReflowAndKnowledge(unittest.TestCase):
         self.assertIn("例9", left_texts)
         self.assertIn("解析 ▶", right_texts)
         self.assertIn("例10", right_texts)
+
+    def test_symmetric_skyline_banners_reflow_band_first_without_false_subitem_cuts(self) -> None:
+        """Real geometry from 《2026高中知识清单数学》 1.1 p.004 (拓展1/2/3)."""
+        blocks = [
+            # Band 1 (拓展1): Left + Right above banner 2
+            {"type": "text", "bbox": [79, 66, 490, 109], "text": "例 1 已知集合 A={0,1,2}", "page_idx": 27},
+            {"type": "text", "bbox": [77, 114, 493, 158], "text": "解析 ①当 x=0 时", "page_idx": 27},
+            {"type": "text", "bbox": [120, 163, 493, 181], "text": "②当 x=1 时, 此时 x-y 的值", "page_idx": 27},
+            # Banner 2 (skyline-clear full-width graphic bar, text bbox only in left col)
+            {"type": "text", "bbox": [84, 189, 317, 208], "text_level": 2, "text": "2 元素与集合的关系", "page_idx": 27},
+            # Band 2 (拓展2): Left subitems 1. and 2. MUST NOT trigger horizontal splits
+            {"type": "text", "bbox": [79, 216, 307, 234], "text_level": 2, "text": "1. 判断元素与集合的关系", "page_idx": 27},
+            {"type": "text", "bbox": [77, 241, 493, 380], "text": "元素与集合之间只有属于和不属于", "page_idx": 27},
+            {"type": "text", "bbox": [77, 387, 492, 477], "text": "例2（多选题）已知 A={y|y=x^2+1}", "page_idx": 27},
+            {"type": "text", "bbox": [75, 676, 369, 693], "text_level": 2, "text": "2. 已知元素与集合的关系求参数", "page_idx": 27},
+            {"type": "text", "bbox": [75, 700, 492, 792], "text": "当 a∈A 时，若集合 A 是用列举法表示的，则 a 一定等于集合 A 中的某个元", "page_idx": 27},
+            # Banner 3 (skyline-clear full-width graphic bar)
+            {"type": "text", "bbox": [82, 799, 333, 818], "text_level": 2, "text": "3 已知集合相等求参数", "page_idx": 27},
+            # Band 3 (拓展3): Left intro
+            {"type": "text", "bbox": [74, 827, 490, 918], "text": "从集合相等的定义入手，寻找元素之间的关系。", "page_idx": 27},
+            # Right column emitted AFTER all left column by MinerU
+            {"type": "text", "bbox": [516, 42, 661, 60], "text": "分别为1,0,-1;", "page_idx": 27},
+            {"type": "text", "bbox": [556, 164, 751, 182], "text": "答案 {-2,-1,0,1,2}", "page_idx": 27},
+            {"type": "text", "bbox": [512, 218, 925, 308], "text": "素. 反之，当 a∉A 时，结论恰恰相反。", "page_idx": 27},
+            {"type": "text", "bbox": [514, 315, 924, 405], "text": "例3（1）已知集合 A={12,a^2+4a,a-2}", "page_idx": 27},
+            {"type": "text", "bbox": [554, 769, 796, 787], "text": "答案 (1) D (2) {a|a>=2}", "page_idx": 27},
+            {"type": "text", "bbox": [514, 831, 922, 892], "text": "例 4 若 {1,a,b/a}={0,a^2,a+b}", "page_idx": 27},
+        ]
+        res = reflow_page_blocks(blocks)
+        texts = [b["text"] for b in res["ordered_blocks"]]
+        # Band 1 right column MUST finish before banner 2
+        self.assertLess(texts.index("答案 {-2,-1,0,1,2}"), texts.index("2 元素与集合的关系"))
+        # Band 2 left subitem 2. MUST precede Band 2 right continuation '素. 反之' (proving 2. did NOT split!)
+        self.assertLess(texts.index("2. 已知元素与集合的关系求参数"), texts.index("素. 反之，当 a∉A 时，结论恰恰相反。"))
+        self.assertLess(texts.index("例2（多选题）已知 A={y|y=x^2+1}"), texts.index("例3（1）已知集合 A={12,a^2+4a,a-2}"))
+        # Band 2 right column MUST finish before banner 3
+        self.assertLess(texts.index("答案 (1) D (2) {a|a>=2}"), texts.index("3 已知集合相等求参数"))
+        # Band 3 intro MUST precede 例 4
+        self.assertLess(texts.index("3 已知集合相等求参数"), texts.index("从集合相等的定义入手，寻找元素之间的关系。"))
+        self.assertLess(texts.index("从集合相等的定义入手，寻找元素之间的关系。"), texts.index("例 4 若 {1,a,b/a}={0,a^2,a+b}"))
+
+    def test_symmetric_merged_banner_and_hybrid_zone_transition(self) -> None:
+        """Merged banner+first-line bbox and hybrid 70/30 -> 50/50 transition page."""
+        # Hybrid page: top 70/30 必备知识 清单 -> mid-page 关键能力 拓展 -> bottom 50/50 with merged banner
+        blocks = [
+            {"type": "text", "bbox": [75, 50, 645, 95], "text": "1. 定义: 一般地，不含任何元素的集合叫做空集", "page_idx": 29},
+            {"type": "text", "bbox": [75, 105, 645, 145], "text": "2. 规定: 空集是任何集合的子集", "page_idx": 29},
+            {"type": "text", "bbox": [670, 60, 915, 110], "text": "深度剖析 空集不含任何元素", "page_idx": 29},
+            {"type": "text", "bbox": [400, 210, 600, 232], "text_level": 1, "text": "关键能力 拓展", "page_idx": 29},
+            # Top symmetric sub-band
+            {"type": "text", "bbox": [74, 250, 486, 330], "text": "例 16 已知函数 f(x) 是 R 上的增函数", "page_idx": 29},
+            {"type": "text", "bbox": [72, 340, 486, 405], "text": "3. 利用单调性求参数", "text_level": 2, "page_idx": 29},
+            {"type": "text", "bbox": [508, 250, 910, 395], "text": "温馨提示 若函数在区间 [a,b] 上单调", "page_idx": 29},
+            # Merged tall banner (banner y=420..440 merged with first body line y=445..468)
+            {"type": "text", "bbox": [72, 420, 475, 468], "text_level": 2, "text": "5 判断函数的奇偶性 判断奇偶性的步骤", "page_idx": 29},
+            {"type": "text", "bbox": [74, 480, 487, 540], "text": "设 f(x), g(x) 定义域为 D1, D2: 奇+奇=奇, 奇×", "page_idx": 29},
+            {"type": "text", "bbox": [508, 450, 910, 490], "text": "奇=偶,偶+偶=偶,偶×偶=偶,奇×偶=奇.", "page_idx": 29},
+        ]
+        res = reflow_page_blocks(blocks)
+        texts = [b["text"] for b in res["ordered_blocks"]]
+        self.assertLess(texts.index("深度剖析 空集不含任何元素"), texts.index("关键能力 拓展"))
+        self.assertLess(texts.index("温馨提示 若函数在区间 [a,b] 上单调"), texts.index("5 判断函数的奇偶性 判断奇偶性的步骤"))
+        self.assertLess(texts.index("5 判断函数的奇偶性 判断奇偶性的步骤"), texts.index("奇=偶,偶+偶=偶,偶×偶=偶,奇×偶=奇."))
+        info = inspect_page_symmetric_banners(blocks)
+        self.assertEqual(info["banners_with_above_right"], 1)
+
+    def test_audit_symmetric_banner_order_detects_scrambled_and_passes_reflowed(self) -> None:
+        blocks = [
+            {"type": "text", "bbox": [79, 66, 490, 109], "text": "例 1 已知集合 A={0,1,2}，求集合 B", "page_idx": 0},
+            {"type": "text", "bbox": [77, 114, 493, 158], "text": "解析 当 x=0 时 y 可取 0,1,2", "page_idx": 0},
+            {"type": "text", "bbox": [84, 189, 317, 208], "text_level": 2, "text": "2 元素与集合的关系", "page_idx": 0},
+            {"type": "text", "bbox": [77, 241, 493, 380], "text": "元素与集合之间只有属于和不属于两种关系", "page_idx": 0},
+            {"type": "text", "bbox": [514, 67, 925, 109], "text": "由集合中元素的互异性得集合 B={-2,-1,0,1,2}.", "page_idx": 0},
+            {"type": "text", "bbox": [512, 218, 925, 308], "text": "例3 已知集合 A={12,a^2+4a,a-2}", "page_idx": 0},
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            pdir = root / "prov" / "part-001"
+            pdir.mkdir(parents=True)
+            (pdir / "001-content_list.json").write_text(json.dumps(blocks, ensure_ascii=False), encoding="utf-8")
+
+            scrambled_md = root / "scrambled.md"
+            scrambled_md.write_text(
+                "\n".join([
+                    "<!-- source-part:1 pages:1-1 -->",
+                    "例 1 已知集合 A={0,1,2}，求集合 B",
+                    "解析 当 x=0 时 y 可取 0,1,2",
+                    "## 2 元素与集合的关系",
+                    "元素与集合之间只有属于和不属于两种关系",
+                    "由集合中元素的互异性得集合 B={-2,-1,0,1,2}.",
+                    "例3 已知集合 A={12,a^2+4a,a-2}",
+                ]),
+                encoding="utf-8",
+            )
+            bad = audit_symmetric_banner_order(root / "prov", scrambled_md)
+            self.assertEqual(bad["scrambled_count"], 1)
+            self.assertIn("2 元素与集合的关系", bad["scrambled_banners"][0]["banner"])
+
+            clean_md = root / "clean.md"
+            clean_md.write_text(
+                "\n".join([
+                    "<!-- source-part:1 pages:1-1 -->",
+                    "例 1 已知集合 A={0,1,2}，求集合 B",
+                    "解析 当 x=0 时 y 可取 0,1,2",
+                    "由集合中元素的互异性得集合 B={-2,-1,0,1,2}.",
+                    "## 2 元素与集合的关系",
+                    "元素与集合之间只有属于和不属于两种关系",
+                    "例3 已知集合 A={12,a^2+4a,a-2}",
+                ]),
+                encoding="utf-8",
+            )
+            ok = audit_symmetric_banner_order(root / "prov", clean_md)
+            self.assertEqual(ok["scrambled_count"], 0)
 
     def test_question_type_inventory_merges_question_type_manifest_fields(self) -> None:
         with tempfile.TemporaryDirectory() as td:

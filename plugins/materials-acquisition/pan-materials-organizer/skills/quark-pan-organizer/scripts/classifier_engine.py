@@ -260,7 +260,7 @@ def _detect_brand(full_text: str) -> Optional[str]:
     for b in BRANDS:
         aliases = [b]
         if b == "53":
-            aliases.extend(["五年高考三年模拟", "5·3", "五三", "曲一线"])
+            aliases.extend(["5年高考3年模拟", "五年高考三年模拟", "5·3", "五三", "曲一线"])
         elif b == "必刷题":
             aliases.extend(["理想树", "必刷卷"])
         elif b == "天星教育":
@@ -586,7 +586,12 @@ class CloudTreeIndex:
         for path, fid in self.path_to_fid.items():
             if not path.startswith(prefix):
                 continue
-            leaf_name = path.split("/")[-1]
+            parts = path.split("/")
+            if "教辅" in parts[:-1]:
+                unit = parts[parts.index("教辅") + 1]
+                if needs_jiaofu_title(unit):
+                    continue
+            leaf_name = parts[-1]
             if leaf_name in STRUCTURAL_CONTAINER_NAMES:
                 continue
 
@@ -810,7 +815,6 @@ def confirm_placement(
                 short_folder_name = cand_dir
                 if normalize_names and cand_dir != item_name:
                     suggested_rename = cand_dir
-                    evidence.append(f"按极简规则规范文件夹名: {cand_dir}")
 
     combined_context = f"{parent_context} {summary_text or ''} {first_pages_text or ''} {qa_text or ''}".strip()
     rule_hit = match_taxonomy_rules(item_name, parent_context=combined_context, child_items=child_items)
@@ -844,6 +848,41 @@ def confirm_placement(
     subject = rule_hit["subject"]
     rule_target_path = rule_hit["target_path"]
     evidence.append(f"规则命中: {rule_target_path}")
+
+    workbook_name = item_name if item_type == "folder" else ident["clean_folder_name"]
+    folder_meta = naming_meta
+    if normalize_names and naming_meta and item_type == "file":
+        folder_meta = _doc_namer.extract_naming_metadata(
+            first_pages_text=first_pages_text or "", fallback_name=workbook_name,
+            parent_context=parent_context, qa_text=qa_text or "",
+        )
+    if rule_target_path.endswith("/教辅"):
+        children = [c.get("filename") or c.get("name") for c in child_items or []]
+        source_shell = item_type == "folder" and needs_jiaofu_title(item_name, children)
+        if normalize_names and folder_meta:
+            short_name = _doc_namer.format_short_folder_name(folder_meta)
+            if short_name and needs_jiaofu_title(short_name):
+                # 极简名会丢失具体书目的分册信息，优先保留有依据的完整名。
+                short_name = workbook_name
+                if folder_meta.get("grade_or_volume") and folder_meta.get("title") in _doc_namer.KNOWN_TITLES:
+                    short_name = _doc_namer.format_standard_filename({**folder_meta, "role": None})
+            workbook_name = short_name or workbook_name
+            if item_type == "folder":
+                suggested_rename = sanitize_quark_filename(workbook_name) or (
+                    workbook_name if workbook_name != item_name else None
+                )
+        if source_shell or needs_jiaofu_title(workbook_name):
+            return {
+                "item_name": item_name, "item_type": item_type, "action": "review_book_title",
+                "target_parent_path": rule_target_path, "target_parent_fid": None,
+                "target_folder_path": None, "should_create_folder": False, "new_folders_needed": [],
+                "folder_rule": "require_book_title", "matched_existing_tree_path": None,
+                "parent_convention": "unknown", "suggested_rename": None, "confidence": "low",
+                "evidence": evidence + ["需核对子目录、正文文件名或封面书名，逐套教辅重新预检"],
+            }
+
+    if item_type == "folder" and suggested_rename:
+        evidence.append(f"拟用文件夹名: {suggested_rename}")
 
     # 2. 先在同 (学段, 学科) 现有目录树全子树检索是否有既有匹配文件夹（专题夹 / 同书夹 / 出版社夹）
     if subject != "全科综合":
@@ -928,7 +967,7 @@ def confirm_placement(
 
     # 4. 目标父目录内碰撞检查
     if resolved_parent_fid:
-        collision = tree.detect_name_collision(resolved_parent, item_name)
+        collision = tree.detect_name_collision(resolved_parent, suggested_rename or item_name)
         if collision:
             return {
                 "item_name": item_name,
@@ -1003,16 +1042,9 @@ def confirm_placement(
                 matching_siblings.append(sib_name)
 
     if len(matching_siblings) >= 2:
-        if _doc_namer is not None and normalize_names:
-            sib_meta = _doc_namer.extract_naming_metadata(
-                first_pages_text=first_pages_text or "",
-                fallback_name=ident["clean_folder_name"],
-                parent_context=parent_context,
-                qa_text=qa_text or "",
-            )
-            book_folder_name = _doc_namer.format_short_folder_name(sib_meta) or ident["clean_folder_name"]
-        else:
-            book_folder_name = ident["clean_folder_name"]
+        book_folder_name = workbook_name
+        if normalize_names and folder_meta and not rule_target_path.endswith("/教辅"):
+            book_folder_name = _doc_namer.format_short_folder_name(folder_meta) or book_folder_name
         final_folder = f"{resolved_parent}/{book_folder_name}"
         res_final = tree.resolve_path(final_folder)
         if res_final["fid"]:
@@ -1053,17 +1085,7 @@ def confirm_placement(
     # 孤立单文件：根据目标模块性质与父夹现有目录树风格判定
     leaf_module = resolved_parent.split("/")[-1]
     if leaf_module == "教辅" and single_workbook_folder and parent_conv != "flat_files":
-        if _doc_namer is not None and normalize_names:
-            wb_meta = _doc_namer.extract_naming_metadata(
-                first_pages_text=first_pages_text or "",
-                fallback_name=ident["clean_folder_name"],
-                parent_context=parent_context,
-                qa_text=qa_text or "",
-            )
-            wb_folder_name = _doc_namer.format_short_folder_name(wb_meta) or ident["clean_folder_name"]
-        else:
-            wb_folder_name = ident["clean_folder_name"]
-        final_folder = f"{resolved_parent}/{wb_folder_name}"
+        final_folder = f"{resolved_parent}/{workbook_name}"
         res_final = tree.resolve_path(final_folder)
         new_folders = _new_folder_segments(res_final["existing_prefix"], res_final["resolved_path"])
         return {
@@ -1166,7 +1188,7 @@ def plan_quark_organize(
         dec["fid"] = fid
         decisions.append(dec)
 
-        if dec["action"] in ("needs_summary", "needs_llm", "conflict_review", "fallback_unclassified"):
+        if dec["action"] in ("review_book_title", "needs_summary", "needs_llm", "conflict_review", "fallback_unclassified"):
             unplanned.append({
                 "name": name,
                 "fid": fid,
@@ -1345,6 +1367,22 @@ CONTAINER_BRANDS = {
     "金太阳", "二十一世纪英文报",
 }
 _CONTAINER_SERIES_KW = ("系列合集", "系列", "合集", "套装", "全套", "9科全", "9科")
+# 跨科/全科/套系壳：命中的目录不是单本教辅，必须拆到具体教辅单元
+_CONTAINER_COLLECTION_KW = (
+    "系列合集", "各科各本全套", "全科全版本", "全科全套", "各科全套", "九科全套",
+    "9科全套", "9科全", "6科全", "A+B版", "全版本", "全科全",
+)
+# 具体分册/版本标记：命中说明目录已定位到单本/单册，防止误拆原子单元
+_ATOMIC_VOLUME_RE = re.compile(
+    r"(必修第?[一二三四1234]册|必修[一二三四1234]|选择性必修|选修第?[一二三123]册|"
+    r"选修[一二三123]|人教[AB]?版|RJ[AB]?|北师大版|苏教版|湘教版|"
+    r"高一|高二|高三|[789]上|[789]下|7上|8下)"
+)
+# 品牌短名 / 品牌+年份 / 品牌+系列（不含具体分册时视为容器，而非教辅名）
+_CONTAINER_BRAND_ALIASES = (
+    "53", "5·3", "曲一线", "必刷题", "天星", "一本", "一遍过", "一数", "一化", "一英",
+    "万唯", "全品", "腾远", "高途", "作业帮", "王后雄",
+)
 _CONTAINER_SUBJECT_NAMES = {
     "英语", "语文", "数学", "物理", "化学", "生物", "生物学", "政治", "思想政治", "历史", "地理",
 }
@@ -1355,6 +1393,27 @@ KEEP_WHOLE_DIRS = {
     "解题觉醒数学", "金版新学案", "金版新学案一轮", "步步高大二轮复习",
     "张天德让真题说话", "2026高考小题狂练",
 }
+
+
+def is_jiaofu_label(name: str) -> bool:
+    """识别只含品牌、编号或分类标签的名字，忽略副本号和学年等外包装。"""
+    label = _DUP_TAIL_RE.sub("", name.strip())
+    label = re.sub(r"(?:20\d{2}(?:\s*[-—–~～]\s*20\d{2})?|^2\d(?=版))(?:学年|年|版|届)?", "", label)
+    if label.strip() in CONTAINER_BRANDS:
+        return True
+    label = re.sub(
+        r"高中|初中|小学|新?高考|中考|高[一二三]|初[一二三]|课堂同步|数学|语文|英语|物理|化学|生物学?|"
+        r"思想政治|政治|历史|地理|系列合集|系列|电子版|参考答案|答案解析|答案|主书|正文", "", label,
+    )
+    label = _PUNCT_STRIP_RE.sub("", label)
+    if re.fullmatch(r"(?:53|五三|曲一线)(?:必修|选择性必修|选修)第?[一二三四五12345]册?", label):
+        return True
+    if not label or label.isdecimal() or label in CONTAINER_BRANDS or label in _CONTAINER_BRAND_ALIASES:
+        return True
+    if label in {"五三", "理想树", "教辅资料", "资料", "资料包", "教辅", "专区", "解析",
+                 "曲一线53", "53和一数", "全品学练考", "一数核心", "天星一遍过"}:
+        return True
+    return label in {"53全优卷", "53拔尖特训"} and bool(re.match(r"^\s*(?:20\d\d|\d\d版)", name))
 
 
 def _looks_book_name(name: str) -> bool:
@@ -1370,16 +1429,29 @@ def _looks_book_name(name: str) -> bool:
 def is_container_layer(name: str, child_names: Optional[List[str]] = None, at_root: bool = False) -> bool:
     """判断 教辅/ 子树里某个目录是不是应被拆解的品牌/系列/通用容器层。
 
-    含年份/《》/【】的长名、数字前缀资源分类夹（1_习题WORD）、章节/专题夹
-    一律返回 False，作为原子教辅单元整体保留，禁止拆散。
+    - 显式品牌壳、品牌+年份/系列短名、跨科「全套/全科全版本/系列合集」壳一律判容器；
+    - 含《》且定位到具体分册/版本的长名、数字前缀资源分类夹（1_习题WORD）、
+      章节/专题夹一律返回 False，作为原子教辅单元整体保留，禁止拆散。
     """
     child_names = child_names or []
     if name in KEEP_WHOLE_DIRS:
         return False
     if name in CONTAINER_BRANDS:
         return True
+    if name in _CONTAINER_SUBJECT_NAMES:
+        return not at_root
+    if is_jiaofu_label(name):
+        return True
     if re.match(r"^\d+_", name):
         return False
+    # 长名成套资源包（PPT/课件/教案/讲义/素材/视频课程等）是一个完整原子单元，只改名不拆散
+    if len(name) >= 12 and re.search(
+        r"(PPT|课件|教案|讲义|素材|视频课程|资料包|培优|全五册|同步五册|word和pdf|校本课程)", name, re.I
+    ):
+        return False
+    # 跨科/全科/套系容器：即使名字带年份或【】，也不是单本教辅
+    if any(k in name for k in _CONTAINER_COLLECTION_KW) and not _ATOMIC_VOLUME_RE.search(name):
+        return True
     if any(k in name for k in _CONTAINER_SERIES_KW) and "《" not in name and "》" not in name:
         dirs = [c for c in child_names if c]
         if not dirs:
@@ -1387,8 +1459,6 @@ def is_container_layer(name: str, child_names: Optional[List[str]] = None, at_ro
         return sum(1 for d in dirs if _looks_book_name(d)) >= max(1, len(dirs) * 0.4)
     if at_root:
         return False
-    if name in _CONTAINER_SUBJECT_NAMES:
-        return True
     if re.match(r"^20\d\d版?.{0,4}(\(\d+\))?$", name):
         return True
     if len(name) <= 10 and re.search(r"\(\d+\)$|（\d+）$", name) and not re.search(r"[《【]", name):
@@ -1396,10 +1466,19 @@ def is_container_layer(name: str, child_names: Optional[List[str]] = None, at_ro
     return False
 
 
+def needs_jiaofu_title(name: str, children: Optional[List[str]] = None) -> bool:
+    """检查拟直接放在教辅根下的书夹名，学科层本身也不能作为书名。"""
+    if name in _CONTAINER_SUBJECT_NAMES or re.fullmatch(
+        r"(?:选择性必修|必修|选修)第?[一二三四五12345]册?|(?:\d+[_ -])?(?:习题WORD|讲解PPT|配套课件)", name, re.I
+    ):
+        return True
+    return is_container_layer(name, children, at_root=True)
+
+
 def derive_jiaofu_folder_name(filename: str, existing_unit_names: Optional[List[str]] = None) -> Tuple[str, str]:
     """为品牌壳里的散落文件推导教辅夹名，返回 (folder_name, kind)。
 
-    kind: unit-match（复用已有书夹）/ book（按《书名》归套）/ single（一文件一夹）。
+    kind: unit-match（复用已有书夹）/ book（按《书名》归套）/ single（一文件一夹）/ needs_title（留原位）。
     绝不按品牌词/关键词做粗分组，避免一个子文件夹混放多套教辅。
     """
     existing_unit_names = existing_unit_names or []
@@ -1417,6 +1496,8 @@ def derive_jiaofu_folder_name(filename: str, existing_unit_names: Optional[List[
         return re.sub(r"[\s()（）]", "", s).lower()
 
     for unit in sorted(existing_unit_names, key=len, reverse=True):
+        if needs_jiaofu_title(unit):
+            continue
         a, b = _norm(unit), _norm(stem)
         if len(a) >= 10 and len(b) >= 10 and (a[:14] in b or b[:14] in a):
             return unit, "unit-match"
@@ -1425,7 +1506,13 @@ def derive_jiaofu_folder_name(filename: str, existing_unit_names: Optional[List[
     if mb:
         core = re.sub(r"[-•·]?(第?\d+册|附赠册|大招解析册|解析册|合订本|手册)$", "", mb.group(1)).strip(" -•·")
         if len(core) >= 2:
-            return (year + "《" if year else "《") + core + "》", "book"
+            book_name = f"{year}《{core}》"
+            if not needs_jiaofu_title(book_name):
+                return book_name, "book"
+            # 书名号内可能只有品牌，保留外侧用于区别具体书目的信息。
+            stem = extract_book_identity(stem, is_folder=True)["clean_folder_name"]
+    if needs_jiaofu_title(stem):
+        return "", "needs_title"
     # 无法归套：一文件一夹，夹名取文件名主体
     return stem[:100], "single"
 

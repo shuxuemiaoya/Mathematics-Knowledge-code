@@ -1,4 +1,4 @@
-"""Subject selection and target/artifact identity shared by MathMap plugins."""
+"""Subject selection and target/artifact identity shared by KnowledgeGraph / MathMap plugins."""
 from __future__ import annotations
 
 import hashlib
@@ -8,7 +8,19 @@ from pathlib import Path
 
 
 PROFILE_FILE = Path(__file__).resolve().parent / "mathmap-pipeline-orchestrator/contracts/subjects.json"
+KG_VAULT_MARKER = ".kg-vault.json"
 VAULT_MARKER = ".mathmap-vault.json"
+DEFAULT_NEW_CONTENT_DIR = "KnowledgeGraph"
+LEGACY_CONTENT_DIR = "Mathmap"
+
+
+def _read_vault_marker(vault: Path) -> dict:
+    v = Path(vault)
+    for name in (KG_VAULT_MARKER, VAULT_MARKER):
+        marker = v / name
+        if marker.is_file():
+            return json.loads(marker.read_text(encoding="utf-8"))
+    return {}
 
 
 def subject_keys() -> tuple[str, ...]:
@@ -37,10 +49,10 @@ def subject_identity(subject: str) -> dict[str, str]:
 
 
 def vault_subject(vault: Path) -> str:
-    marker = Path(vault) / VAULT_MARKER
-    if not marker.is_file():
+    data = _read_vault_marker(vault)
+    if not data or "subject" not in data:
         return "math"
-    subject = json.loads(marker.read_text(encoding="utf-8"))["subject"]
+    subject = data["subject"]
     subject_profile(subject)
     return subject
 
@@ -64,10 +76,69 @@ def master_canvas_rel(vault: Path) -> str:
 
 
 def content_directory(vault: Path, requested: str = "Mathmap") -> str:
-    marker = Path(vault) / VAULT_MARKER
-    if requested != "Mathmap" or not marker.is_file():
+    """Resolve the vault's graph content directory.
+
+    Supports both migrated `KnowledgeGraph/` vaults (via `.kg-vault.json` or on-disk presence)
+    and existing `Mathmap/` vaults seamlessly without breaking legacy callers.
+    """
+    v = Path(vault)
+    if requested not in {"Mathmap", "auto"}:
         return requested
-    directory = json.loads(marker.read_text(encoding="utf-8")).get("content_directory", requested)
-    if not isinstance(directory, str) or directory in {".", ".."} or not directory.strip() or "/" in directory or "\\" in directory:
-        raise ValueError("未知知识图谱目录")
-    return directory
+    data = _read_vault_marker(v)
+    if "content_directory" in data:
+        directory = data["content_directory"]
+        if not isinstance(directory, str) or directory in {".", ".."} or not directory.strip() or "/" in directory or "\\" in directory:
+            raise ValueError("未知知识图谱目录")
+        return directory
+    if (v / DEFAULT_NEW_CONTENT_DIR).is_dir() and not (v / LEGACY_CONTENT_DIR).is_dir():
+        return DEFAULT_NEW_CONTENT_DIR
+    return LEGACY_CONTENT_DIR if requested == "Mathmap" else DEFAULT_NEW_CONTENT_DIR
+
+
+def linker_state_dir_name(vault: Path, output_dir: str | None = None) -> str:
+    """Return `.kg-linker` for KnowledgeGraph vaults or `.mathmap-linker` when present/legacy."""
+    v = Path(vault)
+    out = output_dir or content_directory(v)
+    root = v / out
+    data = _read_vault_marker(v)
+    if isinstance(data.get("linker_state_dir"), str) and data["linker_state_dir"].strip():
+        return data["linker_state_dir"].strip()
+    if (root / ".kg-linker").is_dir() and not (root / ".mathmap-linker").is_dir():
+        return ".kg-linker"
+    if (root / ".mathmap-linker").is_dir():
+        return ".mathmap-linker"
+    return ".kg-linker" if out == DEFAULT_NEW_CONTENT_DIR else ".mathmap-linker"
+
+
+def explanatory_knowledge_dir(vault: Path, output_dir: str | None = None) -> str:
+    """Return `讲解性知识点` for upgraded vaults or `知识点` for pre-migration vaults."""
+    v = Path(vault)
+    out = output_dir or content_directory(v)
+    root = v / out
+    data = _read_vault_marker(v)
+    if isinstance(data.get("explanatory_knowledge_dir"), str) and data["explanatory_knowledge_dir"].strip():
+        return data["explanatory_knowledge_dir"].strip()
+    if (root / "讲解性知识点").is_dir():
+        return "讲解性知识点"
+    if (root / "知识点").is_dir():
+        return "知识点"
+    return "讲解性知识点" if out == DEFAULT_NEW_CONTENT_DIR else "知识点"
+
+
+def summary_knowledge_dir(vault: Path, output_dir: str | None = None) -> str:
+    data = _read_vault_marker(Path(vault))
+    if isinstance(data.get("summary_knowledge_dir"), str) and data["summary_knowledge_dir"].strip():
+        return data["summary_knowledge_dir"].strip()
+    return "总结性知识点"
+
+
+def multi_source_explanation_dir(vault: Path, output_dir: str | None = None) -> str:
+    v = Path(vault)
+    out = output_dir or content_directory(v)
+    root = v / out
+    exp_dir = explanatory_knowledge_dir(v, out)
+    if (root / f"{exp_dir}/多源讲解").is_dir():
+        return f"{exp_dir}/多源讲解"
+    if (root / "知识讲解").is_dir() and exp_dir == "知识点":
+        return "知识讲解"
+    return f"{exp_dir}/多源讲解"

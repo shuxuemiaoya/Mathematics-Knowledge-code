@@ -28,15 +28,20 @@ class TestPrePlanAndCooperativeRouting(unittest.TestCase):
             self.assertEqual(plan["schema_version"], "orchestrator-processing-plan/v2")
             self.assertEqual(plan["subject"], "math")
             self.assertEqual(plan["document_genre"], "workbook-hybrid")
-            self.assertEqual(plan["collaboration_mode"], "cooperative")
-            self.assertEqual(plan["agents"]["primary"], "question-type-graph-agent")
-            self.assertEqual(plan["agents"]["partner"], "book-llmwiki-chunks-agent")
+            self.assertEqual(plan["agents"]["primary"], "book-cardification-agent")
+            self.assertIsNone(plan["agents"]["partner"])
+            self.assertEqual(plan["cardification_profile"], "workbook-hybrid")
             self.assertFalse(plan["canvas_policy"]["canvas_eligible"])
             self.assertEqual(plan["approval_status"], "pending_review")
-            self.assertEqual(len(plan["section_blueprint"]), 4)
-            self.assertTrue(plan["auxiliary_atom_plan"]["enabled"])
+
+            legacy_plan = build_processing_plan(p, upstream_engine="legacy")
+            self.assertEqual(legacy_plan["collaboration_mode"], "cooperative")
+            self.assertEqual(legacy_plan["agents"]["primary"], "question-type-graph-agent")
+            self.assertEqual(legacy_plan["agents"]["partner"], "book-llmwiki-chunks-agent")
+            self.assertEqual(len(legacy_plan["section_blueprint"]), 4)
+            self.assertTrue(legacy_plan["auxiliary_atom_plan"]["enabled"])
             self.assertEqual(
-                set(plan["auxiliary_atom_plan"]["categories"].keys()),
+                set(legacy_plan["auxiliary_atom_plan"]["categories"].keys()),
                 {"解题思路", "总结方法", "反思知识点", "类似题目"},
             )
 
@@ -52,8 +57,9 @@ class TestPrePlanAndCooperativeRouting(unittest.TestCase):
             self.assertEqual(c_plan["subject_code"], "090")
             self.assertEqual(c_plan["document_genre"], "textbook")
             self.assertEqual(c_plan["collaboration_mode"], "independent")
-            self.assertEqual(c_plan["agents"]["primary"], "book-llmwiki-chunks-agent")
-            self.assertTrue(c_plan["canvas_policy"]["canvas_eligible"])
+            self.assertEqual(c_plan["agents"]["primary"], "book-cardification-agent")
+            self.assertEqual(c_plan["cardification_profile"], "textbook")
+            self.assertFalse(c_plan["canvas_policy"]["canvas_eligible"])
 
             paper = Path(td) / "attention_paper_arxiv.md"
             paper.write_text(
@@ -64,7 +70,8 @@ class TestPrePlanAndCooperativeRouting(unittest.TestCase):
             p_plan = build_processing_plan(paper)
             self.assertEqual(p_plan["document_genre"], "paper-monograph")
             self.assertEqual(p_plan["collaboration_mode"], "independent")
-            self.assertEqual(p_plan["agents"]["primary"], "book-llmwiki-chunks-agent")
+            self.assertEqual(p_plan["agents"]["primary"], "book-cardification-agent")
+            self.assertEqual(p_plan["cardification_profile"], "monograph")
             j_path, m_path = write_processing_plan(p_plan, Path(td) / "run")
             self.assertTrue(j_path.is_file() and m_path.is_file())
             self.assertIn("独立模式", m_path.read_text(encoding="utf-8"))

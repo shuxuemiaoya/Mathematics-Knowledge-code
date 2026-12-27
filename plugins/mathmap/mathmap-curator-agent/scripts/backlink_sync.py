@@ -78,7 +78,14 @@ INDIRECT_YAML_KEYS: frozenset[str] = frozenset(
 
 DEFAULT_TARGET_CATEGORIES: frozenset[str] = frozenset(
     {
+        "讲解性知识点",
+        "讲解性知识点/多源讲解",
         "知识点",
+        "总结性知识点",
+        "二次理解",
+        "使用方法",
+        "知识图谱",
+        "趣味知识",
         "知识讲解",
         "概念或公式",
         "实验",
@@ -97,7 +104,14 @@ CORE_SOURCE_CATEGORIES: frozenset[str] = frozenset(
     {
         "组织层",
         "知识串联",
+        "讲解性知识点",
+        "讲解性知识点/多源讲解",
         "知识点",
+        "总结性知识点",
+        "二次理解",
+        "使用方法",
+        "知识图谱",
+        "趣味知识",
         "知识讲解",
         "概念或公式",
         "实验",

@@ -183,6 +183,18 @@ def _table_safe(text: str) -> str:
     return re.sub(r"\s+", " ", str(text or "")).replace("|", "｜").strip()
 
 
+def _summary_presentation(profile: dict[str, Any]) -> bool:
+    """Detect numbered-summary profiles (总结型同步教辅: atomic knowledge, no 知识串联)."""
+    configured = Path(profile.get("format", {}).get("adapter") or "")
+    staging = Path(profile["paths"]["staging_root"])
+    if not configured.is_file():
+        configured = staging / "format-adapter.json"
+    if not configured.is_file():
+        return False
+    adapter = load_json(configured)
+    return adapter.get("knowledge", {}).get("presentation") == "numbered-summary"
+
+
 def build_question_type_inventory(
     profile_path: Path,
     hierarchy_path: Path,
@@ -202,7 +214,9 @@ def build_question_type_inventory(
     graph_root = Path(profile["paths"]["graph_root"]).resolve()
     title = str(profile.get("title") or graph_root.name)
     system_name = _infer_mathmap_system(title, graph_root)
-    catalog = _load_mathmap_catalog(vault_root, system_name)
+    summary_mode = _summary_presentation(profile)
+    catalog = ({"system": None, "by_section": {}, "by_chapter": {}, "units": []}
+               if summary_mode else _load_mathmap_catalog(vault_root, system_name))
 
     raw_entries = list(hierarchy.get("notes") or hierarchy.get("entries") or [])
     typed_nodes = {}
@@ -362,7 +376,14 @@ def build_question_type_inventory(
         ],
     }
 
-    has_mathmap_kb = (vault_root / "Mathmap" / "知识点清单.md").is_file()
+    has_mathmap_kb = (vault_root / "Mathmap" / "知识点清单.md").is_file() and not summary_mode
+    intro = (
+        "> 本清单自动汇总本册全部**叶子组织层**（原书具体题型独立成页 + 无具体题型的综合板块单列成页）与全部去重 **`所属题型`**（含原书题型与大模型判题题型）。"
+        "本册为**总结型同步教辅**，所有知识点均为**原子层级知识点（知识属性: 总结）**，直接对接 `Mathmap/知识点/` 原子层；"
+        "入库时由 `mathmap-linker-agent` 将本册题目与原子知识点逐题对应。"
+        if summary_mode else
+        "> 本清单自动汇总本册全部**叶子组织层**（原书具体题型独立成页 + 无具体题型的综合板块单列成页）与全部去重 **`所属题型`**（含原书题型与大模型判题题型），并给出 `Mathmap` 中对应教材章节的**知识串联 / 知识点候选双链**，方便在审核及 `mathmap-linker-agent` 入库时直接做双向对应与挂载。"
+    )
     lines = [
         "---",
         'inventory_type: "question-type-inventory"',
@@ -378,14 +399,17 @@ def build_question_type_inventory(
         "",
         f"# {_table_safe(title)} · 题型清单",
         "",
-        "> 本清单自动汇总本册全部**叶子组织层**（原书具体题型独立成页 + 无具体题型的综合板块单列成页）与全部去重 **`所属题型`**（含原书题型与大模型判题题型），并给出 `Mathmap` 中对应教材章节的**知识串联 / 知识点候选双链**，方便在审核及 `mathmap-linker-agent` 入库时直接做双向对应与挂载。",
+        intro,
         "",
-        "## 使用说明（对接 `Mathmap` 知识点 / 知识串联）",
+        "## 使用说明（对接 `Mathmap` 知识点）" if summary_mode else "## 使用说明（对接 `Mathmap` 知识点 / 知识串联）",
         "",
         f"1. **全书目录总入口**：[[{(graph_root / 'index.md').resolve().relative_to(vault_root).as_posix()}|全书原序目录 index.md]]"
         + (f" · **图谱知识串联清单**：[[Mathmap/知识点清单.md|Mathmap 知识点清单]]（对应体系：`{system_name}`）" if has_mathmap_kb and system_name else ""),
         "2. **按叶子组织层浏览**（表 2）：每条独立 `题型` 或综合能力板块均对应一张叶子组织页，点击即可展开该组全部题目与独立解析。",
-        "3. **按 `所属题型` 精确对应知识点**（表 3）：分别记录原书题型及经审核推定的题型，未判定项单列；`对应 Mathmap 知识串联 / 知识点候选` 为按章节点自动召回的参考链接，入库时仍需 `mathmap-linker-agent` 结合题干逐题终审确认。",
+        "3. **按 `所属题型` 精确对应知识点**（表 3）：分别记录原书题型及经审核推定的题型，未判定项单列；"
+        + ("本册知识点均为原子层级，直接对接 `Mathmap/知识点/` 原子层，入库时由 `mathmap-linker-agent` 结合题干逐题终审确认。"
+           if summary_mode else
+           "`对应 Mathmap 知识串联 / 知识点候选` 为按章节点自动召回的参考链接，入库时仍需 `mathmap-linker-agent` 结合题干逐题终审确认。"),
         "",
         "## 表 1：本册题型规模总览",
         "",
@@ -395,6 +419,7 @@ def build_question_type_inventory(
         "",
         f"## 表 2：叶子组织层目录清单（共 {len(leaf_rows)} 个叶子组织页）",
         "",
+        "| # | 章 / 节 / 栏目 | 类型 | 叶子组织页（点击直达） | 题数 | 包含的 `所属题型`（去重） | 对应 Mathmap 原子知识点（入库后回填） |" if summary_mode else
         "| # | 章 / 节 / 栏目 | 类型 | 叶子组织页（点击直达） | 题数 | 包含的 `所属题型`（去重） | 对应 Mathmap 知识串联（参考候选） |",
         "| :---: | :--- | :---: | :--- | :---: | :--- | :--- |",
     ]
@@ -410,9 +435,11 @@ def build_question_type_inventory(
     lines.extend(
         [
             "",
-            f"## 表 3：全量 `所属题型` 归并索引表（共 {len(unique_type_list)} 个题型 · 对齐 Mathmap 知识点）",
+            (f"## 表 3：全量 `所属题型` 归并索引表（共 {len(unique_type_list)} 个题型 · 对齐 Mathmap 原子知识点）" if summary_mode else
+             f"## 表 3：全量 `所属题型` 归并索引表（共 {len(unique_type_list)} 个题型 · 对齐 Mathmap 知识点）"),
             "",
-            "| # | 所属题型 | 判定来源 | 所属章节 | 题数 | 所属叶子组织页 | 对应 Mathmap 知识串联（参考） | 对应 Mathmap 知识点（参考） | 题目入口 |",
+            ("| # | 所属题型 | 判定来源 | 所属章节 | 题数 | 所属叶子组织页 | 对应 Mathmap 原子知识点（入库后回填） | 对应 Mathmap 知识点（参考） | 题目入口 |" if summary_mode else
+             "| # | 所属题型 | 判定来源 | 所属章节 | 题数 | 所属叶子组织页 | 对应 Mathmap 知识串联（参考） | 对应 Mathmap 知识点（参考） | 题目入口 |"),
             "| :---: | :--- | :---: | :--- | :---: | :--- | :--- | :--- | :--- |",
         ]
     )

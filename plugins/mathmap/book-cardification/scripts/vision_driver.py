@@ -104,6 +104,7 @@ def prepare_windows(
     jobs_dir.mkdir(parents=True, exist_ok=True)
     windows_dir.mkdir(parents=True, exist_ok=True)
 
+    all_pages_by_num = {int(p["page_number"]): p for p in all_pages}
     window_size = max(1, int(window_size))
     jobs: list[dict[str, Any]] = []
     for idx in range(0, len(pages), window_size):
@@ -118,6 +119,16 @@ def prepare_windows(
         nearby_outline = [
             item for item in outline if item.get("page", 0) == 0 or (p_lo - 2 <= item.get("page", 0) <= p_hi + 2)
         ]
+        prev_page = all_pages_by_num.get(p_lo - 1)
+        prev_page_ref = (
+            {
+                "page_number": int(prev_page["page_number"]),
+                "vlm_image": prev_page["vlm_image"],
+                "note": "Read-only boundary context from the previous page; use only to detect cross-page continuations or question/answer pairing, and do NOT emit blocks for this page.",
+            }
+            if prev_page
+            else None
+        )
         job = {
             "schema_version": SCHEMA_VERSION,
             "window_id": win_id,
@@ -126,6 +137,7 @@ def prepare_windows(
             "book_profile": book_profile or {},
             "page_numbers": [p["page_number"] for p in chunk],
             "pages": chunk,
+            "previous_page_ref": prev_page_ref,
             "nearby_outline": nearby_outline[:20],
             "prompt_file": str(PROMPT_CARDIFY),
             "protocol_file": str(PROTOCOL_DOC),
@@ -342,10 +354,21 @@ def run_api_windows(
                 else:
                     raw_text = _call_openai_compat(cfg, prompt, image_paths)
                 break
+            except urllib.error.HTTPError as exc:
+                last_err = exc
+                if attempt < cfg.max_retries:
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    if retry_after and str(retry_after).strip().isdigit():
+                        delay = min(60.0, float(retry_after))
+                    elif exc.code in {429, 500, 502, 503, 504}:
+                        delay = min(60.0, (2 ** attempt) * 2.5)
+                    else:
+                        delay = 2.5 * attempt
+                    time.sleep(delay)
             except (urllib.error.URLError, TimeoutError, KeyError, json.JSONDecodeError) as exc:
                 last_err = exc
                 if attempt < cfg.max_retries:
-                    time.sleep(2.5 * attempt)
+                    time.sleep(min(60.0, (2 ** attempt) * 2.0))
         else:
             raise RuntimeError(f"External VLM API failed on {job['window_id']}: {last_err}")
 

@@ -1,20 +1,29 @@
 {
   "schema_version": "mathmap-pipeline-contract/v1",
-  "revision": 1,
+  "revision": 3,
   "default_target": "/Users/oven/Documents/miaomathmap",
+  "default_content_directory": "KnowledgeGraph",
+  "legacy_content_directory": "Mathmap",
   "default_remote": "https://github.com/shuxuemiaoya/miaomathmap.git",
   "default_branch": "main",
+  "default_upstream_engine": "book-cardification",
   "canvas": {
+    "default_policy": "organizational-relational-only",
+    "eligible_layers": [
+      "知识串联",
+      "题型/按题型分类（发展性网络）"
+    ],
     "source_creator": "book-llmwiki-chunks-agent",
     "source_migrator": "mathmap-linker-agent",
     "master_fuser": "mathmap-linker-agent",
-    "curator_role": "audit-and-backlinks-only",
+    "curator_role": "audit-reachability-and-backlinks-only",
     "exercise_tree_allowed": false
   },
   "agent_stage_dependencies": {
+    "book-cardification": "stage1_upstream_cut",
+    "exam-paper-parser": "stage1_upstream_cut",
     "book-llmwiki-chunks-agent": "stage1_upstream_cut",
     "question-type-graph": "stage1_upstream_cut",
-    "exam-paper-parser": "stage1_upstream_cut",
     "mathmap-linker-agent": "stage3_linker_import",
     "mathmap-curator-agent": "stage5_curator_govern",
     "mathmap-beautifier-agent": "stage7_optional_beautify"
@@ -22,13 +31,22 @@
   "agent_capabilities": {
     "mathmap-pipeline-orchestrator": {
       "stage": "stage0_triage",
-      "capabilities": ["triage", "mapping-review", "gate-audit"],
-      "accepts": ["source-file", "chunk-package", "exercise-tree", "linker-report", "vault"],
-      "delivers": ["triage-report", "processing-plan", "type-knowledge-mapping", "gate-report"],
+      "capabilities": ["triage", "pilot-review", "mapping-review", "gate-audit"],
+      "accepts": ["source-file", "cardification-package", "chunk-package", "exercise-tree", "linker-report", "vault"],
+      "delivers": ["triage-report", "processing-plan", "pilot-review-report", "pilot-revision-ticket", "type-knowledge-mapping", "gate-report"],
+      "canvas_allowed": false
+    },
+    "book-cardification": {
+      "stage": "stage1_upstream_cut",
+      "default": true,
+      "capabilities": ["visual-cardify", "adaptive-book-cut", "visual-audit"],
+      "accepts": ["source-pdf", "processing-plan"],
+      "delivers": ["cardification-package", "cardification-manifest", "visual-audit-overlays"],
       "canvas_allowed": false
     },
     "book-llmwiki-chunks-agent": {
       "stage": "stage1_upstream_cut",
+      "deprecated": true,
       "capabilities": ["textbook-cut", "knowledge-extract", "experiment-extract", "source-canvas"],
       "accepts": ["source-markdown", "source-pdf", "layout-reflow-handoff"],
       "delivers": ["chunk-package", "knowledge-atoms", "subject-derived-atoms", "source-canvas"],
@@ -36,6 +54,7 @@
     },
     "question-type-graph": {
       "stage": "stage1_upstream_cut",
+      "deprecated": true,
       "capabilities": ["ocr-provenance", "layout-reflow", "exercise-cut", "answer-matching"],
       "accepts": ["source-pdf", "source-markdown", "exercise-questions"],
       "delivers": ["ocr-provenance", "layout-reflow-handoff", "exercise-tree", "matched-answers"],
@@ -50,16 +69,43 @@
     },
     "mathmap-linker-agent": {
       "stage": "stage3_linker_import",
-      "capabilities": ["source-import", "source-explanation-import", "canvas-migrate-fuse"],
-      "accepts": ["chunk-package", "exercise-tree", "source-explanation-review", "type-knowledge-mapping"],
-      "delivers": ["linker-report", "source-explanations", "master-canvas"],
+      "capabilities": [
+        "pre-ingest-audit",
+        "cardification-import",
+        "multi-source-coexistence",
+        "source-import",
+        "source-explanation-import",
+        "canvas-migrate-fuse",
+        "vault-root-migration"
+      ],
+      "accepts": [
+        "cardification-package",
+        "pre-ingest-plan",
+        "alignment-review",
+        "chunk-package",
+        "exercise-tree",
+        "source-explanation-review",
+        "type-knowledge-mapping"
+      ],
+      "delivers": [
+        "pre-ingest-report",
+        "missing-explanatory-knowledge-gaps",
+        "linker-report",
+        "source-explanations",
+        "master-canvas"
+      ],
       "canvas_allowed": true
     },
     "mathmap-curator-agent": {
       "stage": "stage5_curator_govern",
-      "capabilities": ["schema-normalize", "backlink-sync", "link-audit"],
+      "capabilities": [
+        "schema-normalize",
+        "backlink-sync",
+        "link-audit",
+        "reachability-audit"
+      ],
       "accepts": ["vault", "linker-report"],
-      "delivers": ["curator-report", "link-audit-report"],
+      "delivers": ["curator-report", "link-audit-report", "reachability-audit-report"],
       "canvas_allowed": false
     },
     "mathmap-beautifier-agent": {

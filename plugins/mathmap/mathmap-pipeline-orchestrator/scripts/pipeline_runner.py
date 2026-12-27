@@ -103,6 +103,8 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
             "subject": pre_plan["subject"],
             "document_genre": pre_plan["document_genre"],
             "document_subtype": pre_plan.get("document_subtype"),
+            "upstream_engine": pre_plan.get("upstream_engine"),
+            "cardification_profile": pre_plan.get("cardification_profile"),
             "knowledge_kind": pre_plan.get("knowledge_profile", {}).get("kind"),
             "has_worked_examples": pre_plan.get("question_profile", {}).get("has_worked_examples"),
             "exercise_organization": pre_plan.get("question_profile", {}).get("exercise_organization"),
@@ -116,8 +118,12 @@ def start(run_dir, source, *, vault=None, expected_remote=None, mode="full-impor
         if mode == "full-import" and pre_plan["document_genre"] in GENRES and not prepared:
             state["book_workflow"] = {}
             probe = Path(source)
-            headings = observed_headings(probe.read_text(encoding="utf-8-sig")[:16000]) if probe.suffix.lower() in {".md", ".txt"} else []
-            prepare_adapter(run_dir, state, probe.stem, headings, {})
+            headings, raw_source = [], None
+            if probe.suffix.lower() in {".md", ".txt"}:
+                with probe.open(encoding="utf-8-sig") as stream:
+                    headings = observed_headings(stream.read(16000))
+                raw_source = {k: lock["source"][k] for k in ("path", "sha256")}
+            prepare_adapter(run_dir, state, probe.stem, headings, {}, raw_source=raw_source)
         steps = [
             {
                 "id": "triage",
@@ -322,10 +328,12 @@ def _execute(step, run_dir, attempt):
     path = logs / f"{step['id']}-{attempt}.log"
     started = time.monotonic()
     outcome = "failed"
+    env = {**os.environ, "MATHMAP_PROVIDER_USAGE_DIR": str((logs.parent / "provider-usage").resolve()),
+           "MATHMAP_PROVIDER_USAGE_STAGE": step["stage"]}
     with path.open("wb") as log:
         try:
             proc = subprocess.Popen(step["argv"], cwd=step.get("cwd", str(ROOT)),
-                                    stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                                    stdout=log, stderr=subprocess.STDOUT, start_new_session=True, env=env)
         except OSError as exc:
             log.write(str(exc).encode("utf-8"))
             log.flush()
@@ -720,10 +728,16 @@ def main(argv=None):
             cmd.add_argument("--step", required=True)
             cmd.add_argument("--reason", required=True)
         elif name == "usage":
-            cmd.add_argument("--report", type=Path, required=True)
+            cmd.add_argument("--report", type=Path)
         elif name == "limits":
             cmd.add_argument("--max-active-seconds", type=int)
             cmd.add_argument("--max-total-tokens", type=int)
+    view = sub.add_parser("show-diff")
+    view.add_argument("run_dir", type=Path)
+    view.add_argument("--scope", choices=("adapter", "pilot", "full"), default="adapter")
+    view.add_argument("--offset", type=int, default=0)
+    view.add_argument("--group")
+    view.add_argument("--member", type=int, default=1)
     for name in ("prepare-adapter", "prepare-pilot", "submit-review", "approve-review"):
         cmd = sub.add_parser(name)
         cmd.add_argument("run_dir", type=Path)
@@ -737,6 +751,9 @@ def main(argv=None):
             cmd.add_argument("--raw", type=Path, help="本次范围的冻结 OCR Markdown")
             cmd.add_argument("--questions", type=Path, help="本次范围的 question-type-manifest.json")
             cmd.add_argument("--local", type=Path)
+            cmd.add_argument("--group", help="对该组已有观察回放一次栏目规则增量")
+            cmd.add_argument("--role", help="组内各成员应命中的目标角色")
+            cmd.add_argument("--full-output", action="store_true", help="输出完整机器报告")
         else:
             cmd.add_argument("--scope", choices=("pilot", "full"), required=True)
             if name == "submit-review":
@@ -750,6 +767,9 @@ def main(argv=None):
                         expected_remote=args.expected_remote, mode=args.mode, subject=args.subject,
                         book_spec=args.book_spec, force_route=args.force_route,
                         triage_decision=args.triage_decision)
+        elif args.action == "show-diff":
+            from diff_views import diff_view
+            out = diff_view(args.run_dir, args.scope, group=args.group, member=args.member, offset=args.offset)
         elif args.action in {"prepare-adapter", "prepare-pilot", "submit-review", "approve-review"}:
             from book_workflow import prepare_adapter, prepare_pilot, submit, approve_review
             with run_lock(args.run_dir):
@@ -759,14 +779,22 @@ def main(argv=None):
                     raise ValueError("此任务未绑定新书流程")
                 if args.action == "prepare-adapter":
                     from series_templates import inspect_source
+                    from diff_views import diff_summary
+                    if bool(args.group) != bool(args.role) or (args.group and (args.raw or args.observations or args.questions)):
+                        raise ValueError("--group 与 --role 一起使用，并复用当前冻结观察")
+                    if args.questions and not args.raw:
+                        raise ValueError("--questions 需与 --raw 一起使用")
                     rows = json.loads(args.observations.read_text()) if args.observations else []
+                    raw_source = None
                     if args.raw:
+                        raw_source = {"path": str(args.raw.resolve()), "sha256": file_sha(args.raw)}
                         rows = inspect_source(args.raw, args.questions, rows)
-                    if not rows:
+                    if not rows and not args.group:
                         raise ValueError("请提供 --raw 或 --observations 的原文结构证据")
-                    out = prepare_adapter(args.run_dir, state, args.series,
-                                          rows,
-                                          json.loads(args.local.read_text()) if args.local else {}, scope=args.scope)
+                    report = prepare_adapter(args.run_dir, state, args.series, rows,
+                                             json.loads(args.local.read_text()) if args.local else {}, scope=args.scope,
+                                             raw_source=raw_source, group=args.group, role=args.role)
+                    out = report if args.full_output else diff_summary(report, args.run_dir / "adapter-diff.json")
                 elif args.action == "prepare-pilot":
                     out = prepare_pilot(args.run_dir, state, args.first, args.last)
                 elif args.action == "submit-review":
@@ -787,8 +815,9 @@ def main(argv=None):
         elif args.action == "invalidate-task":
             out = invalidate_task(args.run_dir, args.step, args.reason)
         elif args.action == "usage":
-            with run_lock(args.run_dir):
-                record_usage(args.run_dir, **json.loads(args.report.read_text(encoding="utf-8")))
+            if args.report:
+                with run_lock(args.run_dir):
+                    record_usage(args.run_dir, **json.loads(args.report.read_text(encoding="utf-8")))
             out = summarize(args.run_dir)
         elif args.action == "limits":
             out = set_limits(args.run_dir, max_active_seconds=args.max_active_seconds,

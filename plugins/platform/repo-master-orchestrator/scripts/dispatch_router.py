@@ -47,7 +47,11 @@ def route_task(task: str, *, source: str | None = None, changed_files: list[str]
     execution_chain: list[dict[str, Any]] = []
     route_kind = "repo-engineering-and-sync"
 
-    if hit_eng >= max(hit_acq, hit_mm, hit_scan, hit_card) and hit_eng > 0:
+    maintenance_only = hit_eng > 0 and re.search(
+        r"(?:不要|禁止|不用|不需(?:要)?|不)(?:再|实际)?(?:执行|运行|启动|调度)\s*(?:任何|该|此)?\s*agents?",
+        task, re.IGNORECASE,
+    )
+    if maintenance_only or (hit_eng >= max(hit_acq, hit_mm, hit_scan, hit_card) and hit_eng > 0):
         route_kind = "repo-engineering-and-sync"
         execution_chain.append(
             {
@@ -86,13 +90,13 @@ def route_task(task: str, *, source: str | None = None, changed_files: list[str]
             }
         )
     elif hit_card > 0 and hit_card >= hit_mm:
-        route_kind = "visual-cardification"
+        route_kind = "knowledge-production"
         execution_chain.append(
             {
                 "phase": 1,
-                "agent": "book-cardification",
-                "role": "执行视觉优先 PDF 卡片化、bbox 审计框图与单总书页生成（严格零 Canvas）",
-                "preserve_gates": ["validate_cards", "zero_canvas"],
+                "agent": "mathmap-pipeline-orchestrator",
+                "role": "默认通过 book-cardification-agent 执行视觉优先 PDF 卡片化（书型自适应 + 开放分类 + 严禁 Canvas），并衔接 Gate 1/Linker/Curator",
+                "preserve_gates": ["triage_review", "validate_cards", "zero_canvas", "gate_1_2_3"],
             }
         )
     elif hit_acq > 0 and hit_acq >= hit_mm:
@@ -111,8 +115,8 @@ def route_task(task: str, *, source: str | None = None, changed_files: list[str]
             {
                 "phase": 1,
                 "agent": "mathmap-pipeline-orchestrator",
-                "role": "执行三维分类分流、切分审核、入库融合、存量治理与可选美化/发布",
-                "preserve_gates": ["triage_review", "pilot_full_review", "gate_1_2_3", "user_confirm_beautify_and_github"],
+                "role": "执行三维分类分流，默认派发 book-cardification-agent（单份试卷派发 exam-paper-parser-agent），衔接 Gate 1 / Linker / Curator 与可选美化/发布",
+                "preserve_gates": ["triage_review", "validate_cards", "gate_1_2_3", "user_confirm_beautify_and_github"],
             }
         )
     else:

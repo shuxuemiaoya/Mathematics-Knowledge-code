@@ -12,14 +12,15 @@ description: 控制整个 /Users/oven/Documents/Mathematics-Knowledge-code 仓�
 ## 管辖版图（Orchestrator of Orchestrators）
 
 1. **资料获取与归档域**：`materials-acquisition-orchestrator`（统管 `data-acquisition-agent`、`pan-materials-agent`）
-2. **知识图谱生产域**：`mathmap-pipeline-orchestrator`（统管 `book-llmwiki-chunks-agent`、`question-type-graph-agent`、`exam-paper-parser-agent`、`mathmap-linker-agent`、`mathmap-curator-agent`、`mathmap-beautifier-agent`）
-3. **独立专项工具域**：`exam-paper-organizer-agent`（扫描卷重排印刷）、`book-cardification`（视觉卡片化）
+2. **知识图谱生产域**：`mathmap-pipeline-orchestrator`（默认统管唯一书籍/教辅/总结清单/刷题库/专著上游 `book-cardification-agent`、单份试卷 `exam-paper-parser-agent`、以及 `mathmap-linker-agent`、`mathmap-curator-agent`、`mathmap-beautifier-agent`；旧版 `book-llmwiki-chunks-agent` 与 `question-type-graph-agent` 已软归档为 `legacy-deprecated`）
+3. **独立专项工具域**：`exam-paper-organizer-agent`（扫描卷重排印刷）
 4. **平台治理与流程图域（本总控直管）**：`docs/agent-flows/`、`scripts/maintenance/check_agent_flows.py`、跨插件契约一致性、全局联动修改与全仓自动复盘优化
 
 ## 标准四阶段顶层指挥闭环
 
 ### Phase 1 · 顶层任务接管与跨总控调度
 - 运行 `scripts/dispatch_router.py --task "<任务描述>"`（必要时结合 `--source` / `--changed`）判定任务类型并生成顶层执行拓扑：
+  - 用户要求优化 agent 并明确禁止执行时，仅检查仓库实现、本地历史证据及离线测试。网盘路径和教辅名作为故障线索，跳过领域 agent 调度与网盘操作。
   - 资料采集/网盘/外盘归档 → 派发 `materials-acquisition-orchestrator`；
   - 教材/教辅/试卷/专著切分、入库、治理、美化与发布 → 派发 `mathmap-pipeline-orchestrator`；
   - 跨总控长链路（如“下载/整理资料并直接入库 Mathmap”）→ 串行编排 `materials-acquisition-orchestrator`（先过三道归档验收）→ `mathmap-pipeline-orchestrator`（再过 S0–S8 知识生产与人工审核）；

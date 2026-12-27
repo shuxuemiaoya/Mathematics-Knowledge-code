@@ -5,23 +5,27 @@
 ```mermaid
 flowchart TB
     A{"哪种上游证据？"}
-    A -->|教材 chunking-report| B["import_book_chunks 读取分片与组织关系"]
-    A -->|教辅 handoff-report| C{"题型清单与知识点清单映射已获批准？"}
+    A -->|默认 book-cardification v2 卡片包| PRE["Stage 2.5 pre_ingest_audit.py\n对比 vault-inventory.json：目录盘点 / 习题指纹去重 / 辅助消歧 / 总结→讲解对齐 / 缺失讲解缺口清单 / 虚拟可达性预检"]
+    PRE -->|用户批准 alignment-review & pre-ingest-plan| BC["import_cardification.py v3 读取 cardification-manifest.json\n讲解性知识点/多源讲解 (E) 与 总结性知识点 (S) 独立共存，投影至规范 K；支持 CREATE_STUB_K / DEFER_HOLD_OUT / 迟绑定回填"]
+    A -.独立窗口全库根迁移.-> MIG["migrate_vault_root.py\n原子完成 Mathmap→KnowledgeGraph & 知识点→讲解性知识点 + 重写链接/Canvas/台账"]
+    A -.Legacy chunking-report.-> B["import_book_chunks 读取历史分片与组织关系"]
+    A -.Legacy handoff-report.-> C{"题型清单与知识点清单映射已获批准？"}
     C -->|待批准| D["展示 type-knowledge-mapping，等待审核"]
     D --> C
     C -->|常规题型已批准| E["prepare_exercise_tree 准备题型树与精确挂载关系"]
     C -->|总结型教辅已批准| SUM["依该册交接清单逐题审核原子知识点对应"]
     SUM --> G
-    A -->|历史 book-graph| F["import_book_graph 兼容回放"]
-    B --> G["dry-run 核对来源、目标、编号与写入范围"]
+    A -.Legacy book-graph.-> F["import_book_graph 兼容回放"]
+    BC --> G["dry-run 核对来源、目标、零跨源覆写、全局编号、哈希图池与正文零篡改"]
+    B --> G
     E --> G
     F --> G
     G -->|原切分缺陷| R["输出 upstream-defect-report，退回总控"]
-    G -->|通过| H["apply 写入笔记、来源登记、全局编号及哈希"]
-    H --> I{"有已审教材单源画布？"}
-    I -->|有| J["迁移单源画布，重写路径并保留布局"]
+    G -->|通过| H["apply 写入扁平卡片、组织层总书页、来源登记、全局编号及哈希"]
+    H --> I{"历史教材包有已审单源画布？"}
+    I -->|有（Legacy）| J["迁移单源画布，重写路径并保留布局"]
     J --> K["融合知识串联到学科总图，执行 audit-only"]
-    I -->|无| L["再次 dry-run 验证零变更"]
+    I -->|无（默认 cardification 零 Canvas）| L["再次 dry-run 验证严格零变更幂等"]
     K --> L
     L --> M["交 linker 报告并接受总控 Gate 2 现库验收"]
 ```

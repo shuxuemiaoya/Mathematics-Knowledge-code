@@ -12,7 +12,6 @@ flowchart TB
     B -->|高置信自动直判| D
     D --> E["prepare-pilot 截首个完整章或首份完整试卷"]
     E --> F["按已审系列模板或通用原型试切；核对栏目、边界与题解归属"]
-    D -.显式选用 book-cardification 并传入 processing-plan.-> BC["MinerU 云端选页或离线结果 → 按书型对块 ID 分组 → 本地校验卡片包"]
     F --> G["prepare-adapter 记录本册覆盖与差异"]
     G --> V["先看分类计数和代表位置，按组 ID 读取局部证据"]
     V -->|同类栏目| R["一个角色判断，回放组内所有成员并检查组外影响"]
@@ -34,22 +33,27 @@ PDF 试切按物理页，Markdown 按行，DOCX 按段落。已审模板命中�
 
 ```mermaid
 flowchart TB
-    S0["S0 三维分流（5学科 × 知识点总结/讲解/无 × 例题与按题型/按章节/整卷）\n冲突或无正文挂起 review-required 待 triage-decision.json 绑定"] --> route{"交付路线"}
-    route -->|教材、专著、纯总结手册、题型/章节习题库或4类混合教辅| S1["S1 派给对应切分 agent（按总结/讲解与题型/章节策略），收齐分片和报告"]
-    route -->|试卷| EX["解析试卷 → 独立试卷审计 → 交付原子题库"]
-    S1 --> G1{"S2 · Gate 1 切分、来源边界与可选单源画布"}
-    G1 -->|不合格| R["指定责任、缺陷、范围与重验条件"]
+    S0["S0 三维分流（5学科 × 知识点总结/讲解/无 × 例题与按题型/按章节/整卷）\n冲突或无正文挂起 review-required 待 triage-decision.json 绑定"] --> route{"默认上游交付路线"}
+    route -->|教材、专著、纯总结手册、刷题库或4类混合教辅（默认）| S1P["S1a 第一章试切 · book-cardification-agent\n按 processing-plan 书型对 MinerU 块 ID 分组，疑难页看预览（零 Canvas）"]
+    S1P --> PR["S1b pilot-chapter-review 独立评价与反馈修改\n五维审查：数学前提 / 分类属性 / 扁平导航 / 习题体验 / 视觉裁剪"]
+    PR --> PRD{"首章评价裁决（用户确认）"}
+    PRD -->|revise_pilot_only 局部修订| S1P
+    PRD -->|upgrade_rules_and_rebuild_pilot 反哺规则升级| UPG["升级插件/规范与提示词 → 重建第一章复评"]
+    UPG --> S1P
+    PRD -->|approve_for_full_book 放行全书| S1["S1c 全书切分 · book-cardification-agent\n复用审定策略切分其余章节（零 Canvas）"]
+    route -->|单份标准试卷| EX["exam-paper-parser-agent → 独立试卷审计 → 交付原子题库（零 Canvas）"]
+    S1 --> G1{"S2 · Gate 1\nvalidate_cards.py + 零 Canvas + 视觉审计图抽检"}
+    G1 -->|不合格| R["指定责任 book-cardification-agent、缺陷、范围与重验条件"]
     R -->|上游缺陷| S1
-    G1 -->|题型或要求映射| MAP["题型清单对知识点清单，呈交映射并等待批准"]
-    G1 -->|合格且无需映射| S3["S3 Linker 预检、入库、复跑"]
-    MAP -->|已批准| S3
-    S3 --> G2{"S4 · Gate 2 正文保真、台账、幂等与适用的总图"}
+    G1 -->|通过 + 用户审阅卡片包与总书页| S25["S2.5 入库前预检 · pre_ingest_audit.py\n比对大库总清单 / 习题与辅助去重 / 讲解与总结对齐 / 缺失讲解知识点缺口清单 / 虚拟可达性模拟"]
+    S25 -->|用户批准 pre-ingest-plan & 缺口处置| S3["S3 Linker import_cardification.py v3 多源共存零篡改入库（讲解性知识点/多源讲解 & 总结性知识点）"]
+    S3 --> G2{"S4 · Gate 2\n正文保真、零跨源覆写、全局台账、零 Canvas 与幂等校验"}
     G2 -->|发现上游切分缺陷| R
     G2 -->|入库缺陷| S3
-    G2 -->|通过| S5["S5 Curator 修正文档、规范属性并同步反链"]
-    S5 --> G3{"S6 · Gate 3 终审当前金库"}
+    G2 -->|通过| S5["S5 Curator 修正文档、规范属性、同步反链 + reachability_audit 零孤岛与 Canvas 准入审计"]
+    S5 --> G3{"S6 · Gate 3 终审当前金库（含 --check-reachability & --check-catalog）"}
     G3 -->|治理缺陷| S5
-    G3 -->|通过| CAT["同步知识点清单，交付评分与溯源"]
+    G3 -->|通过| CAT["同步全库比对总清单（知识库总清单 + 清单/*.md + vault-inventory.json），交付评分与溯源"]
     CAT -->|local_only| LOCAL["本地完成"]
     CAT -->|适用| S7{"S7 用户启用排版？"}
     S7 -->|是| B["美化、备份及 Gate 4 回验"]

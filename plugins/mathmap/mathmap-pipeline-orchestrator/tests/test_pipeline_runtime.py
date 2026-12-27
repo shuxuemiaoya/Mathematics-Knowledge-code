@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from pipeline_runner import (add_steps, approve_step, invalidate, rebase_tools, resume,
+from pipeline_runner import (_execute, add_steps, approve_step, invalidate, rebase_tools, resume,
                              run_lock, set_limits, start, status)
 from pipeline_state import STAGES, _atomic_write_json, advance_stage, load_state
 from quality_gate import evaluate_gate2_linker, evaluate_gate3_final
@@ -61,17 +61,22 @@ class TestPipelineRuntime(unittest.TestCase):
         s = self.state()
         self.assertEqual(s['runtime_lock']['target']['path'], str(self.vault.resolve()))
         self.assertTrue(inspect_lock(s['runtime_lock'])['ok'])
-        roles = triage_source(self.source)['dispatch_plan']
-        self.assertEqual(roles['canvas_owner'], 'book-llmwiki-chunks-agent')
-        self.assertEqual(roles['canvas_migrator'], 'mathmap-linker-agent')
-        self.assertEqual(roles['master_canvas_owner'], 'mathmap-linker-agent')
+        default_roles = triage_source(self.source)['dispatch_plan']
+        self.assertEqual(default_roles['stage1_upstream_agent'], 'book-cardification-agent')
+        self.assertFalse(default_roles['canvas_eligible'])
+        legacy_roles = triage_source(self.source, upstream_engine='legacy')['dispatch_plan']
+        self.assertEqual(legacy_roles['canvas_owner'], 'book-llmwiki-chunks-agent')
+        self.assertEqual(legacy_roles['canvas_migrator'], 'mathmap-linker-agent')
+        self.assertEqual(legacy_roles['master_canvas_owner'], 'mathmap-linker-agent')
 
     def test_contract_uses_canonical_plugin_names_and_tracks_exam_paper(self):
         deps = contract()['agent_stage_dependencies']
+        self.assertEqual(deps['book-cardification'], 'stage1_upstream_cut')
         self.assertEqual(deps['question-type-graph'], 'stage1_upstream_cut')
         self.assertEqual(deps['exam-paper-parser'], 'stage1_upstream_cut')
         self.assertNotIn('Question Type Graph', deps)
         tools = self.state()['runtime_lock']['tools']
+        self.assertIn('book-cardification/scripts/worker.py', tools)
         self.assertIn('question-type-graph/scripts/worker.py', tools)
         self.assertIn('exam-paper-parser/scripts/worker.py', tools)
 
@@ -206,6 +211,36 @@ class TestPipelineRuntime(unittest.TestCase):
         set_limits(self.run, max_active_seconds=1)
         self.assertEqual(resume(self.run)['status'], 'budget_exhausted')
         self.assertFalse((self.root/'review.json').exists())
+
+    def test_provider_receipts_survive_unparseable_answers_and_repeated_delivery(self):
+        driver = Path(__file__).resolve().parents[2] / 'book-llmwiki-chunks-agent/scripts'
+        code = f"""import sys
+sys.path.insert(0, {str(driver)!r})
+from llm_driver import LLMConfig, invoke_llm_json
+responses = [
+    ('openai', {{'id': 'a', 'usage': {{'prompt_tokens': 100, 'completion_tokens': 17,
+                                     'prompt_tokens_details': {{'cached_tokens': 40}}}}}}),
+    ('gemini', {{'responseId': 'b', 'usageMetadata': {{'promptTokenCount': 30, 'cachedContentTokenCount': 5,
+                     'candidatesTokenCount': 10, 'thoughtsTokenCount': 3}}}}),
+    ('openai', {{'id': 'missing'}})]
+for provider, response in responses:
+    try:
+        invoke_llm_json('lint', {{}}, cfg=LLMConfig(provider, 'fixture', 'fixture', 'https://fixture.invalid'),
+                        transport=lambda *_: response)
+    except ValueError:
+        pass
+"""
+        for attempt in (1, 2):
+            self.assertEqual(_execute(self.command(code=code), self.run, attempt)['returncode'], 0)
+        counts = summarize(self.run)
+        self.assertEqual(counts['measured_llm_requests'], 2)
+        self.assertEqual(counts['by_stage'][STAGES[1]]['uncached_input_tokens'], 85)
+        self.assertEqual(counts['output_tokens'], 30)
+        record_usage(self.run, request_id='a', provider='openai', stage=STAGES[1],
+                     input_tokens=100, output_tokens=17, cached_input_tokens=40)
+        self.assertEqual(summarize(self.run)['measured_llm_requests'], 2)
+        record_usage(self.run, request_id='c', provider='host', stage='review', input_tokens=5, output_tokens=2)
+        self.assertIsNone(summarize(self.run)['uncached_input_tokens'])
 
     def test_executor_excludes_another_active_executor(self):
         with run_lock(self.run):

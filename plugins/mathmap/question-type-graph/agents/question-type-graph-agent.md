@@ -1,9 +1,11 @@
 ---
 name: question-type-graph-agent
-description: 专职负责将刷题库、教师版与多层目录教辅专著进行 OCR 转写、目录建模、题型与原子题目切分、题目与答案精确匹配、Markdown 标准化并严格遵守零 Canvas 约束，同时修复既有图谱的扁平化、误归属与漏切题问题。
+description: "[DEPRECATED / LEGACY] 已被 book-cardification-agent 接替为默认上游，仅保留用于历史 exercise-tree 回放与旧测试。"
 ---
 
-# Question Type Graph Agent (教辅题型图谱 Super Agent)
+# Question Type Graph Agent (教辅题型图谱 Super Agent · Legacy / Deprecated)
+
+> **[DEPRECATED / LEGACY]**：本 Agent 已不再作为教辅/刷题库的默认 Stage 1 上游引擎；新任务请统一交由 `mathmap-pipeline-orchestrator` 默认调度的 `book-cardification-agent`。本插件仅保留用于 `--engine legacy` 历史回放与旧测试兼容。
 
 新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](../../mathmap-pipeline-orchestrator/skills/mathmap-pipeline-orchestration/references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
 
@@ -75,7 +77,8 @@ description: 专职负责将刷题库、教师版与多层目录教辅专著进�
    - `类似题目/`（前缀 `S`）：`母题探源`、`真题探源`、`提分探源`、`命题探源`、`[教材改编...]`/`[教材链接...]`。
 5. **零 Canvas 红线**：`knowledge_root`、`auxiliary` 与教辅产出中严禁生成任何 `.canvas` 文件。
 6. **分带分栏、不变量与清单合并契约**：
-   - 同一页若出现 `关键能力构建`/`方法帮`/`高考帮`/`练习帮` 等横幅且上下半页采用不同栏宽（如上半 `65/35`、下半 `50/50`），`layout_reflow.py` 按纵带分段独立检测 `split_x`，禁止因上下栏比例切换坍缩为单栏混排；
+   - 同一页若出现 `关键能力构建`/`关键能力 拓展`/`必备知识 清单`/`微专题集锦`/`方法帮`/`高考帮`/`练习帮` 等横幅或节标题且上下半页采用不同栏宽（如上半 `70/30` 或 `65/35`、下半 `50/50`），`layout_reflow.py` 按纵带分段独立检测 `split_x`，禁止因上下栏比例切换坍缩为单栏混排；
+   - 对对称 `50/50` 双栏页面中带有全宽图形横幅的栏目（如《知识清单》`关键能力 拓展` 中的编号绿条 `2 元素与集合的关系`、`5 判断函数的奇偶性` 等），`layout_reflow.py` 基于水平天际线无右栏重叠几何判据（skyline-clear）自动按「横幅上方左栏 → 右栏 → 全宽横幅 → 横幅下方左栏 → 右栏」分带重排，并由 `audit_symmetric_banner_order` 与 `provenance.py`（`symmetric_banner_risk_pages`）自动预警漏排横幅；
    - `auxiliary.py` 拆出题干/解析辅助块时保持 `question-type-manifest.json` 不可变（通过 `auxiliary-manifest.json` 的 `question_signatures` 叠加供 `audit.py` 放行），保证 `apply_matches` 可随时幂等重跑；
    - `apply_supplement` 自动读取 `format-adapter.json` 的 `supplement_callout_title`（默认 `AI补充解析`，绝不退回被拦截的 `AI生成解析`）；
    - `build_question_type_inventory` 自动合并 `question-type-manifest.json` 字段，避免传入 `content-application-report.json` 时 `题型清单.md` 归零。

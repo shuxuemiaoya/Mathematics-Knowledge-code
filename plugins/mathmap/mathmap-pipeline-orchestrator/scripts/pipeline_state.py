@@ -128,6 +128,15 @@ def init_run(
             "approved_by": None,
             "approved_at": None,
         },
+        "pre_ingest_review": {
+            "status": "not_required",
+            "plan_artifact": None,
+            "plan_sha256": None,
+            "alignment_artifact": None,
+            "approved_by_user": False,
+            "approved_by": None,
+            "approved_at": None,
+        },
         "stages": stages_map,
         "shards": {},
         "rework_tickets": [],
@@ -243,6 +252,16 @@ def advance_stage(
                     mdata = json.loads(mart.read_text(encoding="utf-8-sig"))
                     if mdata.get("user_approved") is not True or mdata.get("reviewer_confirmed") is not True:
                         raise RuntimeError("Pre-import mapping JSON lacks explicit user_approved=true and reviewer_confirmed=true.")
+                pre_rev = state.get("pre_ingest_review") or {}
+                if pre_rev.get("status") == "pending":
+                    raise RuntimeError(
+                        "Cannot advance 'stage3_linker_import' before Stage 2.5 pre-ingest comparison & gap review is approved by user."
+                    )
+                if pre_rev.get("status") == "approved" and pre_rev.get("plan_artifact"):
+                    import hashlib
+                    part = Path(str(pre_rev["plan_artifact"]))
+                    if not part.is_file() or hashlib.sha256(part.read_bytes()).hexdigest() != pre_rev.get("plan_sha256"):
+                        raise RuntimeError("Stage 2.5 pre-ingest plan drifted since user approval; re-review required.")
         elif stage == "stage7_optional_beautify":
             unmet = [s for s in req_core if state["stages"][s]["status"] != "passed"]
             if unmet:
@@ -274,6 +293,39 @@ def advance_stage(
         still_open = any(t.get("status") == "open" for t in state.get("rework_tickets", []))
         if not still_open:
             state["status"] = "active"
+    state["updated_at"] = now
+    _atomic_write_json(_state_path(run_dir), state)
+    return state
+
+
+def approve_pre_ingest_review(
+    run_dir: Path,
+    *,
+    plan_artifact: Path,
+    alignment_artifact: Path | None = None,
+    approver: str = "user",
+) -> dict[str, Any]:
+    """Record user approval of the Stage 2.5 pre-ingest comparison, dedup, and gap review plan."""
+    if not approver.strip():
+        raise ValueError("approver must be non-empty")
+    state = load_state(run_dir)
+    from runtime_guard import require_state
+    require_state(state)
+    pp = Path(plan_artifact).expanduser().resolve()
+    if not pp.is_file():
+        raise FileNotFoundError(f"Pre-ingest plan artifact not found: {pp}")
+    import hashlib
+    p_sha = hashlib.sha256(pp.read_bytes()).hexdigest()
+    now = _now_iso()
+    state["pre_ingest_review"] = {
+        "status": "approved",
+        "plan_artifact": str(pp),
+        "plan_sha256": p_sha,
+        "alignment_artifact": str(Path(alignment_artifact).expanduser().resolve()) if alignment_artifact else None,
+        "approved_by_user": True,
+        "approved_by": approver,
+        "approved_at": now,
+    }
     state["updated_at"] = now
     _atomic_write_json(_state_path(run_dir), state)
     return state
@@ -641,6 +693,12 @@ def main(argv: list[str] | None = None) -> int:
     p_map.add_argument("--mapping", type=Path, required=True)
     p_map.add_argument("--approver", default="user")
 
+    p_pre = sub.add_parser("approve-pre-ingest")
+    p_pre.add_argument("run_dir", type=Path)
+    p_pre.add_argument("--plan", type=Path, required=True)
+    p_pre.add_argument("--alignment", type=Path)
+    p_pre.add_argument("--approver", default="user")
+
     args = parser.parse_args(argv)
     if args.cmd == "init":
         from runtime_guard import create_lock
@@ -689,6 +747,13 @@ def main(argv: list[str] | None = None) -> int:
         out = shard_summary(args.run_dir)
     elif args.cmd == "approve-mapping":
         out = approve_mapping_review(args.run_dir, mapping_artifact=args.mapping, approver=args.approver)
+    elif args.cmd == "approve-pre-ingest":
+        out = approve_pre_ingest_review(
+            args.run_dir,
+            plan_artifact=args.plan,
+            alignment_artifact=args.alignment,
+            approver=args.approver,
+        )
     else:
         out = reject_stage(
             args.run_dir,

@@ -20,8 +20,16 @@ from curator_core import get_yaml_map, mask_non_link_spans, split_frontmatter, u
 
 CATALOG = ".mathmap-linker/source-explanations.json"
 REGISTRY = ".mathmap-linker/import-registry.json"
-LABELS = {"explains": "讲解知识", "applies": "应用知识", "references": "提及知识",
-          "requires": "本讲所需知识", "derives": "推导结果", "specializes": "特例所属知识"}
+LABELS = {
+    "explains": "讲解知识",
+    "summarizes": "总结知识",
+    "summarizes_extension": "拓展总结知识",
+    "applies": "应用知识",
+    "references": "提及知识",
+    "requires": "本讲所需知识",
+    "derives": "推导结果",
+    "specializes": "特例所属知识",
+}
 
 
 KNOWLEDGE_RELATIONS = {"derives": ("推导出", "推导依据"), "specializes": ("特例所属", "特例"),
@@ -124,7 +132,14 @@ def navigation(records, output):
         page = entry["path"]
         label = entry["source_label"] + "｜" + entry["focus"]
         for rel in entry["relations"]:
-            key = "来源讲解" if rel["kind"] == "explains" else "相关讲解（" + LABELS[rel["kind"]] + "）"
+            if rel["kind"] == "explains":
+                key = "来源讲解"
+            elif rel["kind"] == "summarizes":
+                key = "来源总结"
+            elif rel["kind"] == "summarizes_extension":
+                key = "来源总结（拓展）"
+            else:
+                key = "相关讲解（" + LABELS[rel["kind"]] + "）"
             fields[rel["target"]][key].add(wiki(output, page, rel.get("anchor", ""), label))
         for edge in entry.get("knowledge_relations", []):
             forward, reverse = KNOWLEDGE_RELATIONS[edge["kind"]]

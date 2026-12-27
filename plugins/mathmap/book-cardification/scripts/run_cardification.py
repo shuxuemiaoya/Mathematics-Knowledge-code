@@ -13,6 +13,7 @@ from semantic_windows import prepare_groups
 from profile_adapter import resolve_book_profile
 from render_audit_overlays import render_audit_overlays
 from render_pdf_pages import render_pdf
+from sharded_workflow import filter_pending_jobs, plan_shard_waves, render_workflow_script
 from validate_cards import validate_book_dir
 from vision_driver import load_vlm_config, prepare_windows, run_api_windows
 
@@ -202,6 +203,7 @@ def cmd_run_api(args: argparse.Namespace) -> int:
         source_label=args.source_label,
         subject_code=args.subject_code,
         link_style=args.link_style,
+        book_index_mode=args.book_index_mode,
         extract_derived=args.extract_derived,
         book_type=args.book_type,
         processing_plan_path=args.processing_plan,
@@ -241,6 +243,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         source_label=source_label,
         subject_code=subject_code,
         link_style=args.link_style,
+        book_index_mode=args.book_index_mode,
         extract_derived=args.extract_derived,
         book_type=book_type,
         processing_plan_path=plan_path,
@@ -278,6 +281,44 @@ def cmd_validate(args: argparse.Namespace) -> int:
     res = validate_book_dir(args.book_dir.resolve())
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["status"] == "passed" else 1
+
+
+def cmd_plan_workflow(args: argparse.Namespace) -> int:
+    book_dir = args.book_dir.resolve()
+    mode, pending, total = filter_pending_jobs(book_dir, force=args.force)
+    waves = plan_shard_waves(pending, shard_size=args.shard_size, max_concurrency=args.max_concurrency)
+    script_text = render_workflow_script(
+        book_dir,
+        batch_name=args.batch_name,
+        shard_size=args.shard_size,
+        max_concurrency=args.max_concurrency,
+        agent_type=args.agent_type,
+        model=args.model,
+        max_retries=args.max_retries,
+        force=args.force,
+    )
+    out_path = args.output or (book_dir / "_cardification" / "sharded-workflow.py")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(script_text, encoding="utf-8")
+    print(
+        json.dumps(
+            {
+                "stage": "workflow-planned",
+                "book_dir": str(book_dir),
+                "mode": mode,
+                "total_windows": total,
+                "pending_windows": len(pending),
+                "shard_count": sum(len(w) for w in waves),
+                "wave_count": len(waves),
+                "max_concurrency": args.max_concurrency,
+                "agent_type": args.agent_type,
+                "script_path": str(out_path.resolve()),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -332,6 +373,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_api.add_argument("--model", default=None)
     p_api.add_argument("--base-url", default=None)
     p_api.add_argument("--link-style", choices=["embed", "link", "wikilink"], default="embed")
+    p_api.add_argument("--book-index-mode", choices=["flat", "details"], default="flat")
     grp_api = p_api.add_mutually_exclusive_group()
     grp_api.add_argument("--extract-derived", dest="extract_derived", action="store_true", default=None)
     grp_api.add_argument("--no-extract-derived", dest="extract_derived", action="store_false")
@@ -346,6 +388,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.add_argument("--book-type", default="auto")
     p_build.add_argument("--processing-plan", type=Path, default=None)
     p_build.add_argument("--link-style", choices=["embed", "link", "wikilink"], default="embed")
+    p_build.add_argument("--book-index-mode", choices=["flat", "details"], default="flat")
     grp_b = p_build.add_mutually_exclusive_group()
     grp_b.add_argument("--extract-derived", dest="extract_derived", action="store_true", default=None)
     grp_b.add_argument("--no-extract-derived", dest="extract_derived", action="store_false")
@@ -359,6 +402,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_val = sub.add_parser("validate", help="Run deterministic cardification quality gate.")
     p_val.add_argument("--book-dir", required=True, type=Path)
     p_val.set_defaults(func=cmd_validate)
+
+    p_wf = sub.add_parser(
+        "plan-workflow",
+        help="Generate a bounded-concurrency sharded run_workflow script with resume & 429 retry.",
+    )
+    p_wf.add_argument("--book-dir", required=True, type=Path)
+    p_wf.add_argument("--output", type=Path, default=None)
+    p_wf.add_argument("--batch-name", default="CardifyBatch")
+    p_wf.add_argument("--shard-size", type=int, default=5)
+    p_wf.add_argument("--max-concurrency", type=int, default=5)
+    p_wf.add_argument("--agent-type", default="self")
+    p_wf.add_argument("--model", default=None)
+    p_wf.add_argument("--max-retries", type=int, default=3)
+    p_wf.add_argument("--force", action="store_true")
+    p_wf.set_defaults(func=cmd_plan_workflow)
 
     return parser
 

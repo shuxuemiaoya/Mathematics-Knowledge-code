@@ -46,17 +46,26 @@ MANAGED_BACKLINK_KEYS: frozenset[str] = frozenset(
 CATEGORY_ORDER: dict[str, int] = {
     "组织层": 10,
     "知识串联": 20,
+    "讲解性知识点": 28,
     "知识点": 30,
+    "讲解性知识点/多源讲解": 31,
+    "知识讲解": 32,
+    "总结性知识点": 33,
+    "二次理解": 35,
+    "使用方法": 37,
     "概念或公式": 40,
     "问题袋": 50,
     "约定与规定": 60,
     "小提示": 70,
+    "知识图谱": 75,
+    "趣味知识": 78,
     "公式总结": 80,
     "问题归类": 90,
     "题型": 100,
     "canvas": 110,
     "习题": 120,
     "习题/解析": 130,
+    "清单": 135,
     "(root)": 140,
 }
 
@@ -676,12 +685,14 @@ def validate_katex(text: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 def category_of(mathmap_rel: str) -> str:
-    """Return top-level Mathmap category for a path relative to Mathmap/."""
+    """Return top-level KnowledgeGraph/Mathmap category for a path relative to content root."""
     parts = Path(mathmap_rel).parts
     if not parts:
         return "(root)"
     if len(parts) >= 2 and parts[0] == "习题" and parts[1] == "解析":
         return "习题/解析"
+    if len(parts) >= 2 and parts[0] in {"讲解性知识点", "知识点"} and parts[1] == "多源讲解":
+        return "讲解性知识点/多源讲解"
     if len(parts) == 1:
         return "(root)"
     return parts[0]

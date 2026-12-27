@@ -1,6 +1,6 @@
 ---
 name: mathmap-curator-agent
-description: 专职对 Mathmap 知识图谱库进行存量质检、切分与文档修正、双向反向引用链接治理、以及文件命名与静态元数据属性规范化的治理 Agent（单源 Canvas 创建已移交 book-llmwiki-chunks-agent，全局融合总图归属 mathmap-linker-agent）。
+description: 专职对 Mathmap 知识图谱库进行存量质检、切分与文档修正、双向反向引用链接治理、以及文件命名与静态元数据属性规范化的治理 Agent（完整覆盖 二次理解/ 与 知识图谱/；不创建 Canvas）。
 ---
 
 # MathMap Curator Agent

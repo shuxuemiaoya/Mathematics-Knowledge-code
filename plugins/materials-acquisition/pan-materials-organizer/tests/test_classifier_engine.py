@@ -184,6 +184,40 @@ class TestPlacementAndFolderCreation(unittest.TestCase):
         self.assertEqual(dec["new_folders_needed"], [])
         self.assertEqual(dec["folder_rule"], "C2_atomic_folder")
 
+    def test_workbook_plan_checks_both_source_and_final_folder_name(self) -> None:
+        root = "高中/数学/课堂同步/教辅"
+        context = "高中数学课堂同步"
+        for label in ("53", "5·3", "五三", "高中曲一线53系列", "2027版必刷题", "53（数学）", "53(1)"):
+            with self.subTest(label=label):
+                item = {"fid": "shell", "file_type": "0", "filename": label,
+                        "parent_context": context, "child_items": [
+                            {"filename": "53单元突破卷.pdf"}, {"filename": "53高中知识清单.pdf"}]}
+                plan = ce.plan_quark_organize([item], normalize_names=True)
+                self.assertEqual(plan["operations"], [])
+                self.assertEqual(plan["new_folders"], [])
+                self.assertEqual(plan["unplanned"][0]["fid"], "shell")
+
+        tree = ce.build_tree_index([
+            {"path": root + "/53", "fid": "brand"},
+            {"path": root + "/53/53单元突破卷", "fid": "nested"},
+        ])
+        for title in ("53高考总复习", "53单元突破卷", "53高中知识清单"):
+            with self.subTest(title=title):
+                item = {"fid": "book", "file_type": "0", "filename": title,
+                        "parent_context": context}
+                plan = ce.plan_quark_organize([item])
+                self.assertEqual(plan["operations"][0]["items"][0]["origin_name"], title)
+                self.assertTrue(plan["decisions"][0]["target_parent_path"].endswith("/教辅"))
+                self.assertIsNone(tree.search_existing_subtree("高中", "数学", title + ".pdf"))
+
+    def test_brand_only_loose_file_needs_title_evidence(self) -> None:
+        item = {"fid": "f", "filename": "5·3.pdf", "parent_context": "高中数学"}
+        self.assertFalse(ce.plan_quark_organize([item], normalize_names=True)["operations"])
+        item["first_pages_text"] = "高中数学 《53单元突破卷》"
+        plan = ce.plan_quark_organize([item], normalize_names=True)
+        self.assertEqual(plan["new_folders"][0]["path"], "高中/数学/课堂同步/教辅/53单元突破卷")
+        self.assertEqual(ce.derive_jiaofu_folder_name("53答案.pdf"), ("", "needs_title"))
+
     def test_alias_folder_reuse_in_existing_tree(self) -> None:
         res = self.tree.resolve_path("初中/数学/总复习/二轮")
         self.assertEqual(res["fid"], "fid_cz_sx_zf_er")
@@ -352,7 +386,7 @@ class TestPlacementAndFolderCreation(unittest.TestCase):
             normalize_names=True,
         )
         self.assertEqual(len(plan["new_folders"]), 1)
-        self.assertEqual(plan["new_folders"][0]["path"], "2026-2027 必刷题")
+        self.assertEqual(plan["new_folders"][0]["path"], "2026-2027 必刷题 高中数学 必修第一册（人教A版）")
         moved_names = [it["new_name"] for op in plan["operations"] for it in op["items"]]
         self.assertIn("2026-2027 必刷题 高中数学 必修第一册（人教A版）.pdf", moved_names)
         self.assertIn("2026-2027 必刷题 高中数学 必修第一册（人教A版） 答案解析.pdf", moved_names)
@@ -441,8 +475,8 @@ class TestJiaofuFlatten(unittest.TestCase):
     def test_book_group_merges_companion_files(self) -> None:
         a, ka = ce.derive_jiaofu_folder_name("2026《高中必刷题》英语必修三RJ.pdf")
         b, kb = ce.derive_jiaofu_folder_name("2026《高中必刷题》英语必修三RJ答案解析(1).pdf")
-        self.assertEqual((a, ka), ("2026《高中必刷题》", "book"))
-        self.assertEqual((b, kb), (a, "book"))
+        self.assertEqual((a, ka), ("2026《高中必刷题》英语必修三RJ", "single"))
+        self.assertEqual((b, kb), (a, "single"))
 
     def test_no_brand_keyword_grouping_and_single_file_folder(self) -> None:
         name, kind = ce.derive_jiaofu_folder_name("6维解析册英语-52.pdf")
@@ -456,6 +490,35 @@ class TestJiaofuFlatten(unittest.TestCase):
             "2026《天星教育•单元双测卷》数学选修一答案解析.pdf", [unit])
         self.assertEqual(kind, "unit-match")
         self.assertEqual(name, unit)
+
+    def test_live_brand_and_collection_shells_are_containers(self) -> None:
+        """R26 回流的品牌/全科套系容器必须被拆解，不能当作单本教辅。"""
+        for name in (
+            "53", "高中曲一线53系列", "53和一数", "全品学练考", "一数核心数学",
+            "必刷题", "2027版必刷题", "2027版53全优卷", "2027版53拔尖特训",
+            "天星教育", "全品", "小题狂做", "天利38套",
+            "2026版高中必刷题各科各本全套",
+            "2026版高中【5年高考3年模拟】高考一轮复习（全科全版本）A+B版",
+            "2026版高中【53高考精讲精练】（通用版）系列合集",
+            "2026版高考必刷题《600分考点700分考法》9科全套",
+        ):
+            self.assertTrue(ce.is_container_layer(name, [], at_root=True), name)
+
+    def test_live_atomic_book_and_resource_packages_are_preserved(self) -> None:
+        """具体单本教辅与完整资源包只做极简改名，严禁拆散内部文件。"""
+        for name in (
+            "作业帮-名师敲重点-高中数学",
+            "高途高考基础2000题 数学",
+            "2026版【金考卷】45套优秀模拟试题汇编（数学）",
+            "2026《高中必刷题》英语选修一二RJ",
+            "2026版高中《53单元突破卷》一轮复习核心考点（数学）",
+            "2025《举一反三系列》高一数学(人教A版第一册)",
+            "新人教版高中数学五本书全套PPT教学课件和配套讲义(2026步步高标准版)",
+            "新人教版高中数学五本书全套GGB素材",
+            "罗建勇高中数学五本书全套培优",
+            "高中数学五本书全套精美课件",
+        ):
+            self.assertFalse(ce.is_container_layer(name, [], at_root=True), name)
 
 
 if __name__ == "__main__":

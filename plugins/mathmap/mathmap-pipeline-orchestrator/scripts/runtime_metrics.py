@@ -24,34 +24,60 @@ def append_event(run_dir, event):
     return event
 
 
-def record_usage(run_dir, *, request_id, provider, stage, input_tokens, output_tokens,
-                 cached_input_tokens=0, reasoning_output_tokens=0):
-    counts = [input_tokens, output_tokens, cached_input_tokens, reasoning_output_tokens]
-    if not request_id or not provider or any(type(v) is not int or v < 0 for v in counts):
+def usage_event(*, request_id, provider, stage, input_tokens, output_tokens,
+                cached_input_tokens=None, reasoning_output_tokens=None):
+    counts = [input_tokens, output_tokens] + [v for v in (cached_input_tokens, reasoning_output_tokens) if v is not None]
+    if not request_id or not provider or not stage or any(type(v) is not int or v < 0 for v in counts):
         raise ValueError("Usage requires a provider request ID and nonnegative integer counts")
-    if cached_input_tokens > input_tokens or reasoning_output_tokens > output_tokens:
+    if (cached_input_tokens or 0) > input_tokens or (reasoning_output_tokens or 0) > output_tokens:
         raise ValueError("Cached/reasoning counts are subsets of input/output, not extra tokens")
-    event = {"kind": "usage", "request_id": request_id, "provider": provider, "stage": stage,
+    return {"kind": "usage", "request_id": request_id, "provider": provider, "stage": stage,
              "input_tokens": input_tokens, "output_tokens": output_tokens,
              "cached_input_tokens": cached_input_tokens, "reasoning_output_tokens": reasoning_output_tokens}
-    for previous in events(run_dir):
-        if previous.get("kind") == "usage" and (previous["provider"], previous["request_id"]) == (provider, request_id):
-            if any(previous.get(k) != v for k, v in event.items()):
-                raise ValueError("Conflicting usage for an already recorded provider request")
-            return previous
+
+
+def _measured_calls(run_dir, rows):
+    receipts = (Path(run_dir) / "runtime/provider-usage").glob("*.json")
+    calls = [row for row in rows if row["kind"] == "usage"]
+    calls.extend(usage_event(**json.loads(path.read_text())) for path in receipts)
+    unique = {}
+    for call in calls:
+        key = (call["provider"], call["request_id"])
+        previous = unique.setdefault(key, call)
+        if any(previous.get(k) != v for k, v in call.items() if k != "at"):
+            raise ValueError("Conflicting usage for an already recorded provider request")
+    return unique
+
+
+def record_usage(run_dir, **values):
+    event = usage_event(**values)
+    previous = _measured_calls(run_dir, events(run_dir)).get((event["provider"], event["request_id"]))
+    if previous is not None:
+        if any(previous.get(k) != v for k, v in event.items()):
+            raise ValueError("Conflicting usage for an already recorded provider request")
+        return previous
     return append_event(run_dir, event)
+
+
+def _token_counts(calls):
+    def total(key):
+        return sum(r[key] for r in calls) if calls and all(r.get(key) is not None for r in calls) else None
+    cached = total("cached_input_tokens")
+    return {"measured_llm_requests": len(calls), "input_tokens": total("input_tokens"),
+            "output_tokens": total("output_tokens"), "cached_input_tokens": cached,
+            "uncached_input_tokens": total("input_tokens") - cached if cached is not None else None}
 
 
 def summarize(run_dir):
     rows = events(run_dir)
-    calls = [r for r in rows if r["kind"] == "usage"]
+    calls = list(_measured_calls(run_dir, rows).values())
     runs = [r for r in rows if r["kind"] == "command"]
-    stages = sorted({r["stage"] for r in rows if r.get("stage")})
+    stages = sorted({r["stage"] for r in rows + calls if r.get("stage")})
     by_stage = {}
     for stage in stages:
         commands = [r for r in runs if r.get("stage") == stage]
         usage = [r for r in calls if r["stage"] == stage]
-        by_stage[stage] = {"commands": len(commands),
+        by_stage[stage] = {"commands": len(commands), **_token_counts(usage),
                            "active_seconds": round(sum(r["elapsed_seconds"] for r in commands), 3),
                            "measured_tokens": sum(r["input_tokens"] + r["output_tokens"] for r in usage) if usage else None}
     waiting = {}
@@ -68,10 +94,7 @@ def summarize(run_dir):
             "output_bytes": sum(r["output_bytes"] for r in runs),
             "cache_hits": sum(r["kind"] == "cache_hit" for r in rows),
             "command_outcomes": dict(Counter(r["outcome"] for r in runs)),
-            "measured_llm_requests": len(calls),
-            "input_tokens": sum(r["input_tokens"] for r in calls) if calls else None,
-            "output_tokens": sum(r["output_tokens"] for r in calls) if calls else None,
+            **_token_counts(calls),
             "total_measured_tokens": sum(r["input_tokens"] + r["output_tokens"] for r in calls) if calls else None,
-            "cached_input_tokens": sum(r["cached_input_tokens"] for r in calls) if calls else None,
             "usage_coverage": "reported-requests-only" if calls else "unknown",
             "unmeasured_agent_tokens": "unknown"}

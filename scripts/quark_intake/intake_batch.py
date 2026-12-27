@@ -4,6 +4,8 @@
 """
 import json, os, subprocess, sys
 
+from build_intake_proposal import validate_intake_proposal
+
 ROOT = "/Users/oven/Documents/Mathematics-Knowledge-code/.work/quark-intake"
 NODE = "/Users/oven/.workbuddy/binaries/node/platforms/darwin-arm64/versions/22.23.4-6/bin/node"
 CLI = "/Users/oven/.gemini/config/plugins/pan-materials-organizer/skills/quarkclouddrive/scripts/quark-drive.cjs"
@@ -46,9 +48,14 @@ def main():
             new_folders.append({"plan_id": pid, "parent_fid": "0", "path": path})
             operations.append({"op": "move", "to": pid,
                                "items": [{"fid": i["fid"], "parent_fid": top[i["fid"]]["parent_fid"], "origin_name": i["name"]} for i in groups[path]]})
-        json.dump({"version": 4, "new_folders": new_folders, "operations": operations},
+        proposal = {"version": 4, "new_folders": new_folders, "operations": operations}
+        validate_intake_proposal(proposal)
+        json.dump(proposal,
                   open(prop, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         print(f"proposal: {len(ingest)} items -> {len(groups)} targets")
+    else:
+        with open(prop, encoding="utf-8") as stream:
+            validate_intake_proposal(json.load(stream))
     chk = run(["file-organize", "check", "--task-dir", task_dir, "--proposal-file", prop, "--session-input", sinput, "--session-id", sid])
     res = parse_result(chk.stdout)
     if not res:

@@ -58,13 +58,20 @@ class TestOrchestrator(unittest.TestCase):
 
             r_tb = triage_source(tb)
             self.assertEqual(r_tb["route"], "textbook-knowledge")
-            self.assertEqual(r_tb["dispatch_plan"]["stage1_upstream_agent"], "book-llmwiki-chunks-agent")
-            self.assertTrue(r_tb["dispatch_plan"]["canvas_eligible"])
+            self.assertEqual(r_tb["dispatch_plan"]["stage1_upstream_agent"], "book-cardification-agent")
+            self.assertEqual(r_tb["dispatch_plan"]["recommended_cardification_profile"], "textbook")
+            self.assertFalse(r_tb["dispatch_plan"]["canvas_eligible"])
 
             r_ex = triage_source(ex)
             self.assertEqual(r_ex["route"], "exercise-question-type")
-            self.assertEqual(r_ex["dispatch_plan"]["stage1_upstream_agent"], "question-type-graph-agent")
+            self.assertEqual(r_ex["dispatch_plan"]["stage1_upstream_agent"], "book-cardification-agent")
+            self.assertEqual(r_ex["dispatch_plan"]["recommended_cardification_profile"], "exercise-exam")
             self.assertFalse(r_ex["dispatch_plan"]["canvas_eligible"])
+
+            # Explicit legacy replay preserves old agent dispatch
+            r_tb_legacy = triage_source(tb, upstream_engine="legacy")
+            self.assertEqual(r_tb_legacy["dispatch_plan"]["stage1_upstream_agent"], "book-llmwiki-chunks-agent")
+            self.assertTrue(r_tb_legacy["dispatch_plan"]["canvas_eligible"])
 
     def test_rework_loop_and_bounded_escalation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -341,7 +348,11 @@ class TestOrchestrator(unittest.TestCase):
 
             r_tb = triage_source(tb_pdf, force_route="textbook-knowledge", explicit_subject="math")
             self.assertEqual(r_tb["route"], "textbook-knowledge")
-            self.assertTrue(r_tb["dispatch_plan"]["canvas_eligible"])
+            self.assertEqual(r_tb["dispatch_plan"]["stage1_upstream_agent"], "book-cardification-agent")
+            self.assertFalse(r_tb["dispatch_plan"]["canvas_eligible"])
+
+            r_tb_legacy = triage_source(tb_pdf, force_route="textbook-knowledge", explicit_subject="math", upstream_engine="legacy")
+            self.assertTrue(r_tb_legacy["dispatch_plan"]["canvas_eligible"])
 
     def test_qtg_gate1_disk_canvas_scan_and_gate2_exercise_tree(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -106,7 +106,124 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
         "knowledge_kind": kp.get("kind", "unknown"),
         "has_worked_examples": bool(qp.get("has_worked_examples", False)),
         "exercise_organization": qp.get("exercise_organization", "unknown"),
+        "upstream_engine": triage["dispatch_plan"].get("upstream_engine", "cardification"),
+        "cardification_profile": triage["dispatch_plan"].get("recommended_cardification_profile"),
     }
+    if triage["dispatch_plan"].get("stage1_upstream_agent") == "book-cardification-agent":
+        card_profile = triage["dispatch_plan"].get("recommended_cardification_profile") or "workbook-hybrid"
+        tasks = [
+            {
+                "id": "book_cardify",
+                "stage": STAGES[1],
+                "agent": "book-cardification",
+                "capability": "visual-cardify",
+                "source_scope": {**scope, "slice": f"pilot-chapter-1:{card_profile}"},
+                "depends_on": [],
+                "inputs": [triage["source_path"]],
+                "deliverables": [
+                    "_cardification/cardification-manifest.json",
+                    "_cardification/cardification-report.md",
+                ],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "pilot_chapter_review",
+                "stage": STAGES[1],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "pilot-review",
+                "source_scope": {**scope, "slice": "pilot-chapter-review-and-feedback"},
+                "depends_on": ["book_cardify"],
+                "inputs": [
+                    "_cardification/cardification-manifest.json",
+                    "_cardification/cardification-report.md",
+                ],
+                "deliverables": [
+                    "pilot-review/pilot-review-report.md",
+                    "pilot-review/pilot-revision-ticket.json",
+                ],
+                "canvas_allowed": False,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
+                "id": "book_cardify_full",
+                "stage": STAGES[1],
+                "agent": "book-cardification",
+                "capability": "visual-cardify",
+                "source_scope": {**scope, "slice": f"full-book:{card_profile}"},
+                "depends_on": ["pilot_chapter_review"],
+                "inputs": [triage["source_path"], "pilot-review/pilot-revision-ticket.json"],
+                "deliverables": [
+                    "_cardification/cardification-manifest.json",
+                    "_cardification/cardification-report.md",
+                ],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "gate1_cardification",
+                "stage": STAGES[2],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate1-cardification-audit"},
+                "depends_on": ["book_cardify_full"],
+                "inputs": ["_cardification/cardification-manifest.json"],
+                "deliverables": ["gate1-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "linker_import",
+                "stage": STAGES[3],
+                "agent": "mathmap-linker-agent",
+                "capability": "cardification-import",
+                "source_scope": {**scope, "slice": "cardification-vault-import"},
+                "depends_on": ["gate1_cardification"],
+                "inputs": ["_cardification/cardification-manifest.json", "gate1-report.json"],
+                "deliverables": ["linker-report.json"],
+                "canvas_allowed": False,
+                "requires_approval": True,
+                "terminal": False,
+            },
+            {
+                "id": "gate2_linker",
+                "stage": STAGES[4],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate2-linker-audit"},
+                "depends_on": ["linker_import"],
+                "inputs": ["linker-report.json"],
+                "deliverables": ["gate2-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "curator_govern",
+                "stage": STAGES[5],
+                "agent": "mathmap-curator-agent",
+                "capability": "backlink-sync",
+                "source_scope": {**scope, "slice": "vault-governance"},
+                "depends_on": ["gate2_linker"],
+                "inputs": ["gate2-report.json"],
+                "deliverables": ["curator-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+            {
+                "id": "gate3_final",
+                "stage": STAGES[6],
+                "agent": "mathmap-pipeline-orchestrator",
+                "capability": "gate-audit",
+                "source_scope": {**scope, "slice": "gate3-final-audit"},
+                "depends_on": ["curator_govern"],
+                "inputs": ["curator-report.json"],
+                "deliverables": ["gate3-report.json"],
+                "canvas_allowed": False,
+                "terminal": False,
+            },
+        ]
+        return validate_task_graph(tasks, canvas_eligible=False)
     if mode == "cooperative":
         k_kind = kp.get("kind", "summary")
         ex_org = qp.get("exercise_organization", "by_question_type")
@@ -608,6 +725,43 @@ def _build_execution_steps(triage: dict[str, Any], subject_cfg: dict[str, Any]) 
                 ),
             }
         ]
+    if triage["dispatch_plan"].get("stage1_upstream_agent") == "book-cardification-agent":
+        card_profile = triage["dispatch_plan"].get("recommended_cardification_profile") or "workbook-hybrid"
+        return [
+            {
+                "step": f"1. 第一章试切 · 视觉优先 PDF 卡片化分块与书型自适应（profile={card_profile}）",
+                "agent": "book-cardification-agent",
+                "action": (
+                    f"读取本计划 `processing-plan.json`（学科：{subject_cfg['display_name']}，细分子类：{subtype}），"
+                    "先试切第一章：默认用 MinerU 解析选页，由宿主按源块 ID 分组、配对和分类，疑难页读图复核，自动归类 `知识图谱/`、升格高频深度栏目至 `二次理解/` 并支持开放分类，严格零 Canvas。"
+                ),
+            },
+            {
+                "step": "2. 第一章试切独立评价与反馈修改闭环（pilot-chapter-review）",
+                "agent": "mathmap-pipeline-orchestrator",
+                "action": (
+                    "调用 `pilot-chapter-review` 技能（`skills/pilot-chapter-review/scripts/pilot_review.py scan/emit-feedback`），"
+                    "从数学前提自洽、分类边界与属性设计、扁平导航与图谱回链、习题自测体验、视觉裁剪 5 个维度独立评审第一章成品；"
+                    "产出 `pilot-review-report.md` 与 `pilot-revision-ticket.json`，区分仅修本章（`pilot_fix`）与反哺规则升级（`rule_upgrade`），"
+                    "完成修订复验并获用户批准后方放行全书其余章节切分。"
+                ),
+            },
+            {
+                "step": "3. 全书视觉卡片化与 Gate 1 门禁验收",
+                "agent": "book-cardification-agent",
+                "action": "按第一章审定并反哺固化后的策略切分全书其余章节，再由总控运行 `quality_gate.py chunks <book_dir>` 调用 `validate_cards.py` 校验扁平目录、YAML、KaTeX、SHA-256 图片池、覆盖率与零 Canvas。",
+            },
+            {
+                "step": "4. 零篡改卡片包入库与全局台账登记",
+                "agent": "mathmap-linker-agent",
+                "action": "经用户确认后运行 `import_cardification.py` 事务性零篡改入库（合并哈希图池、总书页入 `组织层/`、分配全局编号与复跑幂等核验，零 Canvas）。",
+            },
+            {
+                "step": "5. Gate 2 → Curator 存量治理（含二次理解与知识图谱）→ Gate 3 终审",
+                "agent": "mathmap-curator-agent",
+                "action": "执行命名/静态属性规范化与直接双向反链同步，通过 Gate 3 后按需询问 S7 美化与 S8 发布。",
+            },
+        ]
     if mode == "cooperative":
         knowledge_desc = (
             "按总结型知识点契约（numbered-summary，知识属性=总结，严禁建知识串联）提取独立知识点原子"
@@ -740,15 +894,17 @@ def build_processing_plan(
     explicit_subject: str | None = None,
     force_route: str | None = None,
     triage_decision: Path | dict[str, Any] | None = None,
+    upstream_engine: str = "cardification",
     approved: bool = False,
     intake: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Classify subject, knowledge/question profiles, layout, and independent-vs-cooperative plan prior to execution."""
+    """Classify subject, knowledge/question profiles, layout, and dispatch plan prior to execution."""
     triage = intake or triage_source(
         source,
         force_route=force_route,
         explicit_subject=explicit_subject,
         triage_decision=triage_decision,
+        upstream_engine=upstream_engine,
     )
     subj_key = triage["subject"]
     try:
@@ -786,6 +942,8 @@ def build_processing_plan(
         "subject_display_name": subj_cfg["display_name"] if subj_key != "unknown" else "待看原图确认",
         "document_genre": triage["document_genre"],
         "document_subtype": triage.get("document_subtype", triage["document_genre"]),
+        "upstream_engine": triage["dispatch_plan"].get("upstream_engine", "cardification"),
+        "cardification_profile": triage["dispatch_plan"].get("recommended_cardification_profile"),
         "knowledge_profile": triage.get("knowledge_profile", {}),
         "question_profile": triage.get("question_profile", {}),
         "decision_status": triage.get("decision_status", "auto_dispatched"),
@@ -920,6 +1078,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--subject", help="Explicit subject key (math, physics, chemistry, biology, general_science)")
     parser.add_argument("--force-route", help="Optional explicit route override")
     parser.add_argument("--triage-decision", type=Path, help="Path to verified orchestrator-triage-decision/v1 JSON")
+    parser.add_argument("--engine", choices=["cardification", "legacy"], default="cardification", help="Default upstream engine")
     parser.add_argument("--approve", action="store_true", help="Mark plan approved immediately")
     args = parser.parse_args(argv)
 
@@ -928,6 +1087,7 @@ def main(argv: list[str] | None = None) -> int:
         explicit_subject=args.subject,
         force_route=args.force_route,
         triage_decision=args.triage_decision,
+        upstream_engine=args.engine,
         approved=bool(args.approve),
     )
     json_path, md_path = write_processing_plan(plan, args.run_dir.expanduser().resolve())

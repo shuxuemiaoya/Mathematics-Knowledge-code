@@ -1,15 +1,19 @@
 {
-  "schema_version": "repo-master-topology/v1",
+  "schema_version": "repo-master-topology/v2",
   "repo_root": "/Users/oven/Documents/Mathematics-Knowledge-code",
   "flowchart_index": "docs/agent-flows/README.md",
   "flowchart_dir": "docs/agent-flows",
+  "default_book_upstream": "book-cardification",
+  "deprecated_plugins": [
+    "book-llmwiki-chunks-agent",
+    "question-type-graph"
+  ],
   "shared_modules": {
     "plugins/mathmap": {
       "owner_orchestrator": "mathmap-pipeline-orchestrator",
       "impacted_plugins": [
         "mathmap-pipeline-orchestrator",
-        "book-llmwiki-chunks-agent",
-        "question-type-graph",
+        "book-cardification",
         "mathmap-linker-agent",
         "mathmap-curator-agent",
         "mathmap-beautifier-agent",
@@ -44,8 +48,7 @@
       "manages": [
         "materials-acquisition-orchestrator",
         "mathmap-pipeline-orchestrator",
-        "exam-paper-organizer",
-        "book-cardification"
+        "exam-paper-organizer"
       ]
     },
     "materials-acquisition-orchestrator": {
@@ -82,23 +85,30 @@
       "agent_name": "mathmap-pipeline-orchestrator",
       "test_dir": "plugins/mathmap/mathmap-pipeline-orchestrator/tests",
       "manages": [
-        "book-llmwiki-chunks-agent",
-        "question-type-graph",
+        "book-cardification",
         "exam-paper-parser",
         "mathmap-linker-agent",
         "mathmap-curator-agent",
         "mathmap-beautifier-agent"
       ]
     },
+    "book-cardification": {
+      "group": "mathmap",
+      "role": "default-upstream-worker",
+      "agent_name": "book-cardification-agent",
+      "test_dir": "plugins/mathmap/book-cardification/tests"
+    },
     "book-llmwiki-chunks-agent": {
       "group": "mathmap",
-      "role": "worker",
+      "role": "legacy-deprecated",
+      "default_active": false,
       "agent_name": "book-llmwiki-chunks-agent",
       "test_dir": "plugins/mathmap/book-llmwiki-chunks-agent/tests"
     },
     "question-type-graph": {
       "group": "mathmap",
-      "role": "worker",
+      "role": "legacy-deprecated",
+      "default_active": false,
       "agent_name": "question-type-graph-agent",
       "test_dir": "plugins/mathmap/question-type-graph/tests"
     },
@@ -125,12 +135,6 @@
       "role": "worker",
       "agent_name": "mathmap-beautifier-agent",
       "test_dir": "plugins/mathmap/mathmap-beautifier-agent/tests"
-    },
-    "book-cardification": {
-      "group": "mathmap",
-      "role": "standalone-workflow",
-      "agent_name": null,
-      "test_dir": "plugins/mathmap/book-cardification/tests"
     }
   },
   "handoff_edges": [
@@ -151,38 +155,23 @@
     },
     {
       "from": "mathmap-pipeline-orchestrator",
-      "to": "book-llmwiki-chunks-agent",
-      "contract": "Stage 0 triage/processing-plan/adapter -> Stage 1 textbook/summary/monograph cut"
-    },
-    {
-      "from": "mathmap-pipeline-orchestrator",
-      "to": "question-type-graph",
-      "contract": "Stage 0 triage/processing-plan/adapter -> Stage 1 exercise/hybrid cut"
+      "to": "book-cardification",
+      "contract": "Stage 0 triage/processing-plan.json -> default Stage 1 visual adaptive cardification (zero Canvas)"
     },
     {
       "from": "mathmap-pipeline-orchestrator",
       "to": "exam-paper-parser",
-      "contract": "Stage 0 exam-paper route -> standalone exam parsing & audit"
+      "contract": "Stage 0 exam-paper route -> standalone exam parsing & audit (zero Canvas)"
     },
     {
-      "from": "question-type-graph",
-      "to": "book-llmwiki-chunks-agent",
-      "contract": "cooperative-hybrid layout-reflow-handoff.json / qtg-to-chunks-handoff.json"
-    },
-    {
-      "from": "book-llmwiki-chunks-agent",
+      "from": "book-cardification",
       "to": "mathmap-linker-agent",
-      "contract": "chunking-report.json + 11-dir package + optional L1-L4 Canvas -> verbatim import"
-    },
-    {
-      "from": "question-type-graph",
-      "to": "mathmap-linker-agent",
-      "contract": "handoff-report.json + type-knowledge-mapping.json -> exercise-tree import (zero Canvas)"
+      "contract": "_cardification/cardification-manifest.json (讲解性知识点/总结性知识点/使用方法/二次理解/知识图谱) -> Stage 2.5 pre_ingest_audit -> import_cardification.py v3"
     },
     {
       "from": "mathmap-linker-agent",
       "to": "mathmap-curator-agent",
-      "contract": "linker-report.json + registry -> content/schema/backlink governance"
+      "contract": "linker-report.json + registry -> content/schema/backlink/reachability_audit governance (zero-island & Canvas eligibility)"
     },
     {
       "from": "mathmap-curator-agent",

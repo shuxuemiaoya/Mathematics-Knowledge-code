@@ -74,7 +74,7 @@ class TestExecutableTaskGraph(unittest.TestCase):
             "教材帮 化学 必修第一册 必备知识解读 关键能力构建 钠与氧气 化学方程式 离子方程式 典例1 变式训练 答案解析\n",
             encoding="utf-8",
         )
-        plan = build_processing_plan(source, explicit_subject="chemistry")
+        plan = build_processing_plan(source, explicit_subject="chemistry", upstream_engine="legacy")
         self.assertEqual(plan["subject"], "chemistry")
         self.assertEqual(plan["document_genre"], "workbook-hybrid")
         self.assertEqual(plan["collaboration_mode"], "cooperative")
@@ -269,10 +269,16 @@ class TestExecutableTaskGraph(unittest.TestCase):
     def test_textbook_task_graph_and_source_change_revokes_approval(self):
         source = self.root / "人教A版必修第一册.md"
         source.write_text("人教版 教科书 第一章 集合\n一般地，我们把研究对象统称为元素。\n", encoding="utf-8")
-        plan = build_processing_plan(source, explicit_subject="math")
+        plan = build_processing_plan(source, explicit_subject="math", upstream_engine="legacy")
         self.assertEqual(plan["document_genre"], "textbook")
         self.assertTrue(plan["canvas_policy"]["canvas_eligible"])
         self.assertTrue(plan["task_graph"][0]["canvas_allowed"])
+
+        # Default cardification engine routes textbook to book-cardification with zero Canvas
+        default_plan = build_processing_plan(source, explicit_subject="math")
+        self.assertEqual(default_plan["task_graph"][0]["id"], "book_cardify")
+        self.assertEqual(default_plan["task_graph"][0]["agent"], "book-cardification")
+        self.assertFalse(default_plan["canvas_policy"]["canvas_eligible"])
 
         # Direct task graph validation rejects undeclared capabilities and canvas violations
         with self.assertRaisesRegex(ValueError, "未声明能力"):
@@ -298,19 +304,19 @@ class TestExecutableTaskGraph(unittest.TestCase):
             run_dir,
             [
                 self._write_step(
-                    "book_cut",
+                    "book_cardify",
                     STAGES[1],
                     [str(source)],
                     out,
-                    agent="book-llmwiki-chunks-agent",
-                    capability="textbook-cut",
-                    canvas_allowed=True,
-                    requires_approval={"action": "cut", "destination": str(vault), "scope": "ch1"},
+                    agent="book-cardification",
+                    capability="visual-cardify",
+                    canvas_allowed=False,
+                    requires_approval={"action": "cardify", "destination": str(vault), "scope": "ch1"},
                 )
             ],
         )
         self.assertEqual(resume(run_dir)["status"], "awaiting_approval")
-        approve_step(run_dir, "book_cut", "用户同意当前版本")
+        approve_step(run_dir, "book_cardify", "用户同意当前版本")
         # Modifying source invalidates the run lock & prior approval immediately
         source.write_text("人教版 教科书 第一章 集合\n修订后的正文。\n", encoding="utf-8")
         with self.assertRaisesRegex(RuntimeError, "source_changed"):

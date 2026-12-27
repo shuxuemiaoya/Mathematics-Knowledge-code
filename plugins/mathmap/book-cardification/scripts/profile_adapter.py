@@ -17,7 +17,10 @@ from common import read_json, sanitize_filename
 
 DEEP_UNDERSTANDING_COLUMNS = {
     "深度剖析",
+    "剖析",
     "深度解读",
+    "深度点拨",
+    "深化理解",
     "本质剖析",
     "本质探究",
     "核心辨析",
@@ -26,6 +29,43 @@ DEEP_UNDERSTANDING_COLUMNS = {
     "二次理解",
     "思维深化",
 }
+
+CONCEPT_DISTINCTION_COLUMNS = {
+    "概念辨析",
+    "知识辨析",
+    "易混辨析",
+    "易错辨析",
+    "概念区分",
+}
+
+SEMANTIC_COLUMN_GROUPS: dict[str, dict[str, Any]] = {
+    "deep_understanding": {
+        "display_name": "二次理解",
+        "promote_to_block_type": "deep_understanding",
+        "promote_to_folder": "二次理解",
+        "promote_to_kind": "deep_understanding",
+        "canonical_category": "二次理解",
+        "aliases": DEEP_UNDERSTANDING_COLUMNS,
+    },
+    "concept_distinction": {
+        "display_name": "概念辨析",
+        "promote_to_block_type": None,
+        "promote_to_folder": "小提示",
+        "promote_to_kind": "tip",
+        "canonical_category": "概念辨析",
+        "aliases": CONCEPT_DISTINCTION_COLUMNS,
+    },
+}
+
+
+def _match_semantic_column_group(col: str) -> str | None:
+    cleaned = str(col or "").strip()
+    if not cleaned:
+        return None
+    for group_key, spec in SEMANTIC_COLUMN_GROUPS.items():
+        if cleaned in spec["aliases"]:
+            return group_key
+    return None
 
 KNOWLEDGE_MAP_TITLE_RE = re.compile(r"(知识图谱|知识导图|思维导图|全章导图|知识结构图|知识网络)")
 
@@ -40,6 +80,7 @@ class BookTypeProfile:
     allow_canvas: bool
     auto_promote_frequent_columns: bool
     min_column_promotion_count: int
+    knowledge_role: str = "explanatory"  # "explanatory" | "summary" | "none"
     default_knowledge_props: dict[str, Any] = field(default_factory=dict)
     vlm_guidance: str = ""
 
@@ -57,10 +98,11 @@ PROFILES: dict[str, BookTypeProfile] = {
         allow_canvas=False,
         auto_promote_frequent_columns=True,
         min_column_promotion_count=3,
+        knowledge_role="summary",
         default_knowledge_props={"来源类型": "总结"},
         vlm_guidance=(
             "本书属于【总结性知识清单/手册】类别：不生成知识串联，不额外拆分衍生概念/公式/重点卡，严禁生成 Canvas。"
-            "主干知识块统一归入 `知识点`；页面上的知识图谱/思维导图直接标为 `knowledge_map`（归入 `知识图谱/`，属性为知识图谱）；"
+            "主干知识块统一归入 `总结性知识点/`（入库前对齐并链接至 `讲解性知识点/`）；页面上的知识图谱/思维导图直接标为 `knowledge_map`（归入 `知识图谱/`，属性为知识图谱）；"
             "保留 `小提示`（温馨提示/知识补充/易错警示/解题技法等）；若书中大量出现「深度剖析」等深度解读栏目，标为 `deep_understanding`（归入 `二次理解/`）；"
             "鼓励根据本书独特内容自主定义新分类（`folder`/`kind`）及实用属性（`custom_properties`，如星级、原栏目、覆盖范围等）。"
         ),
@@ -74,9 +116,10 @@ PROFILES: dict[str, BookTypeProfile] = {
         allow_canvas=False,
         auto_promote_frequent_columns=True,
         min_column_promotion_count=3,
+        knowledge_role="explanatory",
         default_knowledge_props={"来源类型": "教材讲解"},
         vlm_guidance=(
-            "本书属于【正式教材】类别：按原书页面视觉块切分 `知识点`、`问题袋`（情境引入/思考/探究）、`小提示`、`约定与规定`、`趣味知识`、`知识图谱`、`二次理解`、`习题/解析`，"
+            "本书属于【正式教材】类别：按原书页面视觉块切分 `讲解性知识点`、`问题袋`（情境引入/思考/探究）、`小提示`、`约定与规定`、`趣味知识`、`知识图谱`、`二次理解`、`习题/解析`，"
             "并同步提炼衍生 `概念`/`公式`/`重点` 卡。允许根据教材特有栏目（如实验探究、信息技术应用）自定义新分类与属性。"
         ),
     ),
@@ -89,9 +132,10 @@ PROFILES: dict[str, BookTypeProfile] = {
         allow_canvas=False,
         auto_promote_frequent_columns=True,
         min_column_promotion_count=3,
+        knowledge_role="summary",
         default_knowledge_props={"来源类型": "教辅归纳"},
         vlm_guidance=(
-            "本书属于【同步教辅/讲义】类别：默认不强拆衍生概念/公式/重点卡，重点保留 `知识点`、`二次理解`（高频深度剖析/重难突破）、"
+            "本书属于【同步教辅/讲义】类别：默认不强拆衍生概念/公式/重点卡，重点保留 `总结性知识点`、`二次理解`（高频深度剖析/重难突破）、"
             "`小提示`（方法技巧/易错点拨）、`知识图谱`、`习题/解析`（含例题与变式），并允许为教辅特色栏目自定义新分类与属性。"
         ),
     ),
@@ -104,6 +148,7 @@ PROFILES: dict[str, BookTypeProfile] = {
         allow_canvas=False,
         auto_promote_frequent_columns=False,
         min_column_promotion_count=5,
+        knowledge_role="none",
         default_knowledge_props={},
         vlm_guidance=(
             "本书属于【刷题库/试卷】类别：聚焦 `习题` 与绑定 `解析` 切分，保留少量审题/易错 `小提示`，不拆概念/公式/重点，不建 Canvas。"
@@ -118,6 +163,7 @@ PROFILES: dict[str, BookTypeProfile] = {
         allow_canvas=False,
         auto_promote_frequent_columns=True,
         min_column_promotion_count=3,
+        knowledge_role="explanatory",
         default_knowledge_props={"来源类型": "专著论述"},
         vlm_guidance=(
             "本书属于【专著/论文】类别：充分尊重内容本身结构，自由定义适合本书的分类与属性（如定理证明、引理、案例分析、知识图谱、二次理解等）。"
@@ -246,26 +292,55 @@ def apply_adaptive_classification(
     """
     updated = [dict(b) for b in stitched_blocks]
 
-    # Count source columns / categories across tip/custom/deep_understanding blocks
+    # Count source columns / categories across tip/deep_understanding/custom blocks
+    # and aggregate synonymous columns into semantic groups for joint promotion.
     col_counter: Counter[str] = Counter()
+    group_counter: Counter[str] = Counter()
+    group_members: dict[str, Counter[str]] = {}
     for blk in updated:
         col = str(blk.get("source_column") or blk.get("category") or "").strip()
         if col and blk.get("block_type") in {"tip", "deep_understanding", "custom"}:
             col_counter[col] += 1
+            gkey = _match_semantic_column_group(col)
+            if gkey:
+                group_counter[gkey] += 1
+                group_members.setdefault(gkey, Counter())[col] += 1
 
     promoted_columns: dict[str, dict[str, Any]] = {}
+    semantic_group_report: dict[str, dict[str, Any]] = {}
     deep_cols_promoted: set[str] = set()
-    if profile.auto_promote_frequent_columns:
-        for col, cnt in col_counter.items():
-            if col in DEEP_UNDERSTANDING_COLUMNS and cnt >= profile.min_column_promotion_count:
-                deep_cols_promoted.add(col)
-                promoted_columns[col] = {
-                    "count": cnt,
+    for gkey, total_cnt in group_counter.items():
+        spec = SEMANTIC_COLUMN_GROUPS[gkey]
+        members_dict = dict(group_members.get(gkey, {}))
+        promoted = False
+        if (
+            profile.auto_promote_frequent_columns
+            and spec.get("promote_to_block_type") == "deep_understanding"
+            and total_cnt >= profile.min_column_promotion_count
+        ):
+            promoted = True
+            for raw_col, raw_cnt in members_dict.items():
+                deep_cols_promoted.add(raw_col)
+                promoted_columns[raw_col] = {
+                    "count": raw_cnt,
+                    "semantic_group": gkey,
+                    "group_total_count": total_cnt,
                     "promoted_to_block_type": "deep_understanding",
                     "promoted_to_folder": "二次理解",
                     "promoted_to_kind": "deep_understanding",
-                    "reason": f"栏目「{col}」在本书高频出现（{cnt} 次 >= {profile.min_column_promotion_count}），自动升格为独立分类「二次理解」。",
+                    "reason": (
+                        f"栏目「{raw_col}」归属同义语义组「{spec['display_name']}」"
+                        f"（本组累计 {total_cnt} 次 >= {profile.min_column_promotion_count}），"
+                        f"自动升格为独立分类「二次理解」。"
+                    ),
                 }
+        semantic_group_report[gkey] = {
+            "display_name": spec["display_name"],
+            "total_count": total_cnt,
+            "raw_columns": members_dict,
+            "promoted": promoted,
+            "canonical_category": spec["canonical_category"],
+        }
 
     knowledge_maps_detected = 0
     deep_promoted_blocks = 0
@@ -286,15 +361,22 @@ def apply_adaptive_classification(
             knowledge_maps_detected += 1
             continue
 
-        # 2. Frequent deep-understanding column promotion (e.g., 深度剖析 -> 二次理解)
+        # 2. Frequent deep-understanding column promotion (e.g., 深度剖析/剖析/深度解读 -> 二次理解)
         col = str(blk.get("source_column") or blk.get("category") or "").strip()
-        if btype == "deep_understanding" or (btype == "tip" and col in deep_cols_promoted):
+        if btype == "deep_understanding" or (btype in {"tip", "custom"} and col in deep_cols_promoted):
             blk["block_type"] = "deep_understanding"
             if col:
                 blk["source_column"] = col
             blk["category"] = "二次理解"
             deep_promoted_blocks += 1
             continue
+
+        # 2.2 Normalize non-promoted semantic synonym categories (e.g. 知识辨析/易混辨析 -> 概念辨析)
+        if btype == "tip" and col:
+            gkey = _match_semantic_column_group(col)
+            if gkey and SEMANTIC_COLUMN_GROUPS[gkey].get("promote_to_block_type") is None:
+                blk.setdefault("source_column", col)
+                blk["category"] = SEMANTIC_COLUMN_GROUPS[gkey]["canonical_category"]
 
         # 2.5 Usage method blocks: preserve explicit usage_method and track counts
         if btype == "usage_method":
@@ -304,18 +386,24 @@ def apply_adaptive_classification(
             continue
 
         # 3. Default knowledge properties from book profile (e.g., 来源类型: "总结") + fine-grained 知识属性
-        if btype == "knowledge":
+        #    and split explanatory (`knowledge` -> `讲解性知识点/`) vs summary (`summary_knowledge` -> `总结性知识点/`)
+        if btype in {"knowledge", "summary_knowledge"}:
             cprops = dict(blk.get("custom_properties") or {})
             for k, v in profile.default_knowledge_props.items():
                 cprops.setdefault(k, v)
             cprops["知识属性"] = _infer_knowledge_nature(blk)
             blk["custom_properties"] = cprops
+            explicit_role = str(blk.get("knowledge_role") or "").strip().lower()
+            if (btype == "summary_knowledge" or (profile.knowledge_role == "summary" and explicit_role != "explanatory")) and not blk.get("folder"):
+                blk["block_type"] = "summary_knowledge"
+                btype = "summary_knowledge"
 
         # 4. Track open custom categories declared directly by VLM
         if btype not in {
             "heading",
             "ignore",
             "knowledge",
+            "summary_knowledge",
             "usage_method",
             "deep_understanding",
             "knowledge_map",
@@ -337,6 +425,7 @@ def apply_adaptive_classification(
         "book_type": profile.book_type,
         "display_name": profile.display_name,
         "column_frequencies": dict(col_counter),
+        "semantic_column_groups": semantic_group_report,
         "promoted_columns": promoted_columns,
         "knowledge_maps_detected": knowledge_maps_detected,
         "deep_understanding_blocks": deep_promoted_blocks,

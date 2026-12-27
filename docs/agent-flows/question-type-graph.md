@@ -1,10 +1,12 @@
-# 题型切分 · 目录、题干、答案与混合教辅
+# [DEPRECATED / LEGACY] 题型切分 · 目录、题干、答案与混合教辅
+
+> **已停用默认入口**：新任务已统一切换至 [PDF 视觉直切卡片化（book-cardification）](book-cardification.md)。本插件仅在 `--engine legacy` 历史回放时保留。
 
 [返回总图](README.md) · `question-type-graph`
 
 ```mermaid
 flowchart TB
-    A["init 定义分卷、合卷或仅题目来源"] --> B["preflight 核查来源与输出归属；冻结 Markdown 或 PDF OCR"]
+    A["[DEPRECATED · 仅 --engine legacy 历史回放] init 定义分卷、合卷或仅题目来源"] --> B["preflight 核查来源与输出归属；冻结 Markdown 或 PDF OCR"]
     B --> C["记录物理页、行号、列与边界框；提取目录和栏目候选"]
     C --> D{"本册 format-adapter 与栏目边界已审定？"}
     D -->|未知版式或证据冲突| E["输出 inventory、草稿与审核表"]
@@ -27,7 +29,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    A["共享 OCR 与版面证据"] --> B["按页与 BBox 复原栏目，检查印刷页连续性"]
+    A["共享 OCR 与版面证据"] --> B["按页与 BBox 复原非对称/对称横幅分带栏目，检查印刷页连续性"]
     B --> C["教材 agent 读取知识栏与来源片段"]
     B --> D["题型 agent 切题型与题干"]
     D --> E["按题号作用域匹配答案及辅助模块"]

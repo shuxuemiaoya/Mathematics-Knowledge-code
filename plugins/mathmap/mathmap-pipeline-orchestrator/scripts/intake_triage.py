@@ -690,31 +690,35 @@ def _analyze_question_profile(sample_text: str, knowledge_kind: str) -> dict[str
     }
 
 
-def _route_metadata(route: str, subtype: str | None = None) -> dict[str, Any]:
+def _route_metadata(route: str, subtype: str | None = None, *, upstream_engine: str = "cardification") -> dict[str, Any]:
+    use_cardification = upstream_engine == "cardification"
     if route == "textbook-knowledge":
         return {
             "document_genre": "textbook",
             "document_subtype": subtype or "textbook-explanatory",
+            "cardification_profile": "textbook",
             "collaboration_mode": "independent",
-            "upstream_agent": "book-llmwiki-chunks-agent",
+            "upstream_agent": "book-cardification-agent" if use_cardification else "book-llmwiki-chunks-agent",
             "partner_agent": None,
-            "canvas_eligible": True,
+            "canvas_eligible": False if use_cardification else True,
         }
     if route == "paper-monograph":
         return {
             "document_genre": "paper-monograph",
             "document_subtype": subtype or "paper-monograph",
+            "cardification_profile": "monograph",
             "collaboration_mode": "independent",
-            "upstream_agent": "book-llmwiki-chunks-agent",
+            "upstream_agent": "book-cardification-agent" if use_cardification else "book-llmwiki-chunks-agent",
             "partner_agent": None,
-            "canvas_eligible": True,
+            "canvas_eligible": False if use_cardification else True,
         }
     if route == "summary-knowledge":
         return {
             "document_genre": "summary-knowledge",
             "document_subtype": subtype or "summary-knowledge-only",
+            "cardification_profile": "summary-checklist",
             "collaboration_mode": "independent",
-            "upstream_agent": "book-llmwiki-chunks-agent",
+            "upstream_agent": "book-cardification-agent" if use_cardification else "book-llmwiki-chunks-agent",
             "partner_agent": None,
             "canvas_eligible": False,
         }
@@ -722,17 +726,19 @@ def _route_metadata(route: str, subtype: str | None = None) -> dict[str, Any]:
         return {
             "document_genre": "workbook-hybrid",
             "document_subtype": subtype or "hybrid-summary-by-type",
-            "collaboration_mode": "cooperative",
-            "upstream_agent": "question-type-graph-agent",
-            "partner_agent": "book-llmwiki-chunks-agent",
+            "cardification_profile": "workbook-hybrid",
+            "collaboration_mode": "independent" if use_cardification else "cooperative",
+            "upstream_agent": "book-cardification-agent" if use_cardification else "question-type-graph-agent",
+            "partner_agent": None if use_cardification else "book-llmwiki-chunks-agent",
             "canvas_eligible": False,
         }
     if route == "exercise-question-type":
         return {
             "document_genre": "exercise-only",
             "document_subtype": subtype or "exercise-by-question-type",
+            "cardification_profile": "exercise-exam",
             "collaboration_mode": "independent",
-            "upstream_agent": "question-type-graph-agent",
+            "upstream_agent": "book-cardification-agent" if use_cardification else "question-type-graph-agent",
             "partner_agent": None,
             "canvas_eligible": False,
         }
@@ -740,6 +746,7 @@ def _route_metadata(route: str, subtype: str | None = None) -> dict[str, Any]:
         return {
             "document_genre": "exam-paper",
             "document_subtype": subtype or "exam-paper",
+            "cardification_profile": "exercise-exam",
             "collaboration_mode": "independent",
             "upstream_agent": "exam-paper-parser-agent",
             "partner_agent": None,
@@ -748,6 +755,7 @@ def _route_metadata(route: str, subtype: str | None = None) -> dict[str, Any]:
     return {
         "document_genre": "unknown",
         "document_subtype": "review-required",
+        "cardification_profile": None,
         "collaboration_mode": "review-required",
         "upstream_agent": "review-required",
         "partner_agent": None,
@@ -1213,7 +1221,10 @@ def triage_source(
     force_route: str | None = None,
     explicit_subject: str | None = None,
     triage_decision: Path | dict[str, Any] | None = None,
+    upstream_engine: str = "cardification",
 ) -> dict[str, Any]:
+    if upstream_engine not in {"cardification", "legacy"}:
+        raise ValueError(f"Unsupported upstream_engine: {upstream_engine!r}")
     source = source.expanduser().resolve()
     if not source.exists():
         raise FileNotFoundError(f"Source does not exist: {source}")
@@ -1299,7 +1310,7 @@ def triage_source(
         )
 
     route = route_res["route"]
-    meta = _route_metadata(route, route_res.get("subtype"))
+    meta = _route_metadata(route, route_res.get("subtype"), upstream_engine=upstream_engine)
     subject = subj_res["subject"]
     subject_meta: dict[str, Any] = {}
     if subject != "unknown":
@@ -1391,6 +1402,8 @@ def triage_source(
         },
         "route": route,
         "dispatch_plan": {
+            "upstream_engine": upstream_engine,
+            "recommended_cardification_profile": meta.get("cardification_profile"),
             "collaboration_mode": meta["collaboration_mode"],
             "stage1_upstream_agent": meta["upstream_agent"],
             "stage1_partner_agent": meta["partner_agent"],
@@ -1415,6 +1428,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--subject", help="Override detected subject key (e.g. math, physics, chemistry, biology, general_science)")
     parser.add_argument("--force-route", choices=list(ALL_FORCE_ROUTES))
     parser.add_argument("--triage-decision", type=Path, help="Path to verified orchestrator-triage-decision/v1 JSON")
+    parser.add_argument("--engine", choices=["cardification", "legacy"], default="cardification", help="Default upstream engine (book-cardification by default; legacy for historical replay only)")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     report = triage_source(
@@ -1422,6 +1436,7 @@ def main(argv: list[str] | None = None) -> int:
         force_route=args.force_route,
         explicit_subject=args.subject,
         triage_decision=args.triage_decision,
+        upstream_engine=args.engine,
     )
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.out:

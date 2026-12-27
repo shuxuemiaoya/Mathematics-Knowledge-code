@@ -30,6 +30,7 @@ python3 scripts/pipeline_runner.py resume <run_dir>
 python3 scripts/pipeline_runner.py status <run_dir>
 
 # 0. Stage -1/0 前置三维分类与处理计划（5学科 × 知识点总结/讲解/无 × 例题与按题型/按章节/整卷）
+# 默认上游引擎已全面切换为 book-cardification（单份试卷保留 exam-paper-parser；旧版 chunks/QTG 仅 --engine legacy 历史回放）
 # 冲突或无文本层扫描件会挂起 review-required（空任务图），由总控 LLM 读代表页后写 triage-decision.json 再绑定：
 python3 scripts/plan_processing.py <source_path> --run-dir <run_dir> [--triage-decision <run_dir>/triage-decision.json]
 python3 scripts/intake_triage.py <source_path> [--triage-decision <run_dir>/triage-decision.json] --out <run_dir>/triage-report.json
@@ -47,6 +48,14 @@ python3 scripts/pipeline_state.py shard-update <run_dir> ch1 --status passed --a
 python3 scripts/pipeline_state.py shard-status <run_dir>
 python3 scripts/pipeline_state.py advance <run_dir> --stage <stage_name> --artifact <path>
 python3 scripts/pipeline_state.py reject <run_dir> --stage <stage_name> --agent <agent_name> --reason "<原因>" --scope "<范围>" --criteria "<验收标准>"
+
+# 1.5 第一章试切独立评价与反馈修改闭环（pilot-chapter-review，批准后才切全书）
+python3 skills/pilot-chapter-review/scripts/pilot_review.py scan --book-dir <pilot_book_dir> --out <run_dir>/pilot-review-dossier.json
+# LLM 与用户对照 review-rubric.md 审阅并写入 <run_dir>/pilot-review-feedback.json，生成报告与返修单：
+python3 skills/pilot-chapter-review/scripts/pilot_review.py emit-feedback \
+  --dossier <run_dir>/pilot-review-dossier.json \
+  --feedback <run_dir>/pilot-review-feedback.json \
+  --out-dir <run_dir>/pilot-review
 
 # 3. 独立质量门禁审计（位置子命令：chunks / linker / final / beautify；Canvas 生成支持传入 LLM `--layout-spec <run_dir>/canvas-layout-spec.json`）
 python3 scripts/quality_gate.py chunks <chunk_out> --out <run_dir>/gate1-chunks.json

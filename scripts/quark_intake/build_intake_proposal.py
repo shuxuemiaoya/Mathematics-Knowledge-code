@@ -6,10 +6,11 @@
 """
 import json, os, re, sys, time
 from collections import defaultdict, Counter
+from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = "/Users/oven/Documents/Mathematics-Knowledge-code/plugins/materials-acquisition/pan-materials-organizer"
-sys.path.insert(0, PLUGIN + "/skills/quark-pan-organizer/scripts")
+REPO = Path(__file__).resolve().parents[2]
+PLUGIN = REPO / "plugins/materials-acquisition/pan-materials-organizer"
+sys.path.insert(0, str(PLUGIN / "skills/quark-pan-organizer/scripts"))
 import classifier_engine as ce  # noqa: E402
 
 ROOT = "/Users/oven/Documents/Mathematics-Knowledge-code/.work/quark-intake"
@@ -201,7 +202,9 @@ def classify(name):
 
     # 子类
     if brand:
-        sub = f"教辅/{brand}"
+        if ce.needs_jiaofu_title(name):
+            return "unclassified", None, "仅有品牌或合集名，需按子项核实具体教辅书名"
+        sub = "教辅"
     elif re.search(r"讲义|课件|教案|教学设计|课堂笔记|知识点|笔记|讲练", name):
         sub = "讲义"
     elif re.search(r"压轴|专项|专练|专题|模型|微专题|不等式|突破|秒杀|大招|几何模型", name) and not re.search(r"卷|试卷|真题|联考|月考", name):
@@ -213,6 +216,28 @@ def classify(name):
     else:
         sub = "其他"
     return "ingest", f"{stage}/{subj}/{module}/{sub}", f"brand={brand or '-'}"
+
+
+def validate_intake_proposal(proposal):
+    """未分类整夹入库使用从根开始的目标路径，缓存方案也须重新核对最终书夹名。"""
+    destinations = {}
+    for folder in proposal["new_folders"]:
+        path = folder["path"]
+        if str(folder["parent_fid"]) != "0":
+            raise ValueError(f"无法从入库方案确认目标完整路径，请重新生成预检：{path}")
+        parts = path.strip("/").split("/")
+        if "教辅" in parts[:-1]:
+            raise ValueError(f"整夹入库的目标父路径应止于教辅，请重新生成预检：{path}")
+        destinations[folder["plan_id"]] = path
+    for move in proposal["operations"]:
+        path = destinations.get(move["to"])
+        if path is None:
+            raise ValueError("无法核实入库目标路径，请重新生成预检")
+        if path.rstrip("/").split("/")[-1] == "教辅":
+            for item in move["items"]:
+                name = item.get("new_name") or item["origin_name"]
+                if ce.needs_jiaofu_title(name):
+                    raise ValueError(f"缺少具体教辅书名，请按子项重新预检：{path}/{name}")
 
 
 def main():

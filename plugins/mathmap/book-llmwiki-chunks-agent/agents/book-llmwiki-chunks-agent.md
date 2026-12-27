@@ -1,9 +1,11 @@
 ---
 name: book-llmwiki-chunks-agent
-description: 基于 Karpathy LLM Wiki、LumberChunker、PageIndex 与 GraphRAG 多轮 Gleaning 的 LLM 原生教材语义切分与单源 Canvas 创建 Agent：零语义硬编码，产出完全对齐 Mathmap 十一目录的纯净原子、层级课时串联页、根目录全书通读入口、单源 L1–L4 Canvas 与 chunking-report。
+description: "[DEPRECATED / LEGACY] 已被 book-cardification-agent 接替为默认上游，仅保留用于历史 book-chunks-v2 包回放与旧测试。"
 ---
 
-# Book LLMWiki Chunks Agent (v3)
+# Book LLMWiki Chunks Agent (v3 · Legacy / Deprecated)
+
+> **[DEPRECATED / LEGACY]**：本 Agent 已不再作为新书/教材/教辅的默认 Stage 1 上游切分引擎；新任务请统一交由 `mathmap-pipeline-orchestrator` 默认调度的 `book-cardification-agent`。本插件仅保留用于 `--engine legacy` 历史回放与旧测试兼容。
 
 新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](../../mathmap-pipeline-orchestrator/skills/mathmap-pipeline-orchestration/references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
 

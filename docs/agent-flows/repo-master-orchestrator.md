@@ -9,16 +9,14 @@ flowchart TB
     U["用户交付任意任务"] --> R["dispatch_router.py · 顶层意图识别与路由"]
     R --> D{"任务域判定"}
     D -->|资料下载、网盘或外盘归档| ACQ["派发 materials-acquisition-orchestrator\n保留外盘守卫与三道归档验收"]
-    D -->|教材、教辅、试卷或专著知识生产| MM["派发 mathmap-pipeline-orchestrator\n保留三维分类、人工审核与 Gate 1–3"]
-    D -->|跨总控长链路：采集归档 + 知识入库| CHAIN["先 materials-acquisition-orchestrator 验收归档\n再交 mathmap-pipeline-orchestrator 入库"]
+    D -->|教材、教辅、总结清单、刷题库、专著或试卷知识生产| MM["派发 mathmap-pipeline-orchestrator\n默认统一走 book-cardification-agent（试卷走 exam-paper-parser-agent）"]
+    D -->|跨总控长链路：采集归档 + 知识入库| CHAIN["先 materials-acquisition-orchestrator 验收归档\n再交 mathmap-pipeline-orchestrator（book-cardification）入库"]
     D -->|扫描试卷重排印刷| SCAN["派发 exam-paper-organizer-agent"]
-    D -->|视觉优先 PDF 卡片化| CARD["派发 book-cardification"]
-    D -->|仓库局部修改、Agent 或流程改造| ENG["本总控直接牵头实施局部改动"]
+    D -->|仓库工程或明确仅优化 agent；后者跳过领域调度| ENG["本总控直接牵头实施局部改动"]
     ACQ --> POST["进入收尾治理与自动复盘"]
     MM --> POST
     CHAIN --> POST
     SCAN --> POST
-    CARD --> POST
     ENG --> POST
 ```
 

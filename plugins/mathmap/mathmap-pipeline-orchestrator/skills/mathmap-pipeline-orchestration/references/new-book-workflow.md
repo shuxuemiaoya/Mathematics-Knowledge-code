@@ -11,6 +11,14 @@
    本册 series_layout 可标记 publisher、edition_family、columns、answer_mode、numbering_scope、band_order，用于比较同系列的不同版式。保留原图与冻结 OCR，结合 adapter-diff.json 只修新增栏目、未覆盖行、规则冲突和错归属，并重查受影响块及前后边界。
 4. 提交 submit-review RUN --scope pilot --package 首章产物目录。给用户可打开的入口、原图位置、题号对照及差异。请求首章审核并停止。明确获准后使用 approve-review RUN --scope pilot --reason 用户批准内容。模板完全命中也执行此步骤。
 
+## 按差异读取证据
+
+首章和全书都先读 `prepare-adapter` 的摘要。每页最多 6 组，每组展示一个位置。按 `by_kind` 看各类发生次数，优先处理答案内例号、漏题和错归属。用 `show-diff RUN --offset N` 读取下一页。对已经提交的首章或全书，附加 `--scope pilot` 或 `--scope full`。完整记录在摘要的 `report` 路径，程序调用可显式指定 `prepare-adapter --full-output`。调用题型协调器查看运行结果时使用已有的 `--summary`。
+
+1. 用 `show-diff RUN --group ID --member 1` 查看代表成员。它返回行号、原图定位及可用的上下各一行短原文。需确认跨栏或公式边界时，根据返回的物理页和区域打开对应原图。输出中有多个成员时，可改用其他成员序号。
+2. 同组栏目只做一次角色判断。将增量写入只含 `series_role_changes` 的 JSON，执行 `prepare-adapter RUN --series 系列名 --group ID --role 目标角色 --local 增量.json`。它从磁盘读取本轮冻结观察，在所有组员和组外观察上回放。根据 `replay.checked`、`replay.remaining` 和新的差异 ID 核对剩余成员。改动命中组外观察时，收窄规则，或先复核受影响栏目，再走常规本册覆盖。规则修好后用当前 adapter 重切受影响产物。漏题、错误归属和答案内新例号均按位置核对，修复后用更新的题目清单与待审包复验。
+3. 统计用 `usage RUN`。总控启动的教材切分 API 调用在返回时自动保存用量回执。交互宿主可用 `usage RUN --report 实际回执.json` 补登记。比较相同范围的 `measured_llm_requests`、`uncached_input_tokens` 和 `output_tokens`，缺失的数据保留为 null。完整 OCR、清单和日志留在运行目录。
+
 ## 全书切分与入库
 
 按已审规则切全书，把试切包单独保留。新栏目只加本册增量；复用同一份冻结证据做章节计数、例题和答案配对。用全书 adapter 和观察结果再次 prepare-adapter，然后 submit-review RUN --scope full --package 全书产物目录。展示全书入口、未决差异、图谱映射及拟提炼的系列规则，请求用户审核本次全书产物及入库。审核时的 adapter 必须就是生成本次产物所用的最终版本。

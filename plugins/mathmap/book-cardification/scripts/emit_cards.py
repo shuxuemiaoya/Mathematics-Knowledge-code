@@ -18,10 +18,13 @@ from common import (
     YAML_KEY_ORDER,
     format_md_path,
     make_local_id,
+    make_source_short_label,
     normalize_problem_filename,
+    question_fingerprint,
     resolve_container_info,
     sanitize_filename,
     serialize_frontmatter,
+    sha256_bytes,
     strip_known_prefix,
     write_json,
 )
@@ -37,6 +40,29 @@ LEADING_H1_RE = re.compile(r"^\s*#\s+[^\n]+\n+")
 PROTECTED_SPAN_RE = re.compile(
     r"```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|!?\[[^\]]*\]\([^)]+\)|\[\[[^\]]+\]\]"
 )
+SECTION_LEADING_NUM_RE = re.compile(
+    r"^(?:第[一二三四五六七八九十百\d]+[章节讲]\s*|\d+(?:\.\d+)*[＊*]?\s*)"
+)
+MAP_TRAILING_SUFFIX_RE = re.compile(
+    r"(?:[\s\-—·:：]*(?:知识图谱|知识导图|思维导图|全章导图|知识结构图|知识网络))+$"
+)
+SECTION_PUNCT_SPACE_RE = re.compile(r"[\s\-—·:：＊*]+")
+
+
+def _normalize_section_key(text: str) -> str:
+    """Normalize section/map titles so `3.2 双曲线` matches `双曲线知识图谱`."""
+    cleaned = str(text or "").strip()
+    if not cleaned:
+        return ""
+    # Strip optional leading numbering (e.g. `3.2 `, `7.3＊ `, `第一节 `)
+    while True:
+        nxt = SECTION_LEADING_NUM_RE.sub("", cleaned).strip()
+        if nxt == cleaned:
+            break
+        cleaned = nxt
+    cleaned = MAP_TRAILING_SUFFIX_RE.sub("", cleaned).strip()
+    cleaned = SECTION_PUNCT_SPACE_RE.sub("", cleaned)
+    return cleaned.lower()
 
 
 def clean_pure_body(markdown: str, source_label: str) -> str:
@@ -150,6 +176,7 @@ def emit_book_cards(
     source_label: str,
     subject_code: str = "070",
     link_style: str = "embed",
+    book_index_mode: str = "flat",
     extract_derived: bool | None = None,
     book_type: str | None = None,
     processing_plan_path: Path | None = None,
@@ -190,6 +217,7 @@ def emit_book_cards(
     knowledge_seq = 0
     question_seq = 0
     answer_seq_by_q: Counter[str] = Counter()
+    current_chapter_heading = ""
     current_section_heading = ""
 
     # Pass 1: Allocate IDs & flat file paths for all physical blocks (built-in + open custom categories)
@@ -200,7 +228,10 @@ def emit_book_cards(
         if btype == "heading":
             htitle = str(blk.get("title") or blk.get("markdown") or "").strip()
             hlevel = max(2, min(4, int(blk.get("heading_level", 2))))
-            if hlevel <= 3:
+            if hlevel == 2:
+                current_chapter_heading = htitle
+                current_section_heading = htitle
+            elif hlevel == 3:
                 current_section_heading = htitle
             book_sequence.append(
                 {
@@ -224,7 +255,7 @@ def emit_book_cards(
 
         if btype == "knowledge":
             knowledge_seq += 1
-            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("知识点-", "知识点：")))
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("知识点-", "知识点：", "讲解-")))
             stem = f"{file_prefix}{clean_t}" if file_prefix else clean_t
             card_id = make_local_id("LK", f"{source_label}:{bid}:{clean_t}")
             rel_path = _unique_rel_path(container, stem, used_paths)
@@ -235,6 +266,21 @@ def emit_book_cards(
                 "id": card_id,
                 "title": clean_t,
                 "knowledge_number": knowledge_seq,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "summary_knowledge":
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("总结-", "总结：", "知识点-", "知识点：")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else f"总结-{clean_t}"
+            card_id = make_local_id("LS", f"{source_label}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
                 "rel_path": rel_path,
                 "section_heading": current_section_heading,
                 "is_physical": True,
@@ -404,6 +450,7 @@ def emit_book_cards(
                 "is_custom": True,
             }
 
+        rec["chapter_heading"] = current_chapter_heading
         block_records[bid] = rec
         if btype != "answer":
             book_sequence.append(
@@ -421,6 +468,7 @@ def emit_book_cards(
 
     # Pair answers with questions
     last_question_id: str | None = None
+    orphan_answers: list[dict[str, Any]] = []
     for blk in stitched:
         bid = blk["block_id"]
         if blk["block_type"] == "question":
@@ -438,6 +486,16 @@ def emit_book_cards(
             arec["id"] = aid
             arec["question_id"] = qid
             arec["rel_path"] = _unique_rel_path(CONTAINER_DIRS["answer"], aid, used_paths)
+            orphan_answers.append(
+                {
+                    "id": aid,
+                    "block_id": bid,
+                    "title": arec["title"],
+                    "rel_path": arec["rel_path"],
+                    "pages": blk["pages"],
+                    "requested_pair_block_id": blk.get("pair_with_block_id"),
+                }
+            )
             book_sequence.append(
                 {
                     "type": "card",
@@ -461,15 +519,34 @@ def emit_book_cards(
         arec["rel_path"] = _unique_rel_path(CONTAINER_DIRS["answer"], aid, used_paths)
         qrec["answer_recs"].append(arec)
 
-    # Pass 1.5: Map each section heading to its knowledge_map card & collect section knowledge cards
-    section_map_by_heading: dict[str, dict[str, Any]] = {}
+    # Pass 1.5: Map each section heading to its knowledge_map card (with chapter-scoped & normalized matching)
+    section_map_by_exact_chap: dict[tuple[str, str], dict[str, Any]] = {}
+    section_map_by_norm_chap: dict[tuple[str, str], dict[str, Any]] = {}
+    section_map_by_exact_all: dict[str, list[dict[str, Any]]] = {}
+    section_map_by_norm_all: dict[str, list[dict[str, Any]]] = {}
     chapter_maps: list[dict[str, Any]] = []
     section_maps_ordered: list[dict[str, Any]] = []
     section_k_cards: dict[str, list[dict[str, Any]]] = {}
     section_u_cards: dict[str, list[dict[str, Any]]] = {}
 
+    def _register_section_map(chap: str, raw_key: str, mrec: dict[str, Any]) -> None:
+        key = str(raw_key or "").strip()
+        if not key:
+            return
+        section_map_by_exact_chap[(chap, key)] = mrec
+        exact_list = section_map_by_exact_all.setdefault(key, [])
+        if mrec not in exact_list:
+            exact_list.append(mrec)
+        norm = _normalize_section_key(key)
+        if norm:
+            section_map_by_norm_chap[(chap, norm)] = mrec
+            norm_list = section_map_by_norm_all.setdefault(norm, [])
+            if mrec not in norm_list:
+                norm_list.append(mrec)
+
     for rec in block_records.values():
         btype = rec["block_type"]
+        chap = rec.get("chapter_heading") or ""
         sec = rec.get("section_heading") or ""
         if btype == "knowledge_map":
             blk = rec["block"]
@@ -481,20 +558,38 @@ def emit_book_cards(
             if is_chapter:
                 chapter_maps.append(rec)
             else:
-                scope_key = str(blk.get("scope") or sec).strip()
+                scope_key = str(blk.get("scope") or "").strip()
                 if scope_key:
-                    section_map_by_heading[scope_key] = rec
+                    _register_section_map(chap, scope_key, rec)
                 if sec:
-                    section_map_by_heading[sec] = rec
+                    _register_section_map(chap, sec, rec)
+                if rec.get("title"):
+                    _register_section_map(chap, rec["title"], rec)
                 section_maps_ordered.append(rec)
-        elif btype == "knowledge" and sec:
+        elif btype in {"knowledge", "summary_knowledge"} and sec:
             section_k_cards.setdefault(sec, []).append(rec)
         elif btype == "usage_method" and sec:
             section_u_cards.setdefault(sec, []).append(rec)
 
     def _section_link_for(rec: dict[str, Any]) -> str | None:
-        sec = rec.get("section_heading") or ""
-        mrec = section_map_by_heading.get(sec)
+        chap = rec.get("chapter_heading") or ""
+        sec = (rec.get("section_heading") or "").strip()
+        if not sec:
+            return None
+        mrec = section_map_by_exact_chap.get((chap, sec))
+        if mrec is None:
+            norm = _normalize_section_key(sec)
+            if norm:
+                mrec = section_map_by_norm_chap.get((chap, norm))
+        if mrec is None:
+            exact_cands = section_map_by_exact_all.get(sec) or []
+            if len(exact_cands) == 1:
+                mrec = exact_cands[0]
+        if mrec is None:
+            norm = _normalize_section_key(sec)
+            norm_cands = section_map_by_norm_all.get(norm) or [] if norm else []
+            if len(norm_cands) == 1:
+                mrec = norm_cands[0]
         if mrec and mrec["id"] != rec["id"]:
             return f"[[{mrec['rel_path']}]]"
         return None
@@ -512,7 +607,7 @@ def emit_book_cards(
             related.extend(rec["block"].get("applied_knowledge_ids") or [])
         for rbid in related:
             target = block_records.get(rbid)
-            if not target or target["block_type"] != "knowledge":
+            if not target or target["block_type"] not in {"knowledge", "summary_knowledge"}:
                 continue
             link_val = f"[[{rec['rel_path']}]]"
             if btype == "tip":
@@ -531,7 +626,7 @@ def emit_book_cards(
         links: list[str] = []
         for rbid in block_ids or []:
             target = block_records.get(rbid)
-            if target and target["block_type"] == "knowledge":
+            if target and target["block_type"] in {"knowledge", "summary_knowledge"}:
                 if target["id"] not in ids:
                     ids.append(target["id"])
                     links.append(f"[[{target['rel_path']}]]")
@@ -636,6 +731,7 @@ def emit_book_cards(
                 "kind": "knowledge",
                 "title": rec["title"],
                 "knowledge_number": rec["knowledge_number"],
+                "knowledge_role": "explanatory",
                 "learning_objective": str(blk.get("learning_objective") or f"掌握{rec['title']}的核心内容与应用。").strip(),
             }
             sec_link = _section_link_for(rec)
@@ -644,6 +740,30 @@ def emit_book_cards(
             prereqs = blk.get("prerequisites") or []
             if prereqs:
                 yaml_data["先修知识"] = list(prereqs)
+            if k_conventions.get(bid):
+                yaml_data["约定与规定"] = sorted(set(k_conventions[bid]))
+            if k_tips.get(bid):
+                yaml_data["小提示"] = sorted(set(k_tips[bid]))
+            if k_deep.get(bid):
+                yaml_data["二次理解"] = sorted(set(k_deep[bid]))
+            if k_usage.get(bid):
+                yaml_data["使用方法"] = sorted(set(k_usage[bid]))
+            if k_fun.get(bid):
+                yaml_data["趣味知识"] = sorted(set(k_fun[bid]))
+
+        elif btype == "summary_knowledge":
+            yaml_data = {
+                "id": rec["id"],
+                "kind": "summary_knowledge",
+                "title": rec["title"],
+                "learning_objective": str(blk.get("learning_objective") or f"系统梳理并总结{rec['title']}的核心要点。").strip(),
+                "来源": [source_label],
+            }
+            sec_link = _section_link_for(rec)
+            if sec_link:
+                yaml_data["所属小节"] = sec_link
+            if blk.get("summarizes"):
+                yaml_data["summarizes"] = list(blk["summarizes"])
             if k_conventions.get(bid):
                 yaml_data["约定与规定"] = sorted(set(k_conventions[bid]))
             if k_tips.get(bid):
@@ -714,20 +834,6 @@ def emit_book_cards(
             tags = blk.get("tags") or []
             if tags:
                 yaml_data["tags"] = [str(t).strip() for t in tags if str(t).strip()]
-            # Append clickable navigation links below the map image
-            if is_chapter and section_maps_ordered:
-                nav = " · ".join(f"[{m['title']}]({format_md_path(_relative_link(rec['rel_path'], m['rel_path']))})" for m in section_maps_ordered)
-                body = (body.rstrip() + "\n\n**分节知识图谱导航**：" + nav).strip()
-            else:
-                sec_key = scope_val or (rec.get("section_heading") or "")
-                klist = section_k_cards.get(sec_key) or []
-                ulist = section_u_cards.get(sec_key) or []
-                if klist:
-                    nav = " → ".join(f"[{k['title']}]({format_md_path(_relative_link(rec['rel_path'], k['rel_path']))})" for k in klist)
-                    body = (body.rstrip() + "\n\n**本节知识脉络**：" + nav).strip()
-                if ulist:
-                    unav = " · ".join(f"[{u['title']}]({format_md_path(_relative_link(rec['rel_path'], u['rel_path']))})" for u in ulist)
-                    body = (body.rstrip() + "\n\n**本节使用方法**：" + unav).strip()
 
         elif btype == "problem":
             _, motiv_links = _resolve_k_links(blk.get("motivates_block_ids"))
@@ -919,20 +1025,80 @@ def emit_book_cards(
             "来源": [source_label],
             "source_order_preserved": True,
             "link_style": link_style,
+            "book_index_mode": book_index_mode,
             "physical_cards": sum(1 for item in book_sequence if item["type"] == "card"),
             "total_cards": len(cards_to_write),
         }
     )
     book_lines = [book_fm, "", f"# {book_title}", ""]
-    for item in book_sequence:
-        if item["type"] == "heading":
-            hashes = "#" * item["level"]
-            book_lines.append(f"{hashes} {item['title']}")
+    if book_index_mode == "details":
+        # Group cards under each H2 chapter inside collapsible <details> blocks to prevent Obsidian lag on huge books
+        preface_items: list[dict[str, Any]] = []
+        chapter_groups: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
+        for item in book_sequence:
+            if item["type"] == "heading" and item["level"] == 2:
+                chapter_groups.append((item, []))
+            elif chapter_groups:
+                chapter_groups[-1][1].append(item)
+            else:
+                preface_items.append(item)
+
+        for item in preface_items:
+            if item["type"] == "heading":
+                book_lines.append(f"{'#' * item['level']} {item['title']}")
+                book_lines.append("")
+            else:
+                book_lines.append(_format_book_entry(item["rel_path"], item["title"], link_style))
+                book_lines.append("")
+
+        for h_item, body_items in chapter_groups:
+            book_lines.append(f"## {h_item['title']}")
             book_lines.append("")
-        else:
-            book_lines.append(_format_book_entry(item["rel_path"], item["title"], link_style))
-            book_lines.append("")
+            card_cnt = sum(1 for it in body_items if it["type"] == "card")
+            if body_items:
+                book_lines.append("<details>")
+                book_lines.append(f"<summary>展开本章内容（{card_cnt} 张卡片）</summary>")
+                book_lines.append("")
+                for item in body_items:
+                    if item["type"] == "heading":
+                        book_lines.append(f"{'#' * item['level']} {item['title']}")
+                        book_lines.append("")
+                    else:
+                        book_lines.append(_format_book_entry(item["rel_path"], item["title"], link_style))
+                        book_lines.append("")
+                book_lines.append("</details>")
+                book_lines.append("")
+    else:
+        for item in book_sequence:
+            if item["type"] == "heading":
+                hashes = "#" * item["level"]
+                book_lines.append(f"{hashes} {item['title']}")
+                book_lines.append("")
+            else:
+                book_lines.append(_format_book_entry(item["rel_path"], item["title"], link_style))
+                book_lines.append("")
     book_md_path.write_text("\n".join(book_lines).rstrip() + "\n", encoding="utf-8")
+
+    # Collect Q/A pairing diagnostics (cross-shard boundary gaps)
+    worked_examples_without_answer = [
+        {
+            "id": c["id"],
+            "title": c["title"],
+            "rel_path": c["rel_path"],
+            "pages": c["pages"],
+            "source_block_ids": c["source_block_ids"],
+        }
+        for c in cards_to_write
+        if c["kind"] == "question"
+        and c["yaml"].get("question_role") == "worked-example"
+        and c["yaml"].get("solution_status") == "not-in-source"
+    ]
+    pairing_audit = {
+        "worked_examples_without_answer_count": len(worked_examples_without_answer),
+        "worked_examples_without_answer": worked_examples_without_answer,
+        "orphan_answers_count": len(orphan_answers),
+        "orphan_answers": orphan_answers,
+    }
 
     # Build manifest & report
     book_meta_path = work_dir / "book-meta.json"
@@ -942,24 +1108,38 @@ def emit_book_cards(
             bm = read_json(book_meta_path)
             pdf_p = Path(str(bm.get("pdf_path") or ""))
             if pdf_p.is_file():
-                from common import sha256_bytes
                 source_pdf_sha256 = sha256_bytes(pdf_p.read_bytes())
         except Exception:
             source_pdf_sha256 = None
 
     counts_by_type = Counter(c["block_type"] for c in cards_to_write)
+    source_short_label = make_source_short_label(source_label, book_title)
+    folder_counts = Counter(Path(c["rel_path"]).parts[0] for c in cards_to_write if Path(c["rel_path"]).parts)
+    standard_top_dirs = {
+        "讲解性知识点", "知识点", "总结性知识点", "二次理解", "使用方法", "知识图谱",
+        "概念或公式", "约定与规定", "小提示", "问题袋", "趣味知识", "习题",
+    }
+    category_inventory = {
+        folder: {"count": cnt, "is_standard": folder in standard_top_dirs}
+        for folder, cnt in sorted(folder_counts.items())
+    }
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "book_title": book_title,
         "source_label": source_label,
+        "source_short_label": source_short_label,
+        "knowledge_role": profile.knowledge_role,
         "subject_code": subject_code,
         "source_pdf_sha256": source_pdf_sha256,
         "canvas_included": False,
         "link_style": link_style,
+        "book_index_mode": book_index_mode,
         "book_profile": profile.to_dict(),
         "profile_resolution": profile_meta,
         "extract_derived": effective_extract_derived,
         "adaptation_report": adaptation_report,
+        "pairing_audit": pairing_audit,
+        "category_inventory": category_inventory,
         "book_index_file": book_md_name,
         "stats": {
             "raw_blocks": len(raw_blocks),
@@ -981,6 +1161,12 @@ def emit_book_cards(
                 "title": c["title"],
                 "rel_path": c["rel_path"],
                 "is_physical": c["is_physical"],
+                "content_sha256": sha256_bytes(c["body"].strip().encode("utf-8")),
+                **(
+                    {"question_fingerprint": question_fingerprint(c["body"])}
+                    if c["kind"] == "question"
+                    else {}
+                ),
                 "pages": c["pages"],
                 "bboxes": c["bboxes"],
                 "source_block_ids": c["source_block_ids"],
@@ -1017,6 +1203,20 @@ def emit_book_cards(
     report_lines.extend(
         [
             "",
+            "## 例题与解析配对体检",
+            "",
+            f"- 缺失绑定解析的例题（`worked-example` / `not-in-source`）：{pairing_audit['worked_examples_without_answer_count']} 题",
+            f"- 未能配对的孤立解析（`orphan_answers`）：{pairing_audit['orphan_answers_count']} 条",
+        ]
+    )
+    for item in worked_examples_without_answer[:20]:
+        report_lines.append(f"  - 未配对例题：`{item['id']}` {item['title']}（页码 {item['pages']}）")
+    for item in orphan_answers[:20]:
+        report_lines.append(f"  - 孤立解析：`{item['id']}` {item['title']}（页码 {item['pages']}）")
+
+    report_lines.extend(
+        [
+            "",
             "## 各类卡片分布",
             "",
             "| 切分类型 | 数量 |",
@@ -1046,6 +1246,7 @@ def main() -> int:
     parser.add_argument("--book-type", default="auto")
     parser.add_argument("--processing-plan", type=Path, default=None)
     parser.add_argument("--link-style", choices=["embed", "link", "wikilink"], default="embed")
+    parser.add_argument("--book-index-mode", choices=["flat", "details"], default="flat")
     grp = parser.add_mutually_exclusive_group()
     grp.add_argument("--extract-derived", dest="extract_derived", action="store_true", default=None)
     grp.add_argument("--no-extract-derived", dest="extract_derived", action="store_false")
@@ -1058,6 +1259,7 @@ def main() -> int:
         source_label=args.source_label,
         subject_code=args.subject_code,
         link_style=args.link_style,
+        book_index_mode=args.book_index_mode,
         extract_derived=args.extract_derived,
         book_type=args.book_type,
         processing_plan_path=args.processing_plan,

@@ -337,6 +337,11 @@ def build_inventory(profile_path: Path) -> dict[str, Any]:
                     for item in page_layout_evidence
                     if item.get("multi_column_risk") is True
                 ],
+                "symmetric_banner_risk_pages": [
+                    item.get("source_page")
+                    for item in page_layout_evidence
+                    if item.get("symmetric_banner_risk") is True
+                ],
             }
         unresolved += 1 + len(detail["repeated_label_candidates"]) + len(detail["index_candidates"])
         layout_candidates.append(
@@ -649,7 +654,7 @@ def build_review_worksheet(
                 f"### {cell(item.get('role'))}",
                 "",
                 f"Images: {signals.get('image_count', 0)}; table-like lines: {signals.get('table_line_count', 0)}; wide-spacing lines: {signals.get('wide_spacing_line_count', 0)}.",
-                f"Mapped raw lines: {page_provenance.get('mapped_line_count', 0)}; page/bbox blocks: {page_provenance.get('block_count', 0)}; layout-risk pages: {len(page_provenance.get('multi_column_risk_pages', []))}.",
+                f"Mapped raw lines: {page_provenance.get('mapped_line_count', 0)}; page/bbox blocks: {page_provenance.get('block_count', 0)}; layout-risk pages: {len(page_provenance.get('multi_column_risk_pages', []))}; symmetric-banner pages: {len(page_provenance.get('symmetric_banner_risk_pages', []))}.",
                 "",
             ]
         )

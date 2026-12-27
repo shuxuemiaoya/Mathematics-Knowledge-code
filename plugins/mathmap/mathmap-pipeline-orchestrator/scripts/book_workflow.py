@@ -7,7 +7,8 @@ from pathlib import Path
 
 from pipeline_state import STAGES, _atomic_write_json
 from runtime_guard import digest, file_sha
-from series_templates import answer_boundary_diffs, differences, portable, prepare, publish
+from diff_views import BLOCKING, diff_summary
+from series_templates import answer_boundary_diffs, differences, matching_rules, portable, prepare, publish
 from textbook_review import snapshot
 
 GENRES = {"textbook", "workbook-hybrid", "exercise-only", "exam-paper"}
@@ -29,7 +30,8 @@ def _overlay(base, changes):
     return result
 
 
-def prepare_adapter(run_dir, state, series, observations, local, scope=None):
+def prepare_adapter(run_dir, state, series, observations, local, scope=None, *, raw_source=None,
+                    group=None, role=None):
     if not series.strip():
         raise ValueError("请提供原书的系列名或独立书名")
     plan = state["processing_plan"]
@@ -40,6 +42,31 @@ def prepare_adapter(run_dir, state, series, observations, local, scope=None):
     if scope == "full" and not approved(state, "pilot"):
         raise ValueError("首章批准后才能绑定全书 adapter")
     draft = path / "book-adapter.json"
+    members = set()
+    if group is not None:
+        if (not role or set(local) != {"series_role_changes"} or not local["series_role_changes"]
+                or flow.get("series") != series or flow.get("adapter_scope") != scope):
+            raise ValueError("组内判断需使用本册当前范围、目标角色和 series_role_changes 增量")
+        previous = json.loads((path / "adapter-diff.json").read_text())
+        selected = next((g for g in previous["diff"] if g.get("id") == group), None)
+        if not selected or selected["kind"] not in {"unmatched-line", "new-band", "role-mismatch", "overlapping-rules"}:
+            raise ValueError("仅当前报告中的栏目规则差异可按组回放，题号和归属需逐条核对")
+        if selected["expected"] and selected["expected"] != role:
+            raise ValueError("目标角色与原图观察冲突")
+        observations = json.loads((path / "book-observations.json").read_text())
+        raw_source = previous.get("raw_source")
+        if raw_source and file_sha(raw_source["path"]) != raw_source["sha256"]:
+            raise ValueError("冻结原文已变化，请重新生成差异")
+        old_rules = portable(json.loads(draft.read_text()))
+        for i, row in enumerate(observations):
+            before = differences(old_rules, [row])
+            if before and before[0]["id"] == group:
+                members.add(i)
+                row["expected_role"] = role
+                row["role_review_group"] = group
+                row.pop("reviewed_boundary", None)
+        if len(members) != len(selected["locations"]):
+            raise ValueError("组成员已变化，请重新生成差异")
     if flow.get("series") == series and draft.is_file():
         prior = json.loads(draft.read_text())
         if flow.get("adapter_scope") != scope:
@@ -47,6 +74,24 @@ def prepare_adapter(run_dir, state, series, observations, local, scope=None):
         local = _overlay(prior, local)
     adapter, report = prepare(registry(state), plan["subject"], plan["document_genre"],
                               series, observations, local, baseline=baseline)
+    if group is not None:
+        rules = portable(adapter)
+        for i, row in enumerate(observations):
+            if i not in members:
+                label = row["text"].strip()
+                if matching_rules(old_rules, label) != matching_rules(rules, label):
+                    raise ValueError(f"增量影响组外观察（原文 {label[:60]}），请收窄规则或重新提交本册覆盖")
+        residual = differences(rules, [observations[i] for i in sorted(members)])
+        report["replay"] = {"id": group, "checked": len(members),
+                            "remaining": sum(len(g["locations"]) for g in residual)}
+    report["scope"] = scope
+    if raw_source:
+        report["raw_source"] = raw_source
+    if group is not None:
+        # A rule decision revises the evidence for any pending submission.
+        flow.pop(scope, None)
+        if scope == "pilot":
+            flow.pop("full", None)
     if scope == "pilot" and flow.get("pilot", {}).get("approved"):
         flow.pop("pilot", None)
         flow.pop("full", None)
@@ -157,13 +202,16 @@ def submit(run_dir, state, scope, package):
     # exact answer file's content and line, so a later edit requires fresh review.
     citations = {(row.get("file"), row.get("line"), row.get("file_sha256"))
                  for row in observations if row.get("resolution") == "source-cross-reference" and row.get("evidence")}
+    answer_hashes = {}
     for row in answer_boundary_diffs(package):
-        if (row["file"], row["line"], file_sha(package / row["file"])) not in citations:
+        if row["file"] not in answer_hashes:
+            answer_hashes[row["file"]] = file_sha(package / row["file"])
+        if (row["file"], row["line"], answer_hashes[row["file"]]) not in citations:
             observations.append(row)
     report = json.loads((root / "adapter-diff.json").read_text())
     report["diff"] = differences(portable(adapter), observations)
     report["diff_count"] = sum(len(item["locations"]) for item in report["diff"])
-    report["scope"] = scope
+    report.update(scope=scope, observations=len(observations), package=str(package), answer_hashes=answer_hashes)
     _atomic_write_json(folder / "diff.json", report)
     if not observations:
         raise ValueError("请补充原图结构或原文行定位后再提交审核")
@@ -184,7 +232,8 @@ def submit(run_dir, state, scope, package):
     if scope == "pilot":
         flow.pop("full", None)
     return {"status": "awaiting_" + scope + "_review", "package": str(package),
-            "diff": str(folder / "diff.json"), "snapshot": record["submitted"]}
+            "diff": str(folder / "diff.json"), "snapshot": record["submitted"],
+            "summary": diff_summary(report, folder / "diff.json")}
 
 
 def approve_review(state, scope, reason):
@@ -193,9 +242,13 @@ def approve_review(state, scope, reason):
     record = state["book_workflow"].get(scope)
     if record is None:
         raise ValueError("请先提交本阶段的待审目录")
-    if any(r.get("issue") in {"missing-question", "wrong-owner", "example-in-answer"}
-           for r in json.loads(Path(record["observations"]).read_text())):
+    observations = json.loads(Path(record["observations"]).read_text())
+    rules = portable(json.loads(Path(record["adapter"]).read_text()))
+    if (any(row.get("issue") in BLOCKING for row in observations) or
+            any(g["kind"] in BLOCKING for g in differences(rules, observations))):
         raise ValueError("先核对差异中的漏题、错归属和答案内新例号，再提交修订版")
+    if differences(rules, [row for row in observations if row.get("role_review_group")]):
+        raise ValueError("栏目规则回放还有未命中的成员，请复核剩余差异")
     if record["submitted"] != review_signature(record):
         raise ValueError("审核材料已变动，请重新提交当前版本")
     if scope == "full":

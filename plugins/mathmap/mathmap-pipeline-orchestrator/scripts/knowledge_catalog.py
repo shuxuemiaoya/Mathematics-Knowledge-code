@@ -10,15 +10,21 @@ linking to atom-layer notes under 知识点/ or 概念或公式/.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
-import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from subject_profiles import content_directory
+from knowledge_taxonomy import (
+    canonical_category,
+    is_canvas_eligible,
+    is_developmental_problem_type,
+)
+from subject_profiles import content_directory, explanatory_knowledge_dir, linker_state_dir_name
 from typing import Any
 from urllib.parse import quote
 
@@ -601,21 +607,497 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
     return rendered, summary
 
 
-def sync_catalog(vault: Path, *, output_dir: str = "Mathmap", dry_run: bool = False) -> dict[str, Any]:
+def _question_fingerprint(body: str) -> str:
+    text = str(body or "").strip()
+    text = re.sub(r"^(?:例\s*\d+(?:[-—]\d+)?|变式\s*\d*(?:[-—]\d+)?|\d+[.、．])\s*", "", text)
+    text = re.sub(r"!\[\]\([^)]*解析/[^)]+\)", "", text)
+    text = re.sub(r"\s+", "", text)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _as_str_list(val: Any) -> list[str]:
+    if isinstance(val, list):
+        return [str(x).strip() for x in val if str(x).strip()]
+    if isinstance(val, str) and val.strip():
+        return [val.strip()]
+    return []
+
+
+def build_full_vault_inventory(
+    vault: Path,
+    *,
+    output_dir: str = "Mathmap",
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """Build the complete modular comparison catalogs (知识库总清单.md + 清单/*.md)
+    and deterministic machine index (<state_dir>/vault-inventory.json).
+    """
     vault = vault.expanduser().resolve()
     output_dir = content_directory(vault, output_dir)
-    catalog_path = vault / output_dir / "知识点清单.md"
+    mm = vault / output_dir
+    state_dir_name = linker_state_dir_name(vault, output_dir)
+    exp_dir_name = explanatory_knowledge_dir(vault, output_dir)
+    k_numbers = _load_knowledge_numbers(mm)
+    if not k_numbers:
+        alt_ledger = mm / state_dir_name / "knowledge-number-ledger.json"
+        if alt_ledger.is_file():
+            try:
+                data = json.loads(alt_ledger.read_text(encoding="utf-8"))
+                for kid, entry in (data.get("assignments") or {}).items():
+                    if isinstance(entry, dict) and isinstance(entry.get("number"), int):
+                        k_numbers[str(kid)] = int(entry["number"])
+            except Exception:
+                pass
+
+    index = VaultIndex(vault, output_dir=output_dir)
+
+    # Pre-index 知识串联 links to K notes (by KID or rel_path)
+    kid_to_series: dict[str, list[str]] = {}
+    krel_to_series: dict[str, list[str]] = {}
+    series_has_canvas: set[str] = set()
+    for rel in sorted(index.md_rels):
+        if canonical_category(rel) != "知识串联":
+            continue
+        p = mm / rel
+        raw = p.read_text(encoding="utf-8", errors="ignore")
+        fm, body = split_frontmatter(raw)
+        ym = get_yaml_map(raw)
+        if _as_str_list(ym.get("canvas")):
+            series_has_canvas.add(rel)
+        kids = _as_str_list(ym.get("knowledge_ids"))
+        single_k = str(ym.get("knowledge_id") or "").strip()
+        if single_k and single_k not in kids:
+            kids.insert(0, single_k)
+        for kid in kids:
+            kid_to_series.setdefault(kid, [])
+            if rel not in kid_to_series[kid]:
+                kid_to_series[kid].append(rel)
+        for ref in extract_body_links(body):
+            res = index.resolve_link(p, ref)
+            if res.status == "md" and res.rel_to_mathmap and canonical_category(res.rel_to_mathmap) == "讲解性知识点":
+                krel_to_series.setdefault(res.rel_to_mathmap, [])
+                if rel not in krel_to_series[res.rel_to_mathmap]:
+                    krel_to_series[res.rel_to_mathmap].append(rel)
+
+    items: list[dict[str, Any]] = []
+    category_counts: Counter[str] = Counter()
+    source_counter: Counter[str] = Counter()
+    explanatory_rows: list[dict[str, Any]] = []
+    variant_rows: list[dict[str, Any]] = []
+    summary_rows: list[dict[str, Any]] = []
+    cognition_rows: list[dict[str, Any]] = []
+    type_org_rows: list[dict[str, Any]] = []
+    exercise_by_source: Counter[str] = Counter()
+    multi_solution_questions = 0
+    total_questions = 0
+    total_answers = 0
+
+    for rel in sorted(index.md_rels):
+        cat = canonical_category(rel)
+        if cat in {"(root)", "清单", "views"}:
+            continue
+        p = mm / rel
+        raw = p.read_text(encoding="utf-8", errors="ignore")
+        fm, body = split_frontmatter(raw)
+        ym = get_yaml_map(raw)
+        body_clean = body.strip()
+        content_sha = hashlib.sha256(body_clean.encode("utf-8")).hexdigest()
+        item_id = str(ym.get("id") or "").strip()
+        kind = str(ym.get("kind") or "").strip()
+        title = str(ym.get("title") or Path(rel).stem).strip()
+        sources = _as_str_list(ym.get("来源")) or _as_str_list(ym.get("source"))
+        for s in sources:
+            source_counter[s] += 1
+        category_counts[cat] += 1
+
+        record: dict[str, Any] = {
+            "id": item_id,
+            "kind": kind,
+            "category": cat,
+            "title": title,
+            "rel_path": rel,
+            "sources": sources,
+            "content_sha256": content_sha,
+        }
+        lo = str(ym.get("learning_objective") or "").strip()
+        if lo:
+            record["learning_objective"] = lo
+
+        if cat == "讲解性知识点":
+            knum = ym.get("knowledge_number")
+            if not isinstance(knum, int):
+                knum = k_numbers.get(item_id)
+            status = str(ym.get("status") or "active").strip()
+            linked_series = sorted(set(kid_to_series.get(item_id, []) + krel_to_series.get(rel, [])))
+            has_cv = any(sr in series_has_canvas for sr in linked_series) or bool(_as_str_list(ym.get("被画布引用")))
+            exp_variants = _as_str_list(ym.get("来源讲解"))
+            sum_variants = _as_str_list(ym.get("来源总结")) + _as_str_list(ym.get("来源总结（拓展）"))
+            deep_links = _as_str_list(ym.get("二次理解"))
+            usage_links = _as_str_list(ym.get("使用方法"))
+            map_links = _as_str_list(ym.get("知识图谱"))
+            record.update(
+                {
+                    "knowledge_number": knum,
+                    "status": status,
+                    "series_links": linked_series,
+                    "has_canvas": has_cv,
+                    "source_explanations_count": len(exp_variants),
+                    "source_summaries_count": len(sum_variants),
+                }
+            )
+            explanatory_rows.append(
+                {
+                    "knum": knum,
+                    "id": item_id,
+                    "title": title,
+                    "rel": rel,
+                    "lo": lo,
+                    "status": status,
+                    "series_count": len(linked_series),
+                    "has_canvas": has_cv,
+                    "exp_cnt": len(exp_variants),
+                    "sum_cnt": len(sum_variants),
+                    "aux_cnt": len(deep_links) + len(usage_links) + len(map_links),
+                }
+            )
+        elif cat == "讲解性知识点/多源讲解":
+            targets = _as_str_list(ym.get("explains")) or _as_str_list(ym.get("讲解知识点")) or _as_str_list(ym.get("目标知识点"))
+            focus = str(ym.get("focus") or ym.get("侧重") or "").strip()
+            record["targets"] = targets
+            record["focus"] = focus
+            variant_rows.append(
+                {
+                    "id": item_id,
+                    "title": title,
+                    "rel": rel,
+                    "sources": sources,
+                    "focus": focus,
+                    "targets": targets,
+                }
+            )
+        elif cat == "总结性知识点":
+            sum_targets = _as_str_list(ym.get("summarizes"))
+            ext_targets = _as_str_list(ym.get("summarizes_extension"))
+            rel_type = "summarizes" if sum_targets else ("summarizes_extension" if ext_targets else "unlinked")
+            all_targets = sum_targets + ext_targets
+            record["targets"] = all_targets
+            record["relation_type"] = rel_type
+            summary_rows.append(
+                {
+                    "id": item_id,
+                    "title": title,
+                    "rel": rel,
+                    "sources": sources,
+                    "targets": all_targets,
+                    "relation_type": rel_type,
+                }
+            )
+        elif cat in {"二次理解", "使用方法", "知识图谱", "概念或公式", "约定与规定", "小提示", "问题袋", "趣味知识"}:
+            hosts = (
+                _as_str_list(ym.get("来源知识点"))
+                + _as_str_list(ym.get("应用知识点"))
+                + _as_str_list(ym.get("引出知识点"))
+                + _as_str_list(ym.get("知识点"))
+                + _as_str_list(ym.get("相关知识点"))
+            )
+            record["hosts"] = hosts
+            cognition_rows.append(
+                {
+                    "category": cat,
+                    "id": item_id,
+                    "title": title,
+                    "rel": rel,
+                    "sources": sources,
+                    "hosts": hosts[:3],
+                    "sha8": content_sha[:8],
+                }
+            )
+        elif cat == "题型":
+            if "来源说明/" not in rel and Path(rel).name != "来源与整理说明.md":
+                dev = is_developmental_problem_type(rel, ym)
+                eligible, reason = is_canvas_eligible(rel, ym)
+                has_cv = bool(_as_str_list(ym.get("canvas"))) or bool(_as_str_list(ym.get("被画布引用")))
+                mounted = _as_str_list(ym.get("相关知识组织"))
+                record["developmental"] = dev
+                record["canvas_eligible"] = eligible
+                type_org_rows.append(
+                    {
+                        "title": title,
+                        "rel": rel,
+                        "subcat": "按题型分类" if rel.startswith("题型/按题型分类/") else "按章节分类",
+                        "developmental": dev,
+                        "canvas_eligible": eligible,
+                        "has_canvas": has_cv,
+                        "mounted_count": len(mounted),
+                    }
+                )
+        elif cat == "习题":
+            total_questions += 1
+            qfp = _question_fingerprint(body_clean)
+            aids = _as_str_list(ym.get("answer_ids"))
+            if len(aids) > 1:
+                multi_solution_questions += 1
+            record["question_fingerprint"] = qfp
+            record["answer_ids"] = aids
+            for s in sources or ["未标注来源"]:
+                exercise_by_source[s] += 1
+        elif cat == "习题/解析":
+            total_answers += 1
+            record["question_id"] = str(ym.get("question_id") or "").strip()
+
+        items.append(record)
+
+    # Load pending missing explanatory knowledge gaps
+    gaps_path = mm / state_dir_name / "pending-knowledge-gaps.json"
+    if not gaps_path.is_file():
+        gaps_path = mm / ".mathmap-linker" / "pending-knowledge-gaps.json"
+    pending_gaps: list[dict[str, Any]] = []
+    if gaps_path.is_file():
+        try:
+            gdata = json.loads(gaps_path.read_text(encoding="utf-8"))
+            raw_gaps = gdata.get("gaps") if isinstance(gdata, dict) else gdata
+            if isinstance(raw_gaps, list):
+                pending_gaps = [g for g in raw_gaps if isinstance(g, dict)]
+        except Exception:
+            pending_gaps = []
+
+    canvas_total = len(index.canvas_rels)
+    explanatory_rows.sort(key=lambda r: (r["knum"] is None, r["knum"] or 0, r["title"], r["rel"]))
+
+    # 1. 知识库总清单.md
+    hub_lines = [
+        f"# {output_dir} 全库比对总清单",
+        "",
+        "> **用途**：面向新书入库前盘点、全库精准去重、总结→讲解对齐与孤岛核查的统一入口（由 `knowledge_catalog.py sync` 跨日幂等生成）。",
+        "",
+        "## 分清单导航",
+        "",
+        "| 清单名称 | 覆盖范围 | 数量 | 入口 |",
+        "| :--- | :--- | :---: | :--- |",
+        f"| 知识串联清单 | 教材正课、拓展、小结与 KID 映射（原 `知识点清单.md`） | {category_counts.get('知识串联', 0)} | {_md_link('知识点清单.md', '知识点清单.md')} |",
+        f"| 讲解性知识点清单 | `{exp_dir_name}/` 规范讲解知识点 `K`（入库语义对齐主表） | {len(explanatory_rows)} | {_md_link('清单/讲解性知识点清单.md', '清单/讲解性知识点清单.md')} |",
+        f"| 多源讲解清单 | `{exp_dir_name}/多源讲解/` 不同教材/教师独立讲解变体 `E` | {len(variant_rows)} | {_md_link('清单/多源讲解清单.md', '清单/多源讲解清单.md')} |",
+        f"| 总结性知识点与缺口清单 | `总结性知识点/` 卡片 `S` 及缺失讲解知识点缺口台账 | {len(summary_rows)} / 缺口 {len(pending_gaps)} | {_md_link('清单/总结性知识点与缺口清单.md', '清单/总结性知识点与缺口清单.md')} |",
+        f"| 认知与方法清单 | 二次理解、使用方法、知识图谱、概念/公式、约定、小提示、问题袋、趣味知识 | {len(cognition_rows)} | {_md_link('清单/认知与方法清单.md', '清单/认知与方法清单.md')} |",
+        f"| 题型与习题清单 | 发展性题型网络、章节练习组织与习题总量统计 | {len(type_org_rows)} 题型 / {total_questions} 题 | {_md_link('清单/题型与习题清单.md', '清单/题型与习题清单.md')} |",
+        "",
+        "## 全库目录资产统计",
+        "",
+        "| 规范目录分类 | 文件数 | Canvas 准入规则 |",
+        "| :--- | :---: | :--- |",
+    ]
+    for cat_name, cnt in sorted(category_counts.items()):
+        policy = "允许（组织性+逻辑推导）" if cat_name == "知识串联" else (
+            "仅发展性按题型网络允许" if cat_name == "题型" else (
+                "经知识串联入图" if cat_name == "讲解性知识点" else "严禁独立建 Canvas"
+            )
+        )
+        hub_lines.append(f"| `{cat_name}` | {cnt} | {policy} |")
+    hub_lines.extend(
+        [
+            f"| `canvas` | {canvas_total} | 画布资产 |",
+            "",
+            f"- **已收录来源数**：{len(source_counter)}",
+            f"- **机器高速比对索引**：`{state_dir_name}/vault-inventory.json`（全库 {len(items)} 条结构化指纹）",
+            "",
+        ]
+    )
+
+    # 2. 清单/讲解性知识点清单.md
+    exp_lines = [
+        "# 讲解性知识点清单（规范 K 主表）",
+        "",
+        "> 用于新书（讲解教材或总结手册）入库前与全库规范讲解知识点做语义对齐与缺口判定。",
+        "",
+        f"共 **{len(explanatory_rows)}** 条规范讲解性知识点。",
+        "",
+        "| K号 | KID | 讲解性知识点 | 学习目标 | 状态 | 串联数 | Canvas | 多源讲解 | 总结数 | 深化/方法/图谱 |",
+        "| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for r in explanatory_rows:
+        knum_s = f"K#{r['knum']}" if r["knum"] is not None else "—"
+        link = _md_link(r["title"], "../" + r["rel"])
+        exp_lines.append(
+            f"| {knum_s} | `{r['id'] or '—'}` | {link} | {_clean_cell(r['lo'] or '—', 90)} | `{r['status']}` | {r['series_count']} | {'是' if r['has_canvas'] else '否'} | {r['exp_cnt']} | {r['sum_cnt']} | {r['aux_cnt']} |"
+        )
+    if not explanatory_rows:
+        exp_lines.append("| — | — | — | — | — | 0 | 否 | 0 | 0 | 0 |")
+    exp_lines.append("")
+
+    # 3. 清单/多源讲解清单.md
+    var_lines = [
+        "# 多源讲解清单（独立讲解变体 E）",
+        "",
+        f"共 **{len(variant_rows)}** 篇多来源独立讲解变体。",
+        "",
+        "| ID | 讲解变体 | 来源 | 教学侧重 | 归属讲解性知识点 |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for r in variant_rows:
+        link = _md_link(r["title"], "../" + r["rel"])
+        src_s = _clean_cell("、".join(r["sources"]) or "—", 50)
+        tgt_s = _clean_cell("；".join(r["targets"]) or "—", 80)
+        var_lines.append(f"| `{r['id'] or '—'}` | {link} | {src_s} | {_clean_cell(r['focus'] or '—', 60)} | {tgt_s} |")
+    if not variant_rows:
+        var_lines.append("| — | — | — | — | — |")
+    var_lines.append("")
+
+    # 4. 清单/总结性知识点与缺口清单.md
+    sum_lines = [
+        "# 总结性知识点与缺失讲解缺口清单",
+        "",
+        f"## 表 A：已入库总结性知识点（共 {len(summary_rows)} 篇）",
+        "",
+        "| ID | 总结性知识点 | 来源 | 链接关系 | 目标讲解性知识点 |",
+        "| :--- | :--- | :--- | :---: | :--- |",
+    ]
+    for r in summary_rows:
+        link = _md_link(r["title"], "../" + r["rel"])
+        src_s = _clean_cell("、".join(r["sources"]) or "—", 50)
+        tgt_s = _clean_cell("；".join(r["targets"]) or "（未挂载）", 80)
+        sum_lines.append(f"| `{r['id'] or '—'}` | {link} | {src_s} | `{r['relation_type']}` | {tgt_s} |")
+    if not summary_rows:
+        sum_lines.append("| — | — | — | — | — |")
+    sum_lines.extend(
+        [
+            "",
+            f"## 表 B：缺失讲解知识点缺口台账（共 {len(pending_gaps)} 项）",
+            "",
+            "| 来源书 | 总结卡标题 | 缺失讲解主题 | 处置状态 | 备注 |",
+            "| :--- | :--- | :--- | :---: | :--- |",
+        ]
+    )
+    for g in pending_gaps:
+        sum_lines.append(
+            f"| {_clean_cell(str(g.get('source_label') or g.get('source_id') or '—'), 40)} | {_clean_cell(str(g.get('summary_title') or '—'), 50)} | {_clean_cell(str(g.get('missing_topic') or g.get('summary_title') or '—'), 60)} | `{g.get('disposition', 'DEFER_HOLD_OUT')}` | {_clean_cell(str(g.get('reason') or '—'), 60)} |"
+        )
+    if not pending_gaps:
+        sum_lines.append("| — | — | — | — | — |")
+    sum_lines.append("")
+
+    # 5. 清单/认知与方法清单.md
+    cog_lines = [
+        "# 认知、方法与辅助原子清单",
+        "",
+        f"共 **{len(cognition_rows)}** 篇（覆盖二次理解、使用方法、知识图谱、概念或公式、约定与规定、小提示、问题袋、趣味知识）。",
+        "",
+        "| 分类 | ID | 卡片标题 | 来源 | 宿主知识点（前 3） | 内容指纹 |",
+        "| :--- | :--- | :--- | :--- | :--- | :---: |",
+    ]
+    for r in cognition_rows:
+        link = _md_link(r["title"], "../" + r["rel"])
+        src_s = _clean_cell("、".join(r["sources"]) or "—", 40)
+        host_s = _clean_cell("；".join(r["hosts"]) or "—", 70)
+        cog_lines.append(f"| `{r['category']}` | `{r['id'] or '—'}` | {link} | {src_s} | {host_s} | `{r['sha8']}` |")
+    if not cognition_rows:
+        cog_lines.append("| — | — | — | — | — | — |")
+    cog_lines.append("")
+
+    # 6. 清单/题型与习题清单.md
+    tx_lines = [
+        "# 题型组织与习题资产清单",
+        "",
+        f"## 表 A：题型组织目录（共 {len(type_org_rows)} 篇）",
+        "",
+        "| 分类 | 题型/练习页 | 发展性题型网络 | Canvas 准入 | 已有 Canvas | 挂载知识串联数 |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: |",
+    ]
+    for r in type_org_rows:
+        link = _md_link(r["title"], "../" + r["rel"])
+        tx_lines.append(
+            f"| `{r['subcat']}` | {link} | {'是' if r['developmental'] else '否'} | {'允许' if r['canvas_eligible'] else '禁建'} | {'是' if r['has_canvas'] else '否'} | {r['mounted_count']} |"
+        )
+    if not type_org_rows:
+        tx_lines.append("| — | — | 否 | 禁建 | 否 | 0 |")
+    tx_lines.extend(
+        [
+            "",
+            f"## 表 B：原子习题与多解法统计（共 {total_questions} 题 / {total_answers} 篇解析 / 多解法复用 {multi_solution_questions} 题）",
+            "",
+            "| 来源 | 题量 |",
+            "| :--- | :---: |",
+        ]
+    )
+    for src, cnt in sorted(exercise_by_source.items(), key=lambda x: (-x[1], x[0])):
+        tx_lines.append(f"| {_clean_cell(src, 60)} | {cnt} |")
+    if not exercise_by_source:
+        tx_lines.append("| — | 0 |")
+    tx_lines.append("")
+
+    inventory_json = {
+        "schema_version": "kg-vault-inventory/v1",
+        "content_directory": output_dir,
+        "explanatory_knowledge_dir": exp_dir_name,
+        "category_counts": dict(sorted(category_counts.items())),
+        "canvas_count": canvas_total,
+        "pending_gaps_count": len(pending_gaps),
+        "total_items": len(items),
+        "items": items,
+    }
+
+    outputs: dict[str, str] = {
+        "知识库总清单.md": "\n".join(hub_lines),
+        "清单/讲解性知识点清单.md": "\n".join(exp_lines),
+        "清单/多源讲解清单.md": "\n".join(var_lines),
+        "清单/总结性知识点与缺口清单.md": "\n".join(sum_lines),
+        "清单/认知与方法清单.md": "\n".join(cog_lines),
+        "清单/题型与习题清单.md": "\n".join(tx_lines),
+        f"{state_dir_name}/vault-inventory.json": json.dumps(inventory_json, ensure_ascii=False, indent=2) + "\n",
+    }
+    inv_summary = {
+        "total_items": len(items),
+        "explanatory_knowledge_count": len(explanatory_rows),
+        "multi_source_explanations_count": len(variant_rows),
+        "summary_knowledge_count": len(summary_rows),
+        "cognition_and_method_count": len(cognition_rows),
+        "problem_type_pages_count": len(type_org_rows),
+        "questions_count": total_questions,
+        "answers_count": total_answers,
+        "pending_gaps_count": len(pending_gaps),
+        "category_counts": dict(sorted(category_counts.items())),
+    }
+    return outputs, inv_summary
+
+
+def sync_catalog(
+    vault: Path,
+    *,
+    output_dir: str = "Mathmap",
+    dry_run: bool = False,
+    include_full_inventory: bool = True,
+) -> dict[str, Any]:
+    vault = vault.expanduser().resolve()
+    output_dir = content_directory(vault, output_dir)
+    mm = vault / output_dir
+    catalog_path = mm / "知识点清单.md"
     rendered, summary = build_knowledge_series_catalog(vault, output_dir=output_dir)
     existing = catalog_path.read_text(encoding="utf-8") if catalog_path.is_file() else ""
     changed = rendered != existing
-    if changed and not dry_run:
-        _atomic_write_text(catalog_path, rendered)
+    updated_files: list[str] = []
+    if changed:
+        updated_files.append("知识点清单.md")
+        if not dry_run:
+            _atomic_write_text(catalog_path, rendered)
+
+    inv_summary: dict[str, Any] = {}
+    if include_full_inventory:
+        inv_files, inv_summary = build_full_vault_inventory(vault, output_dir=output_dir)
+        for rel, text in inv_files.items():
+            dest = mm / rel
+            old = dest.read_text(encoding="utf-8") if dest.is_file() else ""
+            if text != old:
+                changed = True
+                updated_files.append(rel)
+                if not dry_run:
+                    _atomic_write_text(dest, text)
+
     return {
         "status": "updated" if (changed and not dry_run) else ("dry_run" if dry_run else "up_to_date"),
         "changed": changed,
         "dry_run": dry_run,
         "catalog": str(catalog_path),
+        "updated_files": updated_files,
         "summary": summary,
+        "inventory_summary": inv_summary,
     }
 
 
@@ -626,9 +1108,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("vault", type=Path)
     p.add_argument("--output", default="Mathmap")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--series-only", action="store_true")
 
     args = parser.parse_args(argv)
-    res = sync_catalog(args.vault, output_dir=args.output, dry_run=args.dry_run)
+    res = sync_catalog(
+        args.vault,
+        output_dir=args.output,
+        dry_run=args.dry_run,
+        include_full_inventory=not args.series_only,
+    )
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 

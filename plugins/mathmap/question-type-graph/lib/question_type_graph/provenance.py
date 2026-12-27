@@ -102,6 +102,7 @@ def load_blocks(report: dict[str, Any], role: str) -> list[dict[str, Any]]:
                     "part_page_index": page_index,
                     "source_page": source_page,
                     "type": item.get("type"),
+                    "text_level": item.get("text_level"),
                     "bbox": bbox,
                     "text": text,
                     "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
@@ -180,6 +181,8 @@ def map_markdown_lines(markdown: Path, blocks: list[dict[str, Any]]) -> dict[str
 
 
 def page_layouts(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    from .layout_reflow import inspect_page_symmetric_banners
+
     by_page: dict[int, list[dict[str, Any]]] = defaultdict(list)
     for block in blocks:
         by_page[int(block["source_page"])].append(block)
@@ -218,6 +221,7 @@ def page_layouts(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
         ]
         right_column = [item for item in narrow if item not in left_column]
         multi_column_risk = len(left_column) >= 2 and len(right_column) >= 2
+        banner_info = inspect_page_symmetric_banners(items)
         layouts.append(
             {
                 "source_page": page,
@@ -226,6 +230,8 @@ def page_layouts(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "narrow_left_block_count": len(left_column),
                 "narrow_right_block_count": len(right_column),
                 "multi_column_risk": multi_column_risk,
+                "symmetric_banner_risk": banner_info["banners_with_above_right"] > 0,
+                "symmetric_banner_count": len(banner_info["banners"]),
             }
         )
     return layouts

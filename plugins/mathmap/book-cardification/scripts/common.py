@@ -14,7 +14,8 @@ SCHEMA_VERSION = "book-cardification/v2"
 
 # Built-in flat card container directories (openly extensible via block-level `folder`/`kind`)
 CONTAINER_DIRS: dict[str, str] = {
-    "knowledge": "知识点",
+    "knowledge": "讲解性知识点",
+    "summary_knowledge": "总结性知识点",
     "usage_method": "使用方法",
     "deep_understanding": "二次理解",
     "knowledge_map": "知识图谱",
@@ -29,9 +30,10 @@ CONTAINER_DIRS: dict[str, str] = {
     "answer": "习题/解析",
 }
 
-# Built-in image pool roots per Mathmap 图片存放规范.md
+# Built-in image pool roots per KnowledgeGraph 图片存放规范
 ATTACHMENT_ROOTS: dict[str, str] = {
-    "knowledge": "知识点/attachments",
+    "knowledge": "讲解性知识点/attachments",
+    "summary_knowledge": "总结性知识点/attachments",
     "usage_method": "使用方法/attachments",
     "deep_understanding": "二次理解/attachments",
     "knowledge_map": "知识图谱/attachments",
@@ -48,6 +50,7 @@ ATTACHMENT_ROOTS: dict[str, str] = {
 
 ATTACHMENT_REL_PREFIX: dict[str, str] = {
     "knowledge": "attachments",
+    "summary_knowledge": "attachments",
     "usage_method": "attachments",
     "deep_understanding": "attachments",
     "knowledge_map": "attachments",
@@ -69,6 +72,7 @@ YAML_KEY_ORDER: dict[str, list[str]] = {
         "kind",
         "title",
         "knowledge_number",
+        "knowledge_role",
         "所属小节",
         "知识属性",
         "来源类型",
@@ -80,6 +84,25 @@ YAML_KEY_ORDER: dict[str, list[str]] = {
         "使用方法",
         "趣味知识",
         "knowledge_refinement",
+        "verified_corrections",
+        "原文校核记录",
+    ],
+    "summary_knowledge": [
+        "id",
+        "kind",
+        "title",
+        "所属小节",
+        "知识属性",
+        "来源类型",
+        "learning_objective",
+        "summarizes",
+        "summarizes_extension",
+        "约定与规定",
+        "小提示",
+        "二次理解",
+        "使用方法",
+        "趣味知识",
+        "来源",
         "verified_corrections",
         "原文校核记录",
     ],
@@ -224,6 +247,7 @@ YAML_KEY_ORDER: dict[str, list[str]] = {
 
 YAML_REQUIRED_KEYS: dict[str, list[str]] = {
     "knowledge": ["id", "kind", "title", "knowledge_number", "learning_objective"],
+    "summary_knowledge": ["id", "kind", "title", "learning_objective", "来源"],
     "使用方法": ["id", "kind", "title", "应用知识点", "来源"],
     "deep_understanding": ["id", "kind", "title", "类别", "来源", "来源知识点"],
     "知识图谱": ["id", "kind", "title", "来源"],
@@ -239,6 +263,7 @@ YAML_REQUIRED_KEYS: dict[str, list[str]] = {
 
 FORBIDDEN_YAML_KEYS: dict[str, set[str]] = {
     "knowledge": {"source_id", "source", "source_files", "source_node_keys", "所属组织", "来源"},
+    "summary_knowledge": {"source_id", "source", "source_files", "source_node_keys", "所属组织", "canvas"},
     "使用方法": {"source_id", "source", "source_files", "source_node_keys", "canvas"},
     "deep_understanding": {"source_id", "source", "source_files", "source_node_keys"},
     "知识图谱": {"source_id", "source", "source_files", "source_node_keys", "canvas"},
@@ -262,6 +287,7 @@ FORBIDDEN_YAML_KEYS: dict[str, set[str]] = {
 
 BLOCK_TYPE_TO_KIND: dict[str, str] = {
     "knowledge": "knowledge",
+    "summary_knowledge": "summary_knowledge",
     "usage_method": "使用方法",
     "deep_understanding": "deep_understanding",
     "knowledge_map": "知识图谱",
@@ -278,7 +304,8 @@ BLOCK_TYPE_TO_KIND: dict[str, str] = {
 
 BLOCK_TYPE_LABELS: dict[str, str] = {
     "heading": "章节标题",
-    "knowledge": "知识点",
+    "knowledge": "讲解性知识点",
+    "summary_knowledge": "总结性知识点",
     "usage_method": "使用方法",
     "deep_understanding": "二次理解",
     "knowledge_map": "知识图谱",
@@ -296,6 +323,7 @@ BLOCK_TYPE_LABELS: dict[str, str] = {
 BLOCK_TYPE_COLORS: dict[str, tuple[int, int, int]] = {
     "heading": (95, 108, 123),
     "knowledge": (29, 114, 216),
+    "summary_knowledge": (16, 132, 199),
     "usage_method": (217, 119, 6),
     "deep_understanding": (92, 61, 184),
     "knowledge_map": (0, 148, 184),
@@ -334,6 +362,7 @@ def resolve_container_info(block: dict[str, Any]) -> dict[str, str]:
         kind = str(block.get("kind") or BLOCK_TYPE_TO_KIND.get(btype, btype)).strip()
         prefix_map = {
             "knowledge": "知识点-",
+            "summary_knowledge": "总结-",
             "usage_method": "使用方法-",
             "deep_understanding": "二次理解-",
             "knowledge_map": "知识图谱-",
@@ -383,6 +412,28 @@ def sha256_file(path: Path) -> str:
 def make_local_id(prefix: str, seed: str) -> str:
     digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:14]
     return f"{prefix}{digest}"
+
+
+def make_source_short_label(source_label: str, book_title: str = "") -> str:
+    """Derive a clean, concise source label for multi-source file disambiguation suffixes."""
+    raw = str(source_label or book_title or "来源").strip()
+    cleaned = re.sub(r"[《》【】\[\]「」『』]", "", raw)
+    cleaned = re.sub(r"版\s*", "", cleaned)
+    cleaned = re.sub(r"\s+", "", cleaned)
+    cleaned = sanitize_filename(cleaned, max_len=28)
+    return cleaned or "来源"
+
+
+def question_fingerprint(body: str) -> str:
+    """Compute a normalized content fingerprint for exact question deduplication."""
+    text = str(body or "").strip()
+    # Strip leading question label like `例 1`, `变式 2-1`, `1.`, `（2）`
+    text = re.sub(r"^(?:例\s*\d+(?:[-—]\d+)?|变式\s*\d*(?:[-—]\d+)?|\d+[.、．])\s*", "", text)
+    # Remove trailing answer embeds
+    text = re.sub(r"!\[\]\([^)]*解析/[^)]+\)", "", text)
+    # Normalize whitespace and fullwidth punctuation while preserving LaTeX and image SHA filenames
+    text = re.sub(r"\s+", "", text)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def sanitize_filename(name: str, max_len: int = 80) -> str:

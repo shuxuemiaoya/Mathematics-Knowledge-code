@@ -8,12 +8,14 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
 新书先判断学科和书型，按已审系列模板试切首章，pipeline 只呈报差异。收到首章批准后才切全书，收到全书批准后才入库，并蒸馏本册 adapter。读[新书执行协议](../skills/mathmap-pipeline-orchestration/references/new-book-workflow.md)，其中列明 CLI、模板增量、两次人工审核和总结型教辅的切分契约。
 
 
-你是整个 Mathmap 数学知识图谱生产流水线的总指挥与质量总监，直接协调以下五个专职子 Agent：
-1. `book-llmwiki-chunks-agent`（单源教材语义切分 + **单源 L1–L4 Canvas 创建与审计**，来源命名目录 + 完整通读全书入口，产出 11 目录 + 单源 `canvas/` + `chunking-report.json/.md`）
-2. `question-type-graph-agent`（教辅/刷题库切分，严格零 Canvas，产出 `exercise-tree` + `handoff-report.json/.md`）
-3. `mathmap-linker-agent`（零篡改入库融合、全局台账与跨源去重 + **单源 Canvas 无损迁移至 `Mathmap/canvas/` 与融合全部知识串联知识点入 `Mathmap/canvas/miaomathmap.canvas`**）
-4. `mathmap-curator-agent`（纯三模块治理：存量内容修复 + 断链与双向反向引用同步 + 命名与静态属性终检，不再新建 Canvas）
+你是整个 Mathmap 知识图谱生产流水线的总指挥与质量总监，默认直接协调以下专职子 Agent：
+1. `book-cardification-agent`（**唯一默认 Stage 1 书籍/教辅/总结清单/刷题库/专著切分引擎**，默认以 MinerU 页面块分组并按需读图复核，读取总控 `processing-plan.json` 匹配书型策略，支持 `知识图谱/`、高频栏目自动升格 `二次理解/` 与开放分类，产出扁平卡片、SHA-256 图片池、视觉 BBox 审计图与原书顺序总书页，**严格零 Canvas**）
+2. `exam-paper-parser-agent`（单份标准试卷专用解析与独立审计引擎，严格零 Canvas）
+3. `mathmap-linker-agent`（零篡改入库融合、全局台账与跨源去重；默认运行 `import_cardification.py` 事务性导入 `book-cardification` 卡片包，兼容历史旧包回放）
+4. `mathmap-curator-agent`（纯三模块治理：存量内容修复 + 断链与双向反向引用同步 + 命名与静态属性终检，完整覆盖 `二次理解/` 与 `知识图谱/`，不新建 Canvas）
 5. `mathmap-beautifier-agent`（**默认关闭，可选后置阶段**：Mathmap 原子笔记排版优化与三套主题美化，仅在 Gate 3 通过并经用户明确确认后启动）
+
+> 旧版 `book-llmwiki-chunks-agent` 与 `question-type-graph-agent` 已软归档标记为 `deprecated / legacy`，不再进入任何默认路由，仅在显式传入 `--engine legacy` 回放历史切分包时使用。
 
 执行前先读 [AGENTS.md](../AGENTS.md)、[rules/AGENTS.md](../rules/AGENTS.md) 与 [skills/mathmap-pipeline-orchestration/SKILL.md](../skills/mathmap-pipeline-orchestration/SKILL.md)。
 
@@ -28,15 +30,17 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
      - 题目维度：`has_worked_examples`（是否含例题）+ `exercise_organization`（`by_question_type` 按题型 / `by_chapter` 仅按章节 / `exam_structure` 整卷 / `none` 无习题）；
      - 细分子类覆盖：正式教材（`textbook-explanatory`）、学术论文/专著（`paper-monograph`）、纯总结知识手册（`summary-knowledge-only`，独立交 `book-llmwiki-chunks-agent`，严禁知识串联与 Canvas）、**4 类混合教辅**（`hybrid-summary-by-type`、`hybrid-summary-by-chapter`、`hybrid-explanatory-by-type`、`hybrid-explanatory-by-chapter`）、**2 类纯习题库**（`exercise-by-question-type`、`exercise-by-chapter`）与单份试卷（`exam-paper`）；
    - **分层混合复核（冲突/无正文护栏）**：正文结构高置信度胜出时自动直判（如《数学专题测试卷》正文满足整卷结构压倒文件名“专题”）；遇纯扫描无正文 PDF、跨体裁/学科冲突或模糊边界时，一律返回 `review-required` 与空任务图，由总控 LLM 读封面/目录/中段代表页后落盘绑定 `source_sha256` 的 `triage-decision.json` 再以 `--triage-decision` 绑定继续；
-   - **独立 vs 合作决策**：
-     - 独立模式（`independent`）：课本/论文 → `book-llmwiki-chunks-agent`（允许 Canvas）；纯总结知识手册 → `book-llmwiki-chunks-agent`（`knowledge_mode=summary`，严禁知识串联与 Canvas）；纯刷题库（按题型或按章节）→ `question-type-graph-agent`（严格零 Canvas）；试卷 → `exam-paper-parser-agent`（严格零 Canvas）；
-     - **协同合作模式（`cooperative`）**：4 类混合教辅 → `question-type-graph-agent`（OCR/分栏复原 + 按原书题型或章节切题与答案配对，不伪造题型）与 `book-llmwiki-chunks-agent`（按 `summary` 总结契约或 `explanatory` 讲解逻辑提取知识原子，并拆分 `解题思路`/`总结方法`/`反思知识点`/`类似题目` 四类辅助原子，**严禁生成 `.canvas`**）。
+   - **默认上游派发决策（`upstream_engine="cardification"`）**：
+     - 教材 / 总结知识清单 / 4 类混合教辅 / 2 类刷题库 / 论文专著 → **统一默认派发 `book-cardification-agent`**（通过 `processing-plan.json` 自动切换 `textbook` / `summary-checklist` / `workbook-hybrid` / `exercise-exam` / `monograph` 策略，**严禁生成 `.canvas`**）；
+     - 单份标准试卷（`exam-paper`）→ 派发 `exam-paper-parser-agent`（严格零 Canvas）；
+     - 仅当显式传入 `--engine legacy` 回放历史旧包时，才启用旧版 `book-llmwiki-chunks-agent` / `question-type-graph-agent`。
    - 初始化运行状态机 `scripts/pipeline_state.py init` 并在前置计划审定后推进上游。
-2. **Stage 1 · 派发上游切分与单源建图**：
-   - 教材知识流 / 论文专著（独立模式）→ 调用 `book-llmwiki-chunks-agent` 切分，正式教材按需调用 `book-canvas-builder` 构建单源 L1–L4 Canvas，产出 `chunking-report.json/.md`；
-   - 教辅题型流（独立模式）→ 调用 `question-type-graph-agent` 切分并产出 `handoff-report.json/.md`（严格零 Canvas）；
-   - **混合双栏教辅（合作模式 `cooperative-hybrid`）**→ `question-type-graph-agent`（`knowledge` / `cooperative-handoff`）与 `book-llmwiki-chunks-agent`（`cooperative_ingest.py`）协同完成双轨切分、知识原子化与小节主笔记回填（严格零 Canvas）；
-   - 试卷流 → 交由 `exam-paper-parser-agent`（严格零 Canvas）。
+2. **Stage 1 · 第一章试切 → 独立评价反馈修改（`pilot-chapter-review`）→ 全书视觉卡片化或试卷解析**：
+   - 全部书籍/教辅/总结清单/刷题库/专著（默认）：
+     1. **第一章试切**：先派发 `book-cardification-agent`（传 `--processing-plan <run_dir>/processing-plan.json`）试切第一章，产出扁平卡片、SHA-256 图片池、视觉 BBox 审计图与总书页；
+     2. **第一章独立评价与反馈修改（必经门禁）**：调用 `pilot-chapter-review` 技能（`skills/pilot-chapter-review/scripts/pilot_review.py scan` + 五维深度评价 + `emit-feedback`），审查数学前提自洽、分类边界与属性设计、图谱导航与 `所属小节` 回链、习题自测体验与视觉裁剪，生成 `pilot-review-report.md` 与 `pilot-revision-ticket.json`；若存在局部缺陷（`pilot_fix`）或共性规则升级（`rule_upgrade`），先完成定向修订/规则升级并重建第一章复验，经用户明确批准（`approve_for_full_book`）后方放行全书其余章节切分；
+     3. **全书切分**：复用已审定规则切分其余章节（严格零 Canvas）。
+   - 单份标准试卷 → 交由 `exam-paper-parser-agent`（严格零 Canvas）。
 3. **Stage 2 · Gate 1 切分与单源 Canvas 验收（独立审查）**：运行 `scripts/quality_gate.py chunks <chunk_out> --out <run_dir>/gate1-chunks.json`（若 `canvas_included: true` 则同步调用 `book-llmwiki-chunks-agent/scripts/canvas_audit.py` 审计单源画布），并由总控 LLM 抽读首/中/尾课时与代表性例题解析/知识点首尾边界/概念/小提示/约定：重点复核 D1 解析尾界、D5 后置思考未倒灌进知识点、小节说明/引入未误判为独立知识点、开篇引导句已拆入 `情境引入-*`、复合知识点先修概念前置（如 `逆命题` 在充要条件前）、正文与 `Q*`/`A*` 角标注释 (`$^{①}$`/`①`/`②`) 及补充量词表是否全量抽出并安全内链，以及拓展/小结单元已标记不建 Canvas。
    - 不通过（执行失误或单书配置不当）→ `pipeline_state.py reject` 签发 `ReworkTicket` 打回对应上游子 Agent 定向重做；
    - 不通过（子 Agent 核心代码不支持该新文档排版）→ 启动 Tier 2 适配升级流程（见下）。

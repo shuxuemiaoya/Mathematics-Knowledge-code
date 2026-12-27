@@ -19,6 +19,63 @@ from common import (
 from semantic_windows import load_window_pages
 
 FIG_PLACEHOLDER_RE = re.compile(r"\{\{FIG:(\d+)\}\}")
+FENCED_CODE_RE = re.compile(r"```[\s\S]*?```")
+DISPLAY_MATH_BLOCK_RE = re.compile(r"(?<!\\)\$\$[\s\S]*?(?<!\\)\$\$")
+DISPLAY_MATH_DELIM_RE = re.compile(r"(?<!\\)\$\$")
+SINGLE_DOLLAR_RE = re.compile(r"(?<!\\)\$")
+
+
+def _count_unclosed_math(text: str) -> tuple[int, int]:
+    """Return `(display_delim_count, single_dollar_count)` outside fenced code blocks."""
+    stripped = FENCED_CODE_RE.sub("", text)
+    dd_count = len(DISPLAY_MATH_DELIM_RE.findall(stripped))
+    no_dd = DISPLAY_MATH_BLOCK_RE.sub("", stripped)
+    no_dd = DISPLAY_MATH_DELIM_RE.sub("", no_dd)
+    single_count = len(SINGLE_DOLLAR_RE.findall(no_dd))
+    return dd_count, single_count
+
+
+def _join_stitched_markdown(parent_md: str, child_md: str) -> str:
+    """Join cross-page markdown while auto-healing KaTeX `$` / `$$` split across page breaks."""
+    parent = parent_md.rstrip()
+    child = child_md.lstrip()
+    if not parent:
+        return child
+    if not child:
+        return parent
+
+    p_dd, p_single = _count_unclosed_math(parent)
+    c_dd, c_single = _count_unclosed_math(child)
+
+    # Case 1: Display math block `$$ ... $$` split across page boundary
+    if p_dd % 2 == 1 and c_dd % 2 == 1:
+        return parent + "\n" + child
+
+    # Case 2: Parent ended with an unclosed inline `$`
+    if p_single % 2 == 1:
+        # Case 2a: Child starts with display math `$$...`
+        if child.startswith("$$"):
+            if parent.endswith("$") and not parent.endswith("$$") and not parent.endswith(r"\$"):
+                return parent[:-1].rstrip() + "\n\n" + child
+            return parent + "$\n\n" + child
+
+        # Case 2b: Child starts with single `$` (model re-opened inline math on next page)
+        if child.startswith("$") and not child.startswith("$$"):
+            if c_single % 2 == 0:
+                # Stripping the redundant opening `$` yields a single balanced inline formula
+                return parent + " " + child[1:].lstrip()
+            return parent + " " + child
+
+        # Case 2c: Child continues inline math directly and closes the odd `$`
+        if c_single % 2 == 1:
+            return parent + " " + child
+
+        # Fallback: close parent's dangling inline `$` rather than leaving multiline breakage
+        if parent.endswith("$") and not parent.endswith("$$") and not parent.endswith(r"\$"):
+            return parent[:-1].rstrip() + "\n\n" + child
+        return parent + "$\n\n" + child
+
+    return parent + "\n\n" + child
 
 
 def load_all_raw_blocks(work_dir: Path) -> list[dict[str, Any]]:
@@ -95,7 +152,7 @@ def stitch_cross_page_blocks(raw_blocks: list[dict[str, Any]]) -> tuple[list[dic
             child_md = _shift_fig_placeholders(str(blk.get("markdown", "")).strip(), offset)
             if child_md:
                 if parent["markdown"]:
-                    parent["markdown"] = parent["markdown"].rstrip() + "\n\n" + child_md
+                    parent["markdown"] = _join_stitched_markdown(parent["markdown"], child_md)
                 else:
                     parent["markdown"] = child_md
 

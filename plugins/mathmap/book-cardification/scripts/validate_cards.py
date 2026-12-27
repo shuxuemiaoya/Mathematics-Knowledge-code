@@ -22,6 +22,7 @@ from common import (
 
 FORBIDDEN_TREE_DIRS = {"知识串联", "题型", "组织层", "canvas"}
 SPECIAL_SUBCONTAINERS: dict[str, set[str]] = {
+    "讲解性知识点": {"多源讲解", "attachments"},
     "概念或公式": {"概念", "公式", "重点", "attachments"},
     "习题": {"解析", "attachments"},
 }
@@ -223,6 +224,21 @@ def validate_book_dir(book_dir: Path) -> dict[str, Any]:
         missing_focus = knowledge_ids_all - knowledge_ids_with_focus
         for kid in sorted(missing_focus):
             add_err("d9_missing_focus", kid, f"Knowledge card `{kid}` is missing its unique focus card")
+
+    # Q/A pairing diagnostics (non-blocking warnings for cross-shard/cross-page boundary gaps)
+    pairing_audit = manifest.get("pairing_audit") or {}
+    for item in pairing_audit.get("worked_examples_without_answer", []):
+        add_warn(
+            "worked_example_missing_answer",
+            str(item.get("rel_path") or item.get("id") or ""),
+            f"Worked example `{item.get('title', '')}` (pages {item.get('pages', [])}) has no paired answer (`solution_status: not-in-source`)",
+        )
+    for item in pairing_audit.get("orphan_answers", []):
+        add_warn(
+            "orphan_answer",
+            str(item.get("rel_path") or item.get("id") or ""),
+            f"Orphan answer `{item.get('id', '')}` (pages {item.get('pages', [])}) could not pair with a preceding question",
+        )
 
     # Visual audit overlays check
     audit_dir = work_dir / "audit-pages"

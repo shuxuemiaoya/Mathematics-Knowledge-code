@@ -1,10 +1,12 @@
-# 教材切分 · 从冻结原文到课时、原子与单源画布
+# [DEPRECATED / LEGACY] 教材切分 · 从冻结原文到课时、原子与单源画布
+
+> **已停用默认入口**：新任务已统一切换至 [PDF 视觉直切卡片化（book-cardification）](book-cardification.md)。本插件仅在 `--engine legacy` 历史回放时保留。
 
 [返回总图](README.md) · `book-llmwiki-chunks-agent`
 
 ```mermaid
 flowchart TB
-    A{"输入和处理模式"}
+    A{"[DEPRECATED · 仅 --engine legacy 历史回放] 输入和处理模式"}
     A -->|教材或专著 PDF、Markdown| B["冻结原文，保留原图页码与行范围"]
     B --> C["结构审核：章、节、课时及整篇阅读"]
     C --> W["按结构边界划窗，避开跨窗切断公式与表格"]

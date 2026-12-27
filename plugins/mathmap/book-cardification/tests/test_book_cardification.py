@@ -15,10 +15,13 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from common import parse_frontmatter, parse_page_range, serialize_frontmatter, write_json
-from emit_cards import emit_book_cards, insert_safe_inline_link
+from emit_cards import _normalize_section_key, emit_book_cards, insert_safe_inline_link
 from profile_adapter import resolve_book_profile
 from render_pdf_pages import render_pdf
+from sharded_workflow import filter_pending_jobs, plan_shard_waves, render_workflow_script
+from stitch_and_crop import _join_stitched_markdown
 from validate_cards import validate_book_dir
+from vision_driver import prepare_windows
 
 
 def _make_sample_pdf(pdf_path: Path, num_pages: int = 2) -> None:
@@ -342,8 +345,12 @@ class TestBookCardification(unittest.TestCase):
             self.assertTrue((book_dir / "二次理解" / "二次理解-集合三特性本质.md").exists())
             self.assertTrue((book_dir / "小提示" / "小提示-描述法注意事项.md").exists())
 
-            # Knowledge card carries custom properties + fine-grained 知识属性 + 所属小节 + back-links to 二次理解 & 使用方法
-            k_fm, _, _ = parse_frontmatter((book_dir / "知识点" / "知识点-元素与集合.md").read_text(encoding="utf-8"))
+            # Summary knowledge card routed to 总结性知识点/ with summary_knowledge kind, custom properties, and links
+            self.assertEqual(manifest["knowledge_role"], "summary")
+            self.assertIn("总结性知识点", manifest["category_inventory"])
+            self.assertTrue(manifest["source_short_label"])
+            k_fm, _, _ = parse_frontmatter((book_dir / "总结性知识点" / "总结-元素与集合.md").read_text(encoding="utf-8"))
+            self.assertEqual(k_fm["kind"], "summary_knowledge")
             self.assertEqual(k_fm["来源类型"], "总结")
             self.assertEqual(k_fm["知识属性"], "概念")
             self.assertEqual(k_fm["所属小节"], "[[知识图谱/知识图谱-集合的概念知识图谱.md]]")
@@ -355,12 +362,12 @@ class TestBookCardification(unittest.TestCase):
             self.assertTrue(u_path.exists())
             u_fm, _, _ = parse_frontmatter(u_path.read_text(encoding="utf-8"))
             self.assertEqual(u_fm["kind"], "使用方法")
-            self.assertIn("[[知识点/知识点-元素与集合.md]]", u_fm["应用知识点"])
+            self.assertIn("[[总结性知识点/总结-元素与集合.md]]", u_fm["应用知识点"])
 
-            # Knowledge map has clickable navigation trail below the figure
+            # Knowledge map stays pure (no injected inline navigation footer)
             km_body = km_path.read_text(encoding="utf-8")
-            self.assertIn("**本节知识脉络**", km_body)
-            self.assertIn("知识点-元素与集合.md", km_body)
+            self.assertNotIn("**本节知识脉络**", km_body)
+            self.assertNotIn("**分节知识图谱导航**", km_body)
 
             # Open custom category 方法模型/ emitted cleanly & passes validation
             custom_path = book_dir / "方法模型" / "方法模型-含参集合分类讨论三步法.md"
@@ -371,6 +378,335 @@ class TestBookCardification(unittest.TestCase):
 
             res = validate_book_dir(book_dir)
             self.assertEqual(res["status"], "passed", msg=json.dumps(res, ensure_ascii=False, indent=2))
+
+    def test_cross_page_katex_delimiter_healing(self) -> None:
+        # Case A: parent ends mid inline math, child re-opens with single `$`
+        healed_a = _join_stitched_markdown(
+            r"得 $f\left(\dfrac{1}{x}\right) + 2f(x) =",
+            r"$\dfrac{3}{x}$，故 $f(x)=\dfrac{1}{x}$。",
+        )
+        self.assertNotIn("\n\n", healed_a)
+        self.assertEqual(healed_a.count("$") % 2, 0)
+        self.assertIn(r"$f\left(\dfrac{1}{x}\right) + 2f(x) = \dfrac{3}{x}$", healed_a)
+
+        # Case B: parent ends mid inline math, child starts with display math `$$`
+        healed_b = _join_stitched_markdown(
+            r"则 $a =",
+            r"$$\left(\frac{4}{3}\right)^m$$" + "\n因此得证。",
+        )
+        self.assertIn(r"则 $a =$", healed_b)
+        self.assertIn(r"$$\left(\frac{4}{3}\right)^m$$", healed_b)
+
+        # Case C: parent ends mid inline math, child continues directly and closes `$`
+        healed_c = _join_stitched_markdown("由 $a + b", "= c$ 可得结论。")
+        self.assertEqual(healed_c, "由 $a + b = c$ 可得结论。")
+
+        # Case D: display math `$$` split across page boundary
+        healed_d = _join_stitched_markdown("$$\nx + y = 1,", "x - y = 3\n$$")
+        self.assertNotIn("\n\n", healed_d)
+        self.assertEqual(healed_d.count("$$"), 2)
+
+        # End-to-end build with cross-page broken inline math must pass validate_cards with 0 errors
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "math_stitch.pdf"
+            _make_sample_pdf(pdf_path, num_pages=2)
+            book_dir = root / "跨页公式测试"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf_path, work_dir, pages_spec="1-2", crop_dpi=150, vlm_max_dim=1000)
+            write_json(
+                work_dir / "windows" / "window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {
+                                    "block_id": "p0001-b01",
+                                    "reading_order": 1,
+                                    "block_type": "question",
+                                    "title": "函数方程求解析式",
+                                    "bbox": [60, 60, 260, 920],
+                                    "markdown": r"已知 $2f(x) + f\left(\dfrac{1}{x}\right) = 3x$，求 $f(x)$。",
+                                },
+                                {
+                                    "block_id": "p0001-b02",
+                                    "reading_order": 2,
+                                    "block_type": "answer",
+                                    "title": "函数方程求解析式·解析",
+                                    "pair_with_block_id": "p0001-b01",
+                                    "continued_on_next_page": True,
+                                    "bbox": [280, 60, 560, 920],
+                                    "markdown": r"用 $\dfrac{1}{x}$ 替换 $x$，得 $f\left(\dfrac{1}{x}\right) + 2f(x) =",
+                                },
+                            ],
+                        },
+                        {
+                            "page_number": 2,
+                            "page_role": "content",
+                            "blocks": [
+                                {
+                                    "block_id": "p0002-b01",
+                                    "reading_order": 1,
+                                    "block_type": "answer",
+                                    "title": "函数方程求解析式·解析",
+                                    "continues_from_prev_page": True,
+                                    "continues_from_block_id": "p0001-b02",
+                                    "bbox": [60, 60, 260, 920],
+                                    "markdown": r"$\dfrac{3}{x}$，联立解得 $f(x) = 2x - \dfrac{1}{x}$。",
+                                }
+                            ],
+                        },
+                    ],
+                },
+            )
+            emit_book_cards(
+                book_dir,
+                book_title="跨页公式测试",
+                source_label="跨页公式测试",
+                book_type="summary-checklist",
+                render_overlays=False,
+            )
+            res = validate_book_dir(book_dir)
+            self.assertEqual(res["status"], "passed", msg=json.dumps(res, ensure_ascii=False, indent=2))
+            self.assertEqual(res["error_count"], 0)
+
+    def test_normalized_section_matching_synonym_promotion_pairing_audit_and_details_index(self) -> None:
+        self.assertEqual(_normalize_section_key("3.2 双曲线"), _normalize_section_key("双曲线知识图谱"))
+        self.assertEqual(_normalize_section_key("7.3＊ 复数的三角表示"), _normalize_section_key("复数的三角表示-知识图谱"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "full_opt.pdf"
+            _make_sample_pdf(pdf_path, num_pages=2)
+            book_dir = root / "综合优化测试清单"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf_path, work_dir, pages_spec="1-2", crop_dpi=150, vlm_max_dim=1000)
+            write_json(
+                work_dir / "windows" / "window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {
+                                    "block_id": "p0001-b01",
+                                    "reading_order": 1,
+                                    "block_type": "heading",
+                                    "heading_level": 2,
+                                    "title": "必修一 第一章 集合",
+                                    "bbox": [40, 60, 90, 920],
+                                    "markdown": "",
+                                },
+                                {
+                                    "block_id": "p0001-b02",
+                                    "reading_order": 2,
+                                    "block_type": "heading",
+                                    "heading_level": 3,
+                                    "title": "1.1 集合的概念",
+                                    "bbox": [100, 60, 140, 920],
+                                    "markdown": "",
+                                },
+                                {
+                                    "block_id": "p0001-b03",
+                                    "reading_order": 3,
+                                    "block_type": "knowledge_map",
+                                    "title": "集合的概念知识图谱",
+                                    "scope": "集合的概念",
+                                    "bbox": [150, 60, 300, 920],
+                                    "markdown": "集合的概念核心图谱。",
+                                },
+                                {
+                                    "block_id": "p0001-b04",
+                                    "reading_order": 4,
+                                    "block_type": "knowledge",
+                                    "title": "集合的三特性",
+                                    "bbox": [310, 60, 420, 600],
+                                    "markdown": "确定性、互异性、无序性。",
+                                },
+                                # 2 x 深度剖析 + 1 x 剖析 = 3 in semantic group -> ALL 3 promoted!
+                                {
+                                    "block_id": "p0001-b05",
+                                    "reading_order": 5,
+                                    "block_type": "tip",
+                                    "title": "剖析一",
+                                    "source_column": "深度剖析",
+                                    "related_block_ids": ["p0001-b04"],
+                                    "bbox": [310, 620, 400, 920],
+                                    "markdown": "本质说明 1。",
+                                },
+                                {
+                                    "block_id": "p0001-b06",
+                                    "reading_order": 6,
+                                    "block_type": "tip",
+                                    "title": "剖析二",
+                                    "source_column": "深度剖析",
+                                    "related_block_ids": ["p0001-b04"],
+                                    "bbox": [410, 620, 500, 920],
+                                    "markdown": "本质说明 2。",
+                                },
+                                {
+                                    "block_id": "p0001-b07",
+                                    "reading_order": 7,
+                                    "block_type": "tip",
+                                    "title": "单条简写剖析",
+                                    "source_column": "剖析",
+                                    "related_block_ids": ["p0001-b04"],
+                                    "bbox": [510, 620, 600, 920],
+                                    "markdown": "同义简写栏目也应联合计数升格。",
+                                },
+                                {
+                                    "block_id": "p0001-b08",
+                                    "reading_order": 8,
+                                    "block_type": "tip",
+                                    "title": "包含与属于辨析",
+                                    "source_column": "易混辨析",
+                                    "related_block_ids": ["p0001-b04"],
+                                    "bbox": [610, 620, 700, 920],
+                                    "markdown": "元素与集合用属于，集合与集合用包含。",
+                                },
+                            ],
+                        },
+                        {
+                            "page_number": 2,
+                            "page_role": "content",
+                            "blocks": [
+                                {
+                                    "block_id": "p0002-b01",
+                                    "reading_order": 1,
+                                    "block_type": "heading",
+                                    "heading_level": 2,
+                                    "title": "选必一 第三章 圆锥曲线",
+                                    "bbox": [40, 60, 90, 920],
+                                    "markdown": "",
+                                },
+                                {
+                                    "block_id": "p0002-b02",
+                                    "reading_order": 2,
+                                    "block_type": "heading",
+                                    "heading_level": 3,
+                                    "title": "3.2 双曲线",
+                                    "bbox": [100, 60, 140, 920],
+                                    "markdown": "",
+                                },
+                                {
+                                    "block_id": "p0002-b03",
+                                    "reading_order": 3,
+                                    "block_type": "knowledge_map",
+                                    "title": "双曲线知识图谱",
+                                    "bbox": [150, 60, 300, 920],
+                                    "markdown": "双曲线定义与标准方程图谱。",
+                                },
+                                {
+                                    "block_id": "p0002-b04",
+                                    "reading_order": 4,
+                                    "block_type": "knowledge",
+                                    "title": "双曲线的标准方程",
+                                    "bbox": [310, 60, 450, 920],
+                                    "markdown": r"$\dfrac{x^2}{a^2} - \dfrac{y^2}{b^2} = 1$（$a>0, b>0$）。",
+                                },
+                                # Unpaired worked example to verify pairing_audit warning
+                                {
+                                    "block_id": "p0002-b05",
+                                    "reading_order": 5,
+                                    "block_type": "question",
+                                    "question_role": "worked-example",
+                                    "title": "求双曲线离心率",
+                                    "bbox": [460, 60, 620, 920],
+                                    "markdown": "已知双曲线渐近线为 $y = \\pm x$，求离心率 $e$。",
+                                },
+                            ],
+                        },
+                    ],
+                },
+            )
+
+            manifest = emit_book_cards(
+                book_dir,
+                book_title="综合优化测试清单",
+                source_label="综合优化测试清单",
+                book_type="summary-checklist",
+                book_index_mode="details",
+                render_overlays=False,
+            )
+
+            # 1. Semantic synonym promotion: 2 深度剖析 + 1 剖析 -> all 3 in 二次理解/, preserving 原栏目
+            self.assertEqual(manifest["adaptation_report"]["deep_understanding_blocks"], 3)
+            self.assertTrue(manifest["adaptation_report"]["semantic_column_groups"]["deep_understanding"]["promoted"])
+            short_deep = book_dir / "二次理解" / "二次理解-单条简写剖析.md"
+            self.assertTrue(short_deep.exists())
+            sd_fm, _, _ = parse_frontmatter(short_deep.read_text(encoding="utf-8"))
+            self.assertEqual(sd_fm["原栏目"], "剖析")
+
+            # Concept distinction synonym normalized cleanly while keeping 原栏目
+            dist_fm, _, _ = parse_frontmatter(
+                (book_dir / "小提示" / "小提示-包含与属于辨析.md").read_text(encoding="utf-8")
+            )
+            self.assertEqual(dist_fm["原栏目"], "易混辨析")
+            self.assertEqual(dist_fm["类别"], "概念辨析")
+
+            # 2. Normalized section matching: `3.2 双曲线` matches `双曲线知识图谱`
+            hyp_fm, _, _ = parse_frontmatter(
+                (book_dir / "总结性知识点" / "总结-双曲线的标准方程.md").read_text(encoding="utf-8")
+            )
+            self.assertEqual(hyp_fm["所属小节"], "[[知识图谱/知识图谱-双曲线知识图谱.md]]")
+
+            # 3. Collapsible details root book index passes validation with preserved order
+            root_md = (book_dir / "综合优化测试清单.md").read_text(encoding="utf-8")
+            self.assertIn("<details>", root_md)
+            self.assertIn("<summary>展开本章内容", root_md)
+
+            # 4. Pairing audit captures unpaired worked-example & surfaces non-blocking warning
+            self.assertEqual(manifest["pairing_audit"]["worked_examples_without_answer_count"], 1)
+            res = validate_book_dir(book_dir)
+            self.assertEqual(res["status"], "passed", msg=json.dumps(res, ensure_ascii=False, indent=2))
+            self.assertTrue(any(w["code"] == "worked_example_missing_answer" for w in res["warnings"]))
+
+    def test_sharded_workflow_generator_and_boundary_ref(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "wf.pdf"
+            _make_sample_pdf(pdf_path, num_pages=6)
+            book_dir = root / "工作流测试书"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf_path, work_dir, pages_spec="1-6", crop_dpi=120, vlm_max_dim=800)
+            jobs = prepare_windows(
+                work_dir,
+                book_title="工作流测试书",
+                source_label="工作流测试书",
+                window_size=2,
+                page_named_windows=True,
+            )
+            self.assertEqual(len(jobs), 3)
+            self.assertIsNone(jobs[0]["previous_page_ref"])
+            self.assertEqual(jobs[1]["previous_page_ref"]["page_number"], 2)
+            self.assertEqual(jobs[2]["previous_page_ref"]["page_number"], 4)
+
+            # Mark first window complete; resume planner should skip it
+            write_json(Path(jobs[0]["expected_output"]), {"window_id": jobs[0]["window_id"], "pages": [{"page_number": 1}]})
+            mode, pending, total = filter_pending_jobs(book_dir)
+            self.assertEqual(mode, "visual")
+            self.assertEqual(total, 3)
+            self.assertEqual(len(pending), 2)
+
+            waves = plan_shard_waves([f"j{i}" for i in range(26)], shard_size=2, max_concurrency=5)
+            self.assertEqual(len(waves), 3)  # 13 shards -> 5 + 5 + 3
+            self.assertEqual([len(w) for w in waves], [5, 5, 3])
+
+            script = render_workflow_script(book_dir, batch_name="TestBatch", shard_size=1, max_concurrency=5)
+            # Syntax-check generated script inside an async wrapper (top-level await is valid in run_workflow)
+            wrapped = "async def _wf():\n" + "\n".join("    " + ln for ln in script.splitlines())
+            compile(wrapped, "generated_workflow.py", "exec")
+            self.assertIn("MAX_CONCURRENCY", script)
+            self.assertIn("run_shard_with_retry", script)
+            self.assertIn("resource_exhausted", script)
+            self.assertIn("previous_page_ref", script)
 
 
 if __name__ == "__main__":

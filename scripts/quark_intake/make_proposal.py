@@ -2,6 +2,8 @@
 """根据 proposal-review.json 生成 file-organize 方案（v4）并跑 check 校验（不执行）。"""
 import json, os, subprocess, sys
 
+from build_intake_proposal import validate_intake_proposal
+
 ROOT = "/Users/oven/Documents/Mathematics-Knowledge-code/.work/quark-intake"
 TASK_DIR = ROOT + "/organize-o4Bage"
 NODE = "/Users/oven/.workbuddy/binaries/node/platforms/darwin-arm64/versions/22.23.4-6/bin/node"
@@ -29,6 +31,7 @@ def main():
             "items": [{"fid": i["fid"], "parent_fid": top[i["fid"]]["parent_fid"], "origin_name": i["name"]} for i in groups[path]],
         })
     proposal = {"version": 4, "new_folders": new_folders, "operations": operations}
+    validate_intake_proposal(proposal)
     json.dump(proposal, open(PROP, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(f"proposal: {len(ingest)} items -> {len(groups)} target folders; file={PROP}")
 

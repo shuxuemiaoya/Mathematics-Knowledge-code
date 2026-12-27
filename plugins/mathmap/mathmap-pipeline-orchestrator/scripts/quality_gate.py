@@ -16,6 +16,7 @@ from subject_profiles import content_directory, master_canvas_rel
 
 ORCH_SCRIPTS = Path(__file__).resolve().parent
 CHUNKS_SCRIPTS = MATHMAP_PLUGINS / "book-llmwiki-chunks-agent/scripts"
+CARDIFICATION_SCRIPTS = MATHMAP_PLUGINS / "book-cardification/scripts"
 LINKER_SCRIPTS = MATHMAP_PLUGINS / "mathmap-linker-agent/scripts"
 CURATOR_SCRIPTS = MATHMAP_PLUGINS / "mathmap-curator-agent/scripts"
 BEAUTIFIER_SCRIPTS = MATHMAP_PLUGINS / "mathmap-beautifier-agent/scripts"
@@ -411,10 +412,39 @@ def _collect_git_status_paths(vault: Path) -> tuple[list[str], list[str], list[s
 
 
 def evaluate_gate1_chunks(chunk_out: Path) -> dict[str, Any]:
-    """Gate 1: Verify book-llmwiki-chunks-agent output (or QTG handoff-report.json)."""
+    """Gate 1: Verify book-cardification package (default) or legacy chunks/QTG output."""
     chunk_out = chunk_out.expanduser().resolve()
     blocking: list[dict[str, Any]] = []
     score = 100
+
+    card_manifest = chunk_out / "_cardification" / "cardification-manifest.json"
+    if card_manifest.is_file():
+        if str(CARDIFICATION_SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(CARDIFICATION_SCRIPTS))
+        from validate_cards import validate_book_dir
+
+        audit = validate_book_dir(chunk_out)
+        if audit.get("status") != "passed":
+            blocking.append({"code": "cardification_validation_failed", "errors": audit.get("errors", [])[:15]})
+            score = max(0, score - 20 * len(audit.get("errors", [])))
+        disk_canvases = sorted(str(p) for p in chunk_out.rglob("*.canvas") if p.is_file())
+        if disk_canvases:
+            blocking.append({"code": "zero_canvas_violation", "count": len(disk_canvases), "paths": disk_canvases[:15]})
+        report_md = chunk_out / "_cardification" / "cardification-report.md"
+        if not report_md.is_file():
+            blocking.append({"code": "missing_cardification_report", "detail": str(report_md)})
+        manifest_data = _load_json(card_manifest)
+        return {
+            "gate": "gate1_chunks",
+            "source_kind": "book-cardification-v2",
+            "passed": not blocking and score >= 95,
+            "score": 0 if blocking else score,
+            "blocking_issues": blocking,
+            "audit": audit,
+            "summary": manifest_data.get("stats", {}),
+            "book_profile": manifest_data.get("book_profile", {}),
+            "recommended_rework_agent": "book-cardification-agent" if blocking else None,
+        }
 
     if (chunk_out / "handoff-report.json").is_file() and not (chunk_out / "chunking-report.json").is_file():
         hr = _load_json(chunk_out / "handoff-report.json")
@@ -526,6 +556,7 @@ def evaluate_gate2_linker(
         or ("exercise-tree" if "qtg_handoff" in res else "book-chunks-v2")
     )
     is_exercise_tree = source_format == "exercise-tree"
+    is_cardification = source_format == "book-cardification-v2"
 
     if res.get("errors"):
         blocking.append({"code": "linker_errors", "errors": res["errors"]})
@@ -589,6 +620,40 @@ def evaluate_gate2_linker(
             "passed": not blocking,
             "score": 100 if not blocking else 0,
             "idempotent": None,
+            "blocking_issues": blocking,
+            "recommended_rework_agent": rework_agent,
+        }
+
+    if is_cardification:
+        if res.get("body_immutability_policy") != "preserve-chunks-verbatim/v1":
+            blocking.append({"code": "missing_verbatim_policy", "value": res.get("body_immutability_policy")})
+        if res.get("canvas_generated") is True or res.get("canvas_included") is True:
+            blocking.append({"code": "linker_generated_canvas", "detail": "book-cardification-v2 import must stay strictly zero-Canvas"})
+        if not source_rec.is_file():
+            blocking.append({"code": "missing_source_record", "path": str(source_rec)})
+        idempotent = None
+        if chunk_out is not None:
+            if str(LINKER_SCRIPTS) not in sys.path:
+                sys.path.insert(0, str(LINKER_SCRIPTS))
+            from import_cardification import CardificationImport
+
+            rep = CardificationImport(vault, chunk_out, output=output_dir, source_id=source_id).report()
+            idempotent = rep["summary"]["create"] == 0 and rep["summary"]["update"] == 0 and not rep["errors"]
+            if not idempotent:
+                blocking.append({"code": "linker_not_idempotent", "summary": rep["summary"], "errors": rep["errors"]})
+        rework_agent = (
+            "book-cardification-agent"
+            if any(b["code"] == "upstream_defects_reported" for b in blocking)
+            else ("mathmap-linker-agent" if blocking else None)
+        )
+        return {
+            **receipt,
+            "gate": "gate2_linker",
+            "source_id": source_id,
+            "source_format": "book-cardification-v2",
+            "passed": not blocking,
+            "score": 100 if not blocking else 0,
+            "idempotent": idempotent,
             "blocking_issues": blocking,
             "recommended_rework_agent": rework_agent,
         }
@@ -708,6 +773,7 @@ def evaluate_gate3_final(
     advisory_disposition: dict[str, Any] | None = None,
     require_advisory_review: bool = False,
     check_catalog_sync: bool = False,
+    check_reachability: bool = False,
     planned_deletions: list[str] | None = None,
     baseline_deleted: list[str] | None = None,
     expect_canvas: bool = True,
@@ -909,6 +975,38 @@ def evaluate_gate3_final(
                 }
             )
 
+    # 9.5 Optional Graph Reachability (zero-island, Canvas eligibility & prerequisite DAG) gate
+    reachability_audit = None
+    if check_reachability:
+        from reachability_audit import run_reachability_audit
+
+        reachability_audit = run_reachability_audit(vault, scopes=scopes, output_dir=output_dir)
+        if not reachability_audit.get("passed", False):
+            if reachability_audit.get("island_count", 0) > 0:
+                blocking.append(
+                    {
+                        "code": "reachability_islands_found",
+                        "count": reachability_audit["island_count"],
+                        "sample": reachability_audit["islands"][:15],
+                    }
+                )
+            if reachability_audit.get("forbidden_canvas_count", 0) > 0:
+                blocking.append(
+                    {
+                        "code": "forbidden_canvas_targets",
+                        "count": reachability_audit["forbidden_canvas_count"],
+                        "sample": reachability_audit["forbidden_canvases"][:15],
+                    }
+                )
+            if reachability_audit.get("prerequisite_cycle_count", 0) > 0:
+                blocking.append(
+                    {
+                        "code": "prerequisite_cycles",
+                        "count": reachability_audit["prerequisite_cycle_count"],
+                        "cycles": reachability_audit["prerequisite_cycles"][:10],
+                    }
+                )
+
     total_score = sum(breakdown.values())
 
     # Only explicitly reviewed retirements and pre-existing user deletions
@@ -946,6 +1044,7 @@ def evaluate_gate3_final(
         "layout_spec_audit": layout_spec_audit,
         "advisory_review": advisory_review,
         "catalog_sync_check": catalog_sync_check,
+        "reachability_audit": reachability_audit,
         "content_advisories": c_audit.get("advisory_counts", {}),
         "footnote_advisories": c_audit.get("footnote_advisories", [])[:25],
         "passed": not blocking and total_score >= 95,
@@ -1062,7 +1161,8 @@ def main(argv: list[str] | None = None) -> int:
     p3.add_argument("--layout-spec", type=Path, help="Optional canvas-layout-spec.json to validate against Canvas red lines")
     p3.add_argument("--advisory-disposition", type=Path, help="Optional LLM-reviewed advisory disposition JSON")
     p3.add_argument("--require-advisory-review", action="store_true", help="Block Gate 3 if unreviewed advisories remain")
-    p3.add_argument("--check-catalog", action="store_true", help="Verify Mathmap/知识点清单.md is up to date")
+    p3.add_argument("--check-catalog", action="store_true", help="Verify KnowledgeGraph/Mathmap catalogs are up to date")
+    p3.add_argument("--check-reachability", action="store_true", help="Enforce zero-island graph reachability & DAG acyclicity")
     p3.add_argument("--deletion-manifest", type=Path, help="JSON with exact planned_deletions/baseline_deleted arrays")
     p3.add_argument("--no-canvas", action="store_true")
     p3.add_argument("--output", default="Mathmap")
@@ -1109,6 +1209,7 @@ def main(argv: list[str] | None = None) -> int:
             advisory_disposition=_load_json(args.advisory_disposition) if args.advisory_disposition else None,
             require_advisory_review=args.require_advisory_review,
             check_catalog_sync=args.check_catalog,
+            check_reachability=args.check_reachability,
             planned_deletions=del_data.get("planned_deletions", []),
             baseline_deleted=del_data.get("baseline_deleted", []),
             expect_canvas=not args.no_canvas,

@@ -334,6 +334,109 @@ class TestKnowledgeCatalog(unittest.TestCase):
             self.assertTrue(row_base.rstrip().endswith("| 2 |"), row_base)
             self.assertTrue(row_ext.rstrip().endswith("| 2 |"), row_ext)
 
+    def test_full_vault_comparison_inventory_and_knowledgegraph_layout(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            (vault / ".kg-vault.json").write_text(
+                json.dumps({"subject": "math", "content_directory": "KnowledgeGraph"}),
+                encoding="utf-8",
+            )
+            kg = vault / "KnowledgeGraph"
+            for d in (
+                "讲解性知识点/多源讲解",
+                "总结性知识点",
+                "二次理解",
+                "使用方法",
+                "知识图谱",
+                "题型/按题型分类/函数综合",
+                "习题/解析",
+                "知识串联/人教A-必修一/第一章",
+                ".kg-linker",
+            ):
+                (kg / d).mkdir(parents=True, exist_ok=True)
+
+            (kg / "讲解性知识点/知识点-余弦定理.md").write_text(
+                '---\nid: "K001"\nkind: "knowledge"\ntitle: "余弦定理"\nknowledge_number: 1\n'
+                'learning_objective: "理解并运用余弦定理。"\n'
+                '来源讲解: ["[[KnowledgeGraph/讲解性知识点/多源讲解/讲解-余弦定理（北师大）.md]]"]\n'
+                '来源总结: ["[[KnowledgeGraph/总结性知识点/总结-余弦定理（2026知识清单）.md]]"]\n'
+                '---\n正文\n',
+                encoding="utf-8",
+            )
+            (kg / "讲解性知识点/多源讲解/讲解-余弦定理（北师大）.md").write_text(
+                '---\nid: "E001"\nkind: "source_explanation"\ntitle: "余弦定理"\n'
+                'explains: ["[[KnowledgeGraph/讲解性知识点/知识点-余弦定理.md]]"]\n'
+                'focus: "向量数量积推导"\n来源: ["北师大版必修二"]\n---\n推导\n',
+                encoding="utf-8",
+            )
+            (kg / "总结性知识点/总结-余弦定理（2026知识清单）.md").write_text(
+                '---\nid: "S001"\nkind: "summary_knowledge"\ntitle: "余弦定理"\n'
+                'summarizes: ["[[KnowledgeGraph/讲解性知识点/知识点-余弦定理.md]]"]\n'
+                '来源: ["2026高中知识清单"]\n---\n公式表\n',
+                encoding="utf-8",
+            )
+            (kg / "使用方法/使用方法-边角互化.md").write_text(
+                '---\nid: "U001"\nkind: "使用方法"\ntitle: "边角互化"\n'
+                '应用知识点: ["[[KnowledgeGraph/总结性知识点/总结-余弦定理（2026知识清单）.md]]"]\n'
+                '来源: ["2026高中知识清单"]\n---\n步骤\n',
+                encoding="utf-8",
+            )
+            (kg / "题型/按题型分类/函数综合/母题-单调性判别.md").write_text(
+                '---\ntitle: "母题-单调性判别"\nevolves_to: ["[[变式-含参单调性]]"]\n---\n题型\n',
+                encoding="utf-8",
+            )
+            (kg / "习题/Q070000000001.md").write_text(
+                '---\nid: "Q070000000001"\nkind: "question"\nanswer_ids: ["A070000000001-01", "A070000000001-02"]\n'
+                '来源: ["教材A", "教辅B"]\n---\n求 $x^2-1=0$ 的解。\n',
+                encoding="utf-8",
+            )
+            (kg / ".kg-linker/pending-knowledge-gaps.json").write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "gaps": [
+                            {
+                                "source_id": "zhishiqingdan-2026",
+                                "source_label": "2026高中知识清单",
+                                "summary_title": "极值点偏移",
+                                "missing_topic": "极值点偏移",
+                                "disposition": "DEFER_HOLD_OUT",
+                                "reason": "库内尚无独立讲解知识点",
+                            }
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            res = sync_catalog(vault)
+            self.assertEqual(res["status"], "updated")
+            inv = res["inventory_summary"]
+            self.assertEqual(inv["explanatory_knowledge_count"], 1)
+            self.assertEqual(inv["multi_source_explanations_count"], 1)
+            self.assertEqual(inv["summary_knowledge_count"], 1)
+            self.assertEqual(inv["cognition_and_method_count"], 1)
+            self.assertEqual(inv["problem_type_pages_count"], 1)
+            self.assertEqual(inv["questions_count"], 1)
+            self.assertEqual(inv["pending_gaps_count"], 1)
+
+            self.assertTrue((kg / "知识库总清单.md").is_file())
+            self.assertIn("余弦定理", (kg / "清单/讲解性知识点清单.md").read_text(encoding="utf-8"))
+            self.assertIn("向量数量积推导", (kg / "清单/多源讲解清单.md").read_text(encoding="utf-8"))
+            self.assertIn("极值点偏移", (kg / "清单/总结性知识点与缺口清单.md").read_text(encoding="utf-8"))
+            self.assertIn("边角互化", (kg / "清单/认知与方法清单.md").read_text(encoding="utf-8"))
+            self.assertIn("允许", (kg / "清单/题型与习题清单.md").read_text(encoding="utf-8"))
+
+            vjson = json.loads((kg / ".kg-linker/vault-inventory.json").read_text(encoding="utf-8"))
+            self.assertEqual(vjson["content_directory"], "KnowledgeGraph")
+            self.assertTrue(any(it.get("question_fingerprint") for it in vjson["items"]))
+
+            # Strictly idempotent re-run
+            rep = sync_catalog(vault)
+            self.assertEqual(rep["status"], "up_to_date")
+            self.assertFalse(rep["changed"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,207 @@
+"""Full E2E sandbox test: Orchestrator -> book-cardification v2 -> Gate 1 -> Linker -> Gate 2 -> Curator."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+MATHMAP_PLUGINS = Path(__file__).resolve().parents[2]
+ORCH_SCRIPTS = MATHMAP_PLUGINS / "mathmap-pipeline-orchestrator/scripts"
+CARD_SCRIPTS = MATHMAP_PLUGINS / "book-cardification/scripts"
+LINKER_SCRIPTS = MATHMAP_PLUGINS / "mathmap-linker-agent/scripts"
+CURATOR_SCRIPTS = MATHMAP_PLUGINS / "mathmap-curator-agent/scripts"
+for _p in (ORCH_SCRIPTS, CARD_SCRIPTS, LINKER_SCRIPTS, CURATOR_SCRIPTS):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+from backlink_sync import run_backlink_sync
+from common import write_json
+from emit_cards import emit_book_cards
+from import_cardification import CardificationImport
+from plan_processing import build_processing_plan, write_processing_plan
+from quality_gate import evaluate_gate1_chunks, evaluate_gate2_linker
+from render_pdf_pages import render_pdf
+
+
+def _make_pdf(pdf_path: Path) -> None:
+    img = Image.new("RGB", (1000, 1400), (255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([100, 100, 900, 400], fill=(235, 245, 255), outline=(40, 80, 180), width=3)
+    draw.ellipse([150, 500, 500, 800], outline=(180, 50, 50), width=3)
+    img.save(pdf_path, format="PDF")
+
+
+class TestCardificationFullPipelineE2E(unittest.TestCase):
+    def test_orchestrator_to_cardification_gate1_linker_gate2_curator_e2e(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            run_dir = root / "run"
+            vault = root / "vault"
+            (vault / "Mathmap").mkdir(parents=True)
+            subprocess.run(["git", "init", "-b", "main", str(vault)], check=True, capture_output=True)
+
+            # Stage 0: Orchestrator plans a summary handbook -> defaults to book-cardification-agent
+            src_md = root / "2026高中知识清单数学.md"
+            src_md.write_text(
+                "# 第一章 集合\n## 知识清单\n## 核心考点\n## 知识点 1 集合的含义\n## 辨析比较\n",
+                encoding="utf-8",
+            )
+            plan = build_processing_plan(src_md)
+            self.assertEqual(plan["agents"]["primary"], "book-cardification-agent")
+            self.assertEqual(plan["cardification_profile"], "summary-checklist")
+            self.assertFalse(plan["canvas_policy"]["canvas_eligible"])
+            plan_json, _ = write_processing_plan(plan, run_dir)
+
+            # Stage 1: book-cardification reads processing-plan.json & builds v2 cards (知识图谱 + 二次理解 + 知识点 + Q/A)
+            pdf = root / "2026高中知识清单数学.pdf"
+            _make_pdf(pdf)
+            book_dir = root / "2026高中知识清单数学"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf, work_dir, pages_spec="1", crop_dpi=120, vlm_max_dim=800)
+            write_json(
+                work_dir / "windows/window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {
+                                    "block_id": "p0001-b01",
+                                    "reading_order": 1,
+                                    "block_type": "heading",
+                                    "heading_level": 2,
+                                    "title": "1.1 集合",
+                                    "bbox": [40, 50, 90, 600],
+                                    "markdown": "",
+                                },
+                                {
+                                    "block_id": "p0001-b02",
+                                    "reading_order": 2,
+                                    "block_type": "knowledge_map",
+                                    "title": "集合知识图谱",
+                                    "bbox": [100, 100, 350, 850],
+                                    "markdown": "{{FIG:1}}",
+                                    "figures": [
+                                        {"fig_index": 1, "bbox": [110, 110, 340, 840], "caption": "集合导图", "figure_type": "mindmap"}
+                                    ],
+                                },
+                                {
+                                    "block_id": "p0001-b03",
+                                    "reading_order": 3,
+                                    "block_type": "knowledge",
+                                    "title": "集合与元素的关系",
+                                    "learning_objective": "理解集合的定义与属于关系。",
+                                    "bbox": [360, 100, 520, 850],
+                                    "markdown": "把研究对象统称为**元素**，由元素组成的总体叫做**集合**。",
+                                },
+                                {
+                                    "block_id": "p0001-b04",
+                                    "reading_order": 4,
+                                    "block_type": "deep_understanding",
+                                    "source_column": "深度剖析",
+                                    "title": "元素互异性的深层含义",
+                                    "related_block_ids": ["p0001-b03"],
+                                    "bbox": [530, 100, 680, 850],
+                                    "markdown": "集合中相同对象只算一个元素。",
+                                },
+                            ],
+                        }
+                    ],
+                },
+            )
+            emit_book_cards(
+                book_dir,
+                book_title="2026高中知识清单数学",
+                source_label="2026版《高中知识清单·数学》",
+                subject_code="070",
+                processing_plan_path=plan_json,
+                render_overlays=True,
+            )
+
+            # Seed an existing canonical explanatory knowledge point in the vault so Stage 2.5 aligns against it
+            (vault / "Mathmap/知识点").mkdir(parents=True, exist_ok=True)
+            (vault / "Mathmap/知识点/知识点-集合与元素的关系.md").write_text(
+                '---\nid: "K001"\nkind: "knowledge"\ntitle: "集合与元素的关系"\nknowledge_number: 1\n'
+                'learning_objective: "理解集合的定义与属于关系。"\n---\n教材原讲解正文。\n',
+                encoding="utf-8",
+            )
+
+            # Stage 2: Gate 1 validates book-cardification package via validate_cards.py + zero Canvas
+            g1 = evaluate_gate1_chunks(book_dir)
+            self.assertTrue(g1["passed"], g1)
+            self.assertEqual(g1["source_kind"], "book-cardification-v2")
+            self.assertEqual(g1["score"], 100)
+
+            # Stage 2.5: Pre-ingest audit compares directories, dedups, aligns summary -> explanatory K
+            from pre_ingest_audit import run_pre_ingest_audit
+            from knowledge_catalog import sync_catalog
+            from reachability_audit import run_reachability_audit
+
+            pre = run_pre_ingest_audit(vault, book_dir, output_dir="Mathmap", out_dir=run_dir / "pre-ingest")
+            self.assertEqual(pre["summary"]["knowledge_role"], "summary")
+            self.assertEqual(pre["summary"]["missing_explanatory_gaps_count"], 0)
+            self.assertEqual(pre["summary"]["decision_counts"].get("MATCHED"), 1)
+            align_review = {
+                "schema_version": "kg-alignment-review/v1",
+                "status": "approved",
+                "entries": [
+                    {
+                        "local_id": pre["knowledge_alignments"][0]["local_id"],
+                        "decision": "MATCHED",
+                        "targets": ["知识点/知识点-集合与元素的关系.md"],
+                    }
+                ],
+            }
+
+            # Stage 3: Linker imports cardification package verbatim into 总结性知识点/ without overwriting 知识点/
+            linker_res = CardificationImport(
+                vault,
+                book_dir,
+                output="Mathmap",
+                source_id="e2e-checklist",
+                alignment_review=align_review,
+            ).apply()
+            self.assertTrue(linker_res["applied"], linker_res)
+            linker_res_path = run_dir / "linker-result.json"
+            linker_res_path.write_text(json.dumps(linker_res, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            # Original canonical explanatory K now projects 来源总结 while preserving its original prose!
+            orig_k_text = (vault / "Mathmap/知识点/知识点-集合与元素的关系.md").read_text(encoding="utf-8")
+            self.assertIn("教材原讲解正文", orig_k_text)
+            self.assertIn("来源总结:", orig_k_text)
+            self.assertEqual(len(list((vault / "Mathmap/总结性知识点").glob("总结-集合与元素的关系（*）.md"))), 1)
+
+            # Stage 4: Gate 2 validates verbatim policy, zero Canvas, source record, and repeat-dry-run idempotency
+            g2 = evaluate_gate2_linker(linker_res_path, vault, "e2e-checklist", chunk_out=book_dir)
+            self.assertTrue(g2["passed"], g2)
+            self.assertEqual(g2["source_format"], "book-cardification-v2")
+            self.assertTrue(g2["idempotent"])
+
+            # Stage 5: Curator backlink sync + reachability audit (zero islands)
+            bl = run_backlink_sync(vault, apply=True, backup_dir=root / "curator_backup")
+            self.assertTrue(bl["applied"])
+            deep_note = (vault / "Mathmap/二次理解/二次理解-元素互异性的深层含义.md").read_text(encoding="utf-8")
+            self.assertIn("被引用:", deep_note)
+            self.assertIn("总结-集合与元素的关系", deep_note)
+            self.assertEqual(list((vault / "Mathmap").rglob("*.canvas")), [])
+
+            reach = run_reachability_audit(vault, output_dir="Mathmap")
+            self.assertTrue(reach["passed"], msg=json.dumps(reach, ensure_ascii=False, indent=2))
+            self.assertEqual(reach["island_count"], 0)
+
+            # Stage 6: Sync full vault comparison catalog
+            cat_res = sync_catalog(vault, output_dir="Mathmap")
+            self.assertEqual(cat_res["inventory_summary"]["summary_knowledge_count"], 1)
+            self.assertEqual(cat_res["inventory_summary"]["explanatory_knowledge_count"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

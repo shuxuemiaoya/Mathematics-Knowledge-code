@@ -24,13 +24,13 @@ class TestRepoMasterOrchestrator(unittest.TestCase):
         self.repo = Path(self.tmp.name).resolve()
 
     def _build_mini_repo(self) -> None:
-        # Create two plugins + shared module + docs/agent-flows
+        # Create two active plugins + repo-master-orchestrator + docs/agent-flows
         p1 = self.repo / "plugins/mathmap/mathmap-pipeline-orchestrator"
-        p2 = self.repo / "plugins/mathmap/book-llmwiki-chunks-agent"
+        p2 = self.repo / "plugins/mathmap/book-cardification"
         p3 = self.repo / "plugins/platform/repo-master-orchestrator"
         for d, name in (
             (p1, "mathmap-pipeline-orchestrator"),
-            (p2, "book-llmwiki-chunks-agent"),
+            (p2, "book-cardification"),
             (p3, "repo-master-orchestrator"),
         ):
             (d / "scripts").mkdir(parents=True)
@@ -84,6 +84,11 @@ class TestRepoMasterOrchestrator(unittest.TestCase):
         self.assertEqual(r_eng["route_kind"], "repo-engineering-and-sync")
         self.assertEqual(r_eng["execution_chain"][0]["agent"], "repo-master-orchestrator")
 
+    def test_maintenance_only_wins_over_domain_keywords(self) -> None:
+        plan = route_task("夸克网盘归档和转存后教辅目录还有53，找到原因，优化agent，不要执行agent。")
+        self.assertEqual(plan["route_kind"], "repo-engineering-and-sync")
+        self.assertEqual([step["agent"] for step in plan["execution_chain"]], ["repo-master-orchestrator"])
+
     def test_impact_analyzer_propagates_local_edit_to_downstream_and_cross_refs(self) -> None:
         self._build_mini_repo()
         report = analyze_impact(
@@ -91,11 +96,11 @@ class TestRepoMasterOrchestrator(unittest.TestCase):
             ["plugins/mathmap/mathmap-pipeline-orchestrator/scripts/intake_triage.py"],
         )
         self.assertEqual(report["directly_changed_plugins"], ["mathmap-pipeline-orchestrator"])
-        self.assertIn("book-llmwiki-chunks-agent", report["downstream_impacted_plugins"])
-        self.assertIn("book-llmwiki-chunks-agent", report["all_impacted_plugins"])
+        self.assertIn("book-cardification", report["downstream_impacted_plugins"])
+        self.assertIn("book-cardification", report["all_impacted_plugins"])
         self.assertTrue(
             any(
-                r["target_plugin"] == "book-llmwiki-chunks-agent" and r["symbol"] == "triage_source"
+                r["target_plugin"] == "book-cardification" and r["symbol"] == "triage_source"
                 for r in report["cross_plugin_references"]
             )
         )
@@ -111,11 +116,11 @@ class TestRepoMasterOrchestrator(unittest.TestCase):
         self.assertIn("missing_plugin_flowchart", codes)
         self.assertIn("missing_index_entry", codes)
 
-        out = scaffold_flowchart(self.repo, "book-llmwiki-chunks-agent")
+        out = scaffold_flowchart(self.repo, "book-cardification")
         self.assertTrue(out.is_file())
         readme = self.repo / "docs/agent-flows/README.md"
         readme.write_text(
-            readme.read_text(encoding="utf-8") + "\n[book-llmwiki-chunks-agent](book-llmwiki-chunks-agent.md)\n",
+            readme.read_text(encoding="utf-8") + "\n[book-cardification](book-cardification.md)\n",
             encoding="utf-8",
         )
         after = audit_flowcharts(self.repo, check_changed_sync=False)

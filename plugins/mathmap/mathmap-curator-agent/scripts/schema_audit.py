@@ -107,17 +107,145 @@ STATIC_SCHEMAS: dict[str, dict[str, Any]] = {
             "kind",
             "title",
             "knowledge_number",
+            "knowledge_role",
+            "status",
             "learning_objective",
             "先修知识",
+            "来源讲解",
+            "来源总结",
+            "来源总结（拓展）",
             "约定与规定",
             "小提示",
+            "二次理解",
+            "使用方法",
+            "知识图谱",
             "实验",
             "物理模型",
+            "知识属性",
             "knowledge_refinement",
             "verified_corrections",
             "原文校核记录",
         ],
         "forbidden_legacy": {"source_id", "source", "source_files", "source_node_keys", "所属组织", "来源"},
+    },
+    "讲解性知识点": {
+        "expected_kind": "knowledge",
+        "required": ["id", "kind", "title", "knowledge_number", "learning_objective"],
+        "standard_order": [
+            "id",
+            "kind",
+            "title",
+            "knowledge_number",
+            "knowledge_role",
+            "status",
+            "learning_objective",
+            "先修知识",
+            "来源讲解",
+            "来源总结",
+            "来源总结（拓展）",
+            "约定与规定",
+            "小提示",
+            "二次理解",
+            "使用方法",
+            "知识图谱",
+            "实验",
+            "物理模型",
+            "知识属性",
+            "knowledge_refinement",
+            "verified_corrections",
+            "原文校核记录",
+        ],
+        "forbidden_legacy": {"source_id", "source", "source_files", "source_node_keys", "所属组织", "来源"},
+    },
+    "讲解性知识点/多源讲解": {
+        "expected_kind": "source_explanation",
+        "required": ["id", "kind", "title", "explains", "来源"],
+        "standard_order": [
+            "id",
+            "kind",
+            "title",
+            "explains",
+            "focus",
+            "来源",
+            "verified_corrections",
+            "原文校核记录",
+        ],
+        "forbidden_legacy": {"source_id", "source_files", "source_node_keys", "canvas"},
+    },
+    "总结性知识点": {
+        "expected_kind": "summary_knowledge",
+        "required": ["id", "kind", "title", "来源"],
+        "standard_order": [
+            "id",
+            "kind",
+            "title",
+            "所属小节",
+            "知识属性",
+            "来源类型",
+            "learning_objective",
+            "summarizes",
+            "summarizes_extension",
+            "约定与规定",
+            "小提示",
+            "二次理解",
+            "使用方法",
+            "趣味知识",
+            "来源",
+            "verified_corrections",
+            "原文校核记录",
+        ],
+        "forbidden_legacy": {"source_id", "source", "source_files", "source_node_keys", "所属组织", "canvas"},
+    },
+    "使用方法": {
+        "expected_kind": "使用方法",
+        "required": ["id", "kind", "title", "来源"],
+        "standard_order": [
+            "id",
+            "kind",
+            "title",
+            "所属小节",
+            "原栏目",
+            "类别",
+            "应用知识点",
+            "tags",
+            "来源",
+            "verified_corrections",
+            "原文校核记录",
+        ],
+        "forbidden_legacy": {"source_id", "source", "source_files", "source_node_keys", "canvas"},
+    },
+    "二次理解": {
+        "expected_kind": "deep_understanding",
+        "required": ["id", "kind", "title"],
+        "standard_order": [
+            "id",
+            "kind",
+            "title",
+            "原栏目",
+            "类别",
+            "tags",
+            "来源",
+            "来源知识点",
+            "verified_corrections",
+            "原文校核记录",
+        ],
+        "forbidden_legacy": {"source_id", "source", "source_files", "source_node_keys"},
+    },
+    "知识图谱": {
+        "expected_kind": "知识图谱",
+        "required": ["id", "kind", "title"],
+        "standard_order": [
+            "id",
+            "kind",
+            "title",
+            "类型",
+            "覆盖范围",
+            "tags",
+            "来源",
+            "verified_corrections",
+            "原文校核记录",
+        ],
+        "forbidden_legacy": {"source_id", "source", "source_files", "source_node_keys"},
     },
     "概念或公式": {
         "expected_kind": "concept_formula",
@@ -326,7 +454,20 @@ def _sanitize_override_target(old_rel: str, override_val: str) -> str:
     m_hy = PROBLEM_VALID_HYPHEN_RE.match(base_stem)
     if m_hy:
         base_stem = m_hy.group(2).strip()
-    for known_atom in ("知识点-", "小提示-", "约定与规定-", "约定-", "概念-", "公式-", "重点-"):
+    for known_atom in (
+        "知识点-",
+        "讲解-",
+        "总结-",
+        "二次理解-",
+        "使用方法-",
+        "知识图谱-",
+        "小提示-",
+        "约定与规定-",
+        "约定-",
+        "概念-",
+        "公式-",
+        "重点-",
+    ):
         if base_stem.startswith(known_atom):
             base_stem = base_stem[len(known_atom):]
             break
@@ -648,6 +789,12 @@ def plan_atom_renames(
     stats: dict[str, Any] = {
         "by_category": {
             "知识点": {"total": 0, "compliant": 0, "to_rename": 0},
+            "讲解性知识点": {"total": 0, "compliant": 0, "to_rename": 0},
+            "讲解性知识点/多源讲解": {"total": 0, "compliant": 0, "to_rename": 0},
+            "总结性知识点": {"total": 0, "compliant": 0, "to_rename": 0},
+            "二次理解": {"total": 0, "compliant": 0, "to_rename": 0},
+            "使用方法": {"total": 0, "compliant": 0, "to_rename": 0},
+            "知识图谱": {"total": 0, "compliant": 0, "to_rename": 0},
             "小提示": {"total": 0, "compliant": 0, "to_rename": 0},
             "约定与规定": {"total": 0, "compliant": 0, "to_rename": 0},
             "概念或公式": {"total": 0, "compliant": 0, "to_rename": 0, "needs_llm_review": 0},
@@ -669,7 +816,19 @@ def plan_atom_renames(
         if cat in ("题型", "知识串联"):
             stats["protected_tree_containers"][cat] += 1
             continue
-        if cat not in ("知识点", "小提示", "约定与规定", "概念或公式", "问题袋"):
+        if cat not in (
+            "知识点",
+            "讲解性知识点",
+            "讲解性知识点/多源讲解",
+            "总结性知识点",
+            "二次理解",
+            "使用方法",
+            "知识图谱",
+            "小提示",
+            "约定与规定",
+            "概念或公式",
+            "问题袋",
+        ):
             continue
         if not cc.path_in_scope(rel, scopes, idx.output_dir):
             continue
@@ -698,7 +857,7 @@ def plan_atom_renames(
                 )
             continue
 
-        if cat == "知识点":
+        if cat in ("知识点", "讲解性知识点"):
             if stem.startswith("知识点-"):
                 cstats["compliant"] += 1
             else:
@@ -712,6 +871,91 @@ def plan_atom_renames(
                         reason="missing_knowledge_prefix",
                         needs_llm_review=False,
                         detected_prefix="知识点-",
+                    )
+                )
+
+        elif cat == "讲解性知识点/多源讲解":
+            if stem.startswith("讲解-"):
+                cstats["compliant"] += 1
+            else:
+                cstats["to_rename"] += 1
+                target_rel = (Path(rel).parent / f"讲解-{stem}.md").as_posix()
+                renames.append(
+                    RenamePlanItem(
+                        category=cat,
+                        old_rel=rel,
+                        new_rel=target_rel,
+                        reason="missing_explanation_variant_prefix",
+                        needs_llm_review=False,
+                        detected_prefix="讲解-",
+                    )
+                )
+
+        elif cat == "总结性知识点":
+            if stem.startswith("总结-"):
+                cstats["compliant"] += 1
+            else:
+                cstats["to_rename"] += 1
+                target_rel = (Path(rel).parent / f"总结-{stem}.md").as_posix()
+                renames.append(
+                    RenamePlanItem(
+                        category=cat,
+                        old_rel=rel,
+                        new_rel=target_rel,
+                        reason="missing_summary_knowledge_prefix",
+                        needs_llm_review=False,
+                        detected_prefix="总结-",
+                    )
+                )
+
+        elif cat == "使用方法":
+            if stem.startswith("使用方法-"):
+                cstats["compliant"] += 1
+            else:
+                cstats["to_rename"] += 1
+                target_rel = (Path(rel).parent / f"使用方法-{stem}.md").as_posix()
+                renames.append(
+                    RenamePlanItem(
+                        category=cat,
+                        old_rel=rel,
+                        new_rel=target_rel,
+                        reason="missing_usage_method_prefix",
+                        needs_llm_review=False,
+                        detected_prefix="使用方法-",
+                    )
+                )
+
+        elif cat == "二次理解":
+            if stem.startswith("二次理解-"):
+                cstats["compliant"] += 1
+            else:
+                cstats["to_rename"] += 1
+                target_rel = (Path(rel).parent / f"二次理解-{stem}.md").as_posix()
+                renames.append(
+                    RenamePlanItem(
+                        category=cat,
+                        old_rel=rel,
+                        new_rel=target_rel,
+                        reason="missing_deep_understanding_prefix",
+                        needs_llm_review=False,
+                        detected_prefix="二次理解-",
+                    )
+                )
+
+        elif cat == "知识图谱":
+            if stem.startswith("知识图谱-"):
+                cstats["compliant"] += 1
+            else:
+                cstats["to_rename"] += 1
+                target_rel = (Path(rel).parent / f"知识图谱-{stem}.md").as_posix()
+                renames.append(
+                    RenamePlanItem(
+                        category=cat,
+                        old_rel=rel,
+                        new_rel=target_rel,
+                        reason="missing_knowledge_map_prefix",
+                        needs_llm_review=False,
+                        detected_prefix="知识图谱-",
                     )
                 )
 
@@ -881,7 +1125,20 @@ def _schema_key_for_file(rel: str, ym: dict[str, Any]) -> str | None:
         if (len(parts) >= 3 and parts[1] == "重点") or ym.get("kind") == "focus":
             return "概念或公式/重点"
         return "概念或公式"
-    if cat in ("知识点", "小提示", "约定与规定", "问题袋", "习题", "习题/解析"):
+    if cat in (
+        "知识点",
+        "讲解性知识点",
+        "讲解性知识点/多源讲解",
+        "总结性知识点",
+        "二次理解",
+        "使用方法",
+        "知识图谱",
+        "小提示",
+        "约定与规定",
+        "问题袋",
+        "习题",
+        "习题/解析",
+    ):
         return cat
     if cat == "知识串联" and ym.get("organizer_role") == "lesson-unit":
         return "知识串联/lesson-unit"
@@ -1016,7 +1273,22 @@ def plan_property_updates(
         if not cc.path_in_scope(rel, scopes, idx.output_dir):
             continue
         cat = cc.category_of(rel)
-        if cat not in ("知识点", "概念或公式", "小提示", "约定与规定", "问题袋", "习题", "习题/解析", "知识串联"):
+        if cat not in (
+            "知识点",
+            "讲解性知识点",
+            "讲解性知识点/多源讲解",
+            "总结性知识点",
+            "二次理解",
+            "使用方法",
+            "知识图谱",
+            "概念或公式",
+            "小提示",
+            "约定与规定",
+            "问题袋",
+            "习题",
+            "习题/解析",
+            "知识串联",
+        ):
             continue
 
         p = idx.mathmap_root / rel

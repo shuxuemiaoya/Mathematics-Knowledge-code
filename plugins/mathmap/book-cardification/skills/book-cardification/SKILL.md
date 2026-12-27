@@ -16,8 +16,12 @@ description: PDF 卡片化。通过 MinerU 或已解析的页面块获取原文�
      - **`workbook-hybrid`（同步教辅/讲义）**：默认不强拆衍生概念/公式/重点，保留 `知识点/`、`二次理解/`、`小提示/`、`知识图谱/`、`习题/解析`；
      - **`exercise-exam`（纯题库/试卷）**：聚焦 `习题/` + 绑定 `习题/解析/` + 少量 `小提示/`；
      - **`monograph`（专著/论文）**：完全按内容自由定义分类与属性；
-4. **扁平按类型存放 + 单一总书序嵌入式 Markdown**：不建章节树状文件夹；根目录生成 `<完整书名>.md`，按原书顺序使用 `![](相对路径.md)` 将全部物理卡片无缝串联；
-5. **所见即所得彩色视觉审计图 + 严格零 Canvas**。
+4. **扁平按类型存放 + 单一总书序嵌入式 Markdown**：不建章节树状文件夹；根目录生成 `<完整书名>.md`，按原书顺序使用 `![](相对路径.md)` 将全部物理卡片无缝串联（支持 `--book-index-mode details` 按章折叠，防止 2,000+ 卡片大书导致 Obsidian 渲染卡顿）；`知识图谱/` 保持纯净，不注入内联导航栏；
+5. **跨页 KaTeX 自动愈合、同义栏目语义升格与配对体检**：
+   - `stitch_and_crop.py` 在缝合 `continues_from_prev_page` 时自动识别并愈合跨页截断的 `$` / `$$` 定界符；
+   - `profile_adapter.py` 将同义特色栏目（如「深度剖析」+「剖析」+「深度解读」）按语义组联合计数并统一升格至 `二次理解/`（同时保留精确 `原栏目`）；
+   - `emit_cards.py` 对 `所属小节` 启用章节隔离 + 编号/后缀归一化匹配（如 `3.2 双曲线` 精准关联 `双曲线知识图谱`），并生成 `pairing_audit` 交由 `validate_cards.py` 对缺失解析的例题和孤立解析发出非阻塞告警；
+6. **所见即所得彩色视觉审计图 + 严格零 Canvas**。
 
 ## 参考契约与提示词
 
@@ -42,7 +46,14 @@ python3 scripts/run_cardification.py prepare \
   --source-label "2026版《高中知识清单·数学》" --pages 25-42 --book-type summary-checklist
 
 # 宿主读取 _cardification/windows-manifest.json 列出的窗口。按 prompt_file 在 expected_output 写入块 ID 和属性。
-python3 scripts/run_cardification.py build --book-dir "/path/to/output_parent/2026高中知识清单数学"
+# 大书推荐使用带波次并发上限（max_concurrency=5）、429 指数退避重试与断点续跑的分片工作流生成器：
+python3 scripts/run_cardification.py plan-workflow \
+  --book-dir "/path/to/output_parent/2026高中知识清单数学" \
+  --shard-size 5 --max-concurrency 5 --agent-type self
+
+python3 scripts/run_cardification.py build \
+  --book-dir "/path/to/output_parent/2026高中知识清单数学" \
+  --book-index-mode flat  # 千卡以上大书可改用 details 按章折叠防卡顿
 ```
 
 可传 `--processing-plan <文件>` 继承总控的书型策略。默认预览图宽度最多 800 像素，原页按 240 dpi 渲染用于审计与裁图。用 `prepare --mode visual` 可以显式生成旧视觉任务。已有视觉窗口仍可直接用 build 构建。
