@@ -1,0 +1,73 @@
+---
+name: book-cardification
+description: PDF 卡片化。通过 MinerU 或已解析的页面块获取原文、公式和坐标，宿主只输出块 ID 分组和 Mathmap 语义属性。支持选页视觉复核与显式视觉转写。
+---
+
+# Book Cardification（按书型分组与出卡）
+
+1. **以原书页面块为单位**。从 MinerU 取得原文与版面，保留书页顺序、公式与图表框。以语义决定哪几块共成一卡，按需复核复杂页面。
+2. **开放式内容驱动分类与属性**：
+   - 既兼容 `/Users/oven/Documents/miaomathmap/Mathmap` 既有核心分类（含新增的 `二次理解/`），**也不局限于旧分类与旧属性**；
+   - 完全可以根据具体卡片内容自主定义新分类目录（如 `知识图谱/`、`方法模型/`、`实验探究/`）与新 YAML 属性（如 `kind: "知识图谱"`、`知识属性: "总结"`、`原栏目: "深度剖析"`、`覆盖范围`、`星级` 等）；
+3. **按书籍类别自适应微调（对接 `mathmap-pipeline-orchestrator`）**：
+   - 可直接传入总控的 `--processing-plan <run_dir>/processing-plan.json` 或 `--book-type`：
+     - **`summary-checklist`（总结性知识清单 / 公式手册）**：**不建知识串联、不拆衍生概念/公式/重点、不建 Canvas**；聚焦 `知识点/`（附 `知识属性: "总结"`），保留 `小提示/`、`知识图谱/`、`约定与规定/`、`习题/解析`，并将高频特色栏目（如大量出现的「深度剖析」）自动升格为 `二次理解/`；
+     - **`textbook`（正式教材）**：保留完整教学栏目并同步提炼 `概念`/`公式`/`重点` 衍生卡；
+     - **`workbook-hybrid`（同步教辅/讲义）**：默认不强拆衍生概念/公式/重点，保留 `知识点/`、`二次理解/`、`小提示/`、`知识图谱/`、`习题/解析`；
+     - **`exercise-exam`（纯题库/试卷）**：聚焦 `习题/` + 绑定 `习题/解析/` + 少量 `小提示/`；
+     - **`monograph`（专著/论文）**：完全按内容自由定义分类与属性；
+4. **扁平按类型存放 + 单一总书序嵌入式 Markdown**：不建章节树状文件夹；根目录生成 `<完整书名>.md`，按原书顺序使用 `![](相对路径.md)` 将全部物理卡片无缝串联；
+5. **所见即所得彩色视觉审计图 + 严格零 Canvas**。
+
+## 参考契约与提示词
+
+- [扁平卡片分类、书型策略与开放属性契约](references/mathmap-card-schema.md)
+- [默认 MinerU 语义分组协议](../../prompts/03_group_mineru_blocks.md)
+- [可选 VLM 视觉分块 JSON 协议（v2）](references/visual-block-protocol.md)
+- [Prompt 01 · 视觉窗口分块与转写](../../prompts/01_visual_cardify_window.md)
+- [Prompt 02 · 视觉审计图复核](../../prompts/02_visual_audit_review.md)
+
+## 标准命令
+
+脚本根目录：`/Users/oven/Documents/Mathematics-Knowledge-code/plugins/mathmap/book-cardification/scripts`
+
+### 默认模式
+
+在插件根目录运行。若已有与整本原始 PDF 对应的扁平 `*content_list.json` 或 MinerU 结果 ZIP，增加 `--content-list <文件>` 即可离线使用。文件中的 `page_idx` 从原书第 0 页开始。如果使用云端，脚本从环境或仓库的 `.env` 读取 `MINERU_API_KEY`，也可以用 `--env-file` 指定。云端只发送选页，按 PDF 哈希与页段复用解析结果。PDF 切片使用 PyMuPDF 或 pypdf。
+
+```bash
+python3 scripts/run_cardification.py prepare \
+  --pdf "/path/to/book.pdf" --output-root "/path/to/output_parent" \
+  --source-name "2026高中知识清单数学" --book-title "2026版 高中知识清单 数学" \
+  --source-label "2026版《高中知识清单·数学》" --pages 25-42 --book-type summary-checklist
+
+# 宿主读取 _cardification/windows-manifest.json 列出的窗口。按 prompt_file 在 expected_output 写入块 ID 和属性。
+python3 scripts/run_cardification.py build --book-dir "/path/to/output_parent/2026高中知识清单数学"
+```
+
+可传 `--processing-plan <文件>` 继承总控的书型策略。默认预览图宽度最多 800 像素，原页按 240 dpi 渲染用于审计与裁图。用 `prepare --mode visual` 可以显式生成旧视觉任务。已有视觉窗口仍可直接用 build 构建。
+
+### 方式二：外部云端 VLM API 全自动模式（Gemini / Qwen-VL / GPT-4.1 / Claude）
+
+```bash
+export CARDIFY_VLM_PROVIDER="gemini"            # 或 "openai" / "anthropic"
+export CARDIFY_VLM_API_KEY="your-api-key"
+export CARDIFY_VLM_MODEL="gemini-2.5-pro"
+
+python3 scripts/run_cardification.py run-api \
+  --pdf "/path/to/book.pdf" \
+  --output-root "/path/to/output_parent" \
+  --source-name "2026高中知识清单数学" \
+  --book-title "2026版 高中知识清单 数学" \
+  --source-label "2026版《高中知识清单·数学》" \
+  --book-type auto \
+  --pages 25-42 \
+  --resume
+```
+
+## 审核交付门禁
+
+产出完成后，必须向用户同时展示：
+1. 命中的书籍策略（`book_type`）、自动升格的特色分类与自定义分类清单；
+2. 根总书页 `<完整书名>.md` 与扁平类型目录；
+3. 视觉审计图目录 `_cardification/audit-pages/` 与 `validate_cards.py` 校验结果。

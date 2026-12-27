@@ -12,6 +12,7 @@ flowchart TB
     B -->|高置信自动直判| D
     D --> E["prepare-pilot 截首个完整章或首份完整试卷"]
     E --> F["按已审系列模板或通用原型试切；核对栏目、边界与题解归属"]
+    D -.显式选用 book-cardification 并传入 processing-plan.-> BC["MinerU 云端选页或离线结果 → 按书型对块 ID 分组 → 本地校验卡片包"]
     F --> G["prepare-adapter 记录本册覆盖与差异"]
     G --> V["先看分类计数和代表位置，按组 ID 读取局部证据"]
     V -->|同类栏目| R["一个角色判断，回放组内所有成员并检查组外影响"]

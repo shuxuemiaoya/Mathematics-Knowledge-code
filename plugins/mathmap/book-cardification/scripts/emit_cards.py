@@ -1,0 +1,1071 @@
+#!/usr/bin/env python3
+"""Emit flat content-adaptive Markdown cards and a single book-order embedded Markdown file."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+from common import (
+    BLOCK_TYPE_LABELS,
+    CONTAINER_DIRS,
+    FORBIDDEN_YAML_KEYS,
+    SCHEMA_VERSION,
+    YAML_KEY_ORDER,
+    format_md_path,
+    make_local_id,
+    normalize_problem_filename,
+    resolve_container_info,
+    sanitize_filename,
+    serialize_frontmatter,
+    strip_known_prefix,
+    write_json,
+)
+from profile_adapter import apply_adaptive_classification, resolve_book_profile
+from render_audit_overlays import render_audit_overlays
+from semantic_windows import grouping_snapshot
+from stitch_and_crop import crop_figures_for_blocks, load_all_raw_blocks, stitch_cross_page_blocks
+
+STRAY_ACTIVITY_LINE_RE = re.compile(
+    r"^\s*(?:#{1,4}\s*)?(?:思考|探究|观察|问题|做一做|想一想|议一议|试一试)\s*$"
+)
+LEADING_H1_RE = re.compile(r"^\s*#\s+[^\n]+\n+")
+PROTECTED_SPAN_RE = re.compile(
+    r"```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|!?\[[^\]]*\]\([^)]+\)|\[\[[^\]]+\]\]"
+)
+
+
+def clean_pure_body(markdown: str, source_label: str) -> str:
+    """Enforce v2 pure card body (D2/D3): no leading H1, source shell, or stray activity tags."""
+    text = markdown.strip()
+    text = LEADING_H1_RE.sub("", text).strip()
+    if source_label:
+        src_shell = re.compile(rf"^\s*##\s+{re.escape(source_label)}\s*\n+")
+        text = src_shell.sub("", text).strip()
+
+    cleaned_lines: list[str] = []
+    for line in text.splitlines():
+        if STRAY_ACTIVITY_LINE_RE.match(line):
+            continue
+        cleaned_lines.append(line.rstrip())
+    return "\n".join(cleaned_lines).strip()
+
+
+def wrap_answer_callout(markdown: str, source_label: str) -> str:
+    """Wrap answer body in `> [!faq]- 答案与解析（<source_label>）` foldable callout."""
+    text = clean_pure_body(markdown, source_label)
+    if text.startswith("> [!faq]-"):
+        return text
+    lines = [f"> [!faq]- 答案与解析（{source_label}）"]
+    for line in text.splitlines():
+        if line.strip():
+            lines.append(f"> {line}")
+        else:
+            lines.append(">")
+    return "\n".join(lines)
+
+
+def insert_safe_inline_link(markdown: str, anchor: str, target_rel_path: str) -> str:
+    """Insert a single Markdown link at the first safe occurrence of `anchor` outside math/code/links."""
+    anchor = (anchor or "").strip()
+    if not anchor or len(anchor) < 2:
+        return markdown
+
+    parts: list[str] = []
+    last = 0
+    replaced = False
+    link_md = f"[{anchor}]({format_md_path(target_rel_path)})"
+
+    for match in PROTECTED_SPAN_RE.finditer(markdown):
+        plain = markdown[last : match.start()]
+        if not replaced and anchor in plain:
+            plain = plain.replace(anchor, link_md, 1)
+            replaced = True
+        parts.append(plain)
+        parts.append(match.group(0))
+        last = match.end()
+
+    tail = markdown[last:]
+    if not replaced and anchor in tail:
+        tail = tail.replace(anchor, link_md, 1)
+    parts.append(tail)
+    return "".join(parts)
+
+
+def _unique_rel_path(container: str, stem: str, used_paths: set[str]) -> str:
+    base = f"{container}/{stem}.md"
+    if base not in used_paths:
+        used_paths.add(base)
+        return base
+    idx = 2
+    while True:
+        cand = f"{container}/{stem}（{idx}）.md"
+        if cand not in used_paths:
+            used_paths.add(cand)
+            return cand
+        idx += 1
+
+
+def _relative_link(from_rel: str, to_rel: str) -> str:
+    from_dir = Path(from_rel).parent
+    rel = os.path.relpath(to_rel, start=str(from_dir))
+    return rel.replace("\\", "/")
+
+
+def _format_book_entry(rel_path: str, title: str, link_style: str) -> str:
+    encoded = format_md_path(rel_path)
+    if link_style == "link":
+        return f"- [{title}]({encoded})"
+    if link_style == "wikilink":
+        return f"![[{rel_path}]]"
+    return f"![]({encoded})"
+
+
+def _merge_custom_properties(
+    yaml_data: dict[str, Any],
+    custom_props: dict[str, Any] | None,
+    kind: str,
+) -> None:
+    """Append open content-defined YAML properties cleanly without clobbering core IDs or forbidden v1 keys."""
+    if not custom_props or not isinstance(custom_props, dict):
+        return
+    forbidden = FORBIDDEN_YAML_KEYS.get(kind, set()) | {"id", "kind", "title"}
+    for key, val in custom_props.items():
+        k = str(key).strip()
+        if not k or k in forbidden or k in yaml_data:
+            continue
+        if val is None or val == "":
+            continue
+        yaml_data[k] = val
+
+
+def emit_book_cards(
+    book_dir: Path,
+    *,
+    book_title: str,
+    source_label: str,
+    subject_code: str = "070",
+    link_style: str = "embed",
+    extract_derived: bool | None = None,
+    book_type: str | None = None,
+    processing_plan_path: Path | None = None,
+    render_overlays: bool = True,
+) -> dict[str, Any]:
+    """Run full adaptive build: resolve profile -> stitch -> adapt -> crop -> overlays -> cards -> root MD."""
+    work_dir = book_dir / "_cardification"
+
+    profile, profile_meta = resolve_book_profile(
+        book_type=book_type,
+        processing_plan_path=processing_plan_path,
+        book_title=book_title,
+        source_label=source_label,
+    )
+    effective_extract_derived = profile.extract_derived if extract_derived is None else bool(extract_derived)
+
+    raw_blocks = load_all_raw_blocks(work_dir)
+    grouping_digest = grouping_snapshot(work_dir)
+    stitched, alias_map = stitch_cross_page_blocks(raw_blocks)
+    stitched, adaptation_report = apply_adaptive_classification(stitched, profile)
+    cropped_assets = crop_figures_for_blocks(stitched, book_dir)
+
+    if render_overlays:
+        adapted_by_raw_id: dict[str, dict[str, str]] = {}
+        for blk in stitched:
+            btype = str(blk["block_type"])
+            cinfo = resolve_container_info(blk) if btype not in {"heading", "ignore"} else None
+            label = BLOCK_TYPE_LABELS.get(btype) or (cinfo["kind"] if cinfo else btype)
+            for src_bid in blk.get("source_block_ids", [blk["block_id"]]):
+                adapted_by_raw_id[src_bid] = {"block_type": btype, "label": label}
+        render_audit_overlays(book_dir, adapted_by_block_id=adapted_by_raw_id)
+
+    used_paths: set[str] = set()
+    block_records: dict[str, dict[str, Any]] = {}
+    cards_to_write: list[dict[str, Any]] = []
+    book_sequence: list[dict[str, Any]] = []
+
+    knowledge_seq = 0
+    question_seq = 0
+    answer_seq_by_q: Counter[str] = Counter()
+    current_section_heading = ""
+
+    # Pass 1: Allocate IDs & flat file paths for all physical blocks (built-in + open custom categories)
+    for blk in stitched:
+        btype = str(blk["block_type"]).strip()
+        bid = blk["block_id"]
+
+        if btype == "heading":
+            htitle = str(blk.get("title") or blk.get("markdown") or "").strip()
+            hlevel = max(2, min(4, int(blk.get("heading_level", 2))))
+            if hlevel <= 3:
+                current_section_heading = htitle
+            book_sequence.append(
+                {
+                    "type": "heading",
+                    "block_id": bid,
+                    "level": hlevel,
+                    "title": htitle,
+                    "pages": blk["pages"],
+                }
+            )
+            continue
+
+        if btype == "ignore":
+            continue
+
+        cinfo = resolve_container_info(blk)
+        container = cinfo["folder"]
+        kind = cinfo["kind"]
+        file_prefix = cinfo["file_prefix"]
+        raw_title = str(blk.get("title") or f"{BLOCK_TYPE_LABELS.get(btype, kind)}-{bid}").strip()
+
+        if btype == "knowledge":
+            knowledge_seq += 1
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("知识点-", "知识点：")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else clean_t
+            card_id = make_local_id("LK", f"{source_label}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec: dict[str, Any] = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
+                "knowledge_number": knowledge_seq,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "usage_method":
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("使用方法-", "使用方法：")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else f"使用方法-{clean_t}"
+            card_id = make_local_id("LU", f"{source_label}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "deep_understanding":
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("二次理解-", "深度剖析-", "二次理解：", "深度剖析：")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else f"二次理解-{clean_t}"
+            card_id = make_local_id("LD", f"{source_label}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "knowledge_map":
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("知识图谱-", "知识图谱：", "知识点-")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else f"知识图谱-{clean_t}"
+            card_id = make_local_id("LM", f"{source_label}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "problem":
+            act_prefix = str(blk.get("activity_prefix") or "问题").strip()
+            stem = normalize_problem_filename(act_prefix, raw_title)
+            card_id = make_local_id("LP", f"{source_label}:{bid}:{stem}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": stem,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "tip":
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("小提示-", "小提示：")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else f"小提示-{clean_t}"
+            card_id = make_local_id("LT", f"{source_label}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "convention":
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("约定-", "约定与规定-", "约定：")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else f"约定-{clean_t}"
+            card_id = make_local_id("LR", f"{source_label}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "fun_knowledge":
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, ("趣味知识-", "趣味知识：")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else f"趣味知识-{clean_t}"
+            card_id = make_local_id("LF", f"{source_label}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype in {"concept", "formula"}:
+            pfx = ("概念-", "概念：") if btype == "concept" else ("公式-", "公式：")
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, pfx))
+            stem = f"{file_prefix}{clean_t}"
+            card_id = make_local_id("LC", f"{source_label}:{bid}:{btype}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": "concept_formula",
+                "id": card_id,
+                "title": clean_t,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "question":
+            question_seq += 1
+            qid = f"LQ{subject_code}{question_seq:09d}"
+            rel_path = _unique_rel_path(container, qid, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": "question",
+                "id": qid,
+                "title": raw_title,
+                "rel_path": rel_path,
+                "answer_recs": [],
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        elif btype == "answer":
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": "answer",
+                "id": "",
+                "title": raw_title,
+                "rel_path": "",
+                "section_heading": current_section_heading,
+                "is_physical": True,
+            }
+        else:
+            # Open content-defined custom category
+            clean_t = sanitize_filename(strip_known_prefix(raw_title, (file_prefix, f"{container}-", f"{container}：")))
+            stem = f"{file_prefix}{clean_t}" if file_prefix else clean_t
+            card_id = make_local_id("LX", f"{source_label}:{container}:{bid}:{clean_t}")
+            rel_path = _unique_rel_path(container, stem, used_paths)
+            rec = {
+                "block": blk,
+                "block_type": btype,
+                "kind": kind,
+                "id": card_id,
+                "title": clean_t,
+                "rel_path": rel_path,
+                "section_heading": current_section_heading,
+                "is_physical": True,
+                "is_custom": True,
+            }
+
+        block_records[bid] = rec
+        if btype != "answer":
+            book_sequence.append(
+                {
+                    "type": "card",
+                    "block_id": bid,
+                    "card_id": rec["id"],
+                    "block_type": btype,
+                    "kind": rec["kind"],
+                    "title": rec["title"],
+                    "rel_path": rec["rel_path"],
+                    "pages": blk["pages"],
+                }
+            )
+
+    # Pair answers with questions
+    last_question_id: str | None = None
+    for blk in stitched:
+        bid = blk["block_id"]
+        if blk["block_type"] == "question":
+            last_question_id = bid
+            continue
+        if blk["block_type"] != "answer":
+            continue
+        arec = block_records[bid]
+        target_q_bid = blk.get("pair_with_block_id") or last_question_id
+        qrec = block_records.get(target_q_bid) if target_q_bid else None
+        if qrec is None or qrec["block_type"] != "question":
+            question_seq += 1
+            qid = f"LQ{subject_code}{question_seq:09d}"
+            aid = f"LA{subject_code}{question_seq:09d}-01"
+            arec["id"] = aid
+            arec["question_id"] = qid
+            arec["rel_path"] = _unique_rel_path(CONTAINER_DIRS["answer"], aid, used_paths)
+            book_sequence.append(
+                {
+                    "type": "card",
+                    "block_id": bid,
+                    "card_id": aid,
+                    "block_type": "answer",
+                    "kind": "answer",
+                    "title": arec["title"],
+                    "rel_path": arec["rel_path"],
+                    "pages": blk["pages"],
+                }
+            )
+            continue
+
+        qid = qrec["id"]
+        answer_seq_by_q[qid] += 1
+        num_part = qid[2:]
+        aid = f"LA{num_part}-{answer_seq_by_q[qid]:02d}"
+        arec["id"] = aid
+        arec["question_id"] = qid
+        arec["rel_path"] = _unique_rel_path(CONTAINER_DIRS["answer"], aid, used_paths)
+        qrec["answer_recs"].append(arec)
+
+    # Pass 1.5: Map each section heading to its knowledge_map card & collect section knowledge cards
+    section_map_by_heading: dict[str, dict[str, Any]] = {}
+    chapter_maps: list[dict[str, Any]] = []
+    section_maps_ordered: list[dict[str, Any]] = []
+    section_k_cards: dict[str, list[dict[str, Any]]] = {}
+    section_u_cards: dict[str, list[dict[str, Any]]] = {}
+
+    for rec in block_records.values():
+        btype = rec["block_type"]
+        sec = rec.get("section_heading") or ""
+        if btype == "knowledge_map":
+            blk = rec["block"]
+            is_chapter = (
+                str(blk.get("map_level") or "") == "全章"
+                or "全章" in rec["title"]
+                or "导图" in rec["title"]
+            )
+            if is_chapter:
+                chapter_maps.append(rec)
+            else:
+                scope_key = str(blk.get("scope") or sec).strip()
+                if scope_key:
+                    section_map_by_heading[scope_key] = rec
+                if sec:
+                    section_map_by_heading[sec] = rec
+                section_maps_ordered.append(rec)
+        elif btype == "knowledge" and sec:
+            section_k_cards.setdefault(sec, []).append(rec)
+        elif btype == "usage_method" and sec:
+            section_u_cards.setdefault(sec, []).append(rec)
+
+    def _section_link_for(rec: dict[str, Any]) -> str | None:
+        sec = rec.get("section_heading") or ""
+        mrec = section_map_by_heading.get(sec)
+        if mrec and mrec["id"] != rec["id"]:
+            return f"[[{mrec['rel_path']}]]"
+        return None
+
+    # Index cross-links from tips / deep_understanding / usage_method / conventions / fun_knowledge onto knowledge cards
+    k_tips: dict[str, list[str]] = {}
+    k_deep: dict[str, list[str]] = {}
+    k_usage: dict[str, list[str]] = {}
+    k_conventions: dict[str, list[str]] = {}
+    k_fun: dict[str, list[str]] = {}
+    for bid, rec in block_records.items():
+        btype = rec["block_type"]
+        related = list(rec["block"].get("related_block_ids") or [])
+        if btype == "usage_method":
+            related.extend(rec["block"].get("applied_knowledge_ids") or [])
+        for rbid in related:
+            target = block_records.get(rbid)
+            if not target or target["block_type"] != "knowledge":
+                continue
+            link_val = f"[[{rec['rel_path']}]]"
+            if btype == "tip":
+                k_tips.setdefault(rbid, []).append(link_val)
+            elif btype == "deep_understanding":
+                k_deep.setdefault(rbid, []).append(link_val)
+            elif btype == "usage_method":
+                k_usage.setdefault(rbid, []).append(link_val)
+            elif btype == "convention":
+                k_conventions.setdefault(rbid, []).append(link_val)
+            elif btype == "fun_knowledge":
+                k_fun.setdefault(rbid, []).append(link_val)
+
+    def _resolve_k_links(block_ids: list[str] | None) -> tuple[list[str], list[str]]:
+        ids: list[str] = []
+        links: list[str] = []
+        for rbid in block_ids or []:
+            target = block_records.get(rbid)
+            if target and target["block_type"] == "knowledge":
+                if target["id"] not in ids:
+                    ids.append(target["id"])
+                    links.append(f"[[{target['rel_path']}]]")
+        return ids, links
+
+    def _resolve_any_links(block_ids: list[str] | None) -> list[str]:
+        links: list[str] = []
+        for rbid in block_ids or []:
+            target = block_records.get(rbid)
+            if target and target.get("rel_path"):
+                val = f"[[{target['rel_path']}]]"
+                if val not in links:
+                    links.append(val)
+        return links
+
+    # Pass 2: Build card YAML + bodies (plus optional derived concepts/formulas/focus cards)
+    derived_records: list[dict[str, Any]] = []
+    derived_cf_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+
+    for blk in stitched:
+        bid = blk["block_id"]
+        rec = block_records.get(bid)
+        if not rec:
+            continue
+        btype = rec["block_type"]
+        kind = rec["kind"]
+        body = clean_pure_body(blk.get("markdown", ""), source_label)
+
+        if btype == "knowledge":
+            inline_targets: list[tuple[str, str]] = []
+            if effective_extract_derived:
+                for sub_key, sub_type, prefix in (
+                    ("derived_concepts", "concept", "概念-"),
+                    ("derived_formulas", "formula", "公式-"),
+                ):
+                    for item in blk.get(sub_key) or []:
+                        ctitle = sanitize_filename(
+                            strip_known_prefix(str(item.get("title") or "").strip(), ("概念-", "公式-", "概念：", "公式："))
+                        )
+                        cbody = clean_pure_body(str(item.get("markdown") or "").strip(), source_label)
+                        if not ctitle or not cbody:
+                            continue
+                        dedup_key = (sub_type, ctitle)
+                        if dedup_key not in derived_cf_by_key:
+                            cid = make_local_id("LC", f"{source_label}:{sub_type}:{ctitle}")
+                            crel = _unique_rel_path(CONTAINER_DIRS[sub_type], f"{prefix}{ctitle}", used_paths)
+                            cf_rec = {
+                                "id": cid,
+                                "kind": "concept_formula",
+                                "subtype": sub_type,
+                                "title": ctitle,
+                                "rel_path": crel,
+                                "yaml": {
+                                    "id": cid,
+                                    "kind": "concept_formula",
+                                    "title": ctitle,
+                                    "来源": [source_label],
+                                },
+                                "body": cbody,
+                                "source_knowledge_id": rec["id"],
+                                "is_physical": False,
+                            }
+                            derived_cf_by_key[dedup_key] = cf_rec
+                            derived_records.append(cf_rec)
+                        else:
+                            cf_rec = derived_cf_by_key[dedup_key]
+                        anchor = str(item.get("inline_anchor") or ctitle).strip()
+                        inline_targets.append((anchor, _relative_link(rec["rel_path"], cf_rec["rel_path"])))
+
+                focus_text = clean_pure_body(
+                    str(blk.get("focus_summary") or blk.get("learning_objective") or rec["title"]).strip(),
+                    source_label,
+                )
+                focus_text = " ".join(line.strip() for line in focus_text.splitlines() if line.strip())
+                hid = make_local_id("LH", f"{rec['id']}:focus")
+                hrel = _unique_rel_path(CONTAINER_DIRS["focus"], f"重点-{rec['title']}", used_paths)
+                derived_records.append(
+                    {
+                        "id": hid,
+                        "kind": "focus",
+                        "subtype": "focus",
+                        "title": rec["title"],
+                        "rel_path": hrel,
+                        "yaml": {
+                            "id": hid,
+                            "kind": "focus",
+                            "title": rec["title"],
+                            "knowledge_id": rec["id"],
+                            "知识点": f"[[{rec['rel_path']}]]",
+                        },
+                        "body": focus_text,
+                        "source_knowledge_id": rec["id"],
+                        "is_physical": False,
+                    }
+                )
+
+            for anchor, rel_target in inline_targets:
+                body = insert_safe_inline_link(body, anchor, rel_target)
+
+            yaml_data: dict[str, Any] = {
+                "id": rec["id"],
+                "kind": "knowledge",
+                "title": rec["title"],
+                "knowledge_number": rec["knowledge_number"],
+                "learning_objective": str(blk.get("learning_objective") or f"掌握{rec['title']}的核心内容与应用。").strip(),
+            }
+            sec_link = _section_link_for(rec)
+            if sec_link:
+                yaml_data["所属小节"] = sec_link
+            prereqs = blk.get("prerequisites") or []
+            if prereqs:
+                yaml_data["先修知识"] = list(prereqs)
+            if k_conventions.get(bid):
+                yaml_data["约定与规定"] = sorted(set(k_conventions[bid]))
+            if k_tips.get(bid):
+                yaml_data["小提示"] = sorted(set(k_tips[bid]))
+            if k_deep.get(bid):
+                yaml_data["二次理解"] = sorted(set(k_deep[bid]))
+            if k_usage.get(bid):
+                yaml_data["使用方法"] = sorted(set(k_usage[bid]))
+            if k_fun.get(bid):
+                yaml_data["趣味知识"] = sorted(set(k_fun[bid]))
+
+        elif btype == "usage_method":
+            k_src_ids = list(blk.get("applied_knowledge_ids") or []) + list(blk.get("related_block_ids") or [])
+            _, app_k_links = _resolve_k_links(k_src_ids)
+            yaml_data = {
+                "id": rec["id"],
+                "kind": kind,
+                "title": rec["title"],
+                "原栏目": str(blk.get("source_column") or "关键能力拓展").strip(),
+                "类别": str(blk.get("category") or "解题方法").strip(),
+                "应用知识点": app_k_links,
+                "来源": [source_label],
+            }
+            sec_link = _section_link_for(rec)
+            if sec_link:
+                yaml_data["所属小节"] = sec_link
+            tags = blk.get("tags") or []
+            if tags:
+                yaml_data["tags"] = [str(t).strip() for t in tags if str(t).strip()]
+
+        elif btype == "deep_understanding":
+            _, src_k_links = _resolve_k_links(blk.get("related_block_ids"))
+            all_rel = _resolve_any_links(blk.get("related_block_ids"))
+            yaml_data = {
+                "id": rec["id"],
+                "kind": "deep_understanding",
+                "title": rec["title"],
+                "原栏目": str(blk.get("source_column") or "深度剖析").strip(),
+                "类别": str(blk.get("category") or "二次理解").strip(),
+                "来源": [source_label],
+                "来源知识点": src_k_links,
+            }
+            sec_link = _section_link_for(rec)
+            if sec_link:
+                yaml_data["所属小节"] = sec_link
+            if all_rel and set(all_rel) != set(src_k_links):
+                yaml_data["关联卡片"] = all_rel
+            tags = blk.get("tags") or []
+            if tags:
+                yaml_data["tags"] = [str(t).strip() for t in tags if str(t).strip()]
+
+        elif btype == "knowledge_map":
+            _, rel_k_links = _resolve_k_links(blk.get("related_block_ids"))
+            is_chapter = rec in chapter_maps
+            yaml_data = {
+                "id": rec["id"],
+                "kind": kind,
+                "title": rec["title"],
+                "图谱层级": str(blk.get("map_level") or ("全章" if is_chapter else "小节")).strip(),
+                "类型": "知识图谱",
+                "来源": [source_label],
+            }
+            scope_val = str(blk.get("scope") or rec.get("section_heading") or "").strip()
+            if scope_val:
+                yaml_data["覆盖范围"] = scope_val
+            if rel_k_links:
+                yaml_data["相关知识点"] = rel_k_links
+            tags = blk.get("tags") or []
+            if tags:
+                yaml_data["tags"] = [str(t).strip() for t in tags if str(t).strip()]
+            # Append clickable navigation links below the map image
+            if is_chapter and section_maps_ordered:
+                nav = " · ".join(f"[{m['title']}]({format_md_path(_relative_link(rec['rel_path'], m['rel_path']))})" for m in section_maps_ordered)
+                body = (body.rstrip() + "\n\n**分节知识图谱导航**：" + nav).strip()
+            else:
+                sec_key = scope_val or (rec.get("section_heading") or "")
+                klist = section_k_cards.get(sec_key) or []
+                ulist = section_u_cards.get(sec_key) or []
+                if klist:
+                    nav = " → ".join(f"[{k['title']}]({format_md_path(_relative_link(rec['rel_path'], k['rel_path']))})" for k in klist)
+                    body = (body.rstrip() + "\n\n**本节知识脉络**：" + nav).strip()
+                if ulist:
+                    unav = " · ".join(f"[{u['title']}]({format_md_path(_relative_link(rec['rel_path'], u['rel_path']))})" for u in ulist)
+                    body = (body.rstrip() + "\n\n**本节使用方法**：" + unav).strip()
+
+        elif btype == "problem":
+            _, motiv_links = _resolve_k_links(blk.get("motivates_block_ids"))
+            _, rel_links = _resolve_k_links(blk.get("related_block_ids"))
+            yaml_data = {
+                "id": rec["id"],
+                "kind": "problem",
+                "title": rec["title"],
+                "引出知识点": motiv_links,
+                "来源": [source_label],
+            }
+            sec_link = _section_link_for(rec)
+            if sec_link:
+                yaml_data["所属小节"] = sec_link
+            if rel_links:
+                yaml_data["相关知识点"] = rel_links
+
+        elif btype in {"tip", "convention", "fun_knowledge"}:
+            _, src_k_links = _resolve_k_links(blk.get("related_block_ids"))
+            all_rel = _resolve_any_links(blk.get("related_block_ids"))
+            default_cat = {"tip": "教材点拨", "convention": "符号与规定", "fun_knowledge": "数学应用与拓展"}[btype]
+            yaml_data = {
+                "id": rec["id"],
+                "kind": kind,
+                "title": rec["title"],
+                "类别": str(blk.get("category") or default_cat).strip(),
+                "来源": [source_label],
+                "来源知识点": src_k_links,
+            }
+            sec_link = _section_link_for(rec)
+            if sec_link:
+                yaml_data["所属小节"] = sec_link
+            if btype == "tip" and blk.get("source_column"):
+                yaml_data["原栏目"] = str(blk["source_column"]).strip()
+            if all_rel and set(all_rel) != set(src_k_links):
+                yaml_data["关联卡片"] = all_rel
+            tags = blk.get("tags") or []
+            if tags:
+                yaml_data["tags"] = [str(t).strip() for t in tags if str(t).strip()]
+
+        elif btype in {"concept", "formula"}:
+            yaml_data = {
+                "id": rec["id"],
+                "kind": "concept_formula",
+                "title": rec["title"],
+                "来源": [source_label],
+            }
+
+        elif btype == "question":
+            rel_bids = list(blk.get("related_block_ids") or [])
+            k_ids, k_links = _resolve_k_links(rel_bids)
+            u_links: list[str] = []
+            for rbid in rel_bids:
+                target = block_records.get(rbid)
+                if target and target["block_type"] == "usage_method":
+                    u_link = f"[[{target['rel_path']}]]"
+                    if u_link not in u_links:
+                        u_links.append(u_link)
+                    u_blk = target["block"]
+                    uk_ids, uk_links = _resolve_k_links(
+                        list(u_blk.get("applied_knowledge_ids") or []) + list(u_blk.get("related_block_ids") or [])
+                    )
+                    for kid, klink in zip(uk_ids, uk_links):
+                        if kid not in k_ids:
+                            k_ids.append(kid)
+                            k_links.append(klink)
+            ans_recs = rec.get("answer_recs") or []
+            ans_ids = [a["id"] for a in ans_recs]
+            sol_status = "provided" if ans_ids else "not-in-source"
+            yaml_data = {
+                "id": rec["id"],
+                "kind": "question",
+                "title": rec["title"],
+                "subject_code": subject_code,
+                "question_role": str(blk.get("question_role") or "worked-example").strip(),
+                "answer_ids": ans_ids,
+                "solution_status": sol_status,
+                "knowledge_points": k_ids,
+                "knowledge_point_scopes": [],
+                "相关知识点": k_links,
+                "chapter_classifications": [],
+                "question_type_classifications": [],
+                "来源": [source_label],
+            }
+            if u_links:
+                yaml_data["相关使用方法"] = u_links
+            sec_link = _section_link_for(rec)
+            if sec_link:
+                yaml_data["所属小节"] = sec_link
+            for arec in ans_recs:
+                ans_rel = _relative_link(rec["rel_path"], arec["rel_path"])
+                body = (body.rstrip() + "\n" + f"![]({format_md_path(ans_rel)})").strip()
+
+        elif btype == "answer":
+            qrec = block_records.get(blk.get("pair_with_block_id") or "")
+            if not qrec:
+                qrec = next(
+                    (r for r in block_records.values() if r["block_type"] == "question" and r["id"] == rec["question_id"]),
+                    None,
+                )
+            ans_title = f"{qrec['title']}·解析" if qrec else rec["title"]
+            yaml_data = {
+                "id": rec["id"],
+                "kind": "answer",
+                "title": ans_title,
+                "subject_code": subject_code,
+                "question_id": rec["question_id"],
+                "来源": [source_label],
+            }
+            if qrec:
+                yaml_data["所属例题"] = f"[[{qrec['rel_path']}]]"
+            sec_link = _section_link_for(rec)
+            if sec_link:
+                yaml_data["所属小节"] = sec_link
+            body = wrap_answer_callout(body, source_label)
+
+        else:
+            # Open content-defined custom card
+            _, rel_k_links = _resolve_k_links(blk.get("related_block_ids"))
+            yaml_data = {
+                "id": rec["id"],
+                "kind": kind,
+                "title": rec["title"],
+                "来源": [source_label],
+            }
+            if blk.get("category"):
+                yaml_data["类别"] = str(blk["category"]).strip()
+            if blk.get("tags"):
+                yaml_data["tags"] = [str(t).strip() for t in blk["tags"] if str(t).strip()]
+            if rel_k_links:
+                yaml_data["相关知识点"] = rel_k_links
+
+        # Merge open content-defined custom_properties onto any card
+        _merge_custom_properties(yaml_data, blk.get("custom_properties"), kind)
+
+        cards_to_write.append(
+            {
+                "id": rec["id"],
+                "kind": kind,
+                "block_type": btype,
+                "title": rec["title"],
+                "rel_path": rec["rel_path"],
+                "yaml": yaml_data,
+                "body": body,
+                "is_physical": True,
+                "pages": blk["pages"],
+                "bboxes": blk["bboxes"],
+                "source_block_ids": blk["source_block_ids"],
+                "figures": blk.get("figures", []),
+            }
+        )
+
+    for drec in derived_records:
+        cards_to_write.append(
+            {
+                "id": drec["id"],
+                "kind": drec["kind"],
+                "block_type": drec["subtype"],
+                "title": drec["title"],
+                "rel_path": drec["rel_path"],
+                "yaml": drec["yaml"],
+                "body": drec["body"],
+                "is_physical": False,
+                "source_knowledge_id": drec["source_knowledge_id"],
+                "pages": [],
+                "bboxes": [],
+                "source_block_ids": [],
+                "figures": [],
+            }
+        )
+
+    # Write all flat card files
+    for card in cards_to_write:
+        dest = book_dir / card["rel_path"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        fm = serialize_frontmatter(card["yaml"], YAML_KEY_ORDER.get(card["kind"]))
+        content = f"{fm}\n\n{card['body'].strip()}\n"
+        dest.write_text(content, encoding="utf-8")
+
+    # Emit single root book-order Markdown file (<book_title>.md)
+    book_md_name = f"{sanitize_filename(book_title, max_len=100)}.md"
+    book_md_path = book_dir / book_md_name
+    book_fm = serialize_frontmatter(
+        {
+            "id": make_local_id("BOOK", f"{source_label}:{book_title}"),
+            "kind": "book_index",
+            "title": book_title,
+            "book_type": profile.book_type,
+            "来源": [source_label],
+            "source_order_preserved": True,
+            "link_style": link_style,
+            "physical_cards": sum(1 for item in book_sequence if item["type"] == "card"),
+            "total_cards": len(cards_to_write),
+        }
+    )
+    book_lines = [book_fm, "", f"# {book_title}", ""]
+    for item in book_sequence:
+        if item["type"] == "heading":
+            hashes = "#" * item["level"]
+            book_lines.append(f"{hashes} {item['title']}")
+            book_lines.append("")
+        else:
+            book_lines.append(_format_book_entry(item["rel_path"], item["title"], link_style))
+            book_lines.append("")
+    book_md_path.write_text("\n".join(book_lines).rstrip() + "\n", encoding="utf-8")
+
+    # Build manifest & report
+    book_meta_path = work_dir / "book-meta.json"
+    source_pdf_sha256: str | None = None
+    if book_meta_path.is_file():
+        try:
+            bm = read_json(book_meta_path)
+            pdf_p = Path(str(bm.get("pdf_path") or ""))
+            if pdf_p.is_file():
+                from common import sha256_bytes
+                source_pdf_sha256 = sha256_bytes(pdf_p.read_bytes())
+        except Exception:
+            source_pdf_sha256 = None
+
+    counts_by_type = Counter(c["block_type"] for c in cards_to_write)
+    manifest = {
+        "schema_version": SCHEMA_VERSION,
+        "book_title": book_title,
+        "source_label": source_label,
+        "subject_code": subject_code,
+        "source_pdf_sha256": source_pdf_sha256,
+        "canvas_included": False,
+        "link_style": link_style,
+        "book_profile": profile.to_dict(),
+        "profile_resolution": profile_meta,
+        "extract_derived": effective_extract_derived,
+        "adaptation_report": adaptation_report,
+        "book_index_file": book_md_name,
+        "stats": {
+            "raw_blocks": len(raw_blocks),
+            "stitched_blocks": len(stitched),
+            "cross_page_merges": len(raw_blocks) - len(stitched),
+            "total_cards": len(cards_to_write),
+            "physical_cards_in_book_order": sum(1 for item in book_sequence if item["type"] == "card"),
+            "derived_cards": len(derived_records),
+            "cropped_figures": len(cropped_assets),
+            "counts_by_type": dict(counts_by_type),
+        },
+        "alias_map": alias_map,
+        "book_sequence": book_sequence,
+        "cards": [
+            {
+                "id": c["id"],
+                "kind": c["kind"],
+                "block_type": c["block_type"],
+                "title": c["title"],
+                "rel_path": c["rel_path"],
+                "is_physical": c["is_physical"],
+                "pages": c["pages"],
+                "bboxes": c["bboxes"],
+                "source_block_ids": c["source_block_ids"],
+                "figures": c["figures"],
+            }
+            for c in cards_to_write
+        ],
+    }
+    if grouping_digest:
+        manifest["grouping_sha256"] = grouping_digest
+    write_json(work_dir / "cardification-manifest.json", manifest)
+
+    report_lines = [
+        f"# Book Cardification 报告：{book_title}",
+        "",
+        f"- **来源标签**：{source_label}",
+        f"- **书籍策略类别**：`{profile.book_type}`（{profile.display_name}；判定来源：`{profile_meta.get('source')}`）",
+        f"- **衍生概念/公式/重点拆分**：`{'开启' if effective_extract_derived else '关闭（按书型精简）'}`",
+        f"- **原书顺序总入口**：`{book_md_name}`（链接模式：`{link_style}`）",
+        f"- **原始视觉块数**：{manifest['stats']['raw_blocks']}（跨页自动缝合 {manifest['stats']['cross_page_merges']} 处）",
+        f"- **总卡片数**：{manifest['stats']['total_cards']}（原书物理主干卡 {manifest['stats']['physical_cards_in_book_order']} + 衍生伴生卡 {manifest['stats']['derived_cards']}）",
+        f"- **高清裁剪配图数**：{manifest['stats']['cropped_figures']}",
+        "",
+        "## 自适应分类与升格记录",
+        "",
+        f"- 自动识别并归入 `知识图谱/`：{adaptation_report['knowledge_maps_detected']} 张",
+        f"- 自动升格/归入 `二次理解/`：{adaptation_report['deep_understanding_blocks']} 张",
+    ]
+    for col, info in adaptation_report.get("promoted_columns", {}).items():
+        report_lines.append(f"- 高频栏目自动升格：`{col}`（{info['count']} 次）→ `{info['promoted_to_folder']}/`")
+    for ccat in adaptation_report.get("custom_categories", []):
+        report_lines.append(f"- 内容自定义分类：`{ccat['folder']}/`（`kind: {ccat['kind']}`）")
+
+    report_lines.extend(
+        [
+            "",
+            "## 各类卡片分布",
+            "",
+            "| 切分类型 | 数量 |",
+            "| :--- | ---: |",
+        ]
+    )
+    for btype, cnt in sorted(counts_by_type.items()):
+        report_lines.append(f"| {BLOCK_TYPE_LABELS.get(btype, btype)} (`{btype}`) | {cnt} |")
+    report_lines.extend(
+        [
+            "",
+            "## 视觉审计图目录",
+            "",
+            "- `_cardification/audit-pages/`（每页彩色语义框与配图裁剪区叠加图）",
+        ]
+    )
+    (work_dir / "cardification-report.md").write_text("\n".join(report_lines) + "\n", encoding="utf-8")
+    return manifest
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Emit flat adaptive cards and single book-order Markdown.")
+    parser.add_argument("--book-dir", required=True, type=Path)
+    parser.add_argument("--book-title", required=True)
+    parser.add_argument("--source-label", required=True)
+    parser.add_argument("--subject-code", default="070")
+    parser.add_argument("--book-type", default="auto")
+    parser.add_argument("--processing-plan", type=Path, default=None)
+    parser.add_argument("--link-style", choices=["embed", "link", "wikilink"], default="embed")
+    grp = parser.add_mutually_exclusive_group()
+    grp.add_argument("--extract-derived", dest="extract_derived", action="store_true", default=None)
+    grp.add_argument("--no-extract-derived", dest="extract_derived", action="store_false")
+    parser.add_argument("--skip-overlays", action="store_true")
+    args = parser.parse_args()
+
+    manifest = emit_book_cards(
+        args.book_dir,
+        book_title=args.book_title,
+        source_label=args.source_label,
+        subject_code=args.subject_code,
+        link_style=args.link_style,
+        extract_derived=args.extract_derived,
+        book_type=args.book_type,
+        processing_plan_path=args.processing_plan,
+        render_overlays=not args.skip_overlays,
+    )
+    print(json.dumps(manifest["stats"], ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

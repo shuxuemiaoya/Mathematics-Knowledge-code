@@ -3,6 +3,12 @@
   "description": "workbuddy-plugins-local marketplace (auto-generated)",
   "plugins": [
     {
+      "name": "book-cardification",
+      "source": "./book-cardification",
+      "description": "MinerU 版面解析与宿主语义分组，生成扁平卡片、配图哈希池、审计图与原书顺序总书页。",
+      "version": "1.2.0"
+    },
+    {
       "name": "book-llmwiki-chunks-agent",
       "source": "./book-llmwiki-chunks-agent",
       "description": "正式教材/讲义语义切分为 Mathmap 十二目录原子与课时单元，并创建单源 L1-L4 Canvas 与切分报告。",

@@ -17,7 +17,7 @@ flowchart TB
     archive -.选取归档资料另起知识生产任务.-> plan["MathMap 总控 · 学科与书型"]
     request -->|已有教材、教辅、试卷或切分包| plan
     request -->|扫描页要重排或要印刷版| layout["扫描试卷整理 → Markdown 与印刷 PDF"]
-    request -->|视觉优先 PDF 扁平卡片化| cardify["PDF 视觉卡片化 → 扁平卡片、审计框图与总书页"]
+    request -->|PDF 扁平卡片化| cardify["MinerU 页面块 → 按 ID 分组与分类 → 扁平卡片、审计框图与总书页"]
     plan -->|教材或专著| book["教材切分 · 原子与单源画布"]
     plan -->|习题库| qtg["题型切分 · 题目与答案"]
     plan -->|混合教辅| both["题型切分与教材切分协作"]
@@ -51,7 +51,7 @@ flowchart TB
 | 找某一版课本或下载平台习题 | [公开资源采集](data-acquisition.md) | 两个下载器、分卷合并、清单和本地暂存 |
 | 归位百度或夸克资料 | [网盘资料整理](pan-materials-organizer.md) | 分享转存、盘内整理、本地下载、QQ 收件与预检 |
 | 从无序扫描件制作可打印的卷面 | [扫描试卷整理](exam-paper-organizer.md) | 排序、强制 OCR、缺答案、图片备份、逐页视觉验收 |
-| 不经整书转 MD，直接看 PDF 页面图生成扁平卡片与总书页 | [PDF 视觉直切卡片化](book-cardification.md) | 页面渲染、VLM 读图分块、视觉审计图、跨页缝合与零 Canvas 校验 |
+| 从 PDF 或已有 MinerU 解析结果生成扁平卡片与总书页 | [PDF 卡片化](book-cardification.md) | 块 ID 分组、按需读图、跨页缝合、审计图与零 Canvas 校验 |
 | 接手新书、续跑、质检或发布 | [MathMap 总控](mathmap-pipeline-orchestrator.md) | 首章与全书审批、Stage 0–8、局部重验、独立交付 |
 | 将教材内容拆成可追溯的笔记 | [教材切分与单源画布](book-llmwiki-chunks-agent.md) | 原文边界、语义审核、题解配对、课时与画布 |
 | 切纯习题或知识讲解混排教辅 | [题型切分与协作](question-type-graph.md) | 版式审核、答案冲突、双线汇合及总结型教辅 |

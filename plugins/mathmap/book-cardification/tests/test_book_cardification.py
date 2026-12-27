@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""Automated unit & integration tests for Book Cardification v2 (adaptive profiles & open categories)."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from common import parse_frontmatter, parse_page_range, serialize_frontmatter, write_json
+from emit_cards import emit_book_cards, insert_safe_inline_link
+from profile_adapter import resolve_book_profile
+from render_pdf_pages import render_pdf
+from validate_cards import validate_book_dir
+
+
+def _make_sample_pdf(pdf_path: Path, num_pages: int = 2) -> None:
+    pages: list[Image.Image] = []
+    for i in range(1, num_pages + 1):
+        img = Image.new("RGB", (1200, 1600), (255, 255, 255))
+        draw = ImageDraw.Draw(img)
+        draw.rectangle([80, 100, 1100, 220], fill=(230, 240, 255), outline=(40, 90, 200), width=4)
+        draw.rectangle([120, 420, 620, 760], fill=(245, 245, 220), outline=(80, 80, 80), width=3)
+        draw.ellipse([200, 480, 520, 700], outline=(200, 60, 60), width=4)
+        draw.text((100, 140), f"Sample Book Page {i}", fill=(20, 20, 20))
+        pages.append(img)
+    pages[0].save(pdf_path, format="PDF", save_all=True, append_images=pages[1:])
+
+
+class TestBookCardification(unittest.TestCase):
+    def test_page_range_and_yaml_roundtrip(self) -> None:
+        self.assertEqual(parse_page_range("1-3,5,7-8", 10), [1, 2, 3, 5, 7, 8])
+        fm = {
+            "id": "LK0123456789abcd",
+            "kind": "knowledge",
+            "title": "集合的含义",
+            "knowledge_number": 1,
+            "learning_objective": "理解集合定义。",
+            "二次理解": ["[[二次理解/二次理解-集合本质.md]]"],
+            "知识属性": "总结",
+        }
+        serialized = serialize_frontmatter(fm)
+        parsed, keys, body = parse_frontmatter(serialized + "\n\n正文内容")
+        self.assertEqual(parsed["id"], fm["id"])
+        self.assertEqual(parsed["knowledge_number"], 1)
+        self.assertEqual(parsed["二次理解"], ["[[二次理解/二次理解-集合本质.md]]"])
+        self.assertEqual(parsed["知识属性"], "总结")
+        self.assertEqual(keys[0], "id")
+        self.assertEqual(body, "正文内容")
+
+    def test_safe_inline_link_skips_math(self) -> None:
+        md = "若元素 $集合 \\in A$，则我们称集合是确定的。"
+        linked = insert_safe_inline_link(md, "集合", "../概念或公式/概念/概念-集合.md")
+        self.assertIn("$集合 \\in A$", linked)
+        self.assertIn("[集合](../概念或公式/概念/概念-集合.md)", linked)
+
+    def test_orchestrator_processing_plan_resolution(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            plan_path = Path(tmp) / "processing-plan.json"
+            # Pure summary knowledge handbook -> summary-checklist
+            write_json(
+                plan_path,
+                {
+                    "document_genre": "summary-knowledge",
+                    "document_subtype": "summary-knowledge-only",
+                    "knowledge_profile": {"kind": "summary"},
+                    "question_profile": {"exercise_organization": "none"},
+                },
+            )
+            profile, meta = resolve_book_profile(book_type="auto", processing_plan_path=plan_path)
+            self.assertEqual(profile.book_type, "summary-checklist")
+            self.assertFalse(profile.extract_derived)
+            self.assertEqual(meta["source"], "orchestrator-processing-plan")
+
+            # Summary-style hybrid workbook WITH exercises (e.g. 教材帮) -> workbook-hybrid
+            write_json(
+                plan_path,
+                {
+                    "document_genre": "workbook-hybrid",
+                    "document_subtype": "hybrid-summary-by-type",
+                    "knowledge_profile": {"kind": "summary"},
+                    "question_profile": {"exercise_organization": "by_question_type"},
+                },
+            )
+            profile2, meta2 = resolve_book_profile(book_type="auto", processing_plan_path=plan_path)
+            self.assertEqual(profile2.book_type, "workbook-hybrid")
+            self.assertFalse(profile2.extract_derived)
+            self.assertEqual(meta2["orchestrator_document_subtype"], "hybrid-summary-by-type")
+
+    def test_textbook_profile_with_derived_and_fault_injection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "textbook.pdf"
+            _make_sample_pdf(pdf_path, num_pages=2)
+
+            book_dir = root / "测试正式教材"
+            work_dir = book_dir / "_cardification"
+            idx = render_pdf(pdf_path, work_dir, pages_spec="1-2", crop_dpi=150, vlm_max_dim=1000)
+            self.assertEqual(idx["total_pages"], 2)
+
+            window_json = {
+                "schema_version": "book-cardification/v2",
+                "window_id": "window-0001",
+                "pages": [
+                    {
+                        "page_number": 1,
+                        "page_role": "content",
+                        "blocks": [
+                            {
+                                "block_id": "p0001-b01",
+                                "reading_order": 1,
+                                "block_type": "heading",
+                                "heading_level": 2,
+                                "title": "第一章 集合",
+                                "bbox": [60, 60, 140, 920],
+                                "markdown": "",
+                            },
+                            {
+                                "block_id": "p0001-b02",
+                                "reading_order": 2,
+                                "block_type": "knowledge",
+                                "title": "集合的含义与元素特征",
+                                "learning_objective": "理解集合的定义与三特性。",
+                                "bbox": [250, 60, 560, 680],
+                                "continued_on_next_page": True,
+                                "markdown": "把研究对象统称为**元素**，总体叫做**集合**。\n\n{{FIG:1}}",
+                                "figures": [
+                                    {
+                                        "fig_index": 1,
+                                        "bbox": [260, 100, 480, 520],
+                                        "caption": "集合示意图",
+                                        "figure_type": "diagram",
+                                    }
+                                ],
+                                "derived_concepts": [
+                                    {
+                                        "title": "元素与集合",
+                                        "markdown": "把研究对象统称为**元素**，总体叫做**集合**。",
+                                        "inline_anchor": "元素",
+                                    }
+                                ],
+                                "focus_summary": "集合由具有确定性、互异性、无序性的元素组成。",
+                            },
+                        ],
+                    },
+                    {
+                        "page_number": 2,
+                        "page_role": "content",
+                        "blocks": [
+                            {
+                                "block_id": "p0002-b01",
+                                "reading_order": 1,
+                                "block_type": "knowledge",
+                                "title": "集合的含义与元素特征",
+                                "bbox": [60, 60, 220, 920],
+                                "continues_from_prev_page": True,
+                                "continues_from_block_id": "p0001-b02",
+                                "markdown": "元素具有确定性、互异性、无序性。",
+                            },
+                        ],
+                    },
+                ],
+            }
+            write_json(work_dir / "windows" / "window-0001-blocks.json", window_json)
+
+            manifest = emit_book_cards(
+                book_dir,
+                book_title="测试正式教材",
+                source_label="人教A版测试教材",
+                book_type="textbook",
+                link_style="embed",
+                render_overlays=True,
+            )
+            self.assertTrue(manifest["extract_derived"])
+            self.assertEqual(manifest["stats"]["cross_page_merges"], 1)
+            self.assertEqual(manifest["stats"]["derived_cards"], 2)  # 1 concept + 1 focus
+            res = validate_book_dir(book_dir)
+            self.assertEqual(res["status"], "passed", msg=json.dumps(res, ensure_ascii=False, indent=2))
+
+            # Fault injection: forbidden canvas file must fail validation
+            (book_dir / "illegal.canvas").write_text("{}", encoding="utf-8")
+            res_fail = validate_book_dir(book_dir)
+            self.assertEqual(res_fail["status"], "failed")
+            self.assertTrue(any(e["code"] == "forbidden_canvas" for e in res_fail["errors"]))
+
+    def test_summary_checklist_adaptive_promotion_and_open_custom_category(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "checklist.pdf"
+            _make_sample_pdf(pdf_path, num_pages=1)
+
+            book_dir = root / "2026高中知识清单测试"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf_path, work_dir, pages_spec="1", crop_dpi=150, vlm_max_dim=1000)
+
+            window_json = {
+                "schema_version": "book-cardification/v2",
+                "window_id": "window-0001",
+                "pages": [
+                    {
+                        "page_number": 1,
+                        "page_role": "content",
+                        "blocks": [
+                            {
+                                "block_id": "p0001-b01",
+                                "reading_order": 1,
+                                "block_type": "heading",
+                                "heading_level": 3,
+                                "title": "1.1 集合的概念",
+                                "bbox": [40, 200, 90, 700],
+                                "markdown": "",
+                            },
+                            {
+                                "block_id": "p0001-b02",
+                                "reading_order": 2,
+                                "block_type": "knowledge",
+                                "title": "集合的概念知识图谱",
+                                "bbox": [100, 80, 260, 900],
+                                "markdown": "{{FIG:1}}",
+                                "figures": [
+                                    {
+                                        "fig_index": 1,
+                                        "bbox": [100, 80, 260, 900],
+                                        "caption": "1.1 知识图谱",
+                                        "figure_type": "diagram",
+                                    }
+                                ],
+                            },
+                            {
+                                "block_id": "p0001-b03",
+                                "reading_order": 3,
+                                "block_type": "knowledge",
+                                "title": "元素与集合",
+                                "learning_objective": "理解集合定义。",
+                                "bbox": [270, 80, 420, 620],
+                                "markdown": "研究对象统称为元素，元素组成的总体叫做集合。",
+                                "custom_properties": {"星级": 2, "原栏目": "必备知识清单"},
+                                "derived_concepts": [
+                                    {"title": "集合", "markdown": "元素组成的总体。", "inline_anchor": "集合"}
+                                ],
+                            },
+                            {
+                                "block_id": "p0001-b04",
+                                "reading_order": 4,
+                                "block_type": "tip",
+                                "title": "集合三特性本质",
+                                "category": "深度剖析",
+                                "related_block_ids": ["p0001-b03"],
+                                "bbox": [270, 640, 390, 920],
+                                "markdown": "集合具有描述性、整体性与广泛性。",
+                            },
+                            {
+                                "block_id": "p0001-b05",
+                                "reading_order": 5,
+                                "block_type": "tip",
+                                "title": "对子集的深度理解",
+                                "category": "深度剖析",
+                                "related_block_ids": ["p0001-b03"],
+                                "bbox": [400, 640, 520, 920],
+                                "markdown": "子集允许相等，也允许空集。",
+                            },
+                            {
+                                "block_id": "p0001-b06",
+                                "reading_order": 6,
+                                "block_type": "tip",
+                                "title": "对空集的深度理解",
+                                "category": "深度剖析",
+                                "related_block_ids": ["p0001-b03"],
+                                "bbox": [530, 640, 650, 920],
+                                "markdown": "区分 0、{0}、空集与含空集的集合。",
+                            },
+                            {
+                                "block_id": "p0001-b07",
+                                "reading_order": 7,
+                                "block_type": "tip",
+                                "title": "描述法注意事项",
+                                "category": "温馨提示",
+                                "related_block_ids": ["p0001-b03"],
+                                "bbox": [660, 640, 780, 920],
+                                "markdown": "先看代表元素是数还是点。",
+                            },
+                            {
+                                "block_id": "p0001-b07b",
+                                "reading_order": 7,
+                                "block_type": "usage_method",
+                                "title": "判断元素与集合的关系",
+                                "source_column": "关键能力拓展",
+                                "applied_knowledge_ids": ["p0001-b03"],
+                                "bbox": [650, 80, 750, 620],
+                                "markdown": "列举法直接比对，描述法先看代表元素再验共同特征。",
+                            },
+                            {
+                                "block_id": "p0001-b08",
+                                "reading_order": 8,
+                                "block_type": "method_model",
+                                "folder": "方法模型",
+                                "file_prefix": "方法模型-",
+                                "kind": "方法模型",
+                                "title": "含参集合分类讨论三步法",
+                                "related_block_ids": ["p0001-b03"],
+                                "custom_properties": {"适用题型": "含参集合求值", "高频度": "高"},
+                                "bbox": [660, 80, 860, 620],
+                                "markdown": "第一步列方程，第二步讨论空集，第三步代入验互异性。",
+                            },
+                        ],
+                    }
+                ],
+            }
+            write_json(work_dir / "windows" / "window-0001-blocks.json", window_json)
+
+            manifest = emit_book_cards(
+                book_dir,
+                book_title="2026高中知识清单测试",
+                source_label="2026版《高中知识清单·数学》",
+                book_type="auto",
+                link_style="embed",
+                render_overlays=True,
+            )
+            # Auto-detected as summary-checklist -> NO derived concepts/formulas/focus!
+            self.assertEqual(manifest["book_profile"]["book_type"], "summary-checklist")
+            self.assertFalse(manifest["extract_derived"])
+            self.assertEqual(manifest["stats"]["derived_cards"], 0)
+            self.assertFalse((book_dir / "概念或公式").exists())
+
+            # Knowledge map moved to 知识图谱/ with kind: "知识图谱"
+            km_path = book_dir / "知识图谱" / "知识图谱-集合的概念知识图谱.md"
+            self.assertTrue(km_path.exists())
+            km_fm, _, _ = parse_frontmatter(km_path.read_text(encoding="utf-8"))
+            self.assertEqual(km_fm["kind"], "知识图谱")
+            self.assertEqual(km_fm["类型"], "知识图谱")
+            self.assertEqual(km_fm["覆盖范围"], "1.1 集合的概念")
+
+            # Frequent 深度剖析 (>=3) auto-promoted to 二次理解/ while 温馨提示 stays in 小提示/
+            self.assertEqual(manifest["adaptation_report"]["deep_understanding_blocks"], 3)
+            self.assertTrue((book_dir / "二次理解" / "二次理解-集合三特性本质.md").exists())
+            self.assertTrue((book_dir / "小提示" / "小提示-描述法注意事项.md").exists())
+
+            # Knowledge card carries custom properties + fine-grained 知识属性 + 所属小节 + back-links to 二次理解 & 使用方法
+            k_fm, _, _ = parse_frontmatter((book_dir / "知识点" / "知识点-元素与集合.md").read_text(encoding="utf-8"))
+            self.assertEqual(k_fm["来源类型"], "总结")
+            self.assertEqual(k_fm["知识属性"], "概念")
+            self.assertEqual(k_fm["所属小节"], "[[知识图谱/知识图谱-集合的概念知识图谱.md]]")
+            self.assertEqual(k_fm["星级"], 2)
+            self.assertIn("[[二次理解/二次理解-集合三特性本质.md]]", k_fm["二次理解"])
+            self.assertIn("[[使用方法/使用方法-判断元素与集合的关系.md]]", k_fm["使用方法"])
+
+            u_path = book_dir / "使用方法" / "使用方法-判断元素与集合的关系.md"
+            self.assertTrue(u_path.exists())
+            u_fm, _, _ = parse_frontmatter(u_path.read_text(encoding="utf-8"))
+            self.assertEqual(u_fm["kind"], "使用方法")
+            self.assertIn("[[知识点/知识点-元素与集合.md]]", u_fm["应用知识点"])
+
+            # Knowledge map has clickable navigation trail below the figure
+            km_body = km_path.read_text(encoding="utf-8")
+            self.assertIn("**本节知识脉络**", km_body)
+            self.assertIn("知识点-元素与集合.md", km_body)
+
+            # Open custom category 方法模型/ emitted cleanly & passes validation
+            custom_path = book_dir / "方法模型" / "方法模型-含参集合分类讨论三步法.md"
+            self.assertTrue(custom_path.exists())
+            c_fm, _, _ = parse_frontmatter(custom_path.read_text(encoding="utf-8"))
+            self.assertEqual(c_fm["kind"], "方法模型")
+            self.assertEqual(c_fm["适用题型"], "含参集合求值")
+
+            res = validate_book_dir(book_dir)
+            self.assertEqual(res["status"], "passed", msg=json.dumps(res, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    unittest.main()

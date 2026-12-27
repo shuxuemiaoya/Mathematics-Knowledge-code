@@ -1,0 +1,12 @@
+{
+  "name": "book-cardification",
+  "displayName": "Book Cardification (PDF 视觉切分卡片化)",
+  "version": "1.2.0",
+  "description": "使用 MinerU 页面块进行 PDF 卡片化。宿主按块 ID 分组、分类和关联知识，本地回填原文、裁图、绘制审计图并生成扁平卡片与总书页。",
+  "author": "Oven",
+  "suggestedPrompts": [
+    "按书型策略，用 MinerU 块 ID 将指定 PDF 或选定章节整理为 Mathmap 卡片",
+    "调用外部 VLM API（Gemini / Qwen-VL / OpenAI 兼容接口）批量对整本 PDF 进行视觉分块并生成 Mathmap 规范卡片",
+    "校验 Book cardification 产出的卡片目录、YAML 属性、图片哈希池、总书页覆盖率与零 Canvas 约束"
+  ]
+}
