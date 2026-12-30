@@ -106,10 +106,14 @@ def _extract_unit_kpoints(vault: Path, unit_vault_rel: str) -> list[dict[str, st
     return kpoints
 
 
+def _catalog_path(mm: Path) -> Path:
+    return (mm / "docs" if (mm / "docs").is_dir() else mm) / "知识点清单.md"
+
+
 def parse_knowledge_catalog(vault: Path, output_dir: str = "Mathmap") -> tuple[str | None, list[dict[str, Any]]]:
     """Parse `Mathmap/知识点清单.md` (with disk 知识串联/ fallback) into matchable knowledge units."""
     mm = vault / output_dir
-    catalog_path = mm / "知识点清单.md"
+    catalog_path = _catalog_path(mm)
     catalog_sha = _sha256_file(catalog_path) if catalog_path.is_file() else None
     units: list[dict[str, Any]] = []
     seen_paths: set[str] = set()
@@ -463,7 +467,7 @@ def generate_mapping_review(
         "approved_by": None,
         "approved_at": None,
         "vault_root": str(vault),
-        "knowledge_catalog_path": str((vault / output_dir / "知识点清单.md").resolve()),
+        "knowledge_catalog_path": str(_catalog_path(vault / output_dir).resolve()),
         "knowledge_catalog_sha256": catalog_sha,
         "sources": source_records,
         "summary": {
@@ -487,7 +491,7 @@ def generate_mapping_review(
         "# 入库前预匹配审核表：题型/章节习题清单 ↔ Mathmap 知识点清单",
         "",
         f"> **当前审核状态**：`{payload['status']}`（`user_approved: false`）—— **经用户审核确认前，流水线阻断进入 `mathmap-linker-agent` 写入阶段！**",
-        f"> **知识基准清单**：[[{output_dir}/知识点清单.md|Mathmap 知识点清单]]（共载入 `{len(units)}` 个知识串联单元）",
+        f"> **知识基准清单**：[[{_catalog_path(vault / output_dir).relative_to(vault).as_posix()}|知识点清单]]（共载入 `{len(units)}` 个知识串联单元）",
         "",
         "## 表 1：匹配度与待审核统计",
         "",

@@ -66,8 +66,8 @@ flowchart TB
     G2 -->|通过| S5["S5 Curator 修正文档、规范属性、同步反链 + reachability_audit 零孤岛与 Canvas 准入审计"]
     S5 --> G3{"S6 · Gate 3 终审当前金库（含 --check-reachability & --check-catalog）"}
     G3 -->|治理缺陷| S5
-    G3 -->|通过| CAT["同步全库比对总清单（知识库总清单 + 清单/*.md + vault-inventory.json），交付评分与溯源"]
-    CAT -.-> READERS["根目录四份清单 · 总结卡按直接对应与待补分列，讲解按表 4 反查正式串联，分列小提示和问题袋"]
+    G3 -->|通过| CAT["检测 docs 目录，统一发布规范与清单，修正相对链接并单独更新 vault-inventory.json，交付评分与溯源"]
+    CAT -.-> READERS["四份阅读清单 · 总结卡按直接对应与待补分列，讲解按表 4 反查正式串联，分列小提示和问题袋"]
     CAT -->|local_only| LOCAL["本地完成"]
     CAT -->|适用| S7{"S7 用户启用排版？"}
     S7 -->|是| B["美化、备份及 Gate 4 回验"]

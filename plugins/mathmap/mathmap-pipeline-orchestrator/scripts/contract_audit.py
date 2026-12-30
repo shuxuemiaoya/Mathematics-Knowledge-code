@@ -39,8 +39,9 @@ def plan_sync(vault, *, agent_document=AGENT_DOCUMENT):
     """Only four explicitly named policy documents are writable by this sync."""
     vault = Path(vault).resolve()
     content = content_directory(vault)
+    docs = vault / content / "docs"
     paths = [Path(agent_document), vault / "AGENTS.md", vault / content / "AGENTS.md",
-             vault / content / "来源导入与迁移规范.md"]
+             (docs if docs.is_dir() else vault / content) / "来源导入与迁移规范.md"]
     changes = []
     for p in paths:
         if not p.is_file():

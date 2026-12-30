@@ -167,6 +167,12 @@ DIRECTORY_SPECS: dict[str, DirectorySpec] = {
         layer="source-org",
         canvas_policy="forbidden",
     ),
+    "docs": DirectorySpec(
+        name="docs",
+        layer="catalog",
+        canvas_policy="forbidden",
+        excluded_from_reachability=True,
+    ),
     "清单": DirectorySpec(
         name="清单",
         layer="catalog",

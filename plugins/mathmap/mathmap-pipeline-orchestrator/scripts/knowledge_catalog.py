@@ -29,7 +29,7 @@ from knowledge_taxonomy import (
 )
 from subject_profiles import canvas_root_rel, content_directory, explanatory_knowledge_dir, linker_state_dir_name
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 CURATOR_SCRIPTS = Path(__file__).resolve().parents[2] / "mathmap-curator-agent/scripts"
 if str(CURATOR_SCRIPTS) not in sys.path:
@@ -461,6 +461,21 @@ def _series_tables(index, output_dir):
     return systems, system_sources, lesson_records, other_records
 
 
+def _docs_links(text: str) -> str:
+    """Rebase a root-level catalog into docs, keeping sibling links and anchors."""
+    def target(match):
+        href = match[1]
+        path = unquote(href.split("#")[0])
+        if not path or "://" in href or path.startswith("../") or "/" not in path:
+            return match[0]
+        if path.startswith("清单/"):
+            href = href.split("/", 1)[1]
+        else:
+            href = "../" + href
+        return "](" + href + ")"
+    return re.sub(r"\]\(([^)\n]+)\)", target, text).replace("[清单/", "[")
+
+
 def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> tuple[str, dict[str, Any]]:
     vault = vault.expanduser().resolve()
     output_dir = content_directory(vault, output_dir)
@@ -618,7 +633,7 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
         "canvases_in_vault": canvas_total,
         "table_count": 4,
     }
-    return rendered, summary
+    return _docs_links(rendered) if (mm / "docs").is_dir() else rendered, summary
 
 
 def _question_fingerprint(body: str) -> str:
@@ -709,7 +724,7 @@ def build_full_vault_inventory(
 
     for rel in sorted(index.md_rels):
         cat = canonical_category(rel)
-        if cat in {"(root)", "清单", "views"}:
+        if cat in {"(root)", "清单", "docs", "views"}:
             continue
         p = mm / rel
         raw = p.read_text(encoding="utf-8", errors="ignore")
@@ -1113,6 +1128,12 @@ def build_full_vault_inventory(
         "pending_gaps_count": len(pending_gaps),
         "category_counts": dict(sorted(category_counts.items())),
     }
+    if (mm / "docs").is_dir():
+        for rel in list(outputs):
+            if not rel.endswith(".md"):
+                continue
+            text = outputs.pop(rel)
+            outputs["docs/" + Path(rel).name] = text if rel.startswith("清单/") else _docs_links(text)
     return outputs, inv_summary
 
 
@@ -1126,13 +1147,13 @@ def sync_catalog(
     vault = vault.expanduser().resolve()
     output_dir = content_directory(vault, output_dir)
     mm = vault / output_dir
-    catalog_path = mm / "知识点清单.md"
+    catalog_path = (mm / "docs" if (mm / "docs").is_dir() else mm) / "知识点清单.md"
     rendered, summary = build_knowledge_series_catalog(vault, output_dir=output_dir)
     existing = catalog_path.read_text(encoding="utf-8") if catalog_path.is_file() else ""
     changed = rendered != existing
     updated_files: list[str] = []
     if changed:
-        updated_files.append("知识点清单.md")
+        updated_files.append(catalog_path.relative_to(mm).as_posix())
         if not dry_run:
             _atomic_write_text(catalog_path, rendered)
 
