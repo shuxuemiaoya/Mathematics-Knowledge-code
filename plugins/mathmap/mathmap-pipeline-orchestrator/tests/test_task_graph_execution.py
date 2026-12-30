@@ -313,11 +313,13 @@ class TestExecutableTaskGraph(unittest.TestCase):
         self.assertTrue(plan["canvas_policy"]["canvas_eligible"])
         self.assertTrue(plan["task_graph"][0]["canvas_allowed"])
 
-        # Default cardification engine routes textbook to book-cardification with zero Canvas
+        # Default cardification engine routes formal textbook to book-cardification with single-source L1-L4 Canvas
         default_plan = build_processing_plan(source, explicit_subject="math")
         self.assertEqual(default_plan["task_graph"][0]["id"], "book_cardify")
         self.assertEqual(default_plan["task_graph"][0]["agent"], "book-cardification")
-        self.assertFalse(default_plan["canvas_policy"]["canvas_eligible"])
+        self.assertTrue(default_plan["canvas_policy"]["canvas_eligible"])
+        self.assertTrue(default_plan["task_graph"][0]["canvas_allowed"])
+        self.assertIn("linker_canvas_migrate_and_fuse", [t["id"] for t in default_plan["task_graph"]])
 
         # Direct task graph validation rejects undeclared capabilities and canvas violations
         with self.assertRaisesRegex(ValueError, "未声明能力"):

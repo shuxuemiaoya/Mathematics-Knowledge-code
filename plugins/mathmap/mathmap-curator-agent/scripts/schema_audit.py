@@ -1057,7 +1057,7 @@ def plan_atom_renames(
     # Audit Canvas naming (`Mathmap/canvas/**/*.canvas` must start with `canvas-`;
     # canonical global master canvases `mathmap.canvas` and `canvas/miaomathmap.canvas` preserved)
     for rel in sorted(idx.canvas_rels):
-        if rel in ("mathmap.canvas", master_canvas_rel(idx.vault)):
+        if rel in ("mathmap.canvas", master_canvas_rel(idx.vault, idx.output_dir)):
             continue
         if not rel.startswith("canvas/"):
             continue

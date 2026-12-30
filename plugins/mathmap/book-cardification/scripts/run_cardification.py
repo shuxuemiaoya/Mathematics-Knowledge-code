@@ -10,7 +10,7 @@ from common import parse_page_range, read_json, sanitize_filename, sha256_file, 
 from emit_cards import emit_book_cards
 from mineru_source import cloud_blocks, mineru_client_module, page_blocks, read_content_list
 from semantic_windows import prepare_groups
-from profile_adapter import resolve_book_profile
+from profile_adapter import apply_series_template, load_series_template, resolve_book_profile
 from render_audit_overlays import render_audit_overlays
 from render_pdf_pages import render_pdf
 from sharded_workflow import filter_pending_jobs, plan_shard_waves, render_workflow_script
@@ -36,6 +36,8 @@ def _save_book_meta(
     book_type: str,
     processing_plan: Path | None,
     pdf_digest: str | None = None,
+    series_template: Path | None = None,
+    system_name: str | None = None,
 ) -> None:
     write_json(
         work_dir / "book-meta.json",
@@ -48,6 +50,8 @@ def _save_book_meta(
             "subject_code": subject_code,
             "book_type": book_type,
             "processing_plan": str(processing_plan.resolve()) if processing_plan else None,
+            "series_template": str(series_template.resolve()) if series_template else None,
+            "system_name": system_name,
         },
     )
 
@@ -62,6 +66,13 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         book_title=args.book_title,
         source_label=args.source_label,
     )
+    series_tpl = load_series_template(
+        args.series_template,
+        book_type=profile.book_type,
+        book_title=args.book_title,
+        source_label=args.source_label,
+    )
+    profile, _ = apply_series_template(profile, series_tpl)
     pdf = args.pdf.resolve()
     if args.content_list and args.mode != "mineru":
         raise ValueError("--content-list requires --mode mineru")
@@ -132,6 +143,8 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         book_type=profile.book_type,
         processing_plan=args.processing_plan,
         pdf_digest=digest,
+        series_template=args.series_template,
+        system_name=args.system_name,
     )
     print(
         json.dumps(
@@ -208,6 +221,8 @@ def cmd_run_api(args: argparse.Namespace) -> int:
         book_type=args.book_type,
         processing_plan_path=args.processing_plan,
         render_overlays=True,
+        build_canvas=False if args.no_canvas else None,
+        canvas_layout_spec=json.loads(args.layout_spec.read_text(encoding="utf-8")) if args.layout_spec else None,
     )
     validation = validate_book_dir(book_dir)
     print(
@@ -236,6 +251,8 @@ def cmd_build(args: argparse.Namespace) -> int:
     subject_code = args.subject_code or meta.get("subject_code") or "070"
     book_type = args.book_type if args.book_type != "auto" else (meta.get("book_type") or "auto")
     plan_path = args.processing_plan or (Path(meta["processing_plan"]) if meta.get("processing_plan") else None)
+    tpl_path = args.series_template or (Path(meta["series_template"]) if meta.get("series_template") else None)
+    sys_name = args.system_name or meta.get("system_name")
 
     manifest = emit_book_cards(
         book_dir,
@@ -247,7 +264,11 @@ def cmd_build(args: argparse.Namespace) -> int:
         extract_derived=args.extract_derived,
         book_type=book_type,
         processing_plan_path=plan_path,
+        series_template_path=tpl_path,
+        system_name=sys_name,
         render_overlays=not args.skip_overlays,
+        build_canvas=False if args.no_canvas else None,
+        canvas_layout_spec=json.loads(args.layout_spec.read_text(encoding="utf-8")) if args.layout_spec else None,
     )
     validation = validate_book_dir(book_dir)
     print(
@@ -257,6 +278,8 @@ def cmd_build(args: argparse.Namespace) -> int:
                 "book_dir": str(book_dir),
                 "book_type": manifest["book_profile"]["book_type"],
                 "extract_derived": manifest["extract_derived"],
+                "canvas_included": manifest.get("canvas_included", False),
+                "canvas_count": len(manifest.get("canvas_files") or []),
                 "adaptation_report": manifest["adaptation_report"],
                 "book_index": str(book_dir / manifest["book_index_file"]),
                 "stats": manifest["stats"],
@@ -269,6 +292,62 @@ def cmd_build(args: argparse.Namespace) -> int:
         )
     )
     return 0 if validation["status"] == "passed" else 1
+
+
+def cmd_canvas(args: argparse.Namespace) -> int:
+    import time as _time
+    from canvas_audit import run_audit as run_canvas_audit
+    from canvas_updater import build_full_scope_canvases
+
+    book_dir = args.book_dir.resolve()
+    manifest_path = book_dir / "_cardification" / "cardification-manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Missing cardification-manifest.json: {manifest_path}")
+    manifest = read_json(manifest_path)
+    if not (manifest.get("book_profile") or {}).get("allow_canvas", False):
+        raise RuntimeError(
+            f"Canvas generation is strictly forbidden for book_type={manifest.get('book_profile', {}).get('book_type')!r}"
+        )
+    sys_name = args.system_name or (manifest.get("textbook_structure") or {}).get("system_name")
+    if not sys_name:
+        raise ValueError("Unable to determine system_name; pass --system-name")
+
+    result: dict = {"book_dir": str(book_dir), "system_name": sys_name}
+    if not args.audit_only:
+        layout_spec = json.loads(args.layout_spec.read_text(encoding="utf-8")) if args.layout_spec else None
+        backup_dir = book_dir / "_cardification" / "backups" / f"source-canvas-{_time.time_ns()}"
+        result["build"] = build_full_scope_canvases(
+            book_dir,
+            sys_name,
+            output_dir=".",
+            apply=True,
+            backup_dir=backup_dir,
+            layout_spec=layout_spec,
+        )
+        canvas_root = book_dir / "canvas"
+        canvas_files = (
+            sorted(p.relative_to(book_dir).as_posix() for p in canvas_root.rglob("*.canvas") if p.is_file())
+            if canvas_root.is_dir()
+            else []
+        )
+        manifest["canvas_included"] = bool(canvas_files)
+        manifest["canvas_files"] = canvas_files
+        manifest["canvas_file_hashes"] = {rel: sha256_file(book_dir / rel) for rel in canvas_files}
+        write_json(manifest_path, manifest)
+
+    audit = run_canvas_audit(book_dir, output_dir=".")
+    result["audit"] = audit
+    if args.preview_dir:
+        from render_canvas_preview import render as render_preview
+
+        args.preview_dir.mkdir(parents=True, exist_ok=True)
+        previews = []
+        for rel in manifest.get("canvas_files") or []:
+            out_png = args.preview_dir / (rel.replace("/", "__") + ".png")
+            previews.append(render_preview(book_dir / rel, book_dir, out_png))
+        result["previews"] = previews
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if audit.get("gate_passed", False) else 1
 
 
 def cmd_overlay(args: argparse.Namespace) -> int:
@@ -343,6 +422,17 @@ def build_parser() -> argparse.ArgumentParser:
             default=None,
             help="Optional orchestrator processing-plan.json to inherit book-type decision",
         )
+        p.add_argument(
+            "--series-template",
+            type=Path,
+            default=None,
+            help="Optional reusable .mathmap-series JSON template path",
+        )
+        p.add_argument(
+            "--system-name",
+            default=None,
+            help="Optional textbook system name (e.g. 北师大-七年级上册)",
+        )
         p.add_argument("--pages", default=None, help="1-based page spec, e.g. '25-42'")
         p.add_argument("--window-size", type=int, default=2)
         p.add_argument("--crop-dpi", type=int, default=240)
@@ -378,6 +468,8 @@ def build_parser() -> argparse.ArgumentParser:
     grp_api.add_argument("--extract-derived", dest="extract_derived", action="store_true", default=None)
     grp_api.add_argument("--no-extract-derived", dest="extract_derived", action="store_false")
     p_api.add_argument("--resume", action="store_true")
+    p_api.add_argument("--no-canvas", action="store_true")
+    p_api.add_argument("--layout-spec", type=Path, default=None)
     p_api.set_defaults(func=cmd_run_api)
 
     p_build = sub.add_parser("build", help="Stitch windows, adapt categories, crop figures, emit cards & root MD.")
@@ -387,13 +479,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.add_argument("--subject-code", default=None)
     p_build.add_argument("--book-type", default="auto")
     p_build.add_argument("--processing-plan", type=Path, default=None)
+    p_build.add_argument("--series-template", type=Path, default=None)
+    p_build.add_argument("--system-name", default=None)
     p_build.add_argument("--link-style", choices=["embed", "link", "wikilink"], default="embed")
     p_build.add_argument("--book-index-mode", choices=["flat", "details"], default="flat")
     grp_b = p_build.add_mutually_exclusive_group()
     grp_b.add_argument("--extract-derived", dest="extract_derived", action="store_true", default=None)
     grp_b.add_argument("--no-extract-derived", dest="extract_derived", action="store_false")
     p_build.add_argument("--skip-overlays", action="store_true")
+    p_build.add_argument("--no-canvas", action="store_true")
+    p_build.add_argument("--layout-spec", type=Path, default=None)
     p_build.set_defaults(func=cmd_build)
+
+    p_cv = sub.add_parser("canvas", help="Build, audit, or preview single-source L1-L4 Canvas (textbook only).")
+    p_cv.add_argument("--book-dir", required=True, type=Path)
+    p_cv.add_argument("--system-name", default=None)
+    p_cv.add_argument("--layout-spec", type=Path, default=None)
+    p_cv.add_argument("--audit-only", action="store_true")
+    p_cv.add_argument("--preview-dir", type=Path, default=None)
+    p_cv.set_defaults(func=cmd_canvas)
 
     p_ov = sub.add_parser("overlay", help="Render color-coded visual audit overlay images.")
     p_ov.add_argument("--book-dir", required=True, type=Path)

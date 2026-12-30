@@ -86,8 +86,11 @@ def main() -> int:
     chunks, staging = review_path(vault, spec), root / "staging"
     working_chunks = root / "chunks"
     subject = lock.get("subject_profile", {}).get("key", "math")
-    for name in ("book-llmwiki-chunks-agent", "mathmap-curator-agent", "mathmap-linker-agent"):
+    for name in ("book-cardification", "mathmap-curator-agent", "mathmap-linker-agent"):
         sys.path.insert(0, str(MATHMAP_PLUGINS / name / "scripts"))
+    legacy_chunks = MATHMAP_PLUGINS.parent / "弃用/book-llmwiki-chunks-agent/scripts"
+    if legacy_chunks.is_dir():
+        sys.path.insert(0, str(legacy_chunks))
 
     if args.stage == "cut":
         from run_chunks_pipeline import run_pipeline

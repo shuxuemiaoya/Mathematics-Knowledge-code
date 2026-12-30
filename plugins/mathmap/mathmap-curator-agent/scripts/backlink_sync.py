@@ -18,7 +18,7 @@ Default mode (`layered`, `direct_only=True`):
   (`组织层`, `知识串联`, `知识点`, `概念或公式`, `问题袋`, `约定与规定`, `小提示`, `公式总结`, `问题归类`).
 - `被题型引用`: Incoming direct references from `题型/` notes (written only when non-empty).
 - `被画布引用`: Incoming `.canvas` references (written only when non-empty; skipped for `知识串联/`
-  which already owns the `canvas` property unless `--canvas-on-lessons` is passed).
+  in legacy layouts unless --canvas-on-lessons is passed. BSBSRJA includes lesson backlinks by default).
 - Excludes high-fan-in atomic `习题/` and `习题/解析/` by default (up to 680 QIDs per knowledge note).
 
 Invariants:
@@ -126,6 +126,7 @@ CORE_SOURCE_CATEGORIES: frozenset[str] = frozenset(
 
 TYPED_KEY_BY_SRC_CAT: dict[str, str] = {
     "知识点": "被知识点引用",
+    "讲解性知识点": "被知识点引用",
     "知识串联": "被知识串联引用",
     "概念或公式": "被概念引用",
     "问题袋": "被问题引用",
@@ -330,6 +331,9 @@ def run_backlink_sync(
 ) -> dict[str, Any]:
     vault = vault.resolve()
     index = VaultIndex(vault, output_dir=output_dir)
+    from subject_profiles import uses_lesson_canvas
+    output_dir = index.output_dir
+    canvas_on_lessons = canvas_on_lessons or uses_lesson_canvas(vault, output_dir)
     incoming, prereq_reverse = build_forward_graph(
         index,
         include_canvas=include_canvas,
@@ -366,6 +370,8 @@ def run_backlink_sync(
                 mode=mode,
                 canvas_on_lessons=canvas_on_lessons,
             )
+            if not include_canvas:
+                remove_keys.discard("被画布引用")
             new_text = update_frontmatter_keys(old_text, updates, remove_keys=remove_keys)
 
             for k, vals in updates.items():
@@ -403,7 +409,7 @@ def run_backlink_sync(
         }
 
         if apply and tx is not None:
-            if sync_registry:
+            if sync_registry or uses_lesson_canvas(vault, output_dir):
                 report["registry_sync"] = tx.sync_registries(sync_contributions=True)
             unexpected = tx.verify_git_safety()
             if unexpected:

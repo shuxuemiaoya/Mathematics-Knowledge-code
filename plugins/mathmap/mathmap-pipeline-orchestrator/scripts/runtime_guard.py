@@ -80,6 +80,7 @@ def tool_snapshot(project_root=ROOT):
     result = {}
     for agent, first_stage in dependencies.items():
         locations = (project_root / "plugins" / MATHMAP_PLUGINS.name / agent,
+                     project_root / "plugins" / "弃用" / agent,
                      project_root / "plugins" / agent, project_root / agent)
         base = next((location for location in locations if location.is_dir()), locations[0])
         candidates = {base / "AGENT.md", base / "AGENTS.md", base / "plugin.json"}

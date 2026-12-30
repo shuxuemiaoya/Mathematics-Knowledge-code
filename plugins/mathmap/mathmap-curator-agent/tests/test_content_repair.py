@@ -323,6 +323,109 @@ class TestContentRepairModule(unittest.TestCase):
             self.assertEqual(by_file["习题/解析/A070000000057-01.md"], "unlinked_superscript_footnote_term")
             self.assertEqual(by_file["知识点/知识点-充要条件.md"], "unlinked_superscript_footnote_term")
 
+    def test_knowledge_graph_explanatory_kp_repair_audit_and_backlinks(self) -> None:
+        from backlink_sync import run_backlink_sync
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            kg = root / "KnowledgeGraph"
+            (kg / "讲解性知识点").mkdir(parents=True)
+            (kg / "概念或公式/重点").mkdir(parents=True)
+            (kg / "概念或公式/公式").mkdir(parents=True)
+            (kg / "知识串联/人教A/第一章").mkdir(parents=True)
+            (kg / ".mathmap-linker/concept-ownership").mkdir(parents=True)
+
+            formula_rel = "概念或公式/公式/公式-空间向量平行的坐标判定.md"
+            (kg / formula_rel).write_text(
+                '---\nid: "C00000000000001"\nkind: "concept_formula"\ntitle: "空间向量平行的坐标判定"\n来源: ["人教A"]\n---\n\n'
+                "设 $\\boldsymbol{b}\\neq\\boldsymbol{0}$，$\\boldsymbol{a}\\parallel\\boldsymbol{b}\\iff \\boldsymbol{a}=\\lambda\\boldsymbol{b}$。\n",
+                encoding="utf-8",
+            )
+            lesson_rel = "知识串联/人教A/第一章/空间向量运算.md"
+            (kg / lesson_rel).write_text(
+                '---\nid: "lesson-1"\norganizer_role: "lesson-unit"\nknowledge_ids: []\n---\n\n'
+                "# 空间向量运算\n\n## 知识讲解\n\n## 本节练习\n",
+                encoding="utf-8",
+            )
+
+            plan = {
+                "kind": "mathmap-curator-repair-plan",
+                "review_method": "llm",
+                "repair_id": "test-kg-explanatory-01",
+                "reason": "Verify KnowledgeGraph/讲解性知识点 create, focus, embed, rename, and ownership preservation.",
+                "operations": [
+                    {
+                        "action": "create_atom",
+                        "kind": "knowledge",
+                        "id": "K00000000000101",
+                        "title": "平行判定旧名",
+                        "filename": "知识点-平行判定旧名.md",
+                        "learning_objective": "掌握空间向量平行的坐标判定。",
+                        "body": "当 $\\boldsymbol{b}\\neq\\boldsymbol{0}$ 时，$\\boldsymbol{a}\\parallel\\boldsymbol{b}\\iff \\boldsymbol{a}=\\lambda\\boldsymbol{b}$。\n",
+                    },
+                    {
+                        "action": "create_atom",
+                        "kind": "focus",
+                        "id": "H00000000000101",
+                        "title": "平行判定旧名",
+                        "filename": "重点-平行判定旧名.md",
+                        "knowledge_id": "K00000000000101",
+                        "知识点": "[[KnowledgeGraph/讲解性知识点/知识点-平行判定旧名.md]]",
+                        "body": "对 $\\boldsymbol{b}\\neq\\boldsymbol{0}$，$\\boldsymbol{a}\\parallel\\boldsymbol{b}\\iff a_i=\\lambda b_i$。\n",
+                    },
+                    {
+                        "action": "embed_in_lesson",
+                        "lesson": f"KnowledgeGraph/{lesson_rel}",
+                        "target": "KnowledgeGraph/讲解性知识点/知识点-平行判定旧名.md",
+                        "heading": "### 平行判定",
+                    },
+                    {
+                        "action": "rename_atom",
+                        "old_path": "KnowledgeGraph/讲解性知识点/知识点-平行判定旧名.md",
+                        "new_path": "KnowledgeGraph/讲解性知识点/知识点-空间向量平行的坐标判定.md",
+                        "new_title": "空间向量平行的坐标判定",
+                    },
+                    {
+                        "action": "set_concept_ownership",
+                        "knowledge_id": "K00000000000101",
+                        "knowledge_path": "KnowledgeGraph/讲解性知识点/知识点-空间向量平行的坐标判定.md",
+                        "focus": {"id": "H00000000000101", "path": "KnowledgeGraph/概念或公式/重点/重点-平行判定旧名.md"},
+                        "concepts": [{"path": f"KnowledgeGraph/{formula_rel}"}],
+                    },
+                    {
+                        "action": "set_concept_ownership",
+                        "knowledge_id": "K00000000000101",
+                        "concepts": [{"path": f"KnowledgeGraph/{formula_rel}"}],
+                    },
+                ],
+            }
+            res = execute_repair_plan(root, plan, output_dir="KnowledgeGraph", apply=True, sync_registry=False)
+            self.assertEqual(res["operations_count"], 6)
+            new_kp = kg / "讲解性知识点/知识点-空间向量平行的坐标判定.md"
+            self.assertTrue(new_kp.is_file())
+            self.assertFalse((kg / "讲解性知识点/知识点-平行判定旧名.md").exists())
+            from urllib.parse import unquote
+
+            self.assertIn("K00000000000101", (kg / lesson_rel).read_text(encoding="utf-8"))
+            self.assertIn("知识点-空间向量平行的坐标判定", unquote((kg / lesson_rel).read_text(encoding="utf-8")))
+            co = json.loads((kg / ".mathmap-linker/concept-ownership/K00000000000101.json").read_text(encoding="utf-8"))
+            self.assertEqual(co["knowledge_path"], "KnowledgeGraph/讲解性知识点/知识点-空间向量平行的坐标判定.md")
+            self.assertEqual(co["focus"]["id"], "H00000000000101")
+
+            aud = run_content_audit(root, output_dir="KnowledgeGraph", scopes=["KnowledgeGraph/讲解性知识点"])
+            self.assertTrue(aud["gate_passed"], aud)
+
+            # Verify backlink_sync recognizes 讲解性知识点 and emits 被知识点引用
+            (new_kp).write_text(
+                new_kp.read_text(encoding="utf-8")
+                + "\n参见[公式](../概念或公式/公式/公式-空间向量平行的坐标判定.md)。\n",
+                encoding="utf-8",
+            )
+            bs = run_backlink_sync(root, output_dir="KnowledgeGraph", apply=True, backup_dir=root / "bs-backup")
+            self.assertGreaterEqual(bs["files_to_update"], 1)
+            f_text = (kg / formula_rel).read_text(encoding="utf-8")
+            self.assertIn("KnowledgeGraph/讲解性知识点/知识点-空间向量平行的坐标判定.md", f_text)
+
 
 if __name__ == "__main__":
     unittest.main()

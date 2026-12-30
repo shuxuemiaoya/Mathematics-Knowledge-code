@@ -700,7 +700,7 @@ def _route_metadata(route: str, subtype: str | None = None, *, upstream_engine: 
             "collaboration_mode": "independent",
             "upstream_agent": "book-cardification-agent" if use_cardification else "book-llmwiki-chunks-agent",
             "partner_agent": None,
-            "canvas_eligible": False if use_cardification else True,
+            "canvas_eligible": True,
         }
     if route == "paper-monograph":
         return {
@@ -1440,7 +1440,11 @@ def triage_source(
             "stage7_beautifier_agent": "mathmap-beautifier-agent",
             "beautifier_enabled_by_default": False,
             "canvas_eligible": meta["canvas_eligible"],
-            "canvas_owner": _canvas_roles()["source_creator"] if meta["canvas_eligible"] else "prohibited-non-knowledge",
+            "canvas_owner": (
+                ("book-llmwiki-chunks-agent" if upstream_engine == "legacy" else _canvas_roles()["source_creator"])
+                if meta["canvas_eligible"]
+                else "prohibited-non-knowledge"
+            ),
             "canvas_migrator": _canvas_roles()["source_migrator"] if meta["canvas_eligible"] else None,
             "master_canvas_owner": _canvas_roles()["master_fuser"] if meta["canvas_eligible"] else None,
             "knowledge_mode": kp["kind"],

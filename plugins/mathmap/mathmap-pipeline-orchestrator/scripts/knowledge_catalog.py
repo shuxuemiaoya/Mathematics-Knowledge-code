@@ -18,13 +18,16 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+import sys as _policy_sys
+_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import direct_summary_policy as _summary_policy
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from knowledge_taxonomy import (
     canonical_category,
     is_canvas_eligible,
     is_developmental_problem_type,
 )
-from subject_profiles import content_directory, explanatory_knowledge_dir, linker_state_dir_name
+from subject_profiles import canvas_root_rel, content_directory, explanatory_knowledge_dir, linker_state_dir_name
 from typing import Any
 from urllib.parse import quote
 
@@ -333,10 +336,8 @@ def _collect_kid_rows(
     return rows
 
 
-def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> tuple[str, dict[str, Any]]:
-    vault = vault.expanduser().resolve()
-    output_dir = content_directory(vault, output_dir)
-    index = VaultIndex(vault, output_dir=output_dir)
+def _series_tables(index, output_dir):
+    """Use one set of active lessons and row numbers across the reader indexes."""
     mm = index.mathmap_root
     ks_root = mm / "知识串联"
     # New imports explicitly publish their active lesson set. Historical notes
@@ -457,6 +458,16 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
         key=lambda r: (r["system"], ROLE_ORDER.get(r["subrole"], 99), r["seq"])
     )
 
+    return systems, system_sources, lesson_records, other_records
+
+
+def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> tuple[str, dict[str, Any]]:
+    vault = vault.expanduser().resolve()
+    output_dir = content_directory(vault, output_dir)
+    index = VaultIndex(vault, output_dir=output_dir)
+    mm = index.mathmap_root
+    systems, system_sources, lesson_records, other_records = _series_tables(index, output_dir)
+    records = sorted(lesson_records + other_records, key=lambda r: r["seq"])
     k_numbers = _load_knowledge_numbers(mm)
     kid_rows = _collect_kid_rows(records, k_numbers)
 
@@ -465,7 +476,8 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
     ext_count = summary_count + modeling_ext_count
     lesson_count = len(lesson_records)
     direct_linked_units = sum(1 for r in records if r["direct_type_links"])
-    canvas_total = sum(1 for _ in (mm / "canvas").rglob("*.canvas")) if (mm / "canvas").is_dir() else 0
+    sys_canvas_dir = mm / canvas_root_rel(vault, output_dir)
+    canvas_total = sum(1 for _ in sys_canvas_dir.rglob("*.canvas"))
 
     lines: list[str] = [
         "# Mathmap 知识点清单（知识串联索引 · 不含题型与原子层）",
@@ -494,7 +506,6 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
         sys_summary = sum(1 for r in sys_recs if r["group_bucket"] == "summary")
         sys_direct = sum(1 for r in sys_recs if r["direct_type_links"])
         sys_kids = len({k for r in sys_recs for k in r["kids"]})
-        sys_canvas_dir = mm / "canvas"
         sys_canvas_cnt = 0
         if sys_canvas_dir.is_dir():
             if (sys_canvas_dir / "一层" / f"canvas-{sys_name}.canvas").is_file():
@@ -587,6 +598,9 @@ def build_knowledge_series_catalog(vault: Path, output_dir: str = "Mathmap") -> 
         lines.append("| — | — | — | — | — | — |")
     lines.append("")
 
+    if _summary_policy.enabled(vault):
+        from reader_catalogs import navigation
+        lines[2:2] = [navigation("知识点清单"), ""]
     rendered = "\n".join(lines)
     katex_errs = validate_katex(rendered)
     if katex_errs:
@@ -683,6 +697,8 @@ def build_full_vault_inventory(
     source_counter: Counter[str] = Counter()
     explanatory_rows: list[dict[str, Any]] = []
     variant_rows: list[dict[str, Any]] = []
+    direct_only = _summary_policy.enabled(vault)
+    cited_by = {}
     summary_rows: list[dict[str, Any]] = []
     cognition_rows: list[dict[str, Any]] = []
     type_org_rows: list[dict[str, Any]] = []
@@ -730,7 +746,7 @@ def build_full_vault_inventory(
             linked_series = sorted(set(kid_to_series.get(item_id, []) + krel_to_series.get(rel, [])))
             has_cv = any(sr in series_has_canvas for sr in linked_series) or bool(_as_str_list(ym.get("被画布引用")))
             exp_variants = _as_str_list(ym.get("来源讲解"))
-            sum_variants = _as_str_list(ym.get("来源总结")) + _as_str_list(ym.get("来源总结（拓展）"))
+            sum_variants = _as_str_list(ym.get("来源总结")) + ([] if direct_only else _as_str_list(ym.get("来源总结（拓展）")))
             deep_links = _as_str_list(ym.get("二次理解"))
             usage_links = _as_str_list(ym.get("使用方法"))
             map_links = _as_str_list(ym.get("知识图谱"))
@@ -776,7 +792,9 @@ def build_full_vault_inventory(
             )
         elif cat == "总结性知识点":
             sum_targets = _as_str_list(ym.get("summarizes"))
-            ext_targets = _as_str_list(ym.get("summarizes_extension"))
+            if direct_only and ym.get("link_status") == "pending" and sum_targets:
+                raise ValueError(f"待补总结卡仍含直接关联 {rel}")
+            ext_targets = [] if direct_only else _as_str_list(ym.get("summarizes_extension"))
             rel_type = "summarizes" if sum_targets else ("summarizes_extension" if ext_targets else "unlinked")
             all_targets = sum_targets + ext_targets
             record["targets"] = all_targets
@@ -799,6 +817,10 @@ def build_full_vault_inventory(
                 + _as_str_list(ym.get("知识点"))
                 + _as_str_list(ym.get("相关知识点"))
             )
+            if direct_only and cat == "知识图谱":
+                hosts = list(dict.fromkeys(hosts + _as_str_list(ym.get("覆盖知识点"))))
+            if direct_only and cat in ("小提示", "问题袋"):
+                cited_by[rel] = _as_str_list(ym.get("被引用"))
             record["hosts"] = hosts
             cognition_rows.append(
                 {
@@ -863,6 +885,13 @@ def build_full_vault_inventory(
     canvas_total = len(index.canvas_rels)
     explanatory_rows.sort(key=lambda r: (r["knum"] is None, r["knum"] or 0, r["title"], r["rel"]))
 
+    if direct_only:
+        from reader_catalogs import render
+        _, _, lessons, extensions = _series_tables(index, output_dir)
+        unit_count = len(lessons) + len(extensions)
+    else:
+        unit_count = category_counts.get("知识串联", 0)
+
     # 1. 知识库总清单.md
     hub_lines = [
         f"# {output_dir} 全库比对总清单",
@@ -873,7 +902,7 @@ def build_full_vault_inventory(
         "",
         "| 清单名称 | 覆盖范围 | 数量 | 入口 |",
         "| :--- | :--- | :---: | :--- |",
-        f"| 知识串联清单 | 教材正课、拓展、小结与 KID 映射（原 `知识点清单.md`） | {category_counts.get('知识串联', 0)} | {_md_link('知识点清单.md', '知识点清单.md')} |",
+        f"| 知识串联清单 | 教材正课、拓展、小结与 KID 映射（原 `知识点清单.md`） | {unit_count} | {_md_link('知识点清单.md', '知识点清单.md')} |",
         f"| 讲解性知识点清单 | `{exp_dir_name}/` 规范讲解知识点 `K`（入库语义对齐主表） | {len(explanatory_rows)} | {_md_link('清单/讲解性知识点清单.md', '清单/讲解性知识点清单.md')} |",
         f"| 多源讲解清单 | `{exp_dir_name}/多源讲解/` 不同教材/教师独立讲解变体 `E` | {len(variant_rows)} | {_md_link('清单/多源讲解清单.md', '清单/多源讲解清单.md')} |",
         f"| 总结性知识点与缺口清单 | `总结性知识点/` 卡片 `S` 及缺失讲解知识点缺口台账 | {len(summary_rows)} / 缺口 {len(pending_gaps)} | {_md_link('清单/总结性知识点与缺口清单.md', '清单/总结性知识点与缺口清单.md')} |",
@@ -983,10 +1012,35 @@ def build_full_vault_inventory(
         "| 分类 | ID | 卡片标题 | 来源 | 宿主知识点（前 3） | 内容指纹 |",
         "| :--- | :--- | :--- | :--- | :--- | :---: |",
     ]
+    def card_link(title, rel):
+        if direct_only:
+            title = title.replace("[", "\\[").replace("]", "\\]")
+        return _md_link(title, "../" + rel)
+
+    # A checklist import can append rows in book order. Preserve that order on sync.
+    summary_sources = {source for r in summary_rows for source in r["sources"]}
+    host_links = {}
+    if direct_only:
+        existing = mm / "清单/认知与方法清单.md"
+        if existing.is_file():
+            order = {}
+            for line in existing.read_text(encoding="utf-8").splitlines():
+                cells = line.split(" | ", 2)
+                if line.startswith("| `") and len(cells) == 3:
+                    order[cells[1].strip("`")] = len(order)
+            cognition_rows.sort(key=lambda row: order.get(row["id"], len(order)))
+        host_links = {r["rel"]: card_link(r["title"], r["rel"])
+                      for group in (summary_rows, explanatory_rows) for r in group}
     for r in cognition_rows:
-        link = _md_link(r["title"], "../" + r["rel"])
+        from_checklist = direct_only and bool(summary_sources.intersection(r["sources"]))
+        link = (card_link(r["title"], r["rel"]) if from_checklist
+                else _md_link(r["title"], "../" + r["rel"]))
         src_s = _clean_cell("、".join(r["sources"]) or "—", 40)
         host_s = _clean_cell("；".join(r["hosts"]) or "—", 70)
+        if from_checklist and r["hosts"]:
+            paths = [h[2:-2].split("|")[0].removeprefix(output_dir + "/") for h in r["hosts"]]
+            if all(p in host_links for p in paths):
+                host_s = "；".join(host_links[p] for p in paths)
         cog_lines.append(f"| `{r['category']}` | `{r['id'] or '—'}` | {link} | {src_s} | {host_s} | `{r['sha8']}` |")
     if not cognition_rows:
         cog_lines.append("| — | — | — | — | — | — |")
@@ -1043,6 +1097,10 @@ def build_full_vault_inventory(
         "清单/题型与习题清单.md": "\n".join(tx_lines),
         f"{state_dir_name}/vault-inventory.json": json.dumps(inventory_json, ensure_ascii=False, indent=2) + "\n",
     }
+    if direct_only:
+        _summary_policy.summary_catalogs(outputs, items, output_dir, _md_link, mm)
+        positions = _summary_policy._book_positions({r["rel_path"]: r for r in items}, mm)
+        render(outputs, items, output_dir, _md_link, positions, (lessons, extensions), cited_by)
     inv_summary = {
         "total_items": len(items),
         "explanatory_knowledge_count": len(explanatory_rows),

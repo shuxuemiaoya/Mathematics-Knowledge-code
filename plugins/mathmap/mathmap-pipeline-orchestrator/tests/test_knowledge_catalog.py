@@ -16,6 +16,104 @@ from knowledge_catalog import sync_catalog
 
 
 class TestKnowledgeCatalog(unittest.TestCase):
+    def test_root_catalogs_follow_series_tables_and_keep_pending_separate(self):
+        from urllib.parse import quote
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            (vault / ".kg-vault.json").write_text(json.dumps(
+                {"content_directory": "KnowledgeGraph", "direct_summaries_only": True}))
+            root = vault / "KnowledgeGraph"
+            k = "讲解性知识点/知识点-集合.md"
+            s = "总结性知识点/总结-集合.md"
+            wait = "总结性知识点/总结-待补.md"
+            unit = "知识串联/教材/集合.md"
+            view = "知识串联/教材/片段.md"
+            records = {
+                k: 'id: "K1"\ntitle: "集合"\nkind: "knowledge"\nknowledge_number: 1',
+                s: f'id: "S1"\ntitle: "集合"\nsummarizes: ["[[KnowledgeGraph/{k}]]"]',
+                wait: 'id: "S2"\ntitle: "待补"\nlink_status: "pending"',
+                unit: 'id: "U1"\ntitle: "集合单元"\nknowledge_ids: ["K1"]',
+                view: 'id: "V1"\norganizer_role: "source-exposition-view"\nknowledge_ids: ["K1"]',
+                "问题袋/思考.md": f'id: "P1"\n被引用: ["[[KnowledgeGraph/{unit}]]"]',
+                "小提示/提示.md": f'id: "T1"\n来源知识点: ["[[{s}]]"]',
+            }
+            for rel, data in records.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text("---\n" + data + "\n---\n", encoding="utf-8")
+            sync_catalog(vault)
+            summary = (root / "总结性知识清单.md").read_text()
+            held, active = summary.split("## 已关联讲解")
+            self.assertIn(quote(wait), held)
+            self.assertNotIn(quote(k), held)
+            self.assertNotIn(quote(unit), held)
+            self.assertNotIn(quote(wait), active)
+            explanation = (root / "讲解性知识清单.md").read_text()
+            for page in (active, explanation):
+                for rel in (s, k, unit):
+                    self.assertIn(quote(rel), page)
+                self.assertNotIn(quote(view), page)
+                self.assertIn("表2·1", page)
+            self.assertNotIn(quote(wait), explanation)
+            self.assertIn(quote(s), (root / "小提示清单.md").read_text())
+            self.assertIn(quote(unit), (root / "问题袋清单.md").read_text())
+            self.assertFalse(sync_catalog(vault, dry_run=True)["changed"])
+
+    def test_checklist_map_coverage_and_readable_links(self):
+        from knowledge_catalog import build_full_vault_inventory
+        from urllib.parse import quote
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            (vault / ".kg-vault.json").write_text(json.dumps(
+                {"content_directory": "KnowledgeGraph", "direct_summaries_only": True}))
+            kg = vault / "KnowledgeGraph"
+            target = "总结性知识点/总结-统计.md"
+            overview = "知识图谱/知识图谱-统计.md"
+            for rel, props in [
+                (target, 'id: "S1"\nkind: "summary_knowledge"\ntitle: "统计"'),
+                (overview, 'id: "G1"\ntitle: "全章"\n覆盖知识点: ["[[' + target + ']]"]'),
+            ]:
+                (kg / rel).parent.mkdir(parents=True)
+                (kg / rel).write_text('---\n' + props + '\n来源: ["清单"]\n---\n', encoding="utf-8")
+            files, _ = build_full_vault_inventory(vault, output_dir="KnowledgeGraph")
+            inv = next(json.loads(v) for k, v in files.items() if k.endswith("/vault-inventory.json"))
+            item = next(r for r in inv["items"] if r["rel_path"] == overview)
+            self.assertEqual(item["hosts"], ["[[" + target + "]]"])
+            self.assertIn("[统计](../" + quote(target) + ")", files["清单/认知与方法清单.md"])
+
+    def test_direct_catalog_keeps_book_order_gaps_and_unit_links(self):
+        from knowledge_catalog import _md_link, _summary_policy
+        from urllib.parse import quote
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = "组织层/总书.md"
+            unit = "知识串联/统计/小结（学习单元）.md"
+            first, second = "总结性知识点/乙.md", "总结性知识点/甲.md"
+            target = "讲解性知识点/统计.md"
+            (root / book).parent.mkdir()
+            (root / book).write_text(
+                f"## 第一章\n![](../{quote(first)})\n## 第二章\n![](../{quote(second)})\n",
+                encoding="utf-8")
+            items = [
+                dict(category="组织层", kind="book_index", rel_path=book),
+                dict(category="总结性知识点", rel_path=second, title="待补", targets=[], sources=[]),
+                dict(category="总结性知识点", rel_path=first, title="总结[统计]",
+                     targets=[f"[[KnowledgeGraph/{target}]]"]),
+                dict(category="讲解性知识点", rel_path=target, title="统计", series_links=[unit]),
+            ]
+            outputs = {}
+            _summary_policy.summary_catalogs(outputs, items, "KnowledgeGraph", _md_link, root)
+            direct = outputs["清单/总结性知识点与缺口清单.md"]
+            pending = outputs["清单/待补讲解性知识点的总结卡.md"]
+            self.assertIn(r"| 1 | [总结\[统计\]]", direct)
+            self.assertIn(quote(unit), direct)
+            self.assertNotIn(quote(second), direct)
+            self.assertIn("| 2 | [待补]", pending)
+            self.assertIn("第二章", pending)
+            self.assertNotIn(quote(target), pending)
+            again = {}
+            _summary_policy.summary_catalogs(again, items[::-1], "KnowledgeGraph", _md_link, root)
+            self.assertEqual(outputs, again)
+
     def test_source_views_and_retained_legacy_notes_are_not_extra_teaching_units(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)

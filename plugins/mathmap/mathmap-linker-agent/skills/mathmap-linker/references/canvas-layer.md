@@ -1,10 +1,8 @@
-# Mathmap Canvas 迁移与全库融合流程
+# 画布迁移与总图
 
-> **职责变更说明（v5 架构）**：
-> - **单源教材 L1–L4 Canvas 的创建与单源审计**已整体迁至 `book-llmwiki-chunks-agent`（见 `book-llmwiki-chunks-agent/skills/book-canvas-builder/SKILL.md`）。
-> - **`mathmap-linker-agent` 不再自行生成单源 L1–L4 Canvas**，仅负责以下两项专职任务（详见 [mathmap-canvas-fusion](../../mathmap-canvas-fusion/SKILL.md)）：
->   1. **迁移单源 Canvas**：运行 `scripts/migrate_source_canvases.py`（历史旧版 `book-graph.json` 兼容 `scripts/import_source_canvases.py`），将单源 `<chunk_out>/canvas/` 无损迁入 `Mathmap/canvas/` 并重写内部链接与课时 YAML `canvas:` 属性；
->   2. **融合全局知识图谱总图 `Mathmap/canvas/miaomathmap.canvas`**：运行 `scripts/fuse_master_canvas.py`，参考已迁入的全部单源 Canvas，将所有 `Mathmap/知识串联/` 下的知识点跨教材融合进 `Mathmap/canvas/miaomathmap.canvas`。
+数学 `KnowledgeGraph` 将总图和一至四层发布到 `canvas/BSBSRJA/`。总图以组织页中的知识串联为节点，每篇只出现一次，箭头表示章内教材顺序。讲解片段留在课时内，总结和例题仅作为分层图中的辅助链接。
+
+正式教材切分包由 `book-cardification` 生成，发布与审计见 [mathmap-canvas-fusion](../../mathmap-canvas-fusion/SKILL.md)。
 
 ## 标准执行命令
 

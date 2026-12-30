@@ -137,6 +137,7 @@ def _snapshot_from_tree(repo: Path, commit_sha: str) -> dict[str, Any]:
             continue
         root_name = parts[0]
         sub_p = p[len(root_name) + 1 :]
+        sub_p = sub_p.replace("canvas/BSBSRJA/", "canvas/", 1)
         if sub_p in ("mathmap.canvas", "canvas/miaomathmap.canvas"):
             counts["canvas_root"] += 1
         elif len(parts) == 2 and parts[1].endswith(".md"):

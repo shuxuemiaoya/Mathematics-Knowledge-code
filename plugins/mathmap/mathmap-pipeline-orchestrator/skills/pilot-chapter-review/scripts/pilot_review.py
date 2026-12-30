@@ -141,16 +141,22 @@ def scan_pilot_chapter(book_dir: Path) -> dict[str, Any]:
 
     audit_dir = book_dir / "_cardification" / "audit-pages"
     audit_images = sorted(p.name for p in audit_dir.glob("*.png")) if audit_dir.is_dir() else []
-    disk_canvases = sorted(str(p.relative_to(book_dir)) for p in book_dir.rglob("*.canvas") if p.is_file())
+    disk_canvases = sorted(str(p.relative_to(book_dir)).replace("\\", "/") for p in book_dir.rglob("*.canvas") if p.is_file())
+    allow_canvas = bool((manifest.get("book_profile") or {}).get("allow_canvas", False))
+    forbidden_canvases = (
+        [c for c in disk_canvases if not c.startswith("canvas/")]
+        if allow_canvas
+        else disk_canvases
+    )
 
     auto_findings: list[dict[str, Any]] = []
-    if disk_canvases:
+    if forbidden_canvases:
         auto_findings.append(
             {
                 "priority": "high",
                 "dimension": "visual_and_gates",
                 "code": "zero_canvas_violation",
-                "detail": f"检测到非法 .canvas 文件：{disk_canvases[:5]}",
+                "detail": f"检测到非法 .canvas 文件：{forbidden_canvases[:5]}",
                 "suggested_scope": "pilot_fix",
             }
         )

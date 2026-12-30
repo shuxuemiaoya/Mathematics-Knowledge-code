@@ -1038,6 +1038,136 @@ class TestCanvasModule(unittest.TestCase):
             self.assertIn("2", e_colors)
             self.assertEqual(len(data["edges"]), 2)
 
+    def test_canvas_audit_knowledge_graph_and_topology_rules(self) -> None:
+        from canvas_audit import run_audit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            kg = vault / "KnowledgeGraph"
+            (kg / "讲解性知识点").mkdir(parents=True)
+            (kg / "问题袋").mkdir(parents=True)
+            (kg / "习题").mkdir(parents=True)
+            (kg / "canvas/三层/人教A").mkdir(parents=True)
+            (kg / "canvas/四层/人教A").mkdir(parents=True)
+
+            # A is prereq of both B and C (B and C are siblings)
+            (kg / "讲解性知识点/知识点-A.md").write_text('---\nid: "KA"\ntitle: "A"\n---\nA\n', encoding="utf-8")
+            (kg / "讲解性知识点/知识点-B.md").write_text(
+                '---\nid: "KB"\ntitle: "B"\n先修知识: ["[[KnowledgeGraph/讲解性知识点/知识点-A.md]]"]\n---\nB\n',
+                encoding="utf-8",
+            )
+            (kg / "讲解性知识点/知识点-C.md").write_text(
+                '---\nid: "KC"\ntitle: "C"\n先修知识: ["[[KnowledgeGraph/讲解性知识点/知识点-A.md]]"]\n---\nC\n',
+                encoding="utf-8",
+            )
+            (kg / "讲解性知识点/知识点-D.md").write_text('---\nid: "KD"\ntitle: "D"\n---\nD\n', encoding="utf-8")
+            (kg / "问题袋/情境引入-导言.md").write_text('---\nid: "P1"\ntitle: "导言"\n---\nP\n', encoding="utf-8")
+            (kg / "习题/Q070000000001.md").write_text('---\nid: "Q1"\ntitle: "Q1"\n---\nQ\n', encoding="utf-8")
+
+            # 1. L3: backward edge C(1000)->D(400) AND sibling prereq mismatch A->B->C
+            l3_path = kg / "canvas/三层/人教A/canvas-测试节.canvas"
+            l3_bad = {
+                "nodes": [
+                    {"id": "p1", "type": "text", "text": "[[KnowledgeGraph/问题袋/情境引入-导言|导言]]", "x": -100, "y": 100, "width": 200, "height": 60},
+                    {"id": "na", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-A|A]]", "x": 100, "y": 100, "width": 200, "height": 100},
+                    {"id": "nb", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-B|B]]", "x": 500, "y": 100, "width": 200, "height": 100},
+                    {"id": "nd", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-D|D]]", "x": 500, "y": 300, "width": 200, "height": 100},
+                    {"id": "nc", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-C|C]]", "x": 1000, "y": 100, "width": 200, "height": 100},
+                ],
+                "edges": [
+                    {"id": "ep", "fromNode": "p1", "toNode": "na", "fromSide": "right", "toSide": "left"},
+                    {"id": "e1", "fromNode": "na", "toNode": "nb", "fromSide": "right", "toSide": "left"},
+                    {"id": "e2", "fromNode": "nb", "toNode": "nc", "fromSide": "right", "toSide": "left"},
+                    {"id": "e3", "fromNode": "nc", "toNode": "nd", "fromSide": "left", "toSide": "right"},
+                ],
+            }
+            l3_path.write_text(json.dumps(l3_bad, ensure_ascii=False), encoding="utf-8")
+
+            # 2. L4: KP placed in left problem col and right exercise col + backward side edge
+            l4_path = kg / "canvas/四层/人教A/canvas-测试课.canvas"
+            l4_bad = {
+                "nodes": [
+                    {"id": "p1", "type": "text", "text": "[[KnowledgeGraph/问题袋/情境引入-导言|导言]]", "x": -50, "y": 100, "width": 200, "height": 60},
+                    {"id": "na", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-A|A]]", "x": 450, "y": 100, "width": 300, "height": 120},
+                    {"id": "nb", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-B|B]]", "x": 450, "y": 350, "width": 300, "height": 120},
+                    {"id": "nc", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-C|C]]", "x": -50, "y": 350, "width": 300, "height": 120},
+                    {"id": "nd", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-D|D]]", "x": 1030, "y": 350, "width": 300, "height": 120},
+                    {"id": "q1", "type": "text", "text": "[[KnowledgeGraph/习题/Q070000000001|Q1]]", "x": 1030, "y": 600, "width": 200, "height": 60},
+                ],
+                "edges": [
+                    {"id": "ep", "fromNode": "p1", "toNode": "na", "fromSide": "right", "toSide": "left"},
+                    {"id": "e1", "fromNode": "na", "toNode": "nb", "fromSide": "bottom", "toSide": "top"},
+                    {"id": "e2", "fromNode": "nb", "toNode": "nc", "fromSide": "left", "toSide": "right"},
+                    {"id": "e3", "fromNode": "nb", "toNode": "nd", "fromSide": "right", "toSide": "left"},
+                ],
+            }
+            l4_path.write_text(json.dumps(l4_bad, ensure_ascii=False), encoding="utf-8")
+
+            # 3. Master: KP inside large container group but outside leaf topic group
+            m_path = kg / "canvas/miaomathmap.canvas"
+            m_bad = {
+                "nodes": [
+                    {"id": "gc", "type": "group", "label": "学科一", "x": 0, "y": 0, "width": 4000, "height": 4000},
+                    {"id": "gt", "type": "group", "label": "专题一", "x": 100, "y": 100, "width": 600, "height": 300},
+                    {"id": "na", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-A|A]]", "x": 150, "y": 150, "width": 200, "height": 60},
+                    {"id": "nb", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-B|B]]", "x": 150, "y": 500, "width": 200, "height": 60},
+                ],
+                "edges": [],
+            }
+            m_path.write_text(json.dumps(m_bad, ensure_ascii=False), encoding="utf-8")
+
+            res_bad = run_audit(vault, output_dir="KnowledgeGraph")
+            summary = res_bad["issue_summary"]
+            self.assertIn("l3_backward_edge", summary)
+            self.assertIn("l4_column_violation", summary)
+            self.assertIn("master_ungrouped_kp_node", summary)
+            self.assertIn("canvas_prereq_mismatch", summary)
+
+            # Fix all 4 issues and verify they all clear
+            l3_good = {
+                "nodes": l3_bad["nodes"],
+                "edges": [
+                    {"id": "ep", "fromNode": "p1", "toNode": "na", "fromSide": "right", "toSide": "left"},
+                    {"id": "e1", "fromNode": "na", "toNode": "nb", "fromSide": "right", "toSide": "left"},
+                    {"id": "e2", "fromNode": "na", "toNode": "nc", "fromSide": "right", "toSide": "left"},
+                    {"id": "e3", "fromNode": "nd", "toNode": "nc", "fromSide": "right", "toSide": "left"},
+                ],
+            }
+            l3_path.write_text(json.dumps(l3_good, ensure_ascii=False), encoding="utf-8")
+
+            l4_good = {
+                "nodes": [
+                    {"id": "p1", "type": "text", "text": "[[KnowledgeGraph/问题袋/情境引入-导言|导言]]", "x": -50, "y": 100, "width": 200, "height": 60},
+                    {"id": "na", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-A|A]]", "x": 450, "y": 100, "width": 300, "height": 120},
+                    {"id": "nb", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-B|B]]", "x": 450, "y": 300, "width": 300, "height": 120},
+                    {"id": "nc", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-C|C]]", "x": 450, "y": 500, "width": 300, "height": 120},
+                    {"id": "nd", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-D|D]]", "x": 450, "y": 700, "width": 300, "height": 120},
+                    {"id": "q1", "type": "text", "text": "[[KnowledgeGraph/习题/Q070000000001|Q1]]", "x": 1030, "y": 600, "width": 200, "height": 60},
+                ],
+                "edges": [
+                    {"id": "ep", "fromNode": "p1", "toNode": "na", "fromSide": "right", "toSide": "left"},
+                    {"id": "e1", "fromNode": "na", "toNode": "nb", "fromSide": "bottom", "toSide": "top"},
+                    {"id": "e2", "fromNode": "na", "toNode": "nc", "fromSide": "bottom", "toSide": "top"},
+                    {"id": "e3", "fromNode": "nc", "toNode": "nd", "fromSide": "bottom", "toSide": "top"},
+                ],
+            }
+            l4_path.write_text(json.dumps(l4_good, ensure_ascii=False), encoding="utf-8")
+
+            m_good = {
+                "nodes": [
+                    {"id": "gc", "type": "group", "label": "学科一", "x": 0, "y": 0, "width": 4000, "height": 4000},
+                    {"id": "gt", "type": "group", "label": "专题一", "x": 100, "y": 100, "width": 600, "height": 600},
+                    {"id": "na", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-A|A]]", "x": 150, "y": 150, "width": 200, "height": 60},
+                    {"id": "nb", "type": "text", "text": "[[KnowledgeGraph/讲解性知识点/知识点-B|B]]", "x": 150, "y": 500, "width": 200, "height": 60},
+                ],
+                "edges": [],
+            }
+            m_path.write_text(json.dumps(m_good, ensure_ascii=False), encoding="utf-8")
+
+            res_good = run_audit(vault, output_dir="KnowledgeGraph")
+            for code in ("l3_backward_edge", "l4_column_violation", "master_ungrouped_kp_node", "canvas_prereq_mismatch"):
+                self.assertNotIn(code, res_good["issue_summary"], res_good)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,9 @@ import os
 import re
 import sys
 from pathlib import Path
+import sys as _policy_sys
+_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import direct_summary_policy as _summary_policy
 from typing import Any
 from urllib.parse import quote, unquote
 
@@ -52,7 +55,7 @@ from cardification_review import (
     remap_wikilinks, reviewed_summaries, stub_path,
 )
 from common import make_source_short_label, question_fingerprint, sanitize_filename, strip_known_prefix
-from curator_core import get_yaml_map, update_frontmatter_keys
+from curator_core import MANAGED_BACKLINK_KEYS, get_yaml_map, update_frontmatter_keys
 from knowledge_number_ledger import LEDGER as KP_LEDGER, reserve_number, validate_ledger
 from knowledge_taxonomy import id_prefix_for_kind
 from link_to_mathmap import _atomic_write_bytes
@@ -65,6 +68,7 @@ from mathmap_registry import (
     utc_now,
 )
 from subject_profiles import (
+    canvas_root_rel, published_canvas, uses_lesson_canvas,
     content_directory,
     explanatory_knowledge_dir,
     linker_state_dir_name,
@@ -290,9 +294,12 @@ class CardificationImport:
             errors.append({"code": "missing_cardification_manifest", "path": str(manifest_path)})
             return {}, errors
 
-        disk_canvases = sorted(str(p) for p in self.book_dir.rglob("*.canvas") if p.is_file())
-        if disk_canvases:
-            errors.append({"code": "zero_canvas_violation", "paths": disk_canvases[:10]})
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        allow_canvas = bool((manifest.get("book_profile") or {}).get("allow_canvas", False))
+        if not allow_canvas:
+            disk_canvases = sorted(str(p) for p in self.book_dir.rglob("*.canvas") if p.is_file())
+            if disk_canvases:
+                errors.append({"code": "zero_canvas_violation", "paths": disk_canvases[:10]})
 
         from validate_cards import validate_book_dir
 
@@ -300,7 +307,6 @@ class CardificationImport:
         if audit.get("status") != "passed":
             errors.append({"code": "cardification_validation_failed", "errors": audit.get("errors", [])[:10]})
 
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         return manifest, errors
 
     def _existing_file_owner(self, rel_dst: str, prov: dict[str, Any]) -> str | None:
@@ -398,7 +404,12 @@ class CardificationImport:
         )
         q_local_to_global: dict[str, str] = {}
 
+        direct_only = _summary_policy.enabled(self.vault)
+        pending_ids = []
         for card in ordered_cards:
+            if direct_only and card.get("kind") == "focus":
+                errors.append({"code": "retired_focus", "path": card["rel_path"]})
+                continue
             local_id = str(card["id"])
             kind = str(card["kind"])
             src_rel = str(card["rel_path"]).replace("\\", "/")
@@ -484,7 +495,15 @@ class CardificationImport:
                 disposition = str(rev.get("disposition") or "").strip()
                 targets = [str(t).removeprefix(f"{self.output}/") for t in (rev.get("targets") or []) if str(t).strip()]
 
-                if decision == "DEFER_HOLD_OUT" or disposition == "DEFER_HOLD_OUT":
+                pending_link = direct_only and decision != "MATCHED"
+                if direct_only:
+                    pending_gaps = [g for g in pending_gaps if (g.get("source_id"), g.get("local_id")) != (source_id, local_id)]
+                if pending_link:
+                    targets = []
+                    pending_ids.append(local_id)
+                    decision = disposition = "DEFER_HOLD_OUT"
+                    rev.update(decision=decision, disposition=decision, targets=[], reason="等待直接讲解并复核")
+                if not direct_only and (decision == "DEFER_HOLD_OUT" or disposition == "DEFER_HOLD_OUT"):
                     deferred_local_ids.add(local_id)
                     deferred_titles[src_rel] = title
                     gap_entry = {
@@ -504,10 +523,19 @@ class CardificationImport:
                     continue
 
                 clean_t = sanitize_filename(strip_known_prefix(title, ("总结-", "知识点-", "讲解-")), max_len=72)
-                dst_rel = f"{self.sum_dir}/总结-{clean_t}（{short_label}）.md"
+                suffix = "" if direct_only else f"（{short_label}）"
+                dst_rel = f"{self.sum_dir}/总结-{clean_t}{suffix}.md"
+                if direct_only and dst_rel in rel_remap.values():
+                    errors.append({"code": "duplicate_summary_title", "path": dst_rel})
+                    continue
                 gid = _stable_global_id("S", source_id, local_id)
 
                 extra_fields: dict[str, Any] = {"来源": [source_label], "knowledge_role": "summary"}
+                if pending_link:
+                    extra_fields["link_status"] = "pending"
+                    pending_gaps.append(dict(source_id=source_id, source_label=source_label, local_id=local_id,
+                                             summary_id=gid, summary_title=title, summary_path=dst_rel,
+                                             missing_topic=title, disposition=decision, reason=rev["reason"]))
                 proj_key = "来源总结"
                 if decision == "CREATE_STUB_K" or disposition == "CREATE_STUB_K":
                     stub_rel = stub_path(rev, title, self.exp_dir)
@@ -743,7 +771,7 @@ class CardificationImport:
             if item.get("new_kind") == "summary_knowledge":
                 # Only reviewed, vault-relative relations may survive.
                 fm_text, _ = _split_frontmatter(update_frontmatter_keys(
-                    raw_text, {}, remove_keys={"summarizes", "summarizes_extension"}))
+                    raw_text, {}, remove_keys={"summarizes", "summarizes_extension", "link_status"}))
             decoded = unquote(raw_text) if deferred_titles else ""
             if any(r in decoded for r in deferred_titles):
                 errors.append({"code": "referenced_deferred_summary", "path": src_rel})
@@ -819,28 +847,135 @@ class CardificationImport:
             if updates:
                 planned_writes[target_k_rel] = update_frontmatter_keys(k_raw, updates).encode("utf-8")
 
-        # Pass 3: Import root book-order master markdown into `组织层/<book_index_file>`
+        # Pass 3: Import formal textbook structure (`知识串联/`, `题型/`, `组织层/<system>.md`) when present,
+        # otherwise import flat root book-order master markdown into `组织层/<book_index_file>`.
         book_index_file = str(manifest.get("book_index_file") or f"{book_title}.md")
-        src_index = self.book_dir / book_index_file
-        if src_index.is_file():
-            raw_idx = src_index.read_text(encoding="utf-8")
-            idx_fm, idx_body = _split_frontmatter(raw_idx)
-            dst_idx_rel = f"组织层/{book_index_file}"
-            new_idx_fm = _rewrite_frontmatter_fields(idx_fm, rel_remap=rel_remap)
-            if deferred_titles:
-                # Keep the reading position, without embedding a note that was held out.
-                def held_out(match):
-                    key = unquote(match.group(2).split("#", 1)[0])
-                    return f"〔暂缓入库：{deferred_titles[key]}〕" if key in deferred_titles else match.group(0)
+        tb_struct = manifest.get("textbook_structure")
+        local_to_global_paths: dict[str, str] = {
+            src_r: f"{self.output}/{dst_r}" for src_r, dst_r in rel_remap.items()
+        }
+        active_lessons: list[dict[str, str]] = []
+        eligible_lesson_set = set(str(p) for p in ((tb_struct or {}).get("eligible_lesson_files") or []))
+        canvas_reg_data = load_json(self.state_dir / "source-canvas-registry.json", {})
+        if isinstance(tb_struct, dict) and tb_struct.get("organization_file"):
+            org_rel = str(tb_struct["organization_file"])
+            org_files_to_import: list[str] = []
+            org_files_to_import.extend(str(p) for p in (tb_struct.get("lesson_files") or []))
+            org_files_to_import.extend(str(p) for p in (tb_struct.get("exercise_group_files") or []))
+            org_files_to_import.append(org_rel)
+            for orel in org_files_to_import:
+                src_org = self.book_dir / orel
+                if not src_org.is_file():
+                    continue
+                raw_org = src_org.read_text(encoding="utf-8")
+                org_fm, org_body = _split_frontmatter(raw_org)
+                # Strip package-local `canvas:` during atom import; preserve already-migrated vault `canvas:` for idempotency
+                existing_org_abs = self.mm / orel
+                preserved_canvas: list[str] | None = None
+                if existing_org_abs.is_file() and (canvas_reg_data.get("sources") or {}).get(source_id):
+                    ex_ym = get_yaml_map(existing_org_abs.read_text(encoding="utf-8", errors="ignore"))
+                    if ex_ym.get("canvas"):
+                        preserved_canvas = ex_ym["canvas"] if isinstance(ex_ym["canvas"], list) else [ex_ym["canvas"]]
+                if orel.startswith("知识串联/") and org_fm:
+                    org_fm, _ = _split_frontmatter(
+                        update_frontmatter_keys(raw_org, {}, remove_keys={"canvas"})
+                    )
+                extra_org: dict[str, Any] = {}
+                if orel.startswith("知识串联/") and uses_lesson_canvas(self.vault, self.output):
+                    local_ids = get_yaml_map(raw_org).get("knowledge_local_ids", [])
+                    if local_ids:
+                        extra_org["knowledge_ids"] = [local_to_global_id[k] for k in local_ids if k in local_to_global_id]
+                if preserved_canvas:
+                    extra_org["canvas"] = preserved_canvas
+                new_org_fm = _rewrite_frontmatter_fields(org_fm, extra_fields=extra_org, rel_remap=rel_remap)
+                if deferred_titles:
+                    def held_out_org(match):
+                        key = unquote(match.group(2).split("#", 1)[0])
+                        return f"〔暂缓入库：{deferred_titles[key]}〕" if key in deferred_titles else match.group(0)
 
-                idx_body = WIKI_LINK_RE.sub(held_out, MD_LINK_RE.sub(held_out, idx_body))
-            new_idx_body = _rewrite_markdown_links(idx_body, src_rel=book_index_file, dst_rel=dst_idx_rel, rel_remap=rel_remap)
-            destinations.add(dst_idx_rel)
-            planned_writes[dst_idx_rel] = (new_idx_fm + new_idx_body).encode("utf-8")
+                    org_body = WIKI_LINK_RE.sub(held_out_org, MD_LINK_RE.sub(held_out_org, org_body))
+                new_org_body = _rewrite_markdown_links(org_body, src_rel=orel, dst_rel=orel, rel_remap=rel_remap)
+                destinations.add(orel)
+                org_bytes = (new_org_fm + new_org_body).encode("utf-8")
+                planned_writes[orel] = org_bytes
+                local_to_global_paths[orel] = f"{self.output}/{orel}"
+                if orel.startswith("知识串联/") and (orel in eligible_lesson_set or (not eligible_lesson_set and "canvas_eligible: false" not in raw_org)):
+                    org_ym = get_yaml_map(raw_org)
+                    if org_ym.get("organizer_role") == "lesson-unit" and org_ym.get("canvas_eligible") is not False and org_ym.get("presentation") != "whole-source":
+                        active_lessons.append({"path": f"{self.output}/{orel}", "sha256": sha256_bytes(org_bytes)})
+            book_index_destination = org_rel
+        else:
+            src_index = self.book_dir / book_index_file
+            if src_index.is_file():
+                raw_idx = src_index.read_text(encoding="utf-8")
+                idx_fm, idx_body = _split_frontmatter(raw_idx)
+                dst_idx_rel = f"组织层/{book_index_file}"
+                new_idx_fm = _rewrite_frontmatter_fields(idx_fm, rel_remap=rel_remap)
+                if deferred_titles:
+                    # Keep the reading position, without embedding a note that was held out.
+                    def held_out(match):
+                        key = unquote(match.group(2).split("#", 1)[0])
+                        return f"〔暂缓入库：{deferred_titles[key]}〕" if key in deferred_titles else match.group(0)
+
+                    idx_body = WIKI_LINK_RE.sub(held_out, MD_LINK_RE.sub(held_out, idx_body))
+                new_idx_body = _rewrite_markdown_links(idx_body, src_rel=book_index_file, dst_rel=dst_idx_rel, rel_remap=rel_remap)
+                destinations.add(dst_idx_rel)
+                planned_writes[dst_idx_rel] = (new_idx_fm + new_idx_body).encode("utf-8")
+            book_index_destination = f"组织层/{book_index_file}"
+
+        # Materialize globalized concept-ownership and article-reviews for Canvas/Curator
+        ownership_records: dict[str, dict[str, Any]] = {}
+        article_reviews_in = manifest.get("article_reviews") or {}
+        if isinstance(article_reviews_in, dict):
+            for local_kid, arev in article_reviews_in.items():
+                if not isinstance(arev, dict) or local_kid not in local_to_global_id:
+                    continue
+                global_kid = local_to_global_id[local_kid]
+                global_k_rel = rel_remap.get(str(arev.get("path") or ""), str(arev.get("path") or ""))
+                mapped_concepts: list[dict[str, Any]] = []
+                for c_item in arev.get("concepts") or []:
+                    if not isinstance(c_item, dict):
+                        continue
+                    lc_id = str(c_item.get("id") or "")
+                    lc_path = str(c_item.get("path") or "")
+                    gc_id = local_to_global_id.get(lc_id, lc_id)
+                    gc_rel = rel_remap.get(lc_path, lc_path)
+                    mapped_concepts.append(
+                        {
+                            "id": gc_id,
+                            "subtype": c_item.get("subtype"),
+                            "title": c_item.get("title"),
+                            "path": f"{self.output}/{gc_rel}" if gc_rel and not gc_rel.startswith(f"{self.output}/") else gc_rel,
+                        }
+                    )
+                mapped_focus = None
+                f_item = arev.get("focus")
+                if isinstance(f_item, dict) and f_item.get("path"):
+                    lf_id = str(f_item.get("id") or "")
+                    lf_path = str(f_item.get("path") or "")
+                    gf_id = local_to_global_id.get(lf_id, lf_id)
+                    gf_rel = rel_remap.get(lf_path, lf_path)
+                    mapped_focus = {
+                        "id": gf_id,
+                        "title": f_item.get("title"),
+                        "path": f"{self.output}/{gf_rel}" if gf_rel and not gf_rel.startswith(f"{self.output}/") else gf_rel,
+                    }
+                co_payload: dict[str, Any] = {"knowledge_id": global_kid, "concepts": mapped_concepts}
+                if mapped_focus:
+                    co_payload["focus"] = mapped_focus
+                ar_payload: dict[str, Any] = {
+                    "knowledge_id": global_kid,
+                    "title": arev.get("title"),
+                    "path": f"{self.output}/{global_k_rel}" if global_k_rel and not global_k_rel.startswith(f"{self.output}/") else global_k_rel,
+                    "concepts": mapped_concepts,
+                }
+                if mapped_focus:
+                    ar_payload["focus"] = mapped_focus
+                ownership_records[global_kid] = {"concept_ownership": co_payload, "article_review": ar_payload}
 
         # Late-binding gap resolution detection when new canonical explanatory Ks are added
         resolved_pending_gaps: list[dict[str, Any]] = []
-        if new_canonical_k_titles and pending_gaps:
+        if not direct_only and new_canonical_k_titles and pending_gaps:
             new_by_norm = {nt: (t, rel) for nt, t, rel in new_canonical_k_titles}
             remaining_gaps: list[dict[str, Any]] = []
             for g in pending_gaps:
@@ -854,6 +989,25 @@ class CardificationImport:
 
         if verbatim_violations:
             errors.append({"code": "chunk_body_mutated", "violations": verbatim_violations})
+
+        # Backlinks are derived in the vault after publication, never copied out of the package.
+        if uses_lesson_canvas(self.vault, self.output):
+            for rel, payload in planned_writes.items():
+                current = self.mm / rel
+                if not rel.endswith(".md") or not current.is_file():
+                    continue
+                prior = current.read_text(encoding="utf-8")
+                entry = prov.get("files", {}).get(f"{self.output}/{rel}", {})
+                if entry.get("sha256") != sha256_bytes(current.read_bytes()):
+                    continue
+                backlinks = {k: v for k, v in get_yaml_map(prior).items() if k in MANAGED_BACKLINK_KEYS}
+                candidate = update_frontmatter_keys(payload.decode(), backlinks) if backlinks else payload.decode()
+                if (get_yaml_map(candidate) == get_yaml_map(prior)
+                        and _split_frontmatter(candidate)[1] == _split_frontmatter(prior)[1]):
+                    candidate = prior
+                planned_writes[rel] = candidate.encode()
+            for target in active_lessons:
+                target["sha256"] = sha256_bytes(planned_writes[target["path"].removeprefix(self.output + "/")])
 
         # Compute diff vs existing vault
         changes: list[dict[str, Any]] = []
@@ -878,20 +1032,31 @@ class CardificationImport:
                     update_n += 1
                     changes.append({"action": "update", "destination": rel_dst, "sha256": new_sha, "before_sha256": old_sha})
 
+        source_canvas_files = list(manifest.get("canvas_files") or []) if manifest.get("canvas_included") else []
+        if uses_lesson_canvas(self.vault, self.output):
+            root = canvas_root_rel(self.vault, self.output)
+            for rel in source_canvas_files:
+                local_to_global_paths[rel] = published_canvas(self.output, root, rel)
         source_record = {
             "schema_version": "mathmap-linker-source/v2",
             "source_id": source_id,
             "source_format": SOURCE_FORMAT,
             "knowledge_role": knowledge_role,
             "book_title": book_title,
+            "system_name": (tb_struct or {}).get("system_name") if isinstance(tb_struct, dict) else None,
             "source_label": source_label,
             "source_short_label": short_label,
             "subject_code": subject_code,
             "source_pdf_sha256": manifest.get("source_pdf_sha256"),
             "book_profile": manifest.get("book_profile"),
-            "canvas_included": False,
-            "book_index_destination": f"组织层/{book_index_file}",
+            "canvas_included": bool(source_canvas_files),
+            "source_canvas_files": source_canvas_files,
+            "canvas_file_hashes": dict(manifest.get("canvas_file_hashes") or {}),
+            "local_to_global_paths": local_to_global_paths,
+            "active_lessons": active_lessons,
+            "book_index_destination": book_index_destination,
             "deferred_local_ids": sorted(deferred_local_ids),
+            "pending_alignment_local_ids": pending_ids,
             "alignment_review": (
                 {"status": "approved", "package_sha256": package_hash, "entries": list(align_map.values())}
                 if knowledge_role == "summary" else {"entries": list(align_map.values())}
@@ -907,7 +1072,8 @@ class CardificationImport:
             "knowledge_role": knowledge_role,
             "body_immutability_policy": VERBATIM_POLICY,
             "canvas_generated": False,
-            "canvas_included": False,
+            "canvas_included": bool(source_canvas_files),
+            "source_canvas_files": source_canvas_files,
             "applied": False,
             "errors": errors,
             "conflicts": [],
@@ -917,6 +1083,7 @@ class CardificationImport:
             "stub_k_created_count": len(stub_k_creations),
             "resolved_pending_gaps": resolved_pending_gaps,
             "_planned_writes": planned_writes,
+            "_ownership_records": ownership_records,
             "_kp_ledger": kp_ledger,
             "_kp_ledger_path": kp_ledger_path,
             "_ex_ledger": ex_ledger,
@@ -955,6 +1122,9 @@ class CardificationImport:
             atomic_write_json(plan["_kp_ledger_path"], plan["_kp_ledger"])
             atomic_write_json(plan["_ex_ledger_path"], plan["_ex_ledger"])
             source_id = plan["source_id"]
+            for gk_id, recs in (plan.get("_ownership_records") or {}).items():
+                atomic_write_json(self.state_dir / "concept-ownership" / f"{gk_id}.json", recs["concept_ownership"])
+                atomic_write_json(self.state_dir / "article-reviews" / f"{gk_id}.json", recs["article_review"])
             atomic_write_json(self.state_dir / "sources" / f"{source_id}.json", plan["_source_record"])
 
             if plan["_gaps_changed"]:

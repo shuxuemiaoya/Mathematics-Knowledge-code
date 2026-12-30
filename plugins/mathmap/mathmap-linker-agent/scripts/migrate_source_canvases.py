@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Migrate single-source L1-L4 Canvases produced by book-llmwiki-chunks-agent into Mathmap/canvas/.
+"""Publish reviewed textbook L1-L4 Canvases. Mathematics KnowledgeGraph uses
+canvas/BSBSRJA/ and projects explanations onto the source's teaching units.
+Legacy Mathmap and other subjects retain their own layouts.
 
 Responsibilities (strictly scoped):
 1. Copy/migrate `<chunk_out>/canvas/{一层,二层,三层,四层,...}/**/*.canvas` into
@@ -41,7 +43,7 @@ from canvas_migration_utils import (
 )
 from link_to_mathmap import _atomic_write_bytes, _run_id
 from import_book_chunks import _parse_yaml_map, _split_frontmatter
-from subject_profiles import content_directory, master_canvas_rel
+from subject_profiles import MATH_VIEW_MASTER, MATH_VIEW_ROOT, canvas_root_rel, published_canvas, content_directory, linker_state_dir_name, master_canvas_rel
 
 MD_LINK_RE = re.compile(r"(!?\[[^\n]*?\])\(([^)\n]+)\)")
 WIKI_LINK_RE = re.compile(r"(!?)\[\[([^\n]+?)\]\]")
@@ -247,6 +249,13 @@ def _update_canvas_index(existing_text: str, system_name: str, l1_rel_under_canv
         f"- [Mathmap 全局知识点融合总图（{name}）]({filename})\n"
         f"{master_end}"
     )
+    if master_rel == MATH_VIEW_MASTER:
+        master_block = (f"{master_begin}\n## 知识串联总图\n\n"
+                        f"- [BSBSRJA · 知识串联]({master_rel.removeprefix('canvas/')})\n{master_end}")
+        # Fusion owns the live counts. Keep its managed block during source replay.
+        current = re.search(re.escape(master_begin) + r".*?" + re.escape(master_end), text, flags=re.S)
+        if current and f"]({master_rel.removeprefix('canvas/')})" in current[0]:
+            master_block = current[0]
     if master_begin in text and master_end in text:
         text = re.sub(
             re.escape(master_begin) + r".*?" + re.escape(master_end),
@@ -356,24 +365,53 @@ def migrate_source_canvases(
             "unresolved_links": [],
         }
 
-    # Resolve source_id & system_name from chunking-report.json if omitted
+    # Resolve source_id & system_name from cardification-manifest.json (default) or chunking-report.json (legacy)
+    card_manifest_path = chunk_dir / "_cardification" / "cardification-manifest.json"
     chunk_report_path = chunk_dir / "chunking-report.json"
-    chunk_report = (
-        json.loads(chunk_report_path.read_text(encoding="utf-8-sig"))
-        if chunk_report_path.is_file()
-        else {}
-    )
-    book_meta = chunk_report.get("book") or {}
-    sid = source_id or str(book_meta.get("source_id") or "")
-    sys_name = system_name or str(book_meta.get("system_name") or "")
-    if (chunk_report.get("schema_version") != "book-chunks-report/v1"
-            or chunk_report.get("canvas_included") is not True
-            or not sid or sid != book_meta.get("source_id")):
-        raise ValueError("Canvas migration requires a declared book-chunks source package")
+    is_cardification_pkg = card_manifest_path.is_file() and not chunk_report_path.is_file()
+    state_dir_name = linker_state_dir_name(vault, output_dir)
+    if not (mm / state_dir_name).is_dir() and (mm / ".mathmap-linker").is_dir():
+        state_dir_name = ".mathmap-linker"
+    if is_cardification_pkg:
+        card_manifest = json.loads(card_manifest_path.read_text(encoding="utf-8-sig"))
+        tb_meta = card_manifest.get("textbook_structure") or {}
+        if card_manifest.get("schema_version") != "book-cardification/v2" or card_manifest.get("canvas_included") is not True:
+            raise ValueError("Canvas migration requires a declared book-cardification textbook package with canvas_included=true")
+        sys_name = system_name or str(tb_meta.get("system_name") or "")
+        sid = source_id or ""
+        if not sid:
+            sources_dir = mm / state_dir_name / "sources"
+            if sources_dir.is_dir():
+                for sf in sorted(sources_dir.glob("*.json")):
+                    try:
+                        smeta = json.loads(sf.read_text(encoding="utf-8"))
+                    except Exception:
+                        continue
+                    if (
+                        smeta.get("source_format") == "book-cardification-v2"
+                        and smeta.get("book_title") == card_manifest.get("book_title")
+                    ):
+                        sid = str(smeta.get("source_id") or sf.stem)
+                        break
+        chunk_report = {}
+    else:
+        card_manifest = {}
+        chunk_report = (
+            json.loads(chunk_report_path.read_text(encoding="utf-8-sig"))
+            if chunk_report_path.is_file()
+            else {}
+        )
+        book_meta = chunk_report.get("book") or {}
+        sid = source_id or str(book_meta.get("source_id") or "")
+        sys_name = system_name or str(book_meta.get("system_name") or "")
+        if (chunk_report.get("schema_version") != "book-chunks-report/v1"
+                or chunk_report.get("canvas_included") is not True
+                or not sid or sid != book_meta.get("source_id")):
+            raise ValueError("Canvas migration requires a declared book-chunks or book-cardification source package")
 
     # Load linker source record if registered
     source_record: dict[str, Any] = {}
-    source_record_vrel = f"{output_dir}/.mathmap-linker/sources/{sid}.json"
+    source_record_vrel = f"{output_dir}/{state_dir_name}/sources/{sid}.json"
     if sid:
         srec_bytes = read_current(source_record_vrel)
         if srec_bytes is not None:
@@ -382,10 +420,11 @@ def migrate_source_canvases(
                 sys_name = str(source_record.get("system_name") or "")
 
     if not sys_name:
-        raise ValueError("Unable to determine system_name; pass --system or ensure chunking-report.json has book.system_name")
-    if source_record.get("source_format") != "book-chunks-v2" or source_record.get("source_id") != sid:
-        raise ValueError("Canvas migration requires the imported matching book-chunks-v2 source record")
-    if source_record.get("input_inventory") != chunk_report.get("inventory"):
+        raise ValueError("Unable to determine system_name; pass --system or ensure manifest/report has system_name")
+    expected_format = "book-cardification-v2" if is_cardification_pkg else "book-chunks-v2"
+    if source_record.get("source_format") != expected_format or source_record.get("source_id") != sid:
+        raise ValueError(f"Canvas migration requires the imported matching {expected_format} source record")
+    if not is_cardification_pkg and source_record.get("input_inventory") != chunk_report.get("inventory"):
         raise ValueError("Canvas source inventory differs from the imported source record")
 
     # Index existing files in vault/Mathmap
@@ -406,12 +445,22 @@ def migrate_source_canvases(
         return {"status": "no_source_canvases", "applied": False, "migrated_count": 0,
                 "changes": [], "unresolved_links": []}
     actual_canvases = {cp.relative_to(chunk_dir).as_posix(): digest(cp.read_bytes()) for cp in src_canvases}
-    declared = chunk_report.get("canvas_files")
-    if (not isinstance(declared, list) or not all(isinstance(rel, str) for rel in declared)
-            or len(declared) != len(set(declared))
-            or set(declared) != set(actual_canvases)
-            or any(chunk_report.get("inventory", {}).get(rel) != h for rel, h in actual_canvases.items())):
-        raise ValueError("Declared Canvas files and inventory must exactly match the source package")
+    if is_cardification_pkg:
+        declared = card_manifest.get("canvas_files")
+        declared_hashes = card_manifest.get("canvas_file_hashes") or {}
+        if (not isinstance(declared, list) or not all(isinstance(rel, str) for rel in declared)
+                or len(declared) != len(set(declared))
+                or set(declared) != set(actual_canvases)
+                or (declared_hashes and any(declared_hashes.get(rel) != h for rel, h in actual_canvases.items()))):
+            raise ValueError("Declared Canvas files and hashes must exactly match the book-cardification package")
+    else:
+        declared = chunk_report.get("canvas_files")
+        if (not isinstance(declared, list) or not all(isinstance(rel, str) for rel in declared)
+                or len(declared) != len(set(declared))
+                or set(declared) != set(actual_canvases)
+                or any(chunk_report.get("inventory", {}).get(rel) != h for rel, h in actual_canvases.items())):
+            raise ValueError("Declared Canvas files and inventory must exactly match the source package")
+    root = canvas_root_rel(vault, output_dir)
     canvas_dest_map: dict[str, str] = {}
     for cp in src_canvases:
         rel_in_chunk = cp.relative_to(chunk_dir).as_posix()
@@ -420,15 +469,16 @@ def migrate_source_canvases(
         parts = Path(rel_in_chunk).parts
         if len(parts) < 3 or parts[0] != "canvas" or parts[1] not in ALLOWED_LAYERS:
             raise ValueError(f"Unexpected single-source Canvas hierarchy path: {rel_in_chunk}")
-        dst_vault_rel = f"{output_dir}/{rel_in_chunk}"
+        dst_vault_rel = published_canvas(output_dir, root, rel_in_chunk)
         canvas_dest_map[rel_in_chunk] = dst_vault_rel
         vault_files_by_rel.add(dst_vault_rel)
         vault_files_by_stem.setdefault(cp.stem, []).append(dst_vault_rel)
 
     path_map = _load_source_path_mapping(source_record, output_dir)
 
+
     # Load source-canvas-registry.json for manual-edit protection
-    reg_vrel = f"{output_dir}/{SOURCE_STATE}"
+    reg_vrel = f"{output_dir}/{state_dir_name}/source-canvas-registry.json"
     reg_bytes = read_current(reg_vrel)
     reg_state = (
         json.loads(reg_bytes)
@@ -436,6 +486,33 @@ def migrate_source_canvases(
         else {"version": 1, "sources": {}, "files": {}}
     )
     reg_files: dict[str, str] = reg_state.setdefault("files", {})
+
+    projection = None
+    if root == MATH_VIEW_ROOT:
+        from lesson_canvas import LessonProjection
+        # Historical approved lesson renames changed published basenames only.
+        # Require exact node identities in the registered source and layer, never a fuzzy title.
+        registered = set(reg_state.get("sources", {}).get(sid, {}).get("maps", []))
+        retired = registered - set(canvas_dest_map.values())
+        if retired:
+            signatures = {}
+            for dest in retired:
+                raw = read_current(dest)
+                if not raw or digest(raw) != reg_files.get(dest):
+                    raise ValueError("Unverified historical canvas: " + dest)
+                ids = frozenset(n["id"] for n in json.loads(raw)["nodes"])
+                signatures.setdefault((Path(dest).parent, ids), []).append(dest)
+            for src, dest in list(canvas_dest_map.items()):
+                if dest in registered:
+                    continue
+                ids = frozenset(n["id"] for n in json.loads((chunk_dir / src).read_bytes())["nodes"])
+                alternatives = signatures.get((Path(dest).parent, ids), [])
+                if ids and len(alternatives) == 1:
+                    canvas_dest_map[src] = alternatives[0]
+            if not registered.issubset(canvas_dest_map.values()) or len(set(canvas_dest_map.values())) != len(canvas_dest_map):
+                raise ValueError("Review required for changed canvas identities: " + sid)
+        projection = LessonProjection(mm, source_record, path_map, canvas_dest_map)
+        projection.assign_package(chunk_dir, canvas_dest_map)
 
     staged_writes: dict[str, bytes] = {}
     changes: list[dict[str, Any]] = []
@@ -465,13 +542,15 @@ def migrate_source_canvases(
         if unresolved:
             unresolved_all.append({"canvas": dst_vault_rel, "targets": sorted(set(unresolved))})
 
+        if projection and not unresolved:
+            projection.project(rewritten_data, dst_vault_rel)
         validate_canvas(rewritten_data, vault, available=vault_files_by_rel)
         new_bytes = (json.dumps(rewritten_data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         desired_canvas_hashes[dst_vault_rel] = digest(new_bytes)
 
         parts = Path(rel_in_chunk).parts
         if parts[1] == "一层":
-            l1_rel_under_canvas = Path(*parts[1:]).as_posix()
+            l1_rel_under_canvas = dst_vault_rel.removeprefix(f"{output_dir}/canvas/")
         elif parts[1] == "四层":
             l4_by_stem.setdefault(cp.stem, []).append(dst_vault_rel)
 
@@ -480,6 +559,11 @@ def migrate_source_canvases(
             if existing_bytes == new_bytes:
                 continue
             prev_recorded = reg_files.get(dst_vault_rel)
+            if projection and prev_recorded == digest(existing_bytes):
+                from lesson_canvas import same_projection
+                if same_projection(json.loads(existing_bytes), rewritten_data):
+                    desired_canvas_hashes[dst_vault_rel] = prev_recorded
+                    continue
             if not force and (prev_recorded is None or digest(existing_bytes) != prev_recorded):
                 conflicts.append(
                     {
@@ -501,7 +585,7 @@ def migrate_source_canvases(
         idx_vault_rel = f"{output_dir}/{CANVAS_INDEX_REL}"
         old_idx_bytes = read_current(idx_vault_rel)
         old_idx = old_idx_bytes.decode("utf-8") if old_idx_bytes is not None else ""
-        new_idx = _update_canvas_index(old_idx, sys_name, l1_rel_under_canvas, master_canvas_rel(vault))
+        new_idx = _update_canvas_index(old_idx, sys_name, l1_rel_under_canvas, master_canvas_rel(vault, output_dir))
         if new_idx != old_idx:
             staged_writes[idx_vault_rel] = new_idx.encode("utf-8")
             changes.append({"action": "update" if old_idx else "create", "destination": idx_vault_rel})
@@ -509,8 +593,14 @@ def migrate_source_canvases(
     # Only authoritative active lessons may receive the Canvas property. Old
     # retained lessons and source exposition views are never selected by a glob.
     if sync_lesson_props:
-        source_lessons = {path_map.get(entry['path'], f"{output_dir}/{entry['path']}"): entry
-                          for entry in chunk_report.get("lessons", [])}
+        if is_cardification_pkg:
+            source_lessons = {
+                path_map.get(rel, f"{output_dir}/{rel}"): {"path": rel}
+                for rel in ((card_manifest.get("textbook_structure") or {}).get("lesson_files") or [])
+            }
+        else:
+            source_lessons = {path_map.get(entry['path'], f"{output_dir}/{entry['path']}"): entry
+                              for entry in chunk_report.get("lessons", [])}
         seen_lessons: set[str] = set()
         for lesson in source_record.get("active_lessons", []):
             l_vrel = lesson["path"]
@@ -532,6 +622,8 @@ def migrate_source_canvases(
                 for link in links:
                     match = re.fullmatch(r'\[\[([^\]|#]+)\]\]', str(link))
                     target = match.group(1) if match else ''
+                    if projection and chunk_dir.is_relative_to(vault):
+                        target = target.removeprefix(chunk_dir.relative_to(vault).as_posix() + "/")
                     if target not in canvas_dest_map:
                         raise ValueError("Source lesson references an undeclared Canvas: " + str(link))
                     candidates.append(canvas_dest_map[target])
@@ -573,8 +665,11 @@ def migrate_source_canvases(
     # Stage every metadata mutation before touching any file so backups and
     # rollback cover Canvas, lessons, source provenance and both registries.
     def stage_metadata(vrel: str, value: dict[str, Any]) -> None:
+        current = read_current(vrel)
+        if current and json.loads(current) == value:
+            return
         payload = encoded(value)
-        if payload != read_current(vrel):
+        if payload != current:
             staged_writes[vrel] = payload
             changes.append({"action": "update_metadata", "destination": vrel})
 
@@ -585,7 +680,7 @@ def migrate_source_canvases(
     stage_metadata(reg_vrel, reg_state)
     if source_record:
         stage_metadata(source_record_vrel, source_record)
-    ireg_vrel = f"{output_dir}/.mathmap-linker/import-registry.json"
+    ireg_vrel = f"{output_dir}/{state_dir_name}/import-registry.json"
     ireg_bytes = read_current(ireg_vrel)
     if ireg_bytes is not None:
         ireg = json.loads(ireg_bytes)
@@ -594,9 +689,24 @@ def migrate_source_canvases(
             if vrel in ifiles:
                 ifiles[vrel] = digest(payload)
         stage_metadata(ireg_vrel, ireg)
+    for manifest_name in ("import-provenance.json", "provenance-manifest.json"):
+        prov_vrel = f"{output_dir}/{state_dir_name}/{manifest_name}"
+        prov_bytes = read_current(prov_vrel)
+        if prov_bytes is not None:
+            prov_obj = json.loads(prov_bytes)
+            pfiles = prov_obj.get("files") or {}
+            prov_changed = False
+            for vrel, payload in staged_writes.items():
+                if vrel in pfiles and isinstance(pfiles[vrel], dict):
+                    new_h = digest(payload)
+                    if pfiles[vrel].get("sha256") != new_h:
+                        pfiles[vrel]["sha256"] = new_h
+                        prov_changed = True
+            if prov_changed:
+                stage_metadata(prov_vrel, prov_obj)
 
     if apply and staged_writes:
-        bdir = (backup_dir or (mm / ".mathmap-linker/backups" / f"migrate-canvas-{_run_id()}")).expanduser().resolve()
+        bdir = (backup_dir or (mm / state_dir_name / "backups" / f"migrate-canvas-{_run_id()}")).expanduser().resolve()
         if bdir.exists() or bdir == vault or any(bdir == (vault / vrel).resolve() or bdir.is_relative_to((vault / vrel).resolve()) for vrel in staged_writes):
             raise ValueError("Backup must be new and independent of migration targets")
         for vrel, original in input_bytes.items():
@@ -638,6 +748,7 @@ def migrate_source_canvases(
         "system_name": sys_name,
         "source_id": sid,
         "migrated_count": sum(1 for c in changes if c["destination"].endswith(".canvas")),
+        "published_canvases": sorted(canvas_dest_map.values()),
         "total_writes": len(staged_writes),
         "changes": changes,
         "conflicts": conflicts,

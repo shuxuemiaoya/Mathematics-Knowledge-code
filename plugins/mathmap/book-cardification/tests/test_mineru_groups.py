@@ -169,6 +169,45 @@ class MineruGroupingTests(unittest.TestCase):
                 main(["build", "--book-dir", str(book)])
             self.assertEqual(validate_book_dir(book)["status"], "failed")
 
+    def test_whole_pdf_direct_cloud_upload_and_env_vlm_discovery(self):
+        from vision_driver import load_vlm_config
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf = root / "direct.pdf"
+            im = Image.new("RGB", (80, 120), "white")
+            im.save(pdf, "PDF", save_all=True, append_images=[im])
+            mineru = mineru_client_module()
+            client = Mock()
+            client.upload_urls.return_value = ("batch", ["upload-url"])
+            digest = "d" * 64
+            client.poll.return_value = [{"data_id": digest[:24] + "-1-2", "state": "done", "full_zip_url": "download-url"}]
+
+            def download(url, dest):
+                with zipfile.ZipFile(dest, "w") as z:
+                    z.writestr("content_list.json", json.dumps([
+                        {"page_idx": 0, "type": "text", "text": "p1", "bbox": [10, 20, 60, 90]},
+                        {"page_idx": 1, "type": "text", "text": "p2", "bbox": [10, 20, 60, 90]},
+                    ]))
+
+            client.download.side_effect = download
+            with patch.object(mineru, "load_settings"), patch.object(mineru, "Client", return_value=client), patch.object(
+                mineru, "write_pdf_range", side_effect=AssertionError("whole PDF should upload directly")
+            ):
+                res = cloud_blocks(pdf, root, [1, 2], digest, None)
+            self.assertEqual(len(res[1]), 1)
+            self.assertEqual(len(res[2]), 1)
+            uploaded_part = client.upload.call_args[0][1]
+            self.assertEqual(uploaded_part.path, pdf)
+
+            env_file = root / ".env"
+            env_file.write_text("DASHSCOPE_API_KEY=sk-test-placeholder\n", encoding="utf-8")
+            with patch.dict("os.environ", {}, clear=True):
+                cfg = load_vlm_config(env_file=env_file)
+            self.assertEqual(cfg.provider, "openai")
+            self.assertIn("dashscope.aliyuncs.com", cfg.base_url)
+            self.assertEqual(cfg.model, "qwen-vl-max")
+
 
 if __name__ == "__main__":
     unittest.main()

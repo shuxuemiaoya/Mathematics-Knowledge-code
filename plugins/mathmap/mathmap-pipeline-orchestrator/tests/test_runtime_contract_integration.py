@@ -8,9 +8,11 @@ from pathlib import Path
 
 MATHMAP_PLUGINS = Path(__file__).resolve().parents[2]
 for directory in ('mathmap-pipeline-orchestrator/scripts', 'mathmap-linker-agent/scripts',
-                  'mathmap-linker-agent/tests', 'book-llmwiki-chunks-agent/scripts',
-                  'book-llmwiki-chunks-agent/tests', 'mathmap-curator-agent/scripts'):
+                  'mathmap-linker-agent/tests', 'book-cardification/scripts',
+                  'mathmap-curator-agent/scripts'):
     sys.path.insert(0, str(MATHMAP_PLUGINS / directory))
+for rel in ('弃用/book-llmwiki-chunks-agent/scripts', '弃用/book-llmwiki-chunks-agent/tests'):
+    sys.path.insert(0, str(MATHMAP_PLUGINS.parent / rel))
 
 from contract_audit import audit_documents, sync_documents
 from test_import_book_chunks import _produce_sample_chunk_package

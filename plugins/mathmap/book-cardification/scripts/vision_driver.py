@@ -41,41 +41,81 @@ class VLMConfig:
     max_retries: int = 3
 
 
+def _load_ancestor_env(env_file: Path | None = None) -> dict[str, str]:
+    try:
+        from mineru_client import parse_env_file, resolve_env_file
+
+        resolved = resolve_env_file(Path.cwd() / "profile.json", env_file)
+        return parse_env_file(resolved) if resolved else {}
+    except Exception:
+        return {}
+
+
 def load_vlm_config(
     provider_override: str | None = None,
     model_override: str | None = None,
     base_url_override: str | None = None,
+    env_file: Path | None = None,
 ) -> VLMConfig:
-    provider = (provider_override or os.environ.get("CARDIFY_VLM_PROVIDER") or "gemini").strip().lower()
+    env_map = _load_ancestor_env(env_file)
+
+    def _get(key: str) -> str:
+        return os.environ.get(key) or env_map.get(key, "")
+
+    provider = (provider_override or _get("CARDIFY_VLM_PROVIDER") or "").strip().lower()
+    if not provider:
+        if _get("GEMINI_API_KEY"):
+            provider = "gemini"
+        elif _get("ANTHROPIC_API_KEY"):
+            provider = "anthropic"
+        elif _get("DASHSCOPE_API_KEY") or _get("DEEPSEEK_API_KEY") or _get("OPENAI_API_KEY") or _get("LLM_API_KEY"):
+            provider = "openai"
+        else:
+            provider = "gemini"
+
     if provider == "gemini":
-        api_key = os.environ.get("CARDIFY_VLM_API_KEY") or os.environ.get("GEMINI_API_KEY", "")
-        model = model_override or os.environ.get("CARDIFY_VLM_MODEL") or "gemini-2.5-pro"
+        api_key = _get("CARDIFY_VLM_API_KEY") or _get("GEMINI_API_KEY")
+        model = model_override or _get("CARDIFY_VLM_MODEL") or "gemini-2.5-pro"
         base_url = (
             base_url_override
-            or os.environ.get("CARDIFY_VLM_BASE_URL")
+            or _get("CARDIFY_VLM_BASE_URL")
             or "https://generativelanguage.googleapis.com/v1beta/models"
         ).rstrip("/")
     elif provider == "anthropic":
-        api_key = os.environ.get("CARDIFY_VLM_API_KEY") or os.environ.get("ANTHROPIC_API_KEY", "")
-        model = model_override or os.environ.get("CARDIFY_VLM_MODEL") or "claude-sonnet-4-20250514"
+        api_key = _get("CARDIFY_VLM_API_KEY") or _get("ANTHROPIC_API_KEY")
+        model = model_override or _get("CARDIFY_VLM_MODEL") or "claude-sonnet-4-20250514"
         base_url = (
             base_url_override
-            or os.environ.get("CARDIFY_VLM_BASE_URL")
+            or _get("CARDIFY_VLM_BASE_URL")
             or "https://api.anthropic.com/v1"
         ).rstrip("/")
     else:
         provider = "openai"
-        api_key = os.environ.get("CARDIFY_VLM_API_KEY") or os.environ.get("OPENAI_API_KEY", "")
-        model = model_override or os.environ.get("CARDIFY_VLM_MODEL") or "gpt-4.1"
+        api_key = (
+            _get("CARDIFY_VLM_API_KEY")
+            or _get("OPENAI_API_KEY")
+            or _get("DASHSCOPE_API_KEY")
+            or _get("DEEPSEEK_API_KEY")
+            or _get("LLM_API_KEY")
+        )
+        default_model = "qwen-vl-max" if (_get("DASHSCOPE_API_KEY") and not _get("OPENAI_API_KEY")) else "gpt-4.1"
+        default_base = (
+            "https://dashscope.aliyuncs.com/compatible-mode/v1"
+            if (_get("DASHSCOPE_API_KEY") and not _get("OPENAI_API_KEY"))
+            else ("https://api.deepseek.com/v1" if (_get("DEEPSEEK_API_KEY") and not _get("OPENAI_API_KEY")) else "https://api.openai.com/v1")
+        )
+        model = model_override or _get("CARDIFY_VLM_MODEL") or _get("LLM_MODEL") or default_model
         base_url = (
             base_url_override
-            or os.environ.get("CARDIFY_VLM_BASE_URL")
-            or "https://api.openai.com/v1"
+            or _get("CARDIFY_VLM_BASE_URL")
+            or _get("LLM_BASE_URL")
+            or _get("OPENAI_BASE_URL")
+            or default_base
         ).rstrip("/")
 
     if not api_key:
         raise RuntimeError(
-            "External VLM API mode requires CARDIFY_VLM_API_KEY (or GEMINI_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY). "
+            "External VLM API mode requires CARDIFY_VLM_API_KEY (or GEMINI_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY / DASHSCOPE_API_KEY / DEEPSEEK_API_KEY / LLM_API_KEY in env or .env). "
             "No local models are used; alternatively run `prepare` in interactive mode with your host multimodal agent."
         )
     return VLMConfig(provider=provider, api_key=api_key, model=model, base_url=base_url)

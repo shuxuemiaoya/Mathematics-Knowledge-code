@@ -58,9 +58,15 @@ def review_path(vault, spec):
 
 
 def validate_package(package):
-    sys.path.insert(0, str(ROOT / "book-llmwiki-chunks-agent/scripts"))
-    from validate_chunks import validate_chunk_corpus
-    result = validate_chunk_corpus(Path(package), refresh_report=False)
+    pkg = Path(package)
+    if (pkg / "_cardification/cardification-manifest.json").is_file() and not (pkg / "chunking-report.json").is_file():
+        sys.path.insert(0, str(ROOT / "book-cardification/scripts"))
+        from validate_cards import validate_book_dir
+        result = validate_book_dir(pkg, write_report=False)
+    else:
+        sys.path.insert(0, str(ROOT.parent / "弃用/book-llmwiki-chunks-agent/scripts"))
+        from validate_chunks import validate_chunk_corpus
+        result = validate_chunk_corpus(pkg, refresh_report=False)
     if result.get("status") != "passed":
         raise ValueError("Textbook review package failed validation: " + str(result.get("errors", [])[:5]))
     return result

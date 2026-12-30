@@ -112,15 +112,22 @@ PROFILES: dict[str, BookTypeProfile] = {
         display_name="正式教材 / 课本",
         extract_derived=True,
         keep_tips=True,
-        allow_lesson_chain=False,
-        allow_canvas=False,
+        allow_lesson_chain=True,
+        allow_canvas=True,
         auto_promote_frequent_columns=True,
         min_column_promotion_count=3,
         knowledge_role="explanatory",
         default_knowledge_props={"来源类型": "教材讲解"},
         vlm_guidance=(
-            "本书属于【正式教材】类别：按原书页面视觉块切分 `讲解性知识点`、`问题袋`（情境引入/思考/探究）、`小提示`、`约定与规定`、`趣味知识`、`知识图谱`、`二次理解`、`习题/解析`，"
-            "并同步提炼衍生 `概念`/`公式`/`重点` 卡。允许根据教材特有栏目（如实验探究、信息技术应用）自定义新分类与属性。"
+            "本书属于【正式教材】类别：按原书页面视觉块切分 `讲解性知识点`、`约定与规定`、`小提示`、`二次理解`（有实质概念辨析/本质解读时）、"
+            "`问题袋`（保留原书栏目名如 `观察·思考`/`尝试·思考`/`情境引入`，小节开头引导语标 `placement: section-intro`，禁叠加 `问题-` 双前缀）、"
+            "`趣味知识`、`知识图谱`、`习题/解析`（严格区分带解答例题 `question_role: worked-example` 与随堂练习/习题/复习题 `question_role: exercise`；"
+            "若例题真正引出后继独立知识讲解，用 `motivates_block_ids` 声明 `引出知识点`，切勿把例题内部求解复制为 K；允许零 K 例题主导课时），"
+            "并同步提炼衍生 `概念`/`公式`/`重点` 及明确教材约定的 `derived_conventions`（正文与例题/解析角标脚注可用 `inline_anchors` 安全内链）；"
+            "严守 D1（解析尾界不吞并后续思考/新例题）与 D5（`思考`/`探究`/`观察` 活动不倒灌入知识点）；"
+            "阅读栏目（如 `阅读与思考`）整篇保留（`presentation: whole-source`），严禁拆成片段拼装；"
+            "同时按练习闭合与教学目标为教学块标注 `lesson_title`（练习闭合后新目标必须独立建课时），"
+            "以产出 `知识串联/`、`组织层/`、`题型/按章节分类/` 及单源教材 L1–L4 Canvas（`canvas/`，拓展与小结单元禁建三/四层 Canvas）。"
         ),
     ),
     "workbook-hybrid": BookTypeProfile(
@@ -249,6 +256,79 @@ def resolve_book_profile(
 
     meta = {"source": "default-fallback"}
     return PROFILES["workbook-hybrid"], meta
+
+
+def load_series_template(
+    series_template_path: Path | None = None,
+    *,
+    vault_dir: Path | None = None,
+    subject: str = "math",
+    book_type: str = "textbook",
+    book_title: str = "",
+    source_label: str = "",
+) -> dict[str, Any] | None:
+    """Load a reusable series template JSON explicitly or by matching `.mathmap-series/<subject>/<book_type>/*.json`."""
+    if series_template_path is not None:
+        tp = Path(series_template_path).expanduser().resolve()
+        if not tp.is_file():
+            raise FileNotFoundError(f"Series template not found: {tp}")
+        data = read_json(tp)
+        data["_template_path"] = str(tp)
+        return data
+
+    if vault_dir is None:
+        return None
+    series_dir = Path(vault_dir).expanduser().resolve() / ".mathmap-series" / subject / book_type
+    if not series_dir.is_dir():
+        return None
+
+    joined = f"{book_title} {source_label}"
+    best_match: tuple[int, dict[str, Any]] | None = None
+    for cand in sorted(series_dir.glob("*.json")):
+        try:
+            data = read_json(cand)
+        except Exception:
+            continue
+        keywords = [str(k).strip() for k in (data.get("match_keywords") or []) if str(k).strip()]
+        if not keywords:
+            continue
+        hits = sum(1 for kw in keywords if kw in joined)
+        if hits > 0 and (best_match is None or hits > best_match[0]):
+            data["_template_path"] = str(cand.resolve())
+            best_match = (hits, data)
+    return best_match[1] if best_match else None
+
+
+def apply_series_template(
+    profile: BookTypeProfile,
+    template: dict[str, Any] | None,
+) -> tuple[BookTypeProfile, dict[str, Any] | None]:
+    """Overlay reusable series-template guidance onto a BookTypeProfile without mutating global PROFILES."""
+    if not template:
+        return profile, None
+    appendix = str(template.get("vlm_guidance_appendix") or "").strip()
+    updated_guidance = f"{profile.vlm_guidance}\n{appendix}".strip() if appendix else profile.vlm_guidance
+    updated = BookTypeProfile(
+        book_type=profile.book_type,
+        display_name=profile.display_name,
+        extract_derived=profile.extract_derived,
+        keep_tips=profile.keep_tips,
+        allow_lesson_chain=profile.allow_lesson_chain,
+        allow_canvas=profile.allow_canvas,
+        auto_promote_frequent_columns=profile.auto_promote_frequent_columns,
+        min_column_promotion_count=profile.min_column_promotion_count,
+        knowledge_role=profile.knowledge_role,
+        default_knowledge_props=dict(profile.default_knowledge_props),
+        vlm_guidance=updated_guidance,
+    )
+    meta = {
+        "template_id": template.get("template_id"),
+        "series_name": template.get("series_name"),
+        "schema_version": template.get("schema_version"),
+        "template_path": template.get("_template_path"),
+        "system_name_pattern": template.get("system_name_pattern"),
+    }
+    return updated, meta
 
 
 def _infer_knowledge_nature(blk: dict[str, Any]) -> str:

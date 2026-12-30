@@ -71,8 +71,38 @@ def artifact_subject(book: dict, *, expected: str | None = None) -> str:
     return subject
 
 
-def master_canvas_rel(vault: Path) -> str:
-    return "canvas/" + subject_profile(vault_subject(vault))["master_canvas"]
+MATH_VIEW = "BSBSRJA"
+MATH_VIEW_ROOT = f"canvas/{MATH_VIEW}"
+MATH_VIEW_MASTER = f"{MATH_VIEW_ROOT}/miaomathmap.canvas"
+
+
+def uses_lesson_canvas(vault: Path, output_dir: str = "Mathmap") -> bool:
+    return content_directory(vault, output_dir) == DEFAULT_NEW_CONTENT_DIR and vault_subject(vault) == "math"
+
+
+def canvas_root_rel(vault: Path, output_dir: str = "Mathmap") -> str:
+    return MATH_VIEW_ROOT if uses_lesson_canvas(vault, output_dir) else "canvas"
+
+
+def master_canvas_rel(vault: Path, output_dir: str = "Mathmap") -> str:
+    return canvas_root_rel(vault, output_dir) + "/" + subject_profile(vault_subject(vault))["master_canvas"]
+
+
+def published_canvas(output_dir: str, root: str, source: str) -> str:
+    """Keep package keys unchanged. Only their published destinations are view scoped."""
+    parts = Path(source).parts
+    if len(parts) < 3 or parts[0] != "canvas" or ".." in parts or not source.endswith(".canvas"):
+        raise ValueError("Invalid source canvas path: " + source)
+    if root == MATH_VIEW_ROOT and parts[1] not in ("一层", "二层", "三层", "四层"):
+        raise ValueError("Invalid BSBSRJA layer: " + source)
+    return f"{output_dir}/{root}/" + "/".join(parts[1:])
+
+
+def canvas_parts(rel: str) -> tuple[str, ...]:
+    """Path components used for layer checks on both source and published files."""
+    if rel.startswith(MATH_VIEW_ROOT + "/"):
+        return ("canvas", *Path(rel).parts[2:])
+    return Path(rel).parts
 
 
 def content_directory(vault: Path, requested: str = "Mathmap") -> str:

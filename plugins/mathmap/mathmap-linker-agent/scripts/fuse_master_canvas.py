@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Build, incrementally fuse, and audit Mathmap/canvas/miaomathmap.canvas.
+"""Build and audit the BSBSRJA lesson overview for mathematics KnowledgeGraph.
+
+Legacy Mathmap layout:
 
 Styled after `/Users/oven/Documents/ovenmathmap/Mathmap/mathmap.canvas`:
 1. Organized strictly by Mathematics Disciplines (一级学科 -> 专题模块 -> 子主题) using
@@ -35,7 +37,7 @@ from urllib.parse import quote, unquote
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR.parents[1]))
-from subject_profiles import content_directory, master_canvas_rel, vault_subject, subject_profile
+from subject_profiles import MATH_VIEW_MASTER, linker_state_dir_name, content_directory, master_canvas_rel, vault_subject, subject_profile
 
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
@@ -173,17 +175,38 @@ def _find_free_pos(
     return x, y
 
 
+def _resolve_kp_dir_name(mm: Path) -> str:
+    """Resolve active explanatory knowledge folder name (`讲解性知识点` or legacy `知识点`)."""
+    return "讲解性知识点" if (mm / "讲解性知识点").is_dir() else "知识点"
+
+
+def _normalize_fusion_spec_kp_paths(obj: Any, kp_dir_name: str) -> Any:
+    """Normalize legacy `知识点/<name>` references inside a fusion spec to the active KP dir."""
+    if kp_dir_name != "讲解性知识点":
+        return obj
+    if isinstance(obj, str):
+        if obj.startswith("知识点/"):
+            return f"{kp_dir_name}/" + obj[len("知识点/") :]
+        return obj
+    if isinstance(obj, list):
+        return [_normalize_fusion_spec_kp_paths(item, kp_dir_name) for item in obj]
+    if isinstance(obj, dict):
+        return {k: _normalize_fusion_spec_kp_paths(v, kp_dir_name) for k, v in obj.items()}
+    return obj
+
+
 def _extract_kps_in_text_ordered(
     text: str,
     kp_filenames: set[str],
     kp_stem_to_filename: dict[str, str],
+    kp_dir_name: str = "知识点",
 ) -> list[str]:
-    """Return ordered unique `知识点/<filename>` paths referenced in decoded text."""
+    """Return ordered unique `<kp_dir_name>/<filename>` paths referenced in decoded text."""
     decoded = unquote(text)
     found_positions: list[tuple[int, str]] = []
     seen: set[str] = set()
 
-    for m in re.finditer(r"知识点/", decoded):
+    for m in re.finditer(r"(?:讲解性)?知识点/", decoded):
         start = m.end()
         tail = decoded[start : start + 200]
         matched_fn: str | None = None
@@ -198,7 +221,7 @@ def _extract_kps_in_text_ordered(
                     matched_fn = kp_stem_to_filename[piece]
                     break
         if matched_fn:
-            rel = f"知识点/{matched_fn}"
+            rel = f"{kp_dir_name}/{matched_fn}"
             if rel not in seen:
                 seen.add(rel)
                 found_positions.append((m.start(), rel))
@@ -215,12 +238,13 @@ def collect_vault_knowledge_points(
 ) -> dict[str, Any]:
     """Collect all knowledge points strictly from `Mathmap/知识串联/` (default)."""
     mm = vault.expanduser().resolve() / output_dir
-    kp_dir = mm / "知识点"
+    kp_dir_name = _resolve_kp_dir_name(mm)
+    kp_dir = mm / kp_dir_name
     kc_dir = mm / "知识串联"
 
     kp_filenames = {p.name for p in kp_dir.glob("*.md")} if kp_dir.is_dir() else set()
     kp_stem_to_filename = {fn[:-3]: fn for fn in kp_filenames}
-    kp_by_id = {_read_yaml_title_and_id(kp_dir / fn)[1]: "知识点/" + fn for fn in sorted(kp_filenames)}
+    kp_by_id = {_read_yaml_title_and_id(kp_dir / fn)[1]: f"{kp_dir_name}/" + fn for fn in sorted(kp_filenames)}
 
     kp_records: dict[str, dict[str, Any]] = {}
     lesson_sequences: list[list[str]] = []
@@ -243,7 +267,7 @@ def collect_vault_knowledge_points(
             section = parts[2] if len(parts) >= 4 else lpath.stem
             systems_found.add(system)
 
-            ordered_kps = _extract_kps_in_text_ordered(raw, kp_filenames, kp_stem_to_filename)
+            ordered_kps = _extract_kps_in_text_ordered(raw, kp_filenames, kp_stem_to_filename, kp_dir_name=kp_dir_name)
             if metadata.get("organizer_role") == "lesson-unit" and isinstance(metadata.get("knowledge_ids"), list):
                 declared = metadata["knowledge_ids"]
                 if any(kid not in kp_by_id for kid in declared):
@@ -296,13 +320,13 @@ def collect_vault_knowledge_points(
                 section_hint = cf.stem[len("canvas-") :] if cf.stem.startswith("canvas-") else cf.stem
                 for node in data.get("nodes", []):
                     combined = str(node.get("text", "")) + " " + str(node.get("file", "")) + " " + str(node.get("mathmap_file", ""))
-                    for kp_rel in _extract_kps_in_text_ordered(combined, kp_filenames, kp_stem_to_filename):
+                    for kp_rel in _extract_kps_in_text_ordered(combined, kp_filenames, kp_stem_to_filename, kp_dir_name=kp_dir_name):
                         if kp_rel not in kp_records:
                             title, kid = _read_yaml_title_and_id(mm / kp_rel)
                             chapter_hint = section_hint
                             for sib_node in data.get("nodes", []):
                                 sib_c = str(sib_node.get("text", "")) + " " + str(sib_node.get("file", ""))
-                                for sib_kp in _extract_kps_in_text_ordered(sib_c, kp_filenames, kp_stem_to_filename):
+                                for sib_kp in _extract_kps_in_text_ordered(sib_c, kp_filenames, kp_stem_to_filename, kp_dir_name=kp_dir_name):
                                     if sib_kp in kp_records:
                                         chapter_hint = kp_records[sib_kp]["primary_chapter"]
                                         section_hint = kp_records[sib_kp]["primary_section"]
@@ -347,6 +371,7 @@ def mine_reference_canvases(
 ) -> dict[str, Any]:
     """Mine verified KP->KP edges, concise L2 short labels, and L1/L2 portals from single-source canvases."""
     mm = vault.expanduser().resolve() / output_dir
+    kp_dir_name = _resolve_kp_dir_name(mm)
     canvas_dir = mm / "canvas"
     kp_stem_to_filename = {fn[:-3]: fn for fn in kp_filenames}
 
@@ -385,7 +410,7 @@ def mine_reference_canvases(
                 txt = str(node.get("text", ""))
                 fref = str(node.get("file", ""))
                 mref = str(node.get("mathmap_file", ""))
-                kps = _extract_kps_in_text_ordered(f"{txt} {fref} {mref}", kp_filenames, kp_stem_to_filename)
+                kps = _extract_kps_in_text_ordered(f"{txt} {fref} {mref}", kp_filenames, kp_stem_to_filename, kp_dir_name=kp_dir_name)
                 if not kps:
                     continue
                 kp_rel = kps[0]
@@ -855,7 +880,7 @@ def _compute_dag_layers(
     return _compute_dag_layers_with_topo(kp_list, edges_inside, fallback_rank)[0]
 
 
-def _sync_index_master_entry(mm: Path, master_rel: str = GLOBAL_MASTER_CANVAS_REL) -> tuple[str, str] | None:
+def _sync_index_master_entry(mm: Path, master_rel: str = GLOBAL_MASTER_CANVAS_REL, metadata=None) -> tuple[str, str] | None:
     idx_path = mm / CANVAS_INDEX_REL
     existing = idx_path.read_text(encoding="utf-8") if idx_path.is_file() else "# Canvas 知识图谱索引\n"
     filename = Path(master_rel).name
@@ -868,6 +893,9 @@ def _sync_index_master_entry(mm: Path, master_rel: str = GLOBAL_MASTER_CANVAS_RE
         f"- [Mathmap 全局知识点融合总图（{name}）]({filename})\n"
         f"{end}"
     )
+    if master_rel == MATH_VIEW_MASTER:
+        label = f"BSBSRJA · {len(metadata['systems'])} 册教材的 {metadata['lesson_count']} 篇知识串联"
+        block = (f"{begin}\n## 知识串联总图\n\n- [{label}]({master_rel.removeprefix('canvas/')})\n{end}")
     if begin in existing and end in existing:
         updated = re.sub(re.escape(begin) + r".*?" + re.escape(end), block, existing, flags=re.S)
     else:
@@ -880,6 +908,77 @@ def _sync_index_master_entry(mm: Path, master_rel: str = GLOBAL_MASTER_CANVAS_RE
     if updated == existing:
         return None
     return existing, updated
+
+
+def _publish(vault, output_dir, master_rel, out_data, apply, backup_dir, sync_index):
+    mm = vault / output_dir
+    master_abs = mm / master_rel
+    validate_canvas(out_data, vault)
+    new_bytes = (json.dumps(out_data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    old_bytes = master_abs.read_bytes() if master_abs.is_file() else b""
+    if master_rel == MATH_VIEW_MASTER and old_bytes and json.loads(old_bytes) == out_data:
+        new_bytes = old_bytes  # Obsidian may have changed only JSON indentation/key order.
+    canvas_changed = new_bytes != old_bytes
+
+    idx_change = _sync_index_master_entry(mm, master_rel, out_data["mathmap"]) if sync_index else None
+    any_change = canvas_changed or (idx_change is not None)
+
+    state = mm / linker_state_dir_name(vault, output_dir)
+    if apply and any_change:
+        bdir = (backup_dir or (state / "backups" / f"fuse-master-{_run_id()}")).expanduser().resolve()
+        originals: dict[Path, bytes | None] = {}
+        try:
+            if canvas_changed:
+                if master_abs.is_file():
+                    originals[master_abs] = old_bytes
+                    bdst = bdir / master_abs.relative_to(vault)
+                    bdst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(master_abs, bdst)
+                else:
+                    originals[master_abs] = None
+                _atomic_write_bytes(master_abs, new_bytes)
+
+            if idx_change is not None:
+                idx_abs = mm / CANVAS_INDEX_REL
+                originals[idx_abs] = idx_abs.read_bytes() if idx_abs.is_file() else None
+                if idx_abs.is_file():
+                    bdst = bdir / idx_abs.relative_to(vault)
+                    bdst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(idx_abs, bdst)
+                _atomic_write_bytes(idx_abs, idx_change[1].encode("utf-8"))
+
+            ireg_path = state / "import-registry.json"
+            if ireg_path.is_file():
+                ireg = json.loads(ireg_path.read_text(encoding="utf-8"))
+                ifiles = ireg.setdefault("files", {})
+                m_vrel = f"{output_dir}/{master_rel}"
+                i_vrel = f"{output_dir}/{CANVAS_INDEX_REL}"
+                changed_reg = False
+                if canvas_changed and m_vrel in ifiles:
+                    ifiles[m_vrel] = digest(new_bytes)
+                    changed_reg = True
+                if idx_change is not None and i_vrel in ifiles:
+                    ifiles[i_vrel] = digest(idx_change[1].encode("utf-8"))
+                    changed_reg = True
+                if changed_reg:
+                    originals[ireg_path] = ireg_path.read_bytes()
+                    _atomic_write_bytes(ireg_path, encoded(ireg))
+        except Exception:
+            for abs_p, orig in reversed(list(originals.items())):
+                if orig is None:
+                    if abs_p.is_file():
+                        abs_p.unlink()
+                else:
+                    _atomic_write_bytes(abs_p, orig)
+            raise
+
+    return {
+        "status": "applied" if (apply and any_change) else ("no_changes" if not any_change else "dry_run"),
+        "applied": bool(apply and any_change),
+        "canvas_path": f"{output_dir}/{master_rel}",
+        "canvas_changed": canvas_changed,
+        "index_changed": idx_change is not None,
+    }
 
 
 def fuse_master_canvas(
@@ -897,7 +996,17 @@ def fuse_master_canvas(
     vault = vault.expanduser().resolve()
     output_dir = content_directory(vault, output_dir)
     mm = vault / output_dir
-    master_rel = master_canvas_rel(vault)
+    master_rel = master_canvas_rel(vault, output_dir)
+    if master_rel == MATH_VIEW_MASTER:
+        import lesson_canvas
+        lessons = lesson_canvas.collect(mm)
+        path = mm / master_rel
+        old = json.loads(path.read_bytes()) if path.is_file() and not rebuild else None
+        data = lesson_canvas.render(mm, lessons, old)
+        report = lesson_canvas.audit(mm, lessons, data)
+        if not report["gate_passed"]:
+            raise ValueError(f"Review required before updating the lesson overview: {report['issues'][:5]}")
+        return {**report, **_publish(vault, output_dir, master_rel, data, apply, backup_dir, sync_index)}
     subject = vault_subject(vault)
     profile = subject_profile(subject)
     semantic_only = profile.get("semantic_edges_only", False)
@@ -908,6 +1017,7 @@ def fuse_master_canvas(
         output_dir=output_dir,
         include_canvas_referenced_kps=include_canvas_referenced_kps,
     )
+    kp_dir_name = _resolve_kp_dir_name(mm)
     kps: dict[str, dict[str, Any]] = collected["kps"]
     kp_filenames = {Path(rel).name for rel in kps}
     kp_stem_to_filename = {fn[:-3]: fn for fn in kp_filenames}
@@ -916,7 +1026,10 @@ def fuse_master_canvas(
     spec_path = fusion_spec_path or (mm / Path(FUSION_SPEC_REL).with_name(Path(master_rel).stem + "-fusion-spec.json"))
     fusion_spec: dict[str, Any] = {}
     if spec_path.is_file():
-        fusion_spec = json.loads(spec_path.read_text(encoding="utf-8-sig"))
+        fusion_spec = _normalize_fusion_spec_kp_paths(
+            json.loads(spec_path.read_text(encoding="utf-8-sig")),
+            kp_dir_name,
+        )
 
     if "nested_incremental" in fusion_spec and not isinstance(fusion_spec["nested_incremental"], dict):
         raise ValueError("nested_incremental must be a reviewed policy object")
@@ -1143,7 +1256,7 @@ def fuse_master_canvas(
             continue
         nid = str(n.get("id", ""))
         combined = str(n.get("text", "")) + " " + str(n.get("file", "")) + " " + str(n.get("mathmap_file", ""))
-        matched = _extract_kps_in_text_ordered(combined, kp_filenames, kp_stem_to_filename)
+        matched = _extract_kps_in_text_ordered(combined, kp_filenames, kp_stem_to_filename, kp_dir_name=kp_dir_name)
         if matched:
             existing_kp_node_id.setdefault(matched[0], nid)
 
@@ -1826,69 +1939,10 @@ def fuse_master_canvas(
         "kp_count": len(kps),
     }
 
-    validate_canvas(out_data, vault)
-    new_bytes = (json.dumps(out_data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    old_bytes = master_abs.read_bytes() if master_abs.is_file() else b""
-    canvas_changed = new_bytes != old_bytes
-
-    idx_change = _sync_index_master_entry(mm, master_rel) if sync_index else None
-    any_change = canvas_changed or (idx_change is not None)
-
-    if apply and any_change:
-        bdir = (backup_dir or (mm / ".mathmap-linker/backups" / f"fuse-master-{_run_id()}")).expanduser().resolve()
-        originals: dict[Path, bytes | None] = {}
-        try:
-            if canvas_changed:
-                if master_abs.is_file():
-                    originals[master_abs] = old_bytes
-                    bdst = bdir / master_abs.relative_to(vault)
-                    bdst.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(master_abs, bdst)
-                else:
-                    originals[master_abs] = None
-                _atomic_write_bytes(master_abs, new_bytes)
-
-            if idx_change is not None:
-                idx_abs = mm / CANVAS_INDEX_REL
-                originals[idx_abs] = idx_abs.read_bytes() if idx_abs.is_file() else None
-                if idx_abs.is_file():
-                    bdst = bdir / idx_abs.relative_to(vault)
-                    bdst.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(idx_abs, bdst)
-                _atomic_write_bytes(idx_abs, idx_change[1].encode("utf-8"))
-
-            ireg_path = mm / ".mathmap-linker/import-registry.json"
-            if ireg_path.is_file():
-                ireg = json.loads(ireg_path.read_text(encoding="utf-8"))
-                ifiles = ireg.setdefault("files", {})
-                m_vrel = f"{output_dir}/{master_rel}"
-                i_vrel = f"{output_dir}/{CANVAS_INDEX_REL}"
-                changed_reg = False
-                if canvas_changed and m_vrel in ifiles:
-                    ifiles[m_vrel] = digest(new_bytes)
-                    changed_reg = True
-                if idx_change is not None and i_vrel in ifiles:
-                    ifiles[i_vrel] = digest(idx_change[1].encode("utf-8"))
-                    changed_reg = True
-                if changed_reg:
-                    originals[ireg_path] = ireg_path.read_bytes()
-                    _atomic_write_bytes(ireg_path, encoded(ireg))
-        except Exception:
-            for abs_p, orig in reversed(list(originals.items())):
-                if orig is None:
-                    if abs_p.is_file():
-                        abs_p.unlink()
-                else:
-                    _atomic_write_bytes(abs_p, orig)
-            raise
-
+    changes = _publish(vault, output_dir, master_rel, out_data, apply, backup_dir, sync_index)
     group_count = sum(1 for n in nodes if n.get("type") == "group")
     return {
-        "status": "applied" if (apply and any_change) else ("no_changes" if not any_change else "dry_run"),
-        "applied": bool(apply and any_change),
-        "canvas_path": f"{output_dir}/{master_rel}",
-        "canvas_changed": canvas_changed,
-        "index_changed": idx_change is not None,
+        **changes,
         "systems": collected["systems"],
         "discipline_count": out_data["mathmap"]["discipline_count"],
         "group_count": group_count,
@@ -1915,7 +1969,14 @@ def audit_master_canvas(
     vault = vault.expanduser().resolve()
     output_dir = content_directory(vault, output_dir)
     mm = vault / output_dir
-    master_rel = master_canvas_rel(vault)
+    master_rel = master_canvas_rel(vault, output_dir)
+    if master_rel == MATH_VIEW_MASTER:
+        import lesson_canvas
+        try:
+            return lesson_canvas.audit(mm, lesson_canvas.collect(mm), json.loads((mm / master_rel).read_bytes()))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+            return {"gate_passed": False, "canvas_path": f"{output_dir}/{master_rel}",
+                    "issues": [{"code": "invalid_lesson_overview", "detail": str(error)}]}
     require_no_isolated_kps = require_no_isolated_kps and not subject_profile(vault_subject(vault)).get("semantic_edges_only", False)
     master_abs = mm / master_rel
     issues: list[dict[str, Any]] = []
@@ -1926,7 +1987,8 @@ def audit_master_canvas(
         include_canvas_referenced_kps=include_canvas_referenced_kps,
     )
     expected_kps = set(collected["kps"].keys())
-    all_vault_kp_fns = {p.name for p in (mm / "知识点").glob("*.md")} if (mm / "知识点").is_dir() else set()
+    kp_dir_name = _resolve_kp_dir_name(mm)
+    all_vault_kp_fns = {p.name for p in (mm / kp_dir_name).glob("*.md")} if (mm / kp_dir_name).is_dir() else set()
     all_vault_kp_stems = {fn[:-3]: fn for fn in all_vault_kp_fns}
 
     if not master_abs.is_file():
@@ -1998,7 +2060,7 @@ def audit_master_canvas(
             embed_nodes.append(nid)
 
         combined = f"{txt} {n.get('file', '')} {n.get('mathmap_file', '')}"
-        matched_kps = _extract_kps_in_text_ordered(combined, all_vault_kp_fns, all_vault_kp_stems)
+        matched_kps = _extract_kps_in_text_ordered(combined, all_vault_kp_fns, all_vault_kp_stems, kp_dir_name=kp_dir_name)
         if matched_kps:
             kp_rel = matched_kps[0]
             kp_counts[kp_rel] += 1

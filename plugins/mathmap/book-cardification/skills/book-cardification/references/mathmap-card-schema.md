@@ -9,7 +9,7 @@
 | 书型 Profile | 对应总控判定 | 衍生 `概念/公式/重点` | 知识串联 / Canvas | 保留与特色升格规则 |
 | :--- | :--- | :---: | :---: | :--- |
 | `summary-checklist` | `knowledge_profile.kind == "summary"` / 知识清单・公式手册 | **关闭** | **严禁** | 聚焦 `总结性知识点/`（旧包可为 `知识点/`），保留 `小提示/`、`约定与规定/`、`习题/解析`；导图/图谱归 `知识图谱/`；高频「深度剖析」等自动升格为 `二次理解/` |
-| `textbook` | `document_genre == "textbook"` (`instructional`) | **开启** | 严禁 | 保留教材完整物理块并同步提炼衍生 `概念`/`公式`/`重点` 与正文安全内链 |
+| `textbook` | `document_genre == "textbook"` (`instructional`) | **开启**（含 `概念/公式/重点` + `derived_conventions`） | **允许 `知识串联/`+`组织层/`+`题型/` + 单源 L1–L4 Canvas**（拓展/小结/阅读单元禁建三/四层） | 保留教材完整物理块、`阅读与思考` 整篇保留（`presentation: whole-source`）、支持 `二次理解/`、`约定与规定/`、`小提示/`、`趣味知识/`，严格保留原书 `问题袋/` 活动前缀（禁双前缀），区分 `exercise` / `worked-example`（含 `motivates_block_ids`），守卫 D1/D4/D5/D7/D9 门禁，支持 `.mathmap-series/` 模板复用 |
 | `workbook-hybrid` | `document_genre == "workbook-hybrid"` | **关闭**（可显式开启） | 严禁 | 保留 `知识点/`（`知识属性: "教辅归纳"`）、`二次理解/`、`小提示/`、`知识图谱/`、`习题/解析` |
 | `exercise-exam` | `exercise-only` / `exam-paper` | **关闭** | 严禁 | 聚焦 `习题/` + `习题/解析/` + 少量 `小提示/` |
 | `monograph` | `paper-monograph` | **关闭** | 严禁 | 充分开放按内容自定义学术分类与扩展属性 |

@@ -32,7 +32,7 @@ def plugins_at(revision):
     else:
         files = names("ls-tree", "-rz", "--name-only", revision, "--", "plugins")
     return {p.rsplit("/", 1)[0] for p in files if
-            p.count("/") == 3 and p.endswith("/plugin.json")}
+            p.count("/") == 3 and p.endswith("/plugin.json") and not p.startswith("plugins/弃用/")}
 
 
 def read_file(revision, path):
@@ -59,6 +59,8 @@ def check(base, head):
     before, after = plugins_at(base), plugins_at(head)
     affected = set()
     for path in changed:
+        if path.startswith("plugins/弃用/") or path.startswith(f"{PAGES}/弃用/"):
+            continue
         parts = path.split("/")
         root = "/".join(parts[:3])
         group = "/".join(parts[:2])

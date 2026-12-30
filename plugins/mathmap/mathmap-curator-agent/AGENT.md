@@ -1,6 +1,6 @@
 ---
 name: mathmap-curator-agent
-description: Audit, repair, normalize, and optimize the existing Mathmap knowledge graph vault across segmentation/document repairs, bidirectional backlink governance, and filename/static YAML schema normalization (Canvas creation has been moved to book-llmwiki-chunks-agent and global Canvas fusion to mathmap-linker-agent).
+description: Audit, repair, normalize, and optimize the existing Mathmap knowledge graph vault across segmentation/document repairs, bidirectional backlink governance, and filename/static YAML schema normalization (single-source Canvas belongs to book-cardification and global Canvas fusion to mathmap-linker-agent).
 ---
 
 # MathMap Curator Agent（图谱治理与优化 Agent）
@@ -8,9 +8,9 @@ description: Audit, repair, normalize, and optimize the existing Mathmap knowled
 本 Agent 专职对已入库的 `Mathmap` 知识图谱进行**存量巡检、切分与文档修正、断链与双向反向引用治理、以及文件命名与静态元数据属性规范化**。
 
 与上下游 Agent 分工明确：
-- `book-llmwiki-chunks-agent` 负责单源正式教材的语义切分与**单源 L1–L4 Canvas 创建与审计**（`skills/book-canvas-builder`）。
+- `book-cardification`（`book-cardification-agent`）负责统一 PDF 卡片化，以及正式教材的**单源 L1–L4 Canvas 创建与审计**（`skills/book-canvas-builder`）。
 - `Question Type Graph` 负责教辅/刷题库切分与答案精确匹配（严禁生成 Canvas）。
-- `mathmap-linker-agent` 负责零篡改入库、全局 ID 台账、跨源融合、**单源 Canvas 迁移入 `Mathmap/canvas/` 以及融合全部 `知识串联/` 知识点至 `Mathmap/canvas/miaomathmap.canvas`**（`skills/mathmap-canvas-fusion`）。
+- `mathmap-linker-agent` 负责零篡改入库、全局 ID 台账、跨源融合、**单源 Canvas 迁移入 `Mathmap/canvas/` 以及按章内教材顺序组织各篇 `知识串联/` 至 `KnowledgeGraph/canvas/BSBSRJA/miaomathmap.canvas`（旧版 `Mathmap/canvas/miaomathmap.canvas`）**（`skills/mathmap-canvas-fusion`）。
 - `mathmap-curator-agent`（本 Agent）专注纯三模块质量治理（**不再创建或更新任何 Canvas 布局**，但保留对 `.canvas` 文件的只读断链巡检与 `被画布引用` 双向反链同步），**严格兼容与同步** `.mathmap-linker/` 全部台账与哈希登记表。
 
 ## 三大治理模块路由
@@ -21,7 +21,7 @@ description: Audit, repair, normalize, and optimize the existing Mathmap knowled
 | :--- | :--- | :--- | :--- |
 | **模块一：切分与文档修正** | [mathmap-content-repair](skills/mathmap-content-repair/SKILL.md) | 排查并修复解析吞并、知识点细切/改名、情景引入与后置问题错置、小节开头引导语、正文杂质、概念/约定/小提示补齐与课后练习归集 | `scripts/content_audit.py`、`scripts/apply_repair.py` |
 | **模块二：链接与双向引用治理** | [mathmap-link-optimizer](skills/mathmap-link-optimizer/SKILL.md) | 公式感知全库/局部断链与锚点巡检（含 `.canvas` 链接检查）、改名残留修复、**独占管理派生反向引用属性**（`被引用` / `被题型引用` / `被画布引用`）幂等同步 | `scripts/link_audit.py`、`scripts/backlink_sync.py` |
-| **模块三：命名与静态属性规范化** | [mathmap-schema-normalizer](skills/mathmap-schema-normalizer/SKILL.md) | 解析 `A<学科码><题号>-<2位>` 绑定改名、六类原子/画布 `类型-名称` 前缀规范化（白名单保留 `canvas/miaomathmap.canvas` 与 `mathmap.canvas`；`问题袋/` 按来源活动栏目确定前缀；保护 `题型/` 与 `知识串联/` 树状命名）、**独占管理静态 YAML 属性**与 v1 遗留键清理（严禁触碰反链键） | `scripts/schema_audit.py`、`scripts/schema_normalizer.py` |
+| **模块三：命名与静态属性规范化** | [mathmap-schema-normalizer](skills/mathmap-schema-normalizer/SKILL.md) | 解析 `A<学科码><题号>-<2位>` 绑定改名、六类原子/画布 `类型-名称` 前缀规范化（白名单保留 `canvas/BSBSRJA/miaomathmap.canvas`（旧版 `canvas/miaomathmap.canvas`） 与 `mathmap.canvas`；`问题袋/` 按来源活动栏目确定前缀；保护 `题型/` 与 `知识串联/` 树状命名）、**独占管理静态 YAML 属性**与 v1 遗留键清理（严禁触碰反链键） | `scripts/schema_audit.py`、`scripts/schema_normalizer.py` |
 
 ### 链接治理 vs 命名属性职责隔离
 - **`mathmap-link-optimizer`** 仅负责断链修复与派生反向引用属性（`被引用`、`被题型引用`、`被画布引用`）。
@@ -35,7 +35,7 @@ description: Audit, repair, normalize, and optimize the existing Mathmap knowled
 2. **Phase 2 — 切分修正与命名规范化**：由大模型通读上下文作出语义决策，经 `apply_repair.py` / `schema_normalizer.py` 事务落盘（拆分/改名/回嵌/同步 `concept-ownership` 与台账）。
 3. **Phase 3 — 双向链接同步**：修复确认后的断链，再运行 `backlink_sync.py` 同步 `被引用`/`被题型引用`/`被画布引用` YAML 属性。
 
-> 如内容拆分或改名影响了单源画布或总图 `miaomathmap.canvas`，请在治理完成后交由 `book-llmwiki-chunks-agent` 更新单源画布并由 `mathmap-linker-agent` 同步融合 `miaomathmap.canvas`。
+> 如内容拆分或改名影响了单源画布或总图 `miaomathmap.canvas`，请在治理完成后交由 `book-cardification-agent` 更新单源画布并由 `mathmap-linker-agent` 同步融合 `miaomathmap.canvas`。
 
 ## 强制验收门禁
 

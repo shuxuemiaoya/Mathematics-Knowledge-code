@@ -11,12 +11,13 @@ from pathlib import Path
 
 MATHMAP_PLUGINS = Path(__file__).resolve().parents[2]
 ORCH_SCRIPTS = MATHMAP_PLUGINS / "mathmap-pipeline-orchestrator/scripts"
-CHUNKS_SCRIPTS = MATHMAP_PLUGINS / "book-llmwiki-chunks-agent/scripts"
+CARDIFICATION_SCRIPTS = MATHMAP_PLUGINS / "book-cardification/scripts"
+CHUNKS_SCRIPTS = MATHMAP_PLUGINS.parent / "弃用/book-llmwiki-chunks-agent/scripts"
 LINKER_SCRIPTS = MATHMAP_PLUGINS / "mathmap-linker-agent/scripts"
 LINKER_TESTS = MATHMAP_PLUGINS / "mathmap-linker-agent/tests"
 CURATOR_SCRIPTS = MATHMAP_PLUGINS / "mathmap-curator-agent/scripts"
 BEAUTIFIER_SCRIPTS = MATHMAP_PLUGINS / "mathmap-beautifier-agent/scripts"
-for p in (ORCH_SCRIPTS, CHUNKS_SCRIPTS, LINKER_SCRIPTS, LINKER_TESTS, CURATOR_SCRIPTS, BEAUTIFIER_SCRIPTS):
+for p in (ORCH_SCRIPTS, CARDIFICATION_SCRIPTS, CHUNKS_SCRIPTS, LINKER_SCRIPTS, LINKER_TESTS, CURATOR_SCRIPTS, BEAUTIFIER_SCRIPTS):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -60,7 +61,7 @@ class TestOrchestrator(unittest.TestCase):
             self.assertEqual(r_tb["route"], "textbook-knowledge")
             self.assertEqual(r_tb["dispatch_plan"]["stage1_upstream_agent"], "book-cardification-agent")
             self.assertEqual(r_tb["dispatch_plan"]["recommended_cardification_profile"], "textbook")
-            self.assertFalse(r_tb["dispatch_plan"]["canvas_eligible"])
+            self.assertTrue(r_tb["dispatch_plan"]["canvas_eligible"])
 
             r_ex = triage_source(ex)
             self.assertEqual(r_ex["route"], "exercise-question-type")
@@ -356,7 +357,7 @@ class TestOrchestrator(unittest.TestCase):
             r_tb = triage_source(tb_pdf, force_route="textbook-knowledge", explicit_subject="math")
             self.assertEqual(r_tb["route"], "textbook-knowledge")
             self.assertEqual(r_tb["dispatch_plan"]["stage1_upstream_agent"], "book-cardification-agent")
-            self.assertFalse(r_tb["dispatch_plan"]["canvas_eligible"])
+            self.assertTrue(r_tb["dispatch_plan"]["canvas_eligible"])
 
             r_tb_legacy = triage_source(tb_pdf, force_route="textbook-knowledge", explicit_subject="math", upstream_engine="legacy")
             self.assertTrue(r_tb_legacy["dispatch_plan"]["canvas_eligible"])

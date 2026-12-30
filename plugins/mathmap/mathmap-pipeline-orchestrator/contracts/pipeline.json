@@ -1,19 +1,20 @@
 {
   "schema_version": "mathmap-pipeline-contract/v1",
-  "revision": 3,
+  "revision": 4,
   "default_target": "/Users/oven/Documents/miaomathmap",
   "default_content_directory": "KnowledgeGraph",
   "legacy_content_directory": "Mathmap",
   "default_remote": "https://github.com/shuxuemiaoya/miaomathmap.git",
   "default_branch": "main",
   "default_upstream_engine": "book-cardification",
+  "execution_environment_policy": "external-api-first/minimal-local-stdlib-v1",
   "canvas": {
     "default_policy": "organizational-relational-only",
     "eligible_layers": [
       "知识串联",
       "题型/按题型分类（发展性网络）"
     ],
-    "source_creator": "book-llmwiki-chunks-agent",
+    "source_creator": "book-cardification",
     "source_migrator": "mathmap-linker-agent",
     "master_fuser": "mathmap-linker-agent",
     "curator_role": "audit-reachability-and-backlinks-only",
@@ -22,8 +23,6 @@
   "agent_stage_dependencies": {
     "book-cardification": "stage1_upstream_cut",
     "exam-paper-parser": "stage1_upstream_cut",
-    "book-llmwiki-chunks-agent": "stage1_upstream_cut",
-    "question-type-graph": "stage1_upstream_cut",
     "mathmap-linker-agent": "stage3_linker_import",
     "mathmap-curator-agent": "stage5_curator_govern",
     "mathmap-beautifier-agent": "stage7_optional_beautify"
@@ -39,14 +38,15 @@
     "book-cardification": {
       "stage": "stage1_upstream_cut",
       "default": true,
-      "capabilities": ["visual-cardify", "adaptive-book-cut", "visual-audit"],
+      "capabilities": ["visual-cardify", "adaptive-book-cut", "visual-audit", "source-canvas"],
       "accepts": ["source-pdf", "processing-plan"],
-      "delivers": ["cardification-package", "cardification-manifest", "visual-audit-overlays"],
-      "canvas_allowed": false
+      "delivers": ["cardification-package", "cardification-manifest", "visual-audit-overlays", "source-canvas"],
+      "canvas_allowed": true
     },
     "book-llmwiki-chunks-agent": {
       "stage": "stage1_upstream_cut",
       "deprecated": true,
+      "archived_path": "plugins/弃用/book-llmwiki-chunks-agent",
       "capabilities": ["textbook-cut", "knowledge-extract", "experiment-extract", "source-canvas"],
       "accepts": ["source-markdown", "source-pdf", "layout-reflow-handoff"],
       "delivers": ["chunk-package", "knowledge-atoms", "subject-derived-atoms", "source-canvas"],
@@ -55,6 +55,7 @@
     "question-type-graph": {
       "stage": "stage1_upstream_cut",
       "deprecated": true,
+      "archived_path": "plugins/弃用/question-type-graph",
       "capabilities": ["ocr-provenance", "layout-reflow", "exercise-cut", "answer-matching"],
       "accepts": ["source-pdf", "source-markdown", "exercise-questions"],
       "delivers": ["ocr-provenance", "layout-reflow-handoff", "exercise-tree", "matched-answers"],

@@ -59,7 +59,7 @@ class TestPrePlanAndCooperativeRouting(unittest.TestCase):
             self.assertEqual(c_plan["collaboration_mode"], "independent")
             self.assertEqual(c_plan["agents"]["primary"], "book-cardification-agent")
             self.assertEqual(c_plan["cardification_profile"], "textbook")
-            self.assertFalse(c_plan["canvas_policy"]["canvas_eligible"])
+            self.assertTrue(c_plan["canvas_policy"]["canvas_eligible"])
 
             paper = Path(td) / "attention_paper_arxiv.md"
             paper.write_text(

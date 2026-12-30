@@ -17,8 +17,8 @@ description: Integrate and repair selected mathematics sources in MathMap with r
 - 区分教材顺序、范围关联与有直接证据的先修、引出、推导及练习关系。以内容识别原子，以实际来源和归属核对组织和导航；同名或同节只能作为核对线索。
 - 批量或已发布对象变更前先预览范围、检查基线和依赖、备份受影响文件。保留用户编辑、稳定 ID、归档与画布布局。应用后核对正文、登记、活动链接及 Git 状态，需要重放的流程验证重复规划。无法安全确定的对象保留现场并列入结果。
 
-- **配合 `book-llmwiki-chunks-agent` 与严格正文零篡改铁律（`preserve-chunks-verbatim/v1`）**：当上游来源包含 `chunking-report.json`（`schema_version: "book-chunks-report/v1"`）时，优先使用 `scripts/import_book_chunks.py` 直接按报告无损导入 11 目录结构。**严禁随意改变、删改、重切或改写 `book-llmwiki-chunks-agent` 生成的任何原子与课时正文**；仅允许机械分配全局 ID（`K`/`C`/`H`/`P`/`R`/`T`/`Q`/`A<学科码><题号>-<2位>`）、重写相对路径与图片池、同步登记表及跨源合并时原样保留 `## <来源名称>` 分节。若发现上游切分缺陷，绝不私自修改正文，而是输出 `upstream-defect-report.json` 交由总控 `mathmap-pipeline-orchestrator` 打回 `book-llmwiki-chunks-agent` 重做。
-- **Canvas 职责收口（`mathmap-canvas-fusion`）**：本 Agent **不再生成单源 L1–L4 Canvas**（单源教材建图全部归 `book-llmwiki-chunks-agent`），仅专职负责：① 通过 `scripts/migrate_source_canvases.py` 将上游单源 Canvas 无损迁入 `Mathmap/canvas/` 并重写路径链接与课时属性；② 通过 `scripts/fuse_master_canvas.py` 参考全部单源 Canvas，将所有 `Mathmap/知识串联/` 下的知识点跨源整理融合进 `Mathmap/canvas/miaomathmap.canvas` 并通过独立门禁审计（教辅/习题树严禁任何 Canvas）。
+- **默认上游 `book-cardification-agent` 与正文零篡改铁律（`preserve-chunks-verbatim/v1`）**：优先使用 `scripts/import_cardification.py` 按 `_cardification/cardification-manifest.json` 无损导入；历史 `chunking-report.json`（`book-chunks-v2`，位于 `plugins/弃用/book-llmwiki-chunks-agent`）继续由 `scripts/import_book_chunks.py` 兼容回放。**严禁随意改变、删改、重切或改写上游生成的任何原子与课时正文**；发现上游切分缺陷时输出 `upstream-defect-report.json` 交由总控打回对应上游重做。
+- **Canvas 发布**。正式教材单源图由 `book-cardification` 创建。Linker 运行 `migrate_source_canvases.py` 和 `fuse_master_canvas.py`，先预检再写入，并独立审计。数学 `KnowledgeGraph` 将总图和一至四层发布到 `canvas/BSBSRJA/`。总图以组织页中的知识串联为节点，每篇只出现一次，箭头表示章内教材顺序。讲解片段留在课时内，总结和例题仅作为分层图中的辅助链接。旧版 Mathmap 和其他学科沿用原契约。教辅、清单、习题树禁建图。
 
 跨来源 Wiki 编纂或网站发布按单独任务交给 `mathmap-wiki`。
 

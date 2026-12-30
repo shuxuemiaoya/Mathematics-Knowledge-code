@@ -6,6 +6,9 @@ import argparse
 import json
 import re
 from pathlib import Path
+import sys as _policy_sys
+_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import direct_summary_policy as _summary_policy
 from typing import Any
 from urllib.parse import unquote
 
@@ -28,9 +31,26 @@ SPECIAL_SUBCONTAINERS: dict[str, set[str]] = {
 }
 HTML_MEDIA_RE = re.compile(r"<(?:img|div|table)\b", re.I)
 MD_LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
+ALLOWED_CANVAS_LAYERS = {"一层", "二层", "三层", "四层", "五层", "六层"}
+SWALLOWED_ACTIVITY_HEADING_RE = re.compile(
+    r"^\s*#{1,4}\s*(?:思考|探究|观察|做一做|想一想|议一议)\s*$", re.M
+)
+ANSWER_SWALLOWED_EXPOSITION_RE = re.compile(
+    r"(?m)(?:^\s*#{1,4}\s*(?:思考|探究|观察)\s*$|^\s*>\s*#{1,4}\s*(?:思考|探究|观察)\s*$|^\s*(?:>\s*)?(?:\*\*)?例\s*\d+\s+(?!解))"
+)
+PROBLEM_SOLUTION_RE = re.compile(
+    r"(?m)^\s*(?:>\s*)?(?:\*\*|【)?(?:解|证明|答案)(?:\*\*|】)?\s*[：:]"
+)
+DANGLING_REF_RE = re.compile(
+    r"(?:方程\s*[（(][0-9①②③④⑤]+[）)]|式\s*[（(][0-9①②③④⑤]+[）)]|上式|如图\s*\d|例\s*\d+中|像这样)"
+)
+WIKI_CANVAS_RE = re.compile(r"^\[\[([^\]|#]+)\]\]$")
 WIKI_EMBED_RE = re.compile(r"!\[\[([^\]]+)\]\]")
 INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)")
-STRAY_ACTIVITY_RE = re.compile(r"^\s*(?:思考|探究|观察|问题)\s*$", re.M)
+STRAY_ACTIVITY_RE = re.compile(
+    r"^\s*(?:思考|探究|观察|问题|观察·思考|思考·交流|尝试·思考|尝试·交流|观察·交流|操作·思考|操作·交流|回顾·反思)\s*$",
+    re.M,
+)
 
 
 def _check_katex(body: str) -> list[str]:
@@ -78,16 +98,57 @@ def validate_book_dir(book_dir: Path, *, write_report: bool = True) -> dict[str,
         except (KeyError, TypeError, OSError, ValueError) as exc:
             add_err("invalid_window_coverage", str(work_dir), str(exc))
 
-    # 1. Strict Zero Canvas rule
-    for canvas_file in book_dir.rglob("*.canvas"):
-        add_err("forbidden_canvas", str(canvas_file.relative_to(book_dir)), "Canvas files are strictly forbidden")
+    # 1. Profile-governed Canvas boundary & audit
+    book_profile = manifest.get("book_profile") or {}
+    book_type = str(book_profile.get("book_type") or "").strip()
+    allow_canvas = bool(book_profile.get("allow_canvas", False))
+    allow_lesson_chain = bool(book_profile.get("allow_lesson_chain", False))
+    actual_canvases = sorted(
+        p.relative_to(book_dir).as_posix() for p in book_dir.rglob("*.canvas") if p.is_file()
+    )
+    if not allow_canvas:
+        for rel_c in actual_canvases:
+            add_err("forbidden_canvas", rel_c, "Canvas files are strictly forbidden for this book profile")
+    else:
+        for rel_c in actual_canvases:
+            parts = Path(rel_c).parts
+            if len(parts) < 3 or parts[0] != "canvas" or parts[1] not in ALLOWED_CANVAS_LAYERS:
+                add_err("forbidden_canvas", rel_c, "Canvas outside canvas/{一层..六层}/ is forbidden")
+        declared_canvases = sorted(str(p) for p in (manifest.get("canvas_files") or []))
+        if actual_canvases != declared_canvases:
+            add_err(
+                "undeclared_or_missing_canvas",
+                "canvas/",
+                f"Actual canvases {actual_canvases} differ from declared {declared_canvases}",
+            )
+        if bool(manifest.get("canvas_included", False)) != bool(actual_canvases):
+            add_err(
+                "canvas_included_mismatch",
+                "_cardification/cardification-manifest.json",
+                "canvas_included flag disagrees with actual .canvas files",
+            )
+        if actual_canvases:
+            from canvas_audit import run_audit as run_canvas_audit
 
-    # 2. Flat type-organized directory compliance (allows open custom flat folders, forbids chapter trees)
+            cv_res = run_canvas_audit(book_dir, output_dir=".")
+            if not cv_res.get("gate_passed", False):
+                add_err(
+                    "canvas_audit_failed",
+                    "canvas/",
+                    f"Single-source Canvas audit failed: {cv_res.get('issue_summary')}",
+                )
+
+    # 2. Flat type-organized directory compliance (allows textbook `知识串联`/`题型`/`组织层` and optional `canvas`)
+    forbidden_dirs = set() if allow_canvas else ({"canvas"} if allow_lesson_chain else FORBIDDEN_TREE_DIRS)
     for item in book_dir.iterdir():
         if not item.is_dir() or item.name.startswith(".") or item.name == "_cardification":
             continue
-        if item.name in FORBIDDEN_TREE_DIRS:
+        if item.name in forbidden_dirs:
             add_err("forbidden_tree_dir", item.name, f"Tree folder `{item.name}/` violates flat cardification layout")
+            continue
+        if allow_lesson_chain and item.name in {"知识串联", "题型", "组织层"}:
+            continue
+        if allow_canvas and item.name == "canvas":
             continue
         allowed = SPECIAL_SUBCONTAINERS.get(item.name, {"attachments"})
         for sub in item.iterdir():
@@ -97,6 +158,64 @@ def validate_book_dir(book_dir: Path, *, write_report: bool = True) -> dict[str,
                     str(sub.relative_to(book_dir)),
                     "Nested chapter folder inside a flat card type container is forbidden",
                 )
+
+    # 2.5 Validate formal textbook organizer files when present
+    tb_struct = manifest.get("textbook_structure")
+    if isinstance(tb_struct, dict) and allow_lesson_chain:
+        org_paths = []
+        if tb_struct.get("organization_file"):
+            org_paths.append(str(tb_struct["organization_file"]))
+        org_paths.extend(str(p) for p in (tb_struct.get("lesson_files") or []))
+        org_paths.extend(str(p) for p in (tb_struct.get("exercise_group_files") or []))
+        for org_rel in org_paths:
+            op = book_dir / org_rel
+            if not op.is_file():
+                add_err("missing_textbook_organizer", org_rel, f"Declared textbook organizer missing: {org_rel}")
+                continue
+            otxt = op.read_text(encoding="utf-8")
+            ofm, _, obody = parse_frontmatter(otxt)
+            if not ofm:
+                add_err("missing_frontmatter", org_rel, "Textbook organizer YAML frontmatter missing")
+            elif "canvas" in ofm:
+                org_role = str(ofm.get("organizer_role") or "")
+                is_lesson_unit = org_rel.startswith("知识串联/") and org_role == "lesson-unit" and ofm.get("canvas_eligible") is not False and ofm.get("presentation") != "whole-source"
+                if not (allow_canvas and is_lesson_unit):
+                    add_err("forbidden_yaml_key", org_rel, "Only canvas-eligible lesson-unit organizers may declare `canvas`")
+                else:
+                    cvals = ofm.get("canvas") if isinstance(ofm.get("canvas"), list) else [ofm.get("canvas")]
+                    for cval in cvals:
+                        mc = WIKI_CANVAS_RE.match(str(cval).strip())
+                        target_c = mc.group(1) if mc else str(cval).strip()
+                        c_path = (book_dir / target_c).resolve()
+                        if not c_path.is_file() or not c_path.is_relative_to(book_dir.resolve()):
+                            add_err("broken_lesson_canvas_link", org_rel, f"Broken lesson canvas link: {cval}")
+            # D4: regular lesson-unit pages must not contain stray prose paragraphs
+            if (
+                book_type == "textbook"
+                and org_rel.startswith("知识串联/")
+                and ofm.get("organizer_role") == "lesson-unit"
+                and ofm.get("presentation") != "whole-source"
+            ):
+                for ln in obody.splitlines():
+                    s = ln.strip()
+                    if not s or s.startswith("#"):
+                        continue
+                    if s.startswith(("![](", "![[")):
+                        continue
+                    add_err("d4_lesson_stray_prose", org_rel, f"Stray prose line in lesson organizer: {s[:80]}")
+                    break
+            for _, _, raw_target in MD_LINK_RE.findall(obody):
+                target = unquote(raw_target.strip()).split("#", 1)[0]
+                if not target or target.startswith(("http://", "https://")):
+                    continue
+                resolved = (op.parent / target).resolve()
+                if not resolved.exists():
+                    add_err("broken_organizer_link", org_rel, f"Broken link in organizer: {target}")
+                else:
+                    try:
+                        resolved.relative_to(book_dir.resolve())
+                    except ValueError:
+                        add_err("outside_organizer_link", org_rel, f"Link escapes book dir: {target}")
 
     # 3. Validate root book-order Markdown file
     book_md_name = manifest.get("book_index_file", "")
@@ -129,7 +248,45 @@ def validate_book_dir(book_dir: Path, *, write_report: bool = True) -> dict[str,
         expected_physical = [
             item["rel_path"] for item in manifest.get("book_sequence", []) if item.get("type") == "card"
         ]
-        if referenced_cards != expected_physical:
+        if allow_lesson_chain and isinstance(tb_struct, dict) and tb_struct.get("organization_file"):
+            org_file_rel = str(tb_struct["organization_file"])
+            covered_cards: set[str] = set()
+            seen_orgs: set[str] = set()
+            queue: list[str] = [book_md_name, org_file_rel]
+            while queue:
+                cur_rel = queue.pop(0)
+                if cur_rel in seen_orgs:
+                    continue
+                seen_orgs.add(cur_rel)
+                cur_p = book_dir / cur_rel
+                if not cur_p.is_file():
+                    continue
+                cur_txt = cur_p.read_text(encoding="utf-8")
+                _, _, cur_body = parse_frontmatter(cur_txt)
+                for _, _, r_target in MD_LINK_RE.findall(cur_body):
+                    tgt = unquote(r_target.strip()).split("#", 1)[0]
+                    if not tgt or tgt.startswith(("http://", "https://")):
+                        continue
+                    res_p = (cur_p.parent / tgt).resolve()
+                    if not res_p.is_file():
+                        continue
+                    try:
+                        rel_t = res_p.relative_to(book_dir.resolve()).as_posix()
+                    except ValueError:
+                        continue
+                    if rel_t.startswith(("知识串联/", "题型/", "组织层/")):
+                        queue.append(rel_t)
+                    elif rel_t.endswith(".md"):
+                        covered_cards.add(rel_t)
+            for ws_rel in (tb_struct or {}).get("whole_source_card_rels") or []:
+                covered_cards.add(str(ws_rel))
+            missing_phys = [
+                p for p in expected_physical
+                if p not in covered_cards and not p.startswith("习题/解析/")
+            ]
+            if missing_phys:
+                add_err("missing_physical_cards_in_book", book_md_name, f"Uncovered cards in org tree: {missing_phys[:5]}")
+        elif referenced_cards != expected_physical:
             missing = set(expected_physical) - set(referenced_cards)
             extra = set(referenced_cards) - set(expected_physical)
             if missing:
@@ -227,6 +384,34 @@ def validate_book_dir(book_dir: Path, *, write_report: bool = True) -> dict[str,
         for kerr in _check_katex(body):
             add_err("d7_katex", rel_path, kerr)
 
+        # Formal textbook D1/D5/D7/D9 hygiene gates
+        if book_type == "textbook":
+            if kind == "answer" and ANSWER_SWALLOWED_EXPOSITION_RE.search(body):
+                add_err(
+                    "d1_answer_swallowed_exposition",
+                    rel_path,
+                    "Answer body appears to swallow a subsequent activity heading or worked example",
+                )
+            if kind == "knowledge" and SWALLOWED_ACTIVITY_HEADING_RE.search(body):
+                add_err(
+                    "d5_knowledge_swallowed_activity",
+                    rel_path,
+                    "Knowledge card must not swallow standalone activity headings (`思考`/`探究`/`观察`)",
+                )
+            if kind == "problem" and PROBLEM_SOLUTION_RE.search(body):
+                add_err(
+                    "d7_problem_contains_solution",
+                    rel_path,
+                    "Problem card must remain pure question/context without explicit solution block",
+                )
+            if kind in ("concept_formula", "focus") and not cinfo.get("is_physical", True):
+                if DANGLING_REF_RE.search(body):
+                    add_err(
+                        "d9_dangling_reference",
+                        rel_path,
+                        "Derived concept/formula/focus card contains unresolved contextual reference",
+                    )
+
         # Link & SHA-256 attachment verification (ignore math/code spans so `[f(x)](0 <= x <= 8)` is not misread as a link)
         link_scan_body = re.sub(r"```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]*?\$\$|\$[^$\n]+\$", "", body)
         for is_embed, _, raw_target in MD_LINK_RE.findall(link_scan_body):
@@ -246,10 +431,49 @@ def validate_book_dir(book_dir: Path, *, write_report: bool = True) -> dict[str,
                     )
 
     # Only require unique focus cards when extract_derived is explicitly active for this book profile
-    if manifest.get("extract_derived", False):
+    if _summary_policy.enabled(book_dir) and knowledge_ids_with_focus:
+        add_err("retired_focus", str(book_dir), "此库不再生成重点卡，请重新切分。")
+    elif manifest.get("extract_derived", False) and not (_summary_policy.enabled(book_dir) or manifest.get("direct_summaries_only")):
         missing_focus = knowledge_ids_all - knowledge_ids_with_focus
         for kid in sorted(missing_focus):
             add_err("d9_missing_focus", kid, f"Knowledge card `{kid}` is missing its unique focus card")
+
+    # D11: Formal textbook lesson granularity lower-bound gate (upper bound is unbounded)
+    if book_type == "textbook" and allow_lesson_chain and isinstance(tb_struct, dict):
+        g_audit = tb_struct.get("granularity_audit")
+        if isinstance(g_audit, dict):
+            for mp in g_audit.get("multi_practice_lessons") or []:
+                add_err(
+                    "d11_lesson_granularity_under_split",
+                    str(mp.get("lesson") or ""),
+                    f"Lesson `{mp.get('title', '')}` absorbs {mp.get('practice_count')} inline practices (must split so each practice closes its own lesson).",
+                )
+            for us in g_audit.get("under_split_sections") or []:
+                add_err(
+                    "d11_lesson_granularity_under_split",
+                    f"知识串联/{us.get('chapter', '')}/{us.get('section', '')}",
+                    f"Section has {us.get('lesson_count')} regular lesson(s) < {us.get('inline_practice_count')} inline practice group(s).",
+                )
+            if int(g_audit.get("total_regular_lessons") or 0) < int(g_audit.get("total_inline_practices") or 0):
+                add_err(
+                    "d11_lesson_granularity_under_split",
+                    "知识串联/",
+                    f"Total regular lessons ({g_audit.get('total_regular_lessons')}) < total inline practices ({g_audit.get('total_inline_practices')}).",
+                )
+        # Also verify actual emitted lesson files directly (catches manual edits or legacy manifests)
+        for l_rel in tb_struct.get("lesson_files") or []:
+            lp = book_dir / str(l_rel)
+            if not lp.is_file():
+                continue
+            lfm, _, _ = parse_frontmatter(lp.read_text(encoding="utf-8"))
+            if lfm.get("organizer_role") != "lesson-unit" or lfm.get("canvas_eligible") is False or lfm.get("presentation") == "whole-source":
+                continue
+            raw_pracs = lfm.get("相关练习组织")
+            prac_list = raw_pracs if isinstance(raw_pracs, list) else ([raw_pracs] if raw_pracs else [])
+            if len(prac_list) >= 2:
+                err_msg = f"Lesson `{lfm.get('title', '')}` links {len(prac_list)} inline practice groups in `相关练习组织` (max 1 per lesson)."
+                if not any(e["code"] == "d11_lesson_granularity_under_split" and e["path"] == str(l_rel) for e in errors):
+                    add_err("d11_lesson_granularity_under_split", str(l_rel), err_msg)
 
     # Legacy manifests may omit pairing_audit. Check actual endpoints in both directions.
     for qid, (rel, aids) in questions.items():

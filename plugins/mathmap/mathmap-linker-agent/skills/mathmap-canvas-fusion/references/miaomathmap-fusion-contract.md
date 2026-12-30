@@ -1,4 +1,12 @@
-# `Mathmap/canvas/miaomathmap.canvas` 全局融合总图契约（v1）
+# 数学 KnowledgeGraph 画布契约
+
+数学 `KnowledgeGraph` 将总图和一至四层发布到 `canvas/BSBSRJA/`。总图以组织页中的知识串联为节点，每篇只出现一次，箭头表示章内教材顺序。讲解片段留在课时内，总结和例题仅作为分层图中的辅助链接。
+
+- `canvas/BSBSRJA/miaomathmap.canvas` 使用 `mathmap_lesson_id` 和 `mathmap_file` 对应课时。按册、章与单元组织，单课章节允许没有箭头。阅读、探究、小结等独立学习单元可以直接进入组织页中的串联文件。独立总结卡不得作为学习单元。
+- 增量发布保留已登记的分层图和已有总图布局。既有入口与目录不符时先复核，禁止自动覆盖手工图。审计检查一课一块、章内顺序、详图链接、节点重叠和悬空边。写入后复跑应为 `no_changes`。
+- 物理库沿用学科配置。下述旧规则只适用于旧版 `Mathmap/`。
+
+# 旧版 `Mathmap/canvas/miaomathmap.canvas` 全局融合总图契约（v1）
 
 ## 1. 定位与命名
 

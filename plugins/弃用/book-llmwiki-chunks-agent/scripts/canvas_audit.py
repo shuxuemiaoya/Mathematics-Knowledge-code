@@ -60,6 +60,13 @@ EXTENSION_UNIT_TOKENS = (
 )
 
 
+_KP_CATEGORIES: frozenset[str] = frozenset({"知识点", "讲解性知识点"})
+
+
+def _is_kp_cat(cat: str) -> bool:
+    return cat in _KP_CATEGORIES
+
+
 def _is_extension_organizer_rel(rel: str, index=None) -> bool:
     if category_of(rel) != "知识串联":
         return False
@@ -77,7 +84,7 @@ def _is_chapter_review_exercise_rel(rel: str) -> bool:
 
 
 def _is_allowed_l2_md_rel(rel: str) -> bool:
-    return category_of(rel) == "知识点" or _is_extension_organizer_rel(rel) or _is_chapter_review_exercise_rel(rel)
+    return _is_kp_cat(category_of(rel)) or _is_extension_organizer_rel(rel) or _is_chapter_review_exercise_rel(rel)
 
 
 EMBED_SYNTAX_RE = re.compile(r"!\[\[|!\[[^\]]*\]\(")
@@ -98,6 +105,8 @@ def _lesson_has_leading_problem(index: VaultIndex, lesson_rel: str) -> bool:
                 view_yaml = get_yaml_map((index.mathmap_root / res.rel_to_mathmap).read_text(encoding="utf-8", errors="ignore"))
                 if view_yaml.get("organizer_role") == "source-exposition-view":
                     cat = "知识点"
+            if _is_kp_cat(cat):
+                cat = "知识点"
             if cat in ("问题袋", "知识点"):
                 cats.append(cat)
     if "问题袋" not in cats:
@@ -298,7 +307,7 @@ def audit_single_canvas(
             cat = category_of(res.rel_to_mathmap)
             node_cats.setdefault(nid, set()).add(cat)
             node_md_rels.setdefault(nid, []).append(res.rel_to_mathmap)
-            if cat == "知识点":
+            if _is_kp_cat(cat):
                 linked_kps.append((nid, res.rel_to_mathmap))
                 if ref.is_embed:
                     node_has_embed_kp.add(nid)
@@ -390,7 +399,7 @@ def audit_single_canvas(
         standalone_concepts = [
             {"node_id": nid, "concept": crel}
             for nid, cats in sorted(node_cats.items())
-            if "概念或公式" in cats and not {"知识点", "实验", "物理模型"}.intersection(cats) and nid not in reviewed_references
+            if "概念或公式" in cats and not (_KP_CATEGORIES | {"实验", "物理模型"}).intersection(cats) and nid not in reviewed_references
             for crel in sorted(node_concepts.get(nid, set()))
         ]
         if standalone_concepts:
@@ -443,6 +452,211 @@ def audit_single_canvas(
                 )
         if missing_focus:
             issues.append({"code": "missing_innode_focus_embed", "count": len(missing_focus), "items": missing_focus[:15]})
+
+    # Topology & layout checks (Stage 1 additions)
+    node_by_id: dict[str, dict[str, Any]] = {str(n.get("id", "")): n for n in nodes if n.get("id")}
+    kp_node_ids_all: set[str] = {nid for nid, _ in linked_kps}
+    incoming_edges: dict[str, set[str]] = {}
+    for e in edges:
+        fn, tn = str(e.get("fromNode", "")), str(e.get("toNode", ""))
+        if fn in node_ids and tn in node_ids:
+            incoming_edges.setdefault(tn, set()).add(fn)
+
+    # 1. L3 backward edge check: KP->KP edges must flow left-to-right
+    if level == "三层" and not is_source_mirror:
+        backward_l3: list[dict[str, Any]] = []
+        for e in edges:
+            fn, tn = str(e.get("fromNode", "")), str(e.get("toNode", ""))
+            if fn not in kp_node_ids_all or tn not in kp_node_ids_all or fn not in node_by_id or tn not in node_by_id:
+                continue
+            fx = float(node_by_id[fn].get("x", 0))
+            tx = float(node_by_id[tn].get("x", 0))
+            fs, ts = str(e.get("fromSide", "")), str(e.get("toSide", ""))
+            if fx > tx + 20 or (fs == "left" and ts == "right"):
+                backward_l3.append(
+                    {"edge_id": str(e.get("id", "")), "fromNode": fn, "toNode": tn, "fromX": fx, "toX": tx, "fromSide": fs, "toSide": ts}
+                )
+        if backward_l3:
+            issues.append({"code": "l3_backward_edge", "count": len(backward_l3), "items": backward_l3[:15]})
+
+    # 2. L4 column violation check: KP->KP backward side edges + KP placed in left/right side columns
+    if level == "四层" and not is_source_mirror:
+        l4_violations: list[dict[str, Any]] = []
+        for e in edges:
+            fn, tn = str(e.get("fromNode", "")), str(e.get("toNode", ""))
+            if fn in kp_node_ids_all and tn in kp_node_ids_all:
+                if str(e.get("fromSide", "")) == "left" and str(e.get("toSide", "")) == "right":
+                    l4_violations.append(
+                        {"reason": "backward_side_edge", "edge_id": str(e.get("id", "")), "fromNode": fn, "toNode": tn}
+                    )
+        # Detect vertical 3-column layout from KP backbone mode X
+        if len(kp_node_ids_all) >= 2:
+            x_buckets: dict[int, int] = {}
+            for nid in kp_node_ids_all:
+                if nid in node_by_id:
+                    bx = int(round(float(node_by_id[nid].get("x", 0)) / 20.0) * 20)
+                    x_buckets[bx] = x_buckets.get(bx, 0) + 1
+            backbone_x, backbone_count = max(x_buckets.items(), key=lambda kv: (kv[1], -abs(kv[0])))
+            if backbone_count >= 2:
+                side_xs_left: list[float] = []
+                side_xs_right: list[float] = []
+                for nid, cats in node_cats.items():
+                    if nid in kp_node_ids_all or nid not in node_by_id:
+                        continue
+                    if cats & {"问题袋", "习题"}:
+                        sx = float(node_by_id[nid].get("x", 0))
+                        if sx < backbone_x - 200:
+                            side_xs_left.append(sx)
+                        elif sx > backbone_x + 200 and "习题" in cats:
+                            side_xs_right.append(sx)
+                for nid in sorted(kp_node_ids_all):
+                    if nid not in node_by_id:
+                        continue
+                    kx = float(node_by_id[nid].get("x", 0))
+                    if kx < backbone_x - 200 and any(abs(kx - lx) < 120 for lx in side_xs_left):
+                        l4_violations.append({"reason": "kp_in_left_problem_column", "node_id": nid, "x": kx, "backbone_x": backbone_x})
+                    elif kx > backbone_x + 200 and any(abs(kx - rx) < 120 for rx in side_xs_right):
+                        l4_violations.append({"reason": "kp_in_right_exercise_column", "node_id": nid, "x": kx, "backbone_x": backbone_x})
+        if l4_violations:
+            issues.append({"code": "l4_column_violation", "count": len(l4_violations), "items": l4_violations[:15]})
+
+    # 3. Master canvas ungrouped KP node check
+    if canvas_rel in GLOBAL_FUSED_CANVAS_RELS and groups:
+        container_groups = [
+            g for g in groups
+            if float(g.get("width", 0)) >= 3000 or float(g.get("height", 0)) >= 3000
+        ]
+        topic_groups = [
+            g for g in groups
+            if float(g.get("width", 0)) < 3000 and float(g.get("height", 0)) < 3000
+        ]
+        if topic_groups:
+            ungrouped: list[dict[str, Any]] = []
+            seen_kp_nids: set[str] = set()
+            for nid, kp_rel in linked_kps:
+                if nid in seen_kp_nids or nid not in node_by_id:
+                    continue
+                seen_kp_nids.add(nid)
+                nd = node_by_id[nid]
+                nx, ny = float(nd.get("x", 0)), float(nd.get("y", 0))
+                nw, nh = float(nd.get("width", 0)), float(nd.get("height", 0))
+                if container_groups:
+                    in_container = any(
+                        float(g.get("x", 0)) - 2 <= nx
+                        and float(g.get("y", 0)) - 2 <= ny
+                        and nx + nw <= float(g.get("x", 0)) + float(g.get("width", 0)) + 2
+                        and ny + nh <= float(g.get("y", 0)) + float(g.get("height", 0)) + 2
+                        for g in container_groups
+                    )
+                    if not in_container:
+                        continue
+                contained = any(
+                    float(g.get("x", 0)) - 2 <= nx
+                    and float(g.get("y", 0)) - 2 <= ny
+                    and nx + nw <= float(g.get("x", 0)) + float(g.get("width", 0)) + 2
+                    and ny + nh <= float(g.get("y", 0)) + float(g.get("height", 0)) + 2
+                    for g in topic_groups
+                )
+                if not contained:
+                    ungrouped.append({"node_id": nid, "kp": kp_rel, "x": nx, "y": ny})
+            if ungrouped:
+                issues.append({"code": "master_ungrouped_kp_node", "count": len(ungrouped), "items": ungrouped[:15]})
+
+    # 4. YAML `先修知识` vs canvas incoming KP edge consistency check (L3/L4)
+    if level in ("三层", "四层") and not is_source_mirror and linked_kps:
+        kp_rel_to_nids: dict[str, set[str]] = {}
+        for nid, kp_rel in linked_kps:
+            kp_rel_to_nids.setdefault(kp_rel, set()).add(nid)
+
+        def _kp_can_reach(src_nid: str, dst_nid: str) -> bool:
+            if src_nid == dst_nid:
+                return True
+            seen: set[str] = {src_nid}
+            stack = [src_nid]
+            while stack:
+                cur = stack.pop()
+                for nxt in outgoing_edges.get(cur, set()):
+                    if nxt == dst_nid:
+                        return True
+                    if nxt in kp_node_ids_all and nxt not in seen:
+                        seen.add(nxt)
+                        stack.append(nxt)
+            return False
+
+        prereq_mismatches: list[dict[str, Any]] = []
+        checked_pairs: set[tuple[str, str]] = set()
+        for b_nid, b_rel in linked_kps:
+            if (b_nid, b_rel) in checked_pairs:
+                continue
+            checked_pairs.add((b_nid, b_rel))
+            b_abs = index.mathmap_root / b_rel
+            if not b_abs.is_file():
+                continue
+            b_fm, _ = split_frontmatter(b_abs.read_text(encoding="utf-8", errors="ignore"))
+            if not b_fm:
+                continue
+            on_canvas_prereq_rels: set[str] = set()
+            for ref in extract_yaml_links(b_fm, exclude_keys=set()):
+                if ref.source_zone != "yaml:先修知识":
+                    continue
+                res = index.resolve_link(b_abs, ref)
+                if res.status == "md" and res.rel_to_mathmap and res.rel_to_mathmap in kp_rel_to_nids:
+                    on_canvas_prereq_rels.add(res.rel_to_mathmap)
+            if not on_canvas_prereq_rels:
+                continue
+            prereq_nids = {an for ar in on_canvas_prereq_rels for an in kp_rel_to_nids[ar]} - {b_nid}
+            if not prereq_nids:
+                continue
+            direct_in_kps = {
+                fn for fn in incoming_edges.get(b_nid, set())
+                if fn in kp_node_ids_all and fn != b_nid and fn not in l3_embedded_kp_premise_nodes
+            }
+            if not direct_in_kps:
+                continue
+            # If any declared on-canvas prereq already connects directly to B, no mismatch.
+            if direct_in_kps & prereq_nids:
+                continue
+            prereq_rels_by_nid: dict[str, set[str]] = {}
+            for _nid, _rel in linked_kps:
+                if _nid in prereq_rels_by_nid:
+                    continue
+                _abs = index.mathmap_root / _rel
+                if not _abs.is_file():
+                    prereq_rels_by_nid[_nid] = set()
+                    continue
+                _fm, _ = split_frontmatter(_abs.read_text(encoding="utf-8", errors="ignore"))
+                _rels: set[str] = set()
+                if _fm:
+                    for _ref in extract_yaml_links(_fm, exclude_keys=set()):
+                        if _ref.source_zone != "yaml:先修知识":
+                            continue
+                        _res = index.resolve_link(_abs, _ref)
+                        if _res.status == "md" and _res.rel_to_mathmap and _res.rel_to_mathmap in kp_rel_to_nids:
+                            _rels.add(_res.rel_to_mathmap)
+                prereq_rels_by_nid[_nid] = _rels
+
+            bad_incoming = [
+                cn for cn in sorted(direct_in_kps)
+                if cn not in prereq_nids
+                and (
+                    bool(on_canvas_prereq_rels & prereq_rels_by_nid.get(cn, set()))
+                    or (
+                        not any(_kp_can_reach(an, cn) for an in prereq_nids)
+                        and not any(_kp_can_reach(cn, an) for an in prereq_nids)
+                    )
+                )
+            ]
+            if bad_incoming:
+                prereq_mismatches.append(
+                    {
+                        "target": b_rel,
+                        "target_node_id": b_nid,
+                        "expected_prereqs": sorted(on_canvas_prereq_rels),
+                        "actual_incoming": bad_incoming,
+                    }
+                )
+        if prereq_mismatches:
+            issues.append({"code": "canvas_prereq_mismatch", "count": len(prereq_mismatches), "items": prereq_mismatches[:15]})
 
     # L3 section map checks (skip source mirrors and reading/inquiry/case-study/summary units)
     if level == "三层" and not is_source_mirror:

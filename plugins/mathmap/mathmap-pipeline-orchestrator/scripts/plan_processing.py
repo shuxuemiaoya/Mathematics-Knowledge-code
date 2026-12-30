@@ -111,20 +111,22 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
     }
     if triage["dispatch_plan"].get("stage1_upstream_agent") == "book-cardification-agent":
         card_profile = triage["dispatch_plan"].get("recommended_cardification_profile") or "workbook-hybrid"
+        card_canvas_ok = bool(canvas_eligible and genre == "textbook")
+        card_deliverables = [
+            "_cardification/cardification-manifest.json",
+            "_cardification/cardification-report.md",
+        ] + (["canvas/"] if card_canvas_ok else [])
         tasks = [
             {
                 "id": "book_cardify",
                 "stage": STAGES[1],
                 "agent": "book-cardification",
-                "capability": "visual-cardify",
+                "capability": "source-canvas" if card_canvas_ok else "visual-cardify",
                 "source_scope": {**scope, "slice": f"pilot-chapter-1:{card_profile}"},
                 "depends_on": [],
                 "inputs": [triage["source_path"]],
-                "deliverables": [
-                    "_cardification/cardification-manifest.json",
-                    "_cardification/cardification-report.md",
-                ],
-                "canvas_allowed": False,
+                "deliverables": card_deliverables,
+                "canvas_allowed": card_canvas_ok,
                 "terminal": False,
             },
             {
@@ -150,15 +152,12 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "id": "book_cardify_full",
                 "stage": STAGES[1],
                 "agent": "book-cardification",
-                "capability": "visual-cardify",
+                "capability": "source-canvas" if card_canvas_ok else "visual-cardify",
                 "source_scope": {**scope, "slice": f"full-book:{card_profile}"},
                 "depends_on": ["pilot_chapter_review"],
                 "inputs": [triage["source_path"], "pilot-review/pilot-revision-ticket.json"],
-                "deliverables": [
-                    "_cardification/cardification-manifest.json",
-                    "_cardification/cardification-report.md",
-                ],
-                "canvas_allowed": False,
+                "deliverables": card_deliverables,
+                "canvas_allowed": card_canvas_ok,
                 "terminal": False,
             },
             {
@@ -201,13 +200,31 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "requires_approval": True,
                 "terminal": False,
             },
+            *(
+                [
+                    {
+                        "id": "linker_canvas_migrate_and_fuse",
+                        "stage": STAGES[3],
+                        "agent": "mathmap-linker-agent",
+                        "capability": "canvas-migrate-fuse",
+                        "source_scope": {**scope, "slice": "canvas-migrate-and-master-fuse"},
+                        "depends_on": ["linker_import"],
+                        "inputs": ["linker-report.json", "canvas/"],
+                        "deliverables": ["canvas-migration-report.json", "master-canvas-report.json"],
+                        "canvas_allowed": True,
+                        "terminal": False,
+                    }
+                ]
+                if card_canvas_ok
+                else []
+            ),
             {
                 "id": "gate2_linker",
                 "stage": STAGES[4],
                 "agent": "mathmap-pipeline-orchestrator",
                 "capability": "gate-audit",
                 "source_scope": {**scope, "slice": "gate2-linker-audit"},
-                "depends_on": ["linker_import"],
+                "depends_on": ["linker_canvas_migrate_and_fuse"] if card_canvas_ok else ["linker_import"],
                 "inputs": ["linker-report.json"],
                 "deliverables": ["gate2-report.json"],
                 "canvas_allowed": False,
@@ -250,7 +267,7 @@ def _build_task_graph(triage: dict[str, Any], subj_cfg: dict[str, Any]) -> list[
                 "deliverables": ["package-review.json"], "requires_approval": True,
                 "canvas_allowed": False, "terminal": False,
             })
-        return validate_task_graph(tasks, canvas_eligible=False)
+        return validate_task_graph(tasks, canvas_eligible=card_canvas_ok)
     if mode == "cooperative":
         k_kind = kp.get("kind", "summary")
         ex_org = qp.get("exercise_organization", "by_question_type")

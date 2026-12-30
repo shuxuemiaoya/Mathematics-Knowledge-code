@@ -20,7 +20,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from subject_profiles import content_directory, artifact_subject, vault_subject
+from subject_profiles import MATH_VIEW_ROOT, canvas_root_rel, content_directory, artifact_subject, vault_subject
 
 from integrate_sources import MD_RE, WIKI_RE, HTML_RE, REFERENCE_RE, _markdown_destination, _prose_parts, _has_cycle
 from link_to_mathmap import _atomic_write_bytes, _safe_component, _run_id
@@ -80,6 +80,8 @@ class BookImport:
         if self.target == self.vault or self.target.is_relative_to(self.source):
             raise ValueError("输出必须是独立的 Vault 子目录")
         self.output = self.target.relative_to(self.vault).as_posix()
+        self.canvas_root = canvas_root_rel(self.vault, self.output)
+        self.canvas_levels = ("一层", "二层", "三层", "四层") if self.canvas_root == MATH_VIEW_ROOT else CANVAS_LEVELS
         self.review = review
         self.sid = review["source_id"]
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", self.sid):
@@ -1428,7 +1430,7 @@ class BookImport:
             layout.update({"version": 2, "status": "active", "formal_sources_imported": source_count,
                            "content_folders": list(CONTENT_FOLDERS), "atom_containers": list(POOLS.values()),
                            "image_pools": [f"{pool}/attachments" for pool in POOLS.values()],
-                           "canvas_folders": [f"canvas/{level}" for level in CANVAS_LEVELS]})
+                           "canvas_folders": [f"{self.canvas_root}/{level}" for level in self.canvas_levels]})
             self.outputs[layout_path] = json_bytes(layout)
         allowed_append = {index_path, layout_path, f"{self.output}/{LEDGER}", f"{self.output}/{EXERCISE_LEDGER}", self.contribution_path} | self.reviewed_shared_paths
         withdrawal = self.review.get("withdraw_formula_projections", {})
@@ -1643,8 +1645,8 @@ class BookImport:
             actual = sha256_bytes(absolute.read_bytes()) if absolute.is_file() else None
             if actual != digest:
                 raise RuntimeError(f"规划后目标变化: {path}")
-        for level in CANVAS_LEVELS:
-            (self.target / "canvas" / level).mkdir(parents=True, exist_ok=True)
+        for level in self.canvas_levels:
+            (self.target / self.canvas_root / level).mkdir(parents=True, exist_ok=True)
         if self.replayed_refinement:
             return {**self.report(), "mode": "apply", "applied": True}
         backup = self.target / ".mathmap-linker/backups" / self.run_id

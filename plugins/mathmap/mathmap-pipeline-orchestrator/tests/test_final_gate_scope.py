@@ -12,7 +12,7 @@ from unittest.mock import patch
 MATHMAP_PLUGINS = Path(__file__).resolve().parents[2]
 for p in (
     MATHMAP_PLUGINS / "mathmap-pipeline-orchestrator/scripts",
-    MATHMAP_PLUGINS / "book-llmwiki-chunks-agent/scripts",
+    MATHMAP_PLUGINS / "book-cardification/scripts",
     MATHMAP_PLUGINS / "mathmap-linker-agent/scripts",
     MATHMAP_PLUGINS / "mathmap-curator-agent/scripts",
 ):

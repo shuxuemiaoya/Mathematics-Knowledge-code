@@ -63,7 +63,8 @@ class TestPipelineRuntime(unittest.TestCase):
         self.assertTrue(inspect_lock(s['runtime_lock'])['ok'])
         default_roles = triage_source(self.source)['dispatch_plan']
         self.assertEqual(default_roles['stage1_upstream_agent'], 'book-cardification-agent')
-        self.assertFalse(default_roles['canvas_eligible'])
+        self.assertTrue(default_roles['canvas_eligible'])
+        self.assertEqual(default_roles['canvas_owner'], 'book-cardification')
         legacy_roles = triage_source(self.source, upstream_engine='legacy')['dispatch_plan']
         self.assertEqual(legacy_roles['canvas_owner'], 'book-llmwiki-chunks-agent')
         self.assertEqual(legacy_roles['canvas_migrator'], 'mathmap-linker-agent')
@@ -72,12 +73,12 @@ class TestPipelineRuntime(unittest.TestCase):
     def test_contract_uses_canonical_plugin_names_and_tracks_exam_paper(self):
         deps = contract()['agent_stage_dependencies']
         self.assertEqual(deps['book-cardification'], 'stage1_upstream_cut')
-        self.assertEqual(deps['question-type-graph'], 'stage1_upstream_cut')
         self.assertEqual(deps['exam-paper-parser'], 'stage1_upstream_cut')
+        self.assertNotIn('book-llmwiki-chunks-agent', deps)
+        self.assertNotIn('question-type-graph', deps)
         self.assertNotIn('Question Type Graph', deps)
         tools = self.state()['runtime_lock']['tools']
         self.assertIn('book-cardification/scripts/worker.py', tools)
-        self.assertIn('question-type-graph/scripts/worker.py', tools)
         self.assertIn('exam-paper-parser/scripts/worker.py', tools)
 
     def test_nondefault_vault_requires_explicit_expected_remote(self):
@@ -213,7 +214,7 @@ class TestPipelineRuntime(unittest.TestCase):
         self.assertFalse((self.root/'review.json').exists())
 
     def test_provider_receipts_survive_unparseable_answers_and_repeated_delivery(self):
-        driver = Path(__file__).resolve().parents[2] / 'book-llmwiki-chunks-agent/scripts'
+        driver = Path(__file__).resolve().parents[3] / '弃用/book-llmwiki-chunks-agent/scripts'
         code = f"""import sys
 sys.path.insert(0, {str(driver)!r})
 from llm_driver import LLMConfig, invoke_llm_json

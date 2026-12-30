@@ -1,6 +1,6 @@
 ---
 name: mathmap-pipeline-orchestrator
-description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent、mathmap-linker-agent、mathmap-curator-agent 与可选排版美化 mathmap-beautifier-agent 的总控 Agent，负责文档分流调度、对标选必一第二章的三阶段质检门禁、不合格自动打回重做、分级自治的子 Agent 适配升级，以及 Gate 3 通过后询问用户是否开启美化。
+description: 统筹管理 book-cardification-agent（唯一默认书籍/教辅上游及正式教材单源 Canvas 建图）、exam-paper-parser-agent、mathmap-linker-agent、mathmap-curator-agent 与可选排版美化 mathmap-beautifier-agent 的总控 Agent，负责文档分流调度、三阶段质检门禁、不合格自动打回重做、分级自治适配升级与发布确认。
 ---
 
 # MathMap Pipeline Orchestrator（总控协调与审核 Agent）
@@ -15,7 +15,7 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
 4. `mathmap-curator-agent`（纯三模块治理：存量内容修复 + 断链与双向反向引用同步 + 命名与静态属性终检，完整覆盖 `二次理解/` 与 `知识图谱/`，不新建 Canvas）
 5. `mathmap-beautifier-agent`（**默认关闭，可选后置阶段**：Mathmap 原子笔记排版优化与三套主题美化，仅在 Gate 3 通过并经用户明确确认后启动）
 
-> 旧版 `book-llmwiki-chunks-agent` 与 `question-type-graph-agent` 已软归档标记为 `deprecated / legacy`，不再进入任何默认路由，仅在显式传入 `--engine legacy` 回放历史切分包时使用。
+> 旧版 `book-llmwiki-chunks-agent` 与 `question-type-graph-agent` 已归档至 `plugins/弃用/`，不再进入任何默认路由，仅在显式传入 `--engine legacy` 回放历史切分包时使用。
 
 执行前先读 [AGENTS.md](../AGENTS.md)、[rules/AGENTS.md](../rules/AGENTS.md) 与 [skills/mathmap-pipeline-orchestration/SKILL.md](../skills/mathmap-pipeline-orchestration/SKILL.md)。
 
@@ -42,14 +42,14 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
      2. **第一章独立评价与反馈修改（必经门禁）**：调用 `pilot-chapter-review` 技能（`skills/pilot-chapter-review/scripts/pilot_review.py scan` + 五维深度评价 + `emit-feedback`），审查数学前提自洽、分类边界与属性设计、图谱导航与 `所属小节` 回链、习题自测体验与视觉裁剪，生成 `pilot-review-report.md` 与 `pilot-revision-ticket.json`；若存在局部缺陷（`pilot_fix`）或共性规则升级（`rule_upgrade`），先完成定向修订/规则升级并重建第一章复验，经用户明确批准（`approve_for_full_book`）后方放行全书其余章节切分；
      3. **全书切分**：复用已审定规则切分其余章节（严格零 Canvas）。
    - 单份标准试卷 → 交由 `exam-paper-parser-agent`（严格零 Canvas）。
-3. **Stage 2 · Gate 1 切分与单源 Canvas 验收（独立审查）**：运行 `scripts/quality_gate.py chunks <chunk_out> --out <run_dir>/gate1-chunks.json`（若 `canvas_included: true` 则同步调用 `book-llmwiki-chunks-agent/scripts/canvas_audit.py` 审计单源画布），并由总控 LLM 抽读首/中/尾课时与代表性例题解析/知识点首尾边界/概念/小提示/约定：重点复核 D1 解析尾界、D5 后置思考未倒灌进知识点、小节说明/引入未误判为独立知识点、开篇引导句已拆入 `情境引入-*`、复合知识点先修概念前置（如 `逆命题` 在充要条件前）、正文与 `Q*`/`A*` 角标注释 (`$^{①}$`/`①`/`②`) 及补充量词表是否全量抽出并安全内链，以及拓展/小结单元已标记不建 Canvas。
+3. **Stage 2 · Gate 1 切分与单源 Canvas 验收（独立审查）**：运行 `scripts/quality_gate.py chunks <book_dir> --out <run_dir>/gate1-chunks.json`（正式教材若 `canvas_included: true` 则由 `validate_cards.py` 联动 `book-cardification/scripts/canvas_audit.py` 审计单源 L1–L4 画布；非教材与拓展单元严格零 Canvas），并由总控 LLM 抽读代表性课时、例题解析/知识点首尾边界、概念/小提示/约定与视觉审计图。
    - 不通过（执行失误或单书配置不当）→ `pipeline_state.py reject` 签发 `ReworkTicket` 打回对应上游子 Agent 定向重做；
    - 不通过（子 Agent 核心代码不支持该新文档排版）→ 启动 Tier 2 适配升级流程（见下）。
    - **Stage 2.5 · 卡片包**。用户审阅全书包后运行 `pre_ingest_audit.py`。逐项复核 S→K、缺口、题解去重及辅助卡关联，使用已核对的对齐表重算预检，零孤岛且用户批准后登记 `approve-pre-ingest`。
 4. **Stage 3 · 卡片包**。按已批准的来源、金库和对齐表运行 `import_cardification.py`，先只读预览，再备份写入并复验。总结清单不建知识串联、Canvas 或衍生重点。Gate 2 必须传 `--chunk-out` 以复跑同一个包。
-   - **历史回放**。调用 `mathmap-linker-agent` 读取 `chunking-report.json`（或 `handoff-report.json`）执行 `--dry-run` → `--apply` → 重复 `--dry-run` 幂等复验；若为正式教材，紧接着运行 `mathmap-canvas-fusion` 技能：① `scripts/migrate_source_canvases.py` 将 `<chunk_out>/canvas/` 无损迁入 `Mathmap/canvas/` 并重写链接路径；② `scripts/fuse_master_canvas.py` 参考全部单源 Canvas 将所有 `知识串联/` 知识点融合进 `Mathmap/canvas/miaomathmap.canvas`。
-5. **Stage 4 · Gate 2 入库与融合总图验收**：运行 `scripts/quality_gate.py linker <linker_result_json> --vault <vault> --source-id <sid> --out <run_dir>/gate2-linker.json` 验证 **0 正文篡改**、11 目录齐全、台账与 `article-reviews`/`concept-ownership` 落盘完整、重跑 0 变更，且正式教材的全局融合总图 `Mathmap/canvas/miaomathmap.canvas` 通过 `fuse_master_canvas.py --audit-only`（教辅 `exercise-tree` 严格 0 Canvas）。若 Linker 报告 `upstream-defect-report.json`，自动签发工单退回 Stage 1 修复。
-6. **Stage 5 · 派发纯三模块存量治理**：调用 `mathmap-curator-agent` 依次执行 `content_audit` → `schema_audit`（含白名单保护 `canvas/miaomathmap.canvas`）→ `link_audit` + `backlink_sync`（同步 `被引用`/`被题型引用`/`被画布引用`）。Curator 不再新建或修改单源 Canvas。
+   - **历史回放**。调用 `mathmap-linker-agent` 读取 `chunking-report.json`（或 `handoff-report.json`）执行 `--dry-run` → `--apply` → 重复 `--dry-run` 幂等复验；若为正式教材，紧接着运行 `mathmap-canvas-fusion` 技能：① `scripts/migrate_source_canvases.py` 将 `<chunk_out>/canvas/` 无损迁入 `Mathmap/canvas/` 并重写链接路径；② `scripts/fuse_master_canvas.py` 参考全部单源 Canvas 将所有 `知识串联/` 知识点融合进 `KnowledgeGraph/canvas/BSBSRJA/miaomathmap.canvas`（旧版 `Mathmap/canvas/miaomathmap.canvas`）。
+5. **Stage 4 · Gate 2 入库与融合总图验收**：运行 `scripts/quality_gate.py linker <linker_result_json> --vault <vault> --source-id <sid> --out <run_dir>/gate2-linker.json` 验证 **0 正文篡改**、11 目录齐全、台账与 `article-reviews`/`concept-ownership` 落盘完整、重跑 0 变更，且正式教材的全局融合总图 `KnowledgeGraph/canvas/BSBSRJA/miaomathmap.canvas`（旧版 `Mathmap/canvas/miaomathmap.canvas`） 通过 `fuse_master_canvas.py --audit-only`（教辅 `exercise-tree` 严格 0 Canvas）。若 Linker 报告 `upstream-defect-report.json`，自动签发工单退回 Stage 1 修复。
+6. **Stage 5 · 派发纯三模块存量治理**：调用 `mathmap-curator-agent` 依次执行 `content_audit` → `schema_audit`（含白名单保护 `canvas/BSBSRJA/miaomathmap.canvas`（旧版 `canvas/miaomathmap.canvas`））→ `link_audit` + `backlink_sync`（同步 `被引用`/`被题型引用`/`被画布引用`）。Curator 不再新建或修改单源 Canvas。
 7. **Stage 6 · Gate 3 终审交付**：运行 `scripts/quality_gate.py final <vault> --system "<体系名>" --out <run_dir>/gate3-final.json` 输出对标「必修一第一章 + 选必一第二章」的 100 分质量评分卡、台账与溯源核验结果及 Git 零意外删除核验结果，全部达标后运行 `scripts/knowledge_catalog.py sync <vault>` 刷新 `Mathmap/知识点清单.md`（**四维正交五表结构：表 1 体系总览、表 2 正课课时、表 3 建模/拓展/小结、表 4 题型挂载关系、表 5 KID 纯编码反查；不按章节拆表，绝不列举原子层，以方便后续 `题型/` 精确链接进 `知识串联/`**），再向用户交付《全链路验收报告》。
 8. **Stage 7 · 可选排版美化询问（默认关闭）**：Gate 3 全部通过后，**主动向用户询问是否启动第 5 子 Agent `mathmap-beautifier-agent` 对本次入库的 `Mathmap` 笔记进行排版优化与美化**（并提供主题选项：`minimal-callout` 默认推荐 / `minimal-clean` 极简无 Callout / `rich-callout` 经典双层）。
    - 用户确认不需要 → 调用 `pipeline_state.py beautify <run_dir> --skip` 进入 Stage 8 询问；
@@ -70,3 +70,7 @@ description: 统筹管理 book-llmwiki-chunks-agent、question-type-graph-agent�
   3. 跑通该子 Agent 全量单元测试；
   4. 调用 `scripts/adaptation_proposal.py create` 生成《子 Agent 适配升级提案》；
   5. **暂停流水线，向用户展示根因、改动摘要与测试结果请求确认**，获批后再正式生效并恢复流水线。
+
+## 数学 KnowledgeGraph 画布
+
+总图与一至四层均位于 `canvas/BSBSRJA/`。总图每篇知识串联一个节点，讲解片段留在课内。Curator 默认同步知识串联的 `被画布引用` 和登记哈希，保留 `canvas` 详图属性。旧版 Mathmap 与其他学科沿用原路径。

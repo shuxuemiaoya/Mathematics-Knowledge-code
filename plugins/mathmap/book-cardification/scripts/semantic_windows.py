@@ -2,11 +2,63 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
+from typing import Any
 
 from common import read_json, sha256_bytes, sha256_file, write_json
 
 PROMPT = Path(__file__).resolve().parents[1] / "prompts/03_group_mineru_blocks.md"
+
+_FORMULA_CUE_RE = re.compile(r"\$\$|记作|常用数集|符号|公式|恒等式")
+_DEF_CUE_RE = re.compile(r"一般地|称为|叫做|定义为|称作")
+_CONV_TIP_CUE_RE = re.compile(r"通常规定|规定|约定|注意|提示|易错|①|②|③|\$\^\{[①②③④⑤123]\}\$")
+_EXERCISE_LABEL_RE = re.compile(r"^(?:随堂练习|课后练习|练习\s*\d*|习题\s*\d*)")
+_EXAMPLE_LABEL_RE = re.compile(r"^(?:【?\s*例\s*\d+|例题\s*\d+)")
+
+
+def scan_page_recall_signals(pages: list[dict[str, Any]], book_type: str) -> dict[str, list[dict[str, Any]]]:
+    """Deterministically surface candidate textbook signals for LLM accountability (never auto-splits)."""
+    if book_type != "textbook":
+        return {}
+    formula_signals: list[dict[str, Any]] = []
+    definition_signals: list[dict[str, Any]] = []
+    convention_tip_signals: list[dict[str, Any]] = []
+    exercise_return_candidates: list[dict[str, Any]] = []
+    saw_exercise: dict[str, Any] | None = None
+
+    for page in pages:
+        pnum = page["page_number"]
+        for blk in page.get("blocks", []):
+            bid = blk.get("id", "")
+            text = str(blk.get("text") or "").strip()
+            if not text:
+                continue
+            excerpt = text[:120]
+            if blk.get("type") == "equation" or _FORMULA_CUE_RE.search(text):
+                formula_signals.append({"page": pnum, "id": bid, "excerpt": excerpt})
+            if _DEF_CUE_RE.search(text):
+                definition_signals.append({"page": pnum, "id": bid, "excerpt": excerpt})
+            if _CONV_TIP_CUE_RE.search(text):
+                convention_tip_signals.append({"page": pnum, "id": bid, "excerpt": excerpt})
+            if _EXERCISE_LABEL_RE.match(text):
+                saw_exercise = {"page": pnum, "id": bid, "excerpt": excerpt}
+            elif saw_exercise is not None and _EXAMPLE_LABEL_RE.match(text):
+                exercise_return_candidates.append(
+                    {
+                        "after_exercise": saw_exercise,
+                        "new_example": {"page": pnum, "id": bid, "excerpt": excerpt},
+                        "guidance": "核对练习闭合后的新例题/讲解是否转向新教学目标，若是则使用独立 lesson_title。",
+                    }
+                )
+                saw_exercise = None
+
+    return {
+        "formula_and_notation_signals": formula_signals,
+        "definition_signals": definition_signals,
+        "convention_and_tip_signals": convention_tip_signals,
+        "exercise_return_candidates": exercise_return_candidates,
+    }
 
 
 def prepare_groups(work, index, blocks, profile, book_title, source_label, window_size, digest):
@@ -43,6 +95,9 @@ def prepare_groups(work, index, blocks, profile, book_title, source_label, windo
             {"id": b["id"], "type": b["type"], "excerpt": (b["text"] or b.get("caption", ""))[:100]}
             for b in previous_blocks.get(numbers[0] - 1, [])[-6:]
         ]
+        signals = scan_page_recall_signals(pages, profile.book_type)
+        if signals:
+            job["recall_signals"] = signals
         job["job_id"] = sha256_bytes(json.dumps(job, ensure_ascii=False, sort_keys=True).encode())[:20]
         if any(n in owners and owners[n] != path.stem for n in numbers):
             raise ValueError("Page overlaps another grouping job. Reuse its page range or use a fresh book directory.")
@@ -174,6 +229,10 @@ def load_window_pages(work: Path) -> dict:
                 for field in ("related_block_ids", "motivates_block_ids", "applied_knowledge_ids"):
                     if block.get(field):
                         block[field] = [aliases.get(ref, ref) for ref in block[field]]
+                if isinstance(block.get("inline_anchors"), list):
+                    for ia in block["inline_anchors"]:
+                        if isinstance(ia, dict) and ia.get("target_block_id"):
+                            ia["target_block_id"] = aliases.get(ia["target_block_id"], ia["target_block_id"])
     index_path = work / "pages-index.json"
     if index_path.is_file():
         index = read_json(index_path)

@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from subject_profiles import content_directory
+from subject_profiles import content_directory, MATH_VIEW_MASTER, canvas_parts, linker_state_dir_name
 from typing import Any
 from urllib.parse import quote, unquote
 
@@ -698,10 +698,23 @@ def category_of(mathmap_rel: str) -> str:
     return parts[0]
 
 
+EXPLANATORY_KP_CATEGORIES: frozenset[str] = frozenset({"知识点", "讲解性知识点"})
+
+
+def is_explanatory_kp_category(cat: str) -> bool:
+    """Return True for canonical explanatory knowledge categories (legacy & KnowledgeGraph)."""
+    return cat in EXPLANATORY_KP_CATEGORIES
+
+
+def resolve_kp_folder(mathmap_root: Path) -> str:
+    """Resolve active explanatory knowledge directory name under content root."""
+    return "讲解性知识点" if (mathmap_root / "讲解性知识点").is_dir() else "知识点"
+
+
 def canvas_level_rank(mathmap_rel: str) -> tuple[int, str]:
-    if mathmap_rel in ("mathmap.canvas", "canvas/miaomathmap.canvas", "canvas/miaophysicsmap.canvas"):
+    if mathmap_rel in (MATH_VIEW_MASTER, "mathmap.canvas", "canvas/miaomathmap.canvas", "canvas/miaophysicsmap.canvas"):
         return (0, mathmap_rel)
-    parts = Path(mathmap_rel).parts
+    parts = canvas_parts(mathmap_rel)
     if len(parts) >= 2 and parts[0] == "canvas":
         return (CANVAS_LEVEL_ORDER.get(parts[1], 50), mathmap_rel)
     return (99, mathmap_rel)
@@ -741,7 +754,7 @@ class VaultIndex:
         output_dir = content_directory(self.vault, output_dir)
         self.output_dir = output_dir
         self.mathmap_root = self.vault / output_dir
-        self.linker_dir = self.mathmap_root / ".mathmap-linker"
+        self.linker_dir = self.mathmap_root / linker_state_dir_name(self.vault, output_dir)
 
         self.md_rels: set[str] = set()
         self.canvas_rels: set[str] = set()
@@ -1004,7 +1017,7 @@ class TransactionManager:
         output_dir = content_directory(self.vault, output_dir)
         self.backup_dir = backup_dir.resolve()
         self.output_dir = output_dir
-        self.linker_dir = self.vault / output_dir / ".mathmap-linker"
+        self.linker_dir = self.vault / output_dir / linker_state_dir_name(self.vault, output_dir)
         self.record = TransactionRecord()
         self._git_before = git_porcelain_snapshot(self.vault)
 
@@ -1101,6 +1114,8 @@ class TransactionManager:
             if changed:
                 self.write_text(creg_path, json.dumps(crdata, ensure_ascii=False, indent=2) + "\n")
 
+        counts["source_manifest_updated"] += self.sync_cardification_provenance()
+
         # 3. import-registry.json
         ireg_path = self.linker_dir / "import-registry.json"
         if ireg_path.is_file():
@@ -1119,13 +1134,34 @@ class TransactionManager:
                         counts["import_registry_updated"] += 1
                         changed = True
             if changed:
-                counts["source_manifest_updated"] = self._sync_source_manifest_backlink_hashes(verified_hashes, ifiles)
+                counts["source_manifest_updated"] += self._sync_source_manifest_backlink_hashes(verified_hashes, ifiles)
                 self.write_text(ireg_path, json.dumps(irdata, ensure_ascii=False, indent=2) + "\n")
 
         return counts
 
+    def sync_cardification_provenance(self) -> int:
+        # Cardification uses a provenance manifest even in vaults without import-registry.json.
+        provenance = self.linker_dir / "provenance-manifest.json"
+        if provenance.is_file() and self.output_dir == "KnowledgeGraph":
+            manifest = json.loads(provenance.read_bytes())
+            verified, owners = {}, {}
+            for vrel, digest in self.record.post_hashes_vault_rel.items():
+                entry = manifest.get("files", {}).get(vrel)
+                before = self.record.pre_hashes_vault_rel.get(vrel)
+                if (not before or not isinstance(entry, dict) or entry.get("sha256") != before
+                        or entry.get("source_format") != "book-cardification-v2"):
+                    continue
+                verified[vrel] = (before, digest)
+                owners[vrel] = entry.get("source_id")
+                entry["sha256"] = digest
+            if verified:
+                count = self._sync_source_manifest_backlink_hashes(verified, {}, owners)
+                self.write_text(provenance, json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+                return count
+        return 0
+
     def _sync_source_manifest_backlink_hashes(self, verified_hashes: dict[str, tuple[str, str]],
-                                             registered: dict[str, str]) -> int:
+                                             registered: dict[str, str], owners=None) -> int:
         """Refresh Book lesson/view hashes only for verified backlink-only transaction changes."""
         documents: dict[Path, dict[str, Any]] = {}
         changed: set[Path] = set()
@@ -1146,7 +1182,7 @@ class TransactionManager:
             new_static = {k: value for k, value in new_meta.items() if k not in MANAGED_BACKLINK_KEYS}
             if old_static != new_static:
                 continue
-            sid = new_meta.get("source_id")
+            sid = owners.get(path) if owners is not None else new_meta.get("source_id")
             role = new_meta.get("organizer_role")
             collection = {"lesson-unit": "active_lessons", "source-exposition-view": "exposition_views"}.get(role)
             if not collection or not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", sid):
@@ -1160,7 +1196,8 @@ class TransactionManager:
             if record_path not in documents:
                 documents[record_path] = json.loads(record_path.read_text(encoding="utf-8"))
             record = documents[record_path]
-            if (record.get("source_id") != sid or record.get("source_format") != "book-chunks-v2"
+            expected_format = "book-cardification-v2" if owners is not None else "book-chunks-v2"
+            if (record.get("source_id") != sid or record.get("source_format") != expected_format
                     or path not in record.get("local_to_global_paths", {}).values()):
                 continue
             entries = [entry for entry in record.get(collection, []) if entry.get("path") == path]
@@ -1243,7 +1280,7 @@ def registered_whole_source_knowledge_ids(
         parent = index.id_to_rel.get(kid)
         if (not kid or kid in result or unit.get("kind") != "knowledge"
                 or unit.get("global_id") != kid or not parent
-                or category_of(parent) != "知识点"
+                or not is_explanatory_kp_category(category_of(parent))
                 or unit.get("destination") != f"{index.output_dir}/{parent}"):
             return None
         result.append(kid)

@@ -12,7 +12,7 @@ description: PDF 卡片化。通过 MinerU 或已解析的页面块获取原文�
 3. **按书籍类别自适应微调（对接 `mathmap-pipeline-orchestrator`）**：
    - 可直接传入总控的 `--processing-plan <run_dir>/processing-plan.json` 或 `--book-type`：
      - **`summary-checklist`（总结性知识清单 / 公式手册）**：**不建知识串联、不拆衍生概念/公式/重点、不建 Canvas**；聚焦 `总结性知识点/`（旧包兼容 `知识点/`，知识属性保留具体数学类别），保留 `小提示/`、`知识图谱/`、`约定与规定/`、`习题/解析`，并将高频特色栏目（如大量出现的「深度剖析」）自动升格为 `二次理解/`；
-     - **`textbook`（正式教材）**：保留完整教学栏目并同步提炼 `概念`/`公式`/`重点` 衍生卡；
+     - **`textbook`（正式教材）**：保留完整教学栏目并同步提炼 `概念`/`公式`/`重点` 与 `约定与规定`（`derived_conventions`）衍生卡；支持 `recall_signals` 召回（公式/定义/约定/脚注/练习闭合候选）、`inline_anchors`（含 `statement` 整句含行内公式内链）、`motivates_block_ids`（`引出知识点` 与 `相关知识点` 分离，允许零 K 例题主导课时）、`阅读与思考` 整篇保留（`presentation: "whole-source"`）；同时输出 `知识串联/<体系名>/<章>/<节>/<课时>.md`、`组织层/<体系名>.md`、`题型/按章节分类/<体系名>/<章>/<练习/习题>.md`（区分课时专属 `相关练习组织` 与节级 `相关练习组织（范围关联）`）与**单源 L1–L4 Canvas**（`canvas/`，拓展/小结/阅读单元禁建三/四层 Canvas）；支持 `--series-template` 与 `.mathmap-series/<subject>/<book_type>/*.json` 模板复用；
      - **`workbook-hybrid`（同步教辅/讲义）**：默认不强拆衍生概念/公式/重点，保留 `知识点/`、`二次理解/`、`小提示/`、`知识图谱/`、`习题/解析`；
      - **`exercise-exam`（纯题库/试卷）**：聚焦 `习题/` + 绑定 `习题/解析/` + 少量 `小提示/`；
      - **`monograph`（专著/论文）**：完全按内容自由定义分类与属性；
@@ -21,7 +21,9 @@ description: PDF 卡片化。通过 MinerU 或已解析的页面块获取原文�
    - `stitch_and_crop.py` 在缝合 `continues_from_prev_page` 时自动识别并愈合跨页截断的 `$` / `$$` 定界符；
    - `profile_adapter.py` 将同义特色栏目（如「深度剖析」+「剖析」+「深度解读」）按语义组联合计数并统一升格至 `二次理解/`（同时保留精确 `原栏目`）；
    - `emit_cards.py` 对 `所属小节` 启用章节隔离 + 编号/后缀归一化匹配（如 `3.2 双曲线` 精准关联 `双曲线知识图谱`），并生成 `pairing_audit` 交由 `validate_cards.py` 核对卡片 ID、题解双向归属与窗口覆盖。缺解例题告警，悬空绑定或错窗、漏页、重页阻断。旧包即使缺少 pairing_audit 也须核对；
-6. **所见即所得彩色视觉审计图 + 严格零 Canvas**。
+6. **所见即所得彩色视觉审计图 + 正式教材单源 L1–L4 Canvas（非教材严格零 Canvas）**：
+   - 配合 [`book-canvas-builder`](../book-canvas-builder/SKILL.md) 为正式教材生成 `canvas/{一层,二层,三层,四层}/` + `canvas/索引.md`（也可通过 `run_cardification.py canvas --book-dir <dir> [--audit-only] [--preview-dir <pngs>]` 单独构建、审计与渲染预览）；
+   - `summary-checklist`、`workbook-hybrid`、`exercise-exam`、`monograph` 及教材拓展/小结/阅读单元严格零 Canvas。
 
 ## 参考契约与提示词
 
@@ -37,7 +39,7 @@ description: PDF 卡片化。通过 MinerU 或已解析的页面块获取原文�
 
 ### 默认模式
 
-在插件根目录运行。若已有与整本原始 PDF 对应的扁平 `*content_list.json` 或 MinerU 结果 ZIP，增加 `--content-list <文件>` 即可离线使用。文件中的 `page_idx` 从原书第 0 页开始。如果使用云端，脚本从环境或仓库的 `.env` 读取 `MINERU_API_KEY`，也可以用 `--env-file` 指定。云端只发送选页，按 PDF 哈希与页段复用解析结果。PDF 切片使用 PyMuPDF 或 pypdf。
+在插件根目录运行。若已有与整本原始 PDF 对应的扁平 `*content_list.json` 或 MinerU 结果 ZIP，增加 `--content-list <文件>` 即可离线使用。文件中的 `page_idx` 从原书第 0 页开始。默认优先走 **MinerU Cloud v4 API**（从环境或仓库 `.env` 读取 `MINERU_API_KEY`，也可用 `--env-file` 指定）：整本 `<=50` 页且 `<=200 MB` 直接上传原 PDF 免本地切片；超限时按 PDF 哈希与页段复用解析结果并按需切片（懒加载 PyMuPDF / pypdf，无硬性本地依赖）。`run-api` 外部云端 VLM 模式亦自动从 `.env` 读取 `CARDIFY_VLM_API_KEY` / `GEMINI_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `DASHSCOPE_API_KEY` / `DEEPSEEK_API_KEY` / `LLM_API_KEY`。
 
 ```bash
 python3 scripts/run_cardification.py prepare \

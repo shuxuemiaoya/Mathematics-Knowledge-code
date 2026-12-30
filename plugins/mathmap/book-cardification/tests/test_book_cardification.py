@@ -211,6 +211,18 @@ class TestBookCardification(unittest.TestCase):
             res = validate_book_dir(book_dir)
             self.assertEqual(res["status"], "passed", msg=json.dumps(res, ensure_ascii=False, indent=2))
 
+            # Direct-summary vaults still extract textbook concepts, without legacy focus cards.
+            clean = root / "vault" / "教材"
+            clean.parent.mkdir()
+            write_json(clean.parent / ".kg-vault.json", {"direct_summaries_only": True})
+            import shutil
+            shutil.copytree(work_dir, clean / "_cardification")
+            result = emit_book_cards(clean, book_title="测试正式教材", source_label="人教A版测试教材",
+                                     book_type="textbook", render_overlays=False)
+            self.assertEqual(result["stats"]["derived_cards"], 1)
+            self.assertFalse(list(clean.rglob("重点-*.md")))
+            self.assertEqual(validate_book_dir(clean)["status"], "passed")
+
             # Fault injection: forbidden canvas file must fail validation
             (book_dir / "illegal.canvas").write_text("{}", encoding="utf-8")
             res_fail = validate_book_dir(book_dir)
@@ -736,6 +748,301 @@ class TestBookCardification(unittest.TestCase):
             self.assertIn("run_shard_with_retry", script)
             self.assertIn("resource_exhausted", script)
             self.assertIn("previous_page_ref", script)
+
+    def test_textbook_lesson_chain_conventions_series_template_and_exercise_role(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "tb.pdf"
+            _make_sample_pdf(pdf_path, num_pages=1)
+            tpl_path = root / "series.json"
+            write_json(
+                tpl_path,
+                {
+                    "schema_version": "mathmap-cardification-series/v1",
+                    "template_id": "test-math-textbook",
+                    "series_name": "测试北师大课本",
+                    "vlm_guidance_appendix": "保留原书活动栏目名。",
+                },
+            )
+            book_dir = root / "【2024版】【北师大版】七年级上册测试"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf_path, work_dir, pages_spec="1", crop_dpi=150, vlm_max_dim=1000)
+
+            window_json = {
+                "schema_version": "book-cardification/v2",
+                "window_id": "window-0001",
+                "pages": [
+                    {
+                        "page_number": 1,
+                        "page_role": "content",
+                        "blocks": [
+                            {"block_id": "p0001-b01", "reading_order": 1, "block_type": "heading", "heading_level": 1, "title": "第一章 丰富的图形世界", "bbox": [30, 50, 70, 900], "markdown": ""},
+                            {"block_id": "p0001-b02", "reading_order": 2, "block_type": "problem", "title": "情境引入-图形世界", "bbox": [80, 50, 120, 900], "markdown": "观察周围的世界。", "custom_properties": {"原栏目": "章引言"}},
+                            {"block_id": "p0001-b03", "reading_order": 3, "block_type": "heading", "heading_level": 2, "title": "1 生活中的立体图形", "bbox": [130, 50, 170, 900], "markdown": ""},
+                            {"block_id": "p0001-b04", "reading_order": 4, "block_type": "problem", "title": "观察思考-棱柱的顶点", "lesson_title": "常见的几何体与棱柱", "bbox": [180, 50, 230, 900], "markdown": "观察·思考\n\n指出顶点和棱。", "custom_properties": {"原栏目": "观察·思考"}},
+                            {
+                                "block_id": "p0001-b05",
+                                "reading_order": 5,
+                                "block_type": "knowledge",
+                                "title": "棱柱与直棱柱",
+                                "lesson_title": "常见的几何体与棱柱",
+                                "bbox": [240, 50, 340, 900],
+                                "markdown": "本书今后主要讨论直棱柱（简称棱柱）。",
+                                "derived_conventions": [
+                                    {
+                                        "title": "直棱柱的简称与讨论范围约定",
+                                        "markdown": "本书今后主要讨论直棱柱（简称棱柱）。",
+                                        "inline_anchor": "直棱柱",
+                                    }
+                                ],
+                                "focus_summary": "掌握直棱柱侧面是长方形。",
+                            },
+                            {"block_id": "p0001-b06", "reading_order": 6, "block_type": "deep_understanding", "title": "棱柱与圆柱的本质对比", "lesson_title": "常见的几何体与棱柱", "related_block_ids": ["p0001-b05"], "bbox": [350, 50, 410, 900], "markdown": "棱柱底面是多边形，圆柱底面是圆。"},
+                            {"block_id": "p0001-b07", "reading_order": 7, "block_type": "tip", "title": "长方体也是四棱柱", "lesson_title": "常见的几何体与棱柱", "related_block_ids": ["p0001-b05"], "bbox": [420, 50, 460, 900], "markdown": "长方体、正方体都是四棱柱。"},
+                            {"block_id": "p0001-b08", "reading_order": 8, "block_type": "heading", "heading_level": 3, "title": "随堂练习（1.1-第1组）", "bbox": [470, 50, 510, 900], "markdown": ""},
+                            {"block_id": "p0001-b09", "reading_order": 9, "block_type": "question", "title": "随堂练习1-举例常见几何体", "bbox": [520, 50, 560, 900], "markdown": "1. 说一说生活中的几何体。", "custom_properties": {"原栏目": "随堂练习"}},
+                            {"block_id": "p0001-b10", "reading_order": 10, "block_type": "heading", "heading_level": 2, "title": "回顾与思考", "bbox": [570, 50, 610, 900], "markdown": ""},
+                            {"block_id": "p0001-b11", "reading_order": 11, "block_type": "problem", "title": "回顾与思考-全章复习", "bbox": [620, 50, 670, 900], "markdown": "1. 回顾常见几何体特征。", "custom_properties": {"原栏目": "回顾与思考"}},
+                        ],
+                    }
+                ],
+            }
+            write_json(work_dir / "windows" / "window-0001-blocks.json", window_json)
+
+            manifest = emit_book_cards(
+                book_dir,
+                book_title="【2024版】【北师大版】七年级上册测试",
+                source_label="2024版《北师大版初中数学·七年级上册》",
+                book_type="textbook",
+                series_template_path=tpl_path,
+                system_name="北师大-七年级上册",
+                render_overlays=True,
+            )
+            self.assertEqual(manifest["series_template"]["template_id"], "test-math-textbook")
+            self.assertEqual(manifest["pairing_audit"]["worked_examples_without_answer_count"], 0)
+            tb = manifest["textbook_structure"]
+            self.assertEqual(tb["organization_file"], "组织层/北师大-七年级上册.md")
+            self.assertTrue(tb["granularity_audit"]["passed"])
+            self.assertEqual(len(tb["lesson_files"]), 2)
+            self.assertEqual(len(tb["exercise_group_files"]), 1)
+            root_text = (book_dir / manifest["book_index_file"]).read_text(encoding="utf-8")
+            self.assertIn('organizer_role: "full-book-reader"', root_text)
+            self.assertNotIn("<details>", root_text)
+            self.assertIn("知识串联/北师大-七年级上册/", root_text.replace("%20", " "))
+            org_text = (book_dir / "组织层/北师大-七年级上册.md").read_text(encoding="utf-8")
+            self.assertIn('node_type: "organization-layer"', org_text)
+            self.assertNotIn("随堂练习（1.1-第1组）.md", org_text)
+            self.assertTrue((book_dir / "约定与规定/约定-直棱柱的简称与讨论范围约定.md").is_file())
+            self.assertTrue((book_dir / "问题袋/观察·思考-棱柱的顶点.md").is_file())
+            self.assertFalse(any(p.name.startswith("问题-观察") for p in (book_dir / "问题袋").glob("*.md")))
+            self.assertTrue((book_dir / "二次理解/二次理解-棱柱与圆柱的本质对比.md").is_file())
+            k_text = (book_dir / "讲解性知识点/知识点-棱柱与直棱柱.md").read_text(encoding="utf-8")
+            self.assertNotIn("所属小节:", k_text)
+            self.assertNotIn("knowledge_role:", k_text)
+            self.assertNotIn("来源类型:", k_text)
+            self.assertIn("约定与规定:", k_text)
+            self.assertIn("小提示:", k_text)
+            self.assertIn("二次理解:", k_text)
+            lesson_text = (book_dir / "知识串联/北师大-七年级上册/第一章 丰富的图形世界/1 生活中的立体图形/常见的几何体与棱柱.md").read_text(encoding="utf-8")
+            self.assertIn("learning_objective:", lesson_text)
+            self.assertIn("[[组织层/北师大-七年级上册.md#1 生活中的立体图形]]", lesson_text)
+            self.assertIn("## 情境引入与思考", lesson_text)
+            self.assertIn("## 知识讲解", lesson_text)
+            self.assertIn("## 本节练习", lesson_text)
+            ex_text = (book_dir / "题型/按章节分类/北师大-七年级上册/第一章 丰富的图形世界/随堂练习（1.1-第1组）.md").read_text(encoding="utf-8")
+            self.assertIn('organizer_role: "source-exercise-page"', ex_text)
+            self.assertIn('view: "question"', ex_text)
+            self.assertIn("相关知识组织:", ex_text)
+            self.assertIn("member_atom_ids:", ex_text)
+            self.assertNotIn("\n# ", ex_text)
+            q_text = (book_dir / "习题/LQ070000000001.md").read_text(encoding="utf-8")
+            self.assertIn('question_role: "exercise"', q_text)
+            self.assertNotIn("所属小节:", q_text)
+
+            res = validate_book_dir(book_dir)
+            self.assertEqual(res["status"], "passed", msg=json.dumps(res, ensure_ascii=False, indent=2))
+            self.assertEqual(res["warning_count"], 0)
+            self.assertTrue(manifest["canvas_included"])
+            self.assertTrue(len(manifest["canvas_files"]) >= 4)
+            for lvl in ("一层", "二层", "三层", "四层"):
+                self.assertTrue(any(f"canvas/{lvl}/" in c for c in manifest["canvas_files"]), manifest["canvas_files"])
+
+    def test_textbook_granularity_lower_bound_and_unbounded_upper_bound(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "gran.pdf"
+            _make_sample_pdf(pdf_path, num_pages=1)
+
+            # Case A: 1 lesson swallows 2 inline practices -> must FAIL with d11_lesson_granularity_under_split
+            book_bad = root / "gran-bad"
+            w_bad = book_bad / "_cardification"
+            render_pdf(pdf_path, w_bad, pages_spec="1", crop_dpi=120, vlm_max_dim=800)
+            write_json(
+                w_bad / "windows" / "window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {"block_id": "p1-b1", "reading_order": 1, "block_type": "heading", "heading_level": 2, "title": "第一章 数", "bbox": [30, 50, 70, 900], "markdown": ""},
+                                {"block_id": "p1-b2", "reading_order": 2, "block_type": "heading", "heading_level": 2, "title": "1 正负数", "bbox": [80, 50, 120, 900], "markdown": ""},
+                                {"block_id": "p1-b3", "reading_order": 3, "block_type": "knowledge", "title": "正数与负数", "lesson_title": "合并大课", "bbox": [130, 50, 200, 900], "markdown": "大于0的是正数。"},
+                                {"block_id": "p1-b4", "reading_order": 4, "block_type": "heading", "heading_level": 3, "title": "随堂练习（第1组）", "bbox": [210, 50, 240, 900], "markdown": ""},
+                                {"block_id": "p1-b5", "reading_order": 5, "block_type": "question", "title": "随堂练习1", "bbox": [250, 50, 300, 900], "markdown": "1. 举例正数。", "custom_properties": {"原栏目": "随堂练习"}},
+                                {"block_id": "p1-b6", "reading_order": 6, "block_type": "knowledge", "title": "相反意义的量", "lesson_title": "合并大课", "bbox": [310, 50, 380, 900], "markdown": "收入与支出。"},
+                                {"block_id": "p1-b7", "reading_order": 7, "block_type": "heading", "heading_level": 3, "title": "随堂练习（第2组）", "bbox": [390, 50, 420, 900], "markdown": ""},
+                                {"block_id": "p1-b8", "reading_order": 8, "block_type": "question", "title": "随堂练习2", "bbox": [430, 50, 480, 900], "markdown": "1. 表示温度。", "custom_properties": {"原栏目": "随堂练习"}},
+                            ],
+                        }
+                    ],
+                },
+            )
+            emit_book_cards(
+                book_bad, book_title="颗粒度欠切测试", source_label="测试教材", book_type="textbook",
+                system_name="测试-欠切", render_overlays=True,
+            )
+            res_bad = validate_book_dir(book_bad)
+            self.assertEqual(res_bad["status"], "failed")
+            self.assertTrue(any(e["code"] == "d11_lesson_granularity_under_split" for e in res_bad["errors"]), res_bad)
+
+            # Case B: 2 lessons with only 1 inline practice (1 lesson has 0 practices) -> must PASS with 0 errors/warnings
+            book_ok = root / "gran-ok"
+            w_ok = book_ok / "_cardification"
+            render_pdf(pdf_path, w_ok, pages_spec="1", crop_dpi=120, vlm_max_dim=800)
+            write_json(
+                w_ok / "windows" / "window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {"block_id": "p1-b1", "reading_order": 1, "block_type": "heading", "heading_level": 2, "title": "第一章 数", "bbox": [30, 50, 70, 900], "markdown": ""},
+                                {"block_id": "p1-b2", "reading_order": 2, "block_type": "heading", "heading_level": 2, "title": "1 正负数", "bbox": [80, 50, 120, 900], "markdown": ""},
+                                {"block_id": "p1-b3", "reading_order": 3, "block_type": "knowledge", "title": "正数与负数", "lesson_title": "正数与负数的概念", "bbox": [130, 50, 200, 900], "markdown": "大于0的是正数。"},
+                                {"block_id": "p1-b4", "reading_order": 4, "block_type": "knowledge", "title": "相反意义的量", "lesson_title": "相反意义的量", "bbox": [210, 50, 280, 900], "markdown": "收入与支出。"},
+                                {"block_id": "p1-b5", "reading_order": 5, "block_type": "heading", "heading_level": 3, "title": "随堂练习（第1组）", "bbox": [290, 50, 320, 900], "markdown": ""},
+                                {"block_id": "p1-b6", "reading_order": 6, "block_type": "question", "title": "随堂练习1", "bbox": [330, 50, 380, 900], "markdown": "1. 表示温度。", "custom_properties": {"原栏目": "随堂练习"}},
+                            ],
+                        }
+                    ],
+                },
+            )
+            emit_book_cards(
+                book_ok, book_title="颗粒度细切测试", source_label="测试教材", book_type="textbook",
+                system_name="测试-细切", render_overlays=True,
+            )
+            res_ok = validate_book_dir(book_ok)
+            self.assertEqual(res_ok["status"], "passed", msg=json.dumps(res_ok, ensure_ascii=False, indent=2))
+            self.assertEqual(res_ok["warning_count"], 0)
+
+    def test_textbook_chunks_parity_canvas_recall_reading_split_and_gates(self) -> None:
+        from semantic_windows import scan_page_recall_signals
+
+        signals = scan_page_recall_signals(
+            [
+                {
+                    "page_number": 1,
+                    "blocks": [
+                        {"id": "p0001-m001", "type": "text", "text": "一般地，我们把斜率定义为倾斜角正切值，通常规定 $0 \\le \\alpha < \\pi$。"},
+                        {"id": "p0001-m002", "type": "equation", "text": "$$k = \\tan\\alpha$$"},
+                        {"id": "p0001-m003", "type": "text", "text": "练习"},
+                        {"id": "p0001-m004", "type": "text", "text": "例 5 求焦点弦长。"},
+                    ],
+                }
+            ],
+            "textbook",
+        )
+        self.assertTrue(signals["formula_and_notation_signals"])
+        self.assertTrue(signals["definition_signals"])
+        self.assertTrue(signals["convention_and_tip_signals"])
+        self.assertEqual(len(signals["exercise_return_candidates"]), 1)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "tb2.pdf"
+            _make_sample_pdf(pdf_path, num_pages=1)
+            book_dir = root / "人教A选必一节选"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf_path, work_dir, pages_spec="1", crop_dpi=150, vlm_max_dim=1000)
+            write_json(
+                work_dir / "windows" / "window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {"block_id": "p0001-b01", "reading_order": 1, "block_type": "heading", "heading_level": 2, "title": "第三章 圆锥曲线", "bbox": [30, 50, 70, 900], "markdown": ""},
+                                {"block_id": "p0001-b02", "reading_order": 2, "block_type": "heading", "heading_level": 3, "title": "3.3 抛物线", "bbox": [80, 50, 120, 900], "markdown": ""},
+                                {"block_id": "p0001-b03", "reading_order": 3, "block_type": "problem", "title": "情境引入-抛物线轨迹", "placement": "section-intro", "bbox": [130, 50, 170, 900], "markdown": "观察喷泉水柱形状。"},
+                                {
+                                    "block_id": "p0001-b04",
+                                    "reading_order": 4,
+                                    "block_type": "knowledge",
+                                    "title": "抛物线定义",
+                                    "bbox": [180, 50, 260, 900],
+                                    "markdown": "平面内到定点与定直线距离相等的点的轨迹叫做抛物线。通常规定 $p > 0$。",
+                                    "focus_summary": "到焦点与准线距离相等（$p>0$）。",
+                                    "inline_anchors": [
+                                        {"anchor": "通常规定 $p > 0$。", "target_block_id": "p0001-b05", "anchor_scope": "statement"}
+                                    ],
+                                },
+                                {"block_id": "p0001-b05", "reading_order": 5, "block_type": "convention", "title": "焦准距为正", "bbox": [270, 50, 310, 900], "markdown": "标准方程中约定 $p > 0$。", "related_block_ids": ["p0001-b04"]},
+                                {"block_id": "p0001-b06", "reading_order": 6, "block_type": "heading", "heading_level": 3, "title": "练习", "bbox": [320, 50, 350, 900], "markdown": ""},
+                                {"block_id": "p0001-b07", "reading_order": 7, "block_type": "question", "question_role": "exercise", "title": "练习1", "bbox": [360, 50, 400, 900], "markdown": "求焦点坐标。"},
+                                {"block_id": "p0001-b08", "reading_order": 8, "block_type": "question", "question_role": "worked-example", "title": "例5", "motivates_block_ids": ["p0001-b04"], "bbox": [410, 50, 460, 900], "markdown": "过焦点的直线交抛物线于 A、B，求弦长。"},
+                                {"block_id": "p0001-b09", "reading_order": 9, "block_type": "answer", "pair_with_block_id": "p0001-b08", "title": "例5解析", "bbox": [470, 50, 520, 900], "markdown": "利用定义得 $|AB| = x_1 + x_2 + p$。"},
+                                {"block_id": "p0001-b10", "reading_order": 10, "block_type": "heading", "heading_level": 2, "title": "阅读与思考 圆锥曲线的光学性质", "bbox": [530, 50, 570, 900], "markdown": ""},
+                                {"block_id": "p0001-b11", "reading_order": 11, "block_type": "fun_knowledge", "title": "光学性质全文", "presentation": "whole-source", "bbox": [580, 50, 680, 900], "markdown": "从抛物线焦点发出的光线经反射后平行于对称轴。\n\n汽车前灯就利用了这个性质。"},
+                            ],
+                        }
+                    ],
+                },
+            )
+            manifest = emit_book_cards(
+                book_dir,
+                book_title="人教A选必一节选",
+                source_label="人教A版选必一",
+                book_type="textbook",
+                system_name="人教A-选必一",
+                render_overlays=False,
+            )
+            res = validate_book_dir(book_dir)
+            self.assertEqual(res["status"], "passed", msg=json.dumps(res, ensure_ascii=False, indent=2))
+            self.assertTrue(manifest["canvas_included"])
+            # Statement inline anchor with inline math preserved intact
+            k_text = (book_dir / "讲解性知识点/知识点-抛物线定义.md").read_text(encoding="utf-8")
+            self.assertIn("[通常规定 $p > 0$。](", k_text)
+            # Worked example records 引出知识点
+            q_text = (book_dir / "习题/LQ070000000002.md").read_text(encoding="utf-8")
+            self.assertIn("引出知识点:", q_text)
+            # Post-practice blocks split into a distinct lesson unit & Canvas
+            lessons = [p for p in manifest["textbook_structure"]["lesson_files"] if "3.3 抛物线/" in p]
+            self.assertEqual(len(lessons), 2, lessons)
+            l4_canvases = [c for c in manifest["canvas_files"] if c.startswith("canvas/四层/")]
+            self.assertEqual(len(l4_canvases), 2, l4_canvases)
+            # Reading unit is whole-source & excluded from L3/L4 Canvas
+            read_path = next(book_dir / p for p in manifest["textbook_structure"]["lesson_files"] if "阅读与思考" in p)
+            read_txt = read_path.read_text(encoding="utf-8")
+            self.assertIn('presentation: "whole-source"', read_txt)
+            self.assertIn("canvas_eligible: false", read_txt)
+            self.assertIn("汽车前灯就利用了这个性质。", read_txt)
+            self.assertFalse(any("阅读与思考" in c for c in manifest["canvas_files"]))
+
+            # D5 fault injection: swallowed activity heading in knowledge card must fail validation
+            kp = book_dir / "讲解性知识点/知识点-抛物线定义.md"
+            kp.write_text(kp.read_text(encoding="utf-8") + "\n## 思考\n为什么？\n", encoding="utf-8")
+            res_d5 = validate_book_dir(book_dir)
+            self.assertEqual(res_d5["status"], "failed")
+            self.assertTrue(any(e["code"] == "d5_knowledge_swallowed_activity" for e in res_d5["errors"]))
 
 
 if __name__ == "__main__":

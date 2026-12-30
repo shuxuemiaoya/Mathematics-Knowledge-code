@@ -227,6 +227,7 @@ YAML_KEY_ORDER: dict[str, list[str]] = {
         "knowledge_points",
         "knowledge_point_scopes",
         "相关知识点",
+        "引出知识点",
         "相关使用方法",
         "chapter_classifications",
         "question_type_classifications",
@@ -459,10 +460,95 @@ def strip_known_prefix(title: str, prefixes: tuple[str, ...]) -> str:
     return text or str(title or "").strip()
 
 
-def normalize_problem_filename(activity_prefix: str, title: str) -> str:
-    prefix = sanitize_filename(activity_prefix or "问题", max_len=20)
-    prefix = prefix.rstrip("-：:")
-    clean_title = sanitize_filename(title, max_len=70)
+RECOGNIZED_PROBLEM_ACTIVITIES: tuple[str, ...] = (
+    "阅读与思考",
+    "探究与发现",
+    "回顾与思考",
+    "观察·思考",
+    "观察思考",
+    "思考·交流",
+    "思考交流",
+    "尝试·思考",
+    "尝试思考",
+    "尝试·交流",
+    "尝试交流",
+    "观察·交流",
+    "观察交流",
+    "操作·思考",
+    "操作思考",
+    "操作·交流",
+    "操作交流",
+    "操作活动",
+    "回顾·反思",
+    "回顾反思",
+    "情境引入",
+    "做一做",
+    "想一想",
+    "议一议",
+    "试一试",
+    "思考",
+    "探究",
+    "观察",
+    "讨论",
+    "问题",
+)
+
+_CANONICAL_ACTIVITY_MAP: dict[str, str] = {
+    "观察思考": "观察·思考",
+    "思考交流": "思考·交流",
+    "尝试思考": "尝试·思考",
+    "尝试交流": "尝试·交流",
+    "观察交流": "观察·交流",
+    "操作思考": "操作·思考",
+    "操作交流": "操作·交流",
+    "回顾反思": "回顾·反思",
+}
+
+
+def normalize_problem_filename(
+    activity_prefix: str,
+    title: str,
+    *,
+    source_column: str = "",
+) -> str:
+    """Normalize problem-bag filename without double-prefixing (e.g. avoid `问题-观察思考-...`)."""
+    raw_title = str(title or "").strip()
+    raw_prefix = str(activity_prefix or "").strip()
+    raw_col = str(source_column or "").strip()
+
+    chosen_prefix = raw_prefix
+    if raw_col and (not chosen_prefix or chosen_prefix == "问题"):
+        chosen_prefix = raw_col
+
+    stripped_generic = re.sub(r"^问题[\s\-：:]+", "", raw_title).strip()
+    if stripped_generic != raw_title and any(
+        stripped_generic.startswith(act + "-") or stripped_generic.startswith(act + "：") or stripped_generic.startswith(act + ":")
+        for act in RECOGNIZED_PROBLEM_ACTIVITIES
+        if act != "问题"
+    ):
+        raw_title = stripped_generic
+
+    detected_act = ""
+    rest_title = raw_title
+    for act in RECOGNIZED_PROBLEM_ACTIVITIES:
+        m = re.match(rf"^{re.escape(act)}(?:[\s\-：:]+(.*))?$", raw_title)
+        if m:
+            detected_act = act
+            rest_title = (m.group(1) or "").strip()
+            break
+
+    if detected_act:
+        canonical_act = _CANONICAL_ACTIVITY_MAP.get(detected_act, detected_act)
+        if raw_col and detected_act in _CANONICAL_ACTIVITY_MAP and _CANONICAL_ACTIVITY_MAP[detected_act] == raw_col:
+            canonical_act = raw_col
+        elif chosen_prefix and chosen_prefix != "问题" and _CANONICAL_ACTIVITY_MAP.get(detected_act) == chosen_prefix:
+            canonical_act = chosen_prefix
+        prefix = sanitize_filename(canonical_act, max_len=20).rstrip("-：:")
+        clean_rest = sanitize_filename(rest_title, max_len=70) if rest_title else ""
+        return f"{prefix}-{clean_rest}" if clean_rest else prefix
+
+    prefix = sanitize_filename(chosen_prefix or "问题", max_len=20).rstrip("-：:")
+    clean_title = sanitize_filename(raw_title, max_len=70)
     if clean_title.startswith(f"{prefix}-"):
         return clean_title
     if clean_title == prefix:
@@ -539,16 +625,27 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], list[str], str]:
 
     result: dict[str, Any] = {}
     keys: list[str] = []
+    current_list_key: str | None = None
     for line in raw_yaml.splitlines():
         if not line.strip() or line.strip().startswith("#"):
             continue
+        if current_list_key is not None and re.match(r"^\s+-\s+", line):
+            item_raw = re.sub(r"^\s+-\s+", "", line).strip()
+            result[current_list_key].append(_parse_yaml_value(item_raw))
+            continue
         if ":" not in line:
+            current_list_key = None
             continue
         k, raw_v = line.split(":", 1)
         k = k.strip()
         raw_v = raw_v.strip()
         keys.append(k)
-        result[k] = _parse_yaml_value(raw_v)
+        if raw_v == "":
+            result[k] = []
+            current_list_key = k
+        else:
+            result[k] = _parse_yaml_value(raw_v)
+            current_list_key = None
     return result, keys, rest
 
 

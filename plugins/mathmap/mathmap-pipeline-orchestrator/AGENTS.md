@@ -9,13 +9,13 @@
 
 | 序号 | 子 Agent | 源码目录 | 独占职责 |
 | :--- | :--- | :--- | :--- |
-| 1 | `book-cardification-agent`（默认上游） | [book-cardification/](../book-cardification/) | **唯一默认书籍/教辅/总结清单/刷题库/专著视觉卡片化引擎**：读取 `processing-plan.json` 书型自适应、开放分类（含 `知识图谱/` 与高频升格 `二次理解/`）、SHA-256 图片池、视觉 BBox 审计图与原书顺序总书页（严格零 Canvas） |
+| 1 | `book-cardification-agent`（默认上游） | [book-cardification/](../book-cardification/) | **唯一默认书籍/教辅/总结清单/刷题库/专著卡片化与正式教材单源 Canvas 建图引擎**：内置独立 MinerU 客户端，支持 `recall_signals`、书型自适应、开放分类（含 `知识图谱/` 与高频升格 `二次理解/`）、SHA-256 图片池、视觉 BBox 审计图与原书顺序总书页；正式教材同步产出 `知识串联/`、`组织层/`、`题型/` 与单源 L1–L4 Canvas（`book-canvas-builder`），非教材与拓展单元严格零 Canvas |
 | 2 | `exam-paper-parser-agent` | [exam-paper-parser/](../exam-paper-parser/) | 单份标准试卷专用解析与独立审计（严格零 Canvas） |
 | 3 | `mathmap-linker-agent` | [mathmap-linker-agent/](../mathmap-linker-agent/) | 零篡改入库融合（默认 `import_cardification.py` 导入 `book-cardification` 卡片包，兼容历史 `book-chunks-v2`/`exercise-tree` 回放与画布迁移） |
 | 4 | `mathmap-curator-agent` | [mathmap-curator-agent/](../mathmap-curator-agent/) | 纯三模块存量治理：存量内容与边界修复 + 断链巡检与双向反向引用同步 + 文件命名与静态 YAML 属性终检（完整覆盖 `二次理解/` 与 `知识图谱/`，不创建 Canvas） |
 | 5 | `mathmap-beautifier-agent` | [mathmap-beautifier-agent/](../mathmap-beautifier-agent/) | **可选（默认不开启）** `Mathmap` 原子笔记排版优化与三套主题美化（`minimal-callout`/`minimal-clean`/`rich-callout`）；仅在 Gate 3 通过后主动询问用户并获明确确认方可执行 |
 
-> 旧版 `book-llmwiki-chunks-agent` 与 `question-type-graph-agent` 已软归档标记为 `deprecated / legacy`，仅在显式 `--engine legacy` 历史回放时使用。
+> 旧版 `book-llmwiki-chunks-agent` 与 `question-type-graph-agent` 已归档移入 [`plugins/弃用/`](../../弃用/)，仅用于显式 `--engine legacy` 历史回放与旧测试。
 
 > 独立试卷路由（`exam-paper`）由 `exam-paper-parser`（Agent 名 `exam-paper-parser-agent`）承接，阶段 `stage1_upstream_cut`；其职责契约与版本依赖同样登记在 `contracts/pipeline.json` 的 `agent_stage_dependencies` 中。按 [exam-paper-parser/AGENTS.md](../exam-paper-parser/AGENTS.md) 的集成说明执行，严格零 Canvas。
 
@@ -42,8 +42,8 @@
    - 推送失败时保留同一本地提交中的成果和工作记录供重试，不标记上传完成；重试不得重复追加本批次。
 
 <!-- mathmap-canvas-contract:start -->
-职责规范源：总控插件 `contracts/pipeline.json`（revision 3）。
-- 单源正式教材 L1–L4 创建：`book-llmwiki-chunks-agent`。
+职责规范源：总控插件 `contracts/pipeline.json`（revision 4）。
+- 单源正式教材 L1–L4 创建：`book-cardification`。
 - 单源 Canvas 无损迁移：`mathmap-linker-agent`。
 - 全库总图融合：`mathmap-linker-agent`。
 - Curator 只做内容/链接/属性治理及反链，不创建 Canvas。

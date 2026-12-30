@@ -245,6 +245,167 @@ class TestCardificationFullPipelineE2E(unittest.TestCase):
             self.assertEqual(cat_res["inventory_summary"]["summary_knowledge_count"], 1)
             self.assertEqual(cat_res["inventory_summary"]["explanatory_knowledge_count"], 1)
 
+    def test_textbook_cardification_with_canvas_gate1_linker_gate2_curator_gate3_e2e(self) -> None:
+        self._textbook_flow("Mathmap")
+
+    def test_knowledgegraph_lesson_canvas_pipeline(self):
+        self._textbook_flow("KnowledgeGraph")
+
+    def _textbook_flow(self, output):
+        from fuse_master_canvas import fuse_master_canvas
+        from migrate_source_canvases import migrate_source_canvases
+        from quality_gate import evaluate_gate3_final
+        from reachability_audit import run_reachability_audit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            run_dir = root / "run"
+            vault = root / "vault"
+            (vault / output).mkdir(parents=True)
+            subprocess.run(["git", "init", "-b", "main", str(vault)], check=True, capture_output=True)
+
+            # Stage 0: Orchestrator plans a formal textbook -> defaults to book-cardification-agent with Canvas
+            src_md = root / "人教A版必修第一册测试.md"
+            src_md.write_text(
+                "人教版 教科书 第一章 集合\n一般地，我们把研究对象统称为元素。\n",
+                encoding="utf-8",
+            )
+            plan = build_processing_plan(src_md, explicit_subject="math")
+            self.assertEqual(plan["document_genre"], "textbook")
+            self.assertEqual(plan["agents"]["primary"], "book-cardification-agent")
+            self.assertEqual(plan["cardification_profile"], "textbook")
+            self.assertTrue(plan["canvas_policy"]["canvas_eligible"])
+            self.assertIn("linker_canvas_migrate_and_fuse", [t["id"] for t in plan["task_graph"]])
+            plan_json, _ = write_processing_plan(plan, run_dir)
+
+            # Stage 1: book-cardification emits formal textbook cards + single-source L1-L4 Canvas
+            pdf = root / "人教A版必修第一册测试.pdf"
+            _make_pdf(pdf)
+            book_dir = root / "人教A版必修第一册测试"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf, work_dir, pages_spec="1", crop_dpi=120, vlm_max_dim=800)
+            write_json(
+                work_dir / "windows/window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {"block_id": "p0001-b01", "reading_order": 1, "block_type": "heading", "heading_level": 2, "title": "第一章 集合", "bbox": [30, 50, 70, 900], "markdown": ""},
+                                {"block_id": "p0001-b02", "reading_order": 2, "block_type": "heading", "heading_level": 3, "title": "1.1 集合的概念", "bbox": [80, 50, 120, 900], "markdown": ""},
+                                {"block_id": "p0001-b03", "reading_order": 3, "block_type": "problem", "title": "情境引入-集合", "placement": "section-intro", "bbox": [130, 50, 180, 900], "markdown": "观察几个具体对象。"},
+                                {"block_id": "p0001-b04", "reading_order": 4, "block_type": "knowledge", "title": "集合的定义", "learning_objective": "理解集合的概念。", "bbox": [190, 50, 300, 900], "markdown": "研究对象统称为元素，总体叫做集合。", "focus_summary": "确定性、互异性、无序性。"},
+                                {"block_id": "p0001-b05", "reading_order": 5, "block_type": "question", "question_role": "worked-example", "title": "例1", "related_block_ids": ["p0001-b04"], "bbox": [310, 50, 380, 900], "markdown": "判断能否构成集合。"},
+                                {"block_id": "p0001-b06", "reading_order": 6, "block_type": "answer", "pair_with_block_id": "p0001-b05", "title": "例1解析", "bbox": [390, 50, 450, 900], "markdown": "满足确定性即可构成集合。"},
+                            ],
+                        }
+                    ],
+                },
+            )
+            system_name = "人教A-必修第一册测试"
+            manifest = emit_book_cards(
+                book_dir,
+                book_title="人教A版必修第一册测试",
+                source_label="人教A版必修第一册测试",
+                subject_code="070",
+                book_type="textbook",
+                system_name=system_name,
+                processing_plan_path=plan_json,
+                render_overlays=False,
+            )
+            self.assertTrue(manifest["canvas_included"])
+
+            # Stage 2: Gate 1 validates textbook cardification + single-source L1-L4 Canvas
+            g1 = evaluate_gate1_chunks(book_dir)
+            self.assertTrue(g1["passed"], json.dumps(g1, ensure_ascii=False, indent=2))
+            self.assertEqual(g1["source_kind"], "book-cardification-v2")
+            self.assertEqual(g1["score"], 100)
+
+            # Stage 3: Linker imports cards verbatim, migrates L1-L4 Canvas, and fuses master Canvas
+            linker_res = CardificationImport(
+                vault,
+                book_dir,
+                output=output,
+                source_id="e2e-rja-tb",
+            ).apply()
+            self.assertTrue(linker_res["applied"], json.dumps(linker_res, ensure_ascii=False))
+            self.assertTrue(linker_res["canvas_included"])
+            self.assertFalse(linker_res["canvas_generated"])
+            linker_res_path = run_dir / "linker-tb-result.json"
+            linker_res_path.write_text(json.dumps(linker_res, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            mig = migrate_source_canvases(
+                vault,
+                book_dir,
+                source_id="e2e-rja-tb",
+                system_name=system_name,
+                output_dir=output,
+                apply=True,
+            )
+            self.assertEqual(mig["status"], "applied", mig)
+            self.assertGreaterEqual(mig["migrated_count"], 4)
+
+            fused = fuse_master_canvas(vault, output_dir=output, apply=True)
+            self.assertTrue(fused.get("applied") or fused.get("status") in {"applied", "no_changes"}, fused)
+
+            # Stage 4: Gate 2 validates verbatim policy, source Canvas registry, master Canvas audit, and idempotency
+            g2 = evaluate_gate2_linker(linker_res_path, vault, "e2e-rja-tb", chunk_out=book_dir)
+            self.assertTrue(g2["passed"], json.dumps(g2, ensure_ascii=False, indent=2))
+            self.assertEqual(g2["source_format"], "book-cardification-v2")
+            self.assertTrue(g2["idempotent"])
+
+            mig_replay = migrate_source_canvases(
+                vault,
+                book_dir,
+                source_id="e2e-rja-tb",
+                system_name=system_name,
+                output_dir=output,
+                apply=False,
+            )
+            self.assertEqual(mig_replay["status"], "no_changes", mig_replay)
+
+            # Stage 5: Curator schema normalizer + backlink sync + reachability audit
+            from schema_normalizer import run_normalizer
+
+            norm = run_normalizer(
+                vault,
+                output_dir=output,
+                apply=True,
+                backup_dir=root / "curator_tb_norm_backup",
+                sync_registry=True,
+            )
+            self.assertEqual(norm.get("status"), "applied", norm)
+            self.assertEqual(norm.get("summary", {}).get("skipped_collisions", 0), 0, norm)
+            bl = run_backlink_sync(vault, apply=True, backup_dir=root / "curator_tb_backup")
+            self.assertTrue(bl["applied"], bl)
+
+            reach = run_reachability_audit(vault, output_dir=output)
+            self.assertTrue(reach["passed"], json.dumps(reach, ensure_ascii=False, indent=2))
+
+            if output == "KnowledgeGraph":
+                mm = vault / output
+                view = mm / "canvas/BSBSRJA"
+                self.assertEqual(set((mm / "canvas").rglob("*.canvas")), set(view.rglob("*.canvas")))
+                for path in view.rglob("*.canvas"):
+                    self.assertNotIn("讲解性知识点/", path.read_text())
+                notes = list((mm / "知识串联").rglob("*.md"))
+                self.assertTrue(notes)
+                self.assertIn("被画布引用:", notes[0].read_text())
+                self.assertIn("canvas/BSBSRJA/miaomathmap.canvas", notes[0].read_text())
+                self.assertEqual(fuse_master_canvas(vault)["status"], "no_changes")
+                replay = migrate_source_canvases(vault, book_dir, source_id="e2e-rja-tb", system_name=system_name)
+                self.assertEqual(replay["status"], "no_changes", replay)
+                repeated = CardificationImport(vault, book_dir, output=output, source_id="e2e-rja-tb").report()
+                self.assertFalse(repeated["errors"], repeated["errors"])
+                self.assertFalse(repeated["changes"], repeated["changes"])
+
+            # Stage 6: Gate 3 final audit with expect_canvas=True
+            g3 = evaluate_gate3_final(vault, system_name=system_name, expect_canvas=True, output_dir=output)
+            self.assertTrue(g3["passed"], json.dumps(g3, ensure_ascii=False, indent=2))
+
 
 if __name__ == "__main__":
     unittest.main()

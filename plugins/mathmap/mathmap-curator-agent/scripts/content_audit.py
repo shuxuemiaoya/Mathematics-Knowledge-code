@@ -126,9 +126,9 @@ def _collect_target_rels(index: VaultIndex, scopes: list[str] | None, follow_les
             res = index.resolve_link(abs_p, ref)
             if res.status == "md" and res.rel_to_mathmap and res.rel_to_mathmap not in visited:
                 cat = category_of(res.rel_to_mathmap)
-                if cat in ("知识点", "问题袋", "习题", "习题/解析", "概念或公式", "约定与规定", "小提示"):
+                if cat in ("知识点", "讲解性知识点", "问题袋", "习题", "习题/解析", "概念或公式", "约定与规定", "小提示"):
                     visited.add(res.rel_to_mathmap)
-                    if cat in ("习题", "知识点"):
+                    if cat in ("习题", "知识点", "讲解性知识点"):
                         queue.append(res.rel_to_mathmap)
     return visited
 
@@ -271,7 +271,7 @@ def _audit_lesson(index: VaultIndex, rel: str) -> list[dict[str, Any]]:
     for ref in extract_body_links(clean_body):
         if ref.is_embed:
             res = index.resolve_link(abs_p, ref)
-            if res.status == "md" and res.rel_to_mathmap and category_of(res.rel_to_mathmap) == "知识点":
+            if res.status == "md" and res.rel_to_mathmap and category_of(res.rel_to_mathmap) in ("知识点", "讲解性知识点"):
                 kid = index.rel_to_id.get(res.rel_to_mathmap)
                 if kid:
                     embedded_kids.add(kid)
@@ -298,7 +298,7 @@ def _audit_lesson(index: VaultIndex, rel: str) -> list[dict[str, Any]]:
                 if not ref.is_embed:
                     continue
                 res = index.resolve_link(abs_p, ref)
-                if res.status == "md" and res.rel_to_mathmap and category_of(res.rel_to_mathmap) == "知识点":
+                if res.status == "md" and res.rel_to_mathmap and category_of(res.rel_to_mathmap) in ("知识点", "讲解性知识点"):
                     if section != "知识讲解" or level < 3:
                         issues.append("knowledge_requires_nested_teaching_heading")
 
@@ -396,7 +396,7 @@ def run_content_audit(
             fn_cue = _detect_unextracted_footnote_cue(index, abs_p, body.strip())
             if fn_cue:
                 footnote_advisories.append({"file": rel, "category": cat, "cue": fn_cue})
-        elif cat == "知识点":
+        elif cat in ("知识点", "讲解性知识点"):
             k_iss, k_adv = _audit_knowledge(index, rel)
             buckets["knowledge_issues"].extend(k_iss)
             knowledge_advisories.extend(k_adv)

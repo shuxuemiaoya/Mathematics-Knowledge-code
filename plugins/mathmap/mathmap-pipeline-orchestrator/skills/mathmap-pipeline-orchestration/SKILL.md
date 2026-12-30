@@ -1,6 +1,6 @@
 ---
 name: mathmap-pipeline-orchestration
-description: Orchestrate, audit, reject/rework, and evolve the 5 Mathmap sub-agents (book-llmwiki-chunks-agent, question-type-graph-agent, mathmap-linker-agent, mathmap-curator-agent, and optional opt-in mathmap-beautifier-agent) across Stages 0-8 to deliver Chapter-1/Chapter-2 gold-standard Mathmap knowledge graph outputs with tiered autonomy.
+description: Orchestrate, audit, reject/rework, and evolve the active Mathmap sub-agents (book-cardification-agent, exam-paper-parser-agent, mathmap-linker-agent, mathmap-curator-agent, and optional opt-in mathmap-beautifier-agent) across Stages 0-8 to deliver gold-standard knowledge graph outputs with tiered autonomy.
 ---
 
 # MathMap Pipeline Orchestration

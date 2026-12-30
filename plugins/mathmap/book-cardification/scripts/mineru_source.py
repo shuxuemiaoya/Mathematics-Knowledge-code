@@ -107,12 +107,11 @@ def _ranges(pages, limit):
 
 
 def mineru_client_module():
-    # Load lazily so offline JSON/ZIP import also works in a standalone plugin install.
-    lib = str(Path(__file__).resolve().parents[2] / "question-type-graph/lib")
-    if lib not in sys.path:
-        sys.path.insert(0, lib)
-    from question_type_graph import mineru
-    return mineru
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    import mineru_client
+    return mineru_client
 
 
 def cloud_blocks(pdf: Path, work: Path, pages: list[int], digest: str, env_file: Path | None) -> dict:
@@ -123,6 +122,11 @@ def cloud_blocks(pdf: Path, work: Path, pages: list[int], digest: str, env_file:
     cache.mkdir(parents=True, exist_ok=True)
     result = {}
     client = None
+    total_pages = None
+    try:
+        total_pages = mineru.pdf_page_count(pdf)
+    except Exception:
+        total_pages = None
     pending = list(_ranges(pages, mineru.MAX_PAGES))
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
         while pending:
@@ -137,8 +141,11 @@ def cloud_blocks(pdf: Path, work: Path, pages: list[int], digest: str, env_file:
                 if checkpoint.exists():
                     batch = read_json(checkpoint)["batch_id"]
                 else:
-                    piece = Path(tmp) / f"{key}.pdf"
-                    mineru.write_pdf_range(pdf, piece, start, end)
+                    if total_pages is not None and start == 1 and end == total_pages and pdf.stat().st_size <= mineru.MAX_BYTES:
+                        piece = pdf
+                    else:
+                        piece = Path(tmp) / f"{key}.pdf"
+                        mineru.write_pdf_range(pdf, piece, start, end)
                     if piece.stat().st_size > mineru.MAX_BYTES:
                         if start == end:
                             raise ValueError(f"PDF page {start} exceeds MinerU upload limit")

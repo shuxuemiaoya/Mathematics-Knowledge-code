@@ -1,12 +1,13 @@
 {
   "name": "book-cardification",
-  "displayName": "Book Cardification (PDF 视觉切分卡片化)",
-  "version": "1.2.0",
-  "description": "使用 MinerU 页面块进行 PDF 卡片化。宿主按块 ID 分组、分类和关联知识，本地回填原文、裁图、绘制审计图并生成扁平卡片与总书页。",
+  "displayName": "Book Cardification (统一 PDF 卡片化与教材单源 Canvas 引擎)",
+  "version": "1.3.0",
+  "description": "统一 PDF 卡片化与正式教材单源 L1–L4 Canvas 建图引擎（book-canvas-builder）。默认通过独立 MinerU 客户端解析页面块并由宿主按 ID 分组，自适应书型策略（summary-checklist / textbook / workbook-hybrid / exercise-exam / monograph）；正式教材支持衍生概念/公式/重点/约定、整篇阅读、练习闭合分课与单源 L1–L4 Canvas，其余书型与拓展单元严格零 Canvas。",
   "author": "Oven",
   "suggestedPrompts": [
-    "按书型策略，用 MinerU 块 ID 将指定 PDF 或选定章节整理为 Mathmap 卡片",
+    "按书型策略，用 MinerU 块 ID 将指定 PDF 或选定章节整理为 Mathmap 卡片（正式教材自动产出 知识串联/组织层/题型 与单源 L1–L4 Canvas）",
+    "为正式教材卡片包增量构建、审计或预览单源 L1–L4 Canvas（canvas 子命令 / book-canvas-builder）",
     "调用外部 VLM API（Gemini / Qwen-VL / OpenAI 兼容接口）批量对整本 PDF 进行视觉分块并生成 Mathmap 规范卡片",
-    "校验 Book cardification 产出的卡片目录、YAML 属性、图片哈希池、总书页覆盖率与零 Canvas 约束"
+    "校验 Book cardification 产出的卡片目录、YAML 属性、图片哈希池、D1–D10 边界门禁、总书页覆盖率与 Canvas 资产边界"
   ]
 }

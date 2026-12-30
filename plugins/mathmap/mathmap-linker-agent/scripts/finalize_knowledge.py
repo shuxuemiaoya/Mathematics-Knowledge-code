@@ -6,6 +6,9 @@ import argparse
 import json
 import re
 from pathlib import Path
+import sys as _policy_sys
+_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import direct_summary_policy as _summary_policy
 
 from concept_extraction import (CONCEPT_FOLDERS, DANGLING_REF_RE, FRONTMATTER_RE, INVALID_FILENAME_RE,
                                 _atom_metadata, _atom_path, _resolve_concept, plan_concepts, validate_katex)
@@ -76,6 +79,9 @@ def knowledge_reviewed_summary(vault: Path, relative: str, output: str = "Mathma
         return {**result, "status": "stale"}
 
     cdir = local_path(vault, f"{output}/概念或公式")
+    if not record.get("focus") and _summary_policy.enabled(vault):
+        concepts = [{**_resolve_concept(vault, cdir, row), "category": row["category"]} for row in record["concepts"]]
+        return {**result, "status": "reviewed", "concepts": concepts}
     focus = record["focus"]
     path = _atom_path(vault, cdir / "重点", focus["path"])
     text = path.read_text(encoding="utf-8")
@@ -108,34 +114,37 @@ def finalize(vault: Path, reviews: list[dict], *, output: str = "Mathmap", apply
         if review.get("article_sha256") != article_hash:
             raise ValueError(f"Article changed since review: {relative}")
         article_hashes[relative] = article_hash
-        focus_review = review["focus"]
-        _check_excerpt(focus_review.get("excerpt"), body, relative)
-        focus_text = _focus_text(focus_review.get("text"), relative)
-        name = focus_review.get("filename", Path(relative).stem.removeprefix("知识点-"))
-        if not isinstance(name, str) or not name.strip() or INVALID_FILENAME_RE.search(name) or "\n" in name:
-            raise ValueError(f"Invalid focus name: {relative}")
-        focus_rel = f"{output}/概念或公式/重点/重点-{name}.md"
-        focus_path = local_path(vault, focus_rel)
-        if focus_path in focus_writes:
-            raise ValueError(f"Focus filename collision: {focus_rel}")
-        focus_id = "H" + kid[1:]
-        focus = {"id": focus_id, "title": knowledge["title"], "path": focus_rel,
-                 "excerpt": focus_review["excerpt"], "body_sha256": sha256_text(focus_text)}
+        focus = None
         record_path = _record_path(vault, output, kid)
-        old_record = _read_record(record_path)
-        if old_record and old_record["focus"]["path"] != focus_rel:
-            raise ValueError(f"Existing focus requires a reviewed rename: {focus_rel}")
-        props = {"id": focus_id, "kind": "focus", "title": knowledge["title"],
-                 "knowledge_id": kid, "知识点": f"[[{relative}]]"}
-        front = "---\n" + "\n".join(f"{k}: {json.dumps(value, ensure_ascii=False)}" for k, value in props.items()) + "\n---\n\n"
-        original = focus_path.read_text(encoding="utf-8") if focus_path.is_file() else None
-        if original is not None and original != front + focus_text + "\n":
-            owner = _atom_metadata(original, focus_rel, "focus", "H")
-            if (not old_record or owner["id"] != focus_id
-                    or sha256_text(article_body(original)) != old_record["focus"]["body_sha256"]):
-                raise ValueError(f"Focus already exists with unreviewed content: {focus_rel}")
-            front = FRONTMATTER_RE.match(original).group(0) + "\n"
-        focus_writes[focus_path] = (front + focus_text + "\n").encode("utf-8")
+        if not _summary_policy.enabled(vault):
+            focus_review = review["focus"]
+            _check_excerpt(focus_review.get("excerpt"), body, relative)
+            focus_text = _focus_text(focus_review.get("text"), relative)
+            name = focus_review.get("filename", Path(relative).stem.removeprefix("知识点-"))
+            if not isinstance(name, str) or not name.strip() or INVALID_FILENAME_RE.search(name) or "\n" in name:
+                raise ValueError(f"Invalid focus name: {relative}")
+            focus_rel = f"{output}/概念或公式/重点/重点-{name}.md"
+            focus_path = local_path(vault, focus_rel)
+            if focus_path in focus_writes:
+                raise ValueError(f"Focus filename collision: {focus_rel}")
+            focus_id = "H" + kid[1:]
+            focus = {"id": focus_id, "title": knowledge["title"], "path": focus_rel,
+                     "excerpt": focus_review["excerpt"], "body_sha256": sha256_text(focus_text)}
+            record_path = _record_path(vault, output, kid)
+            old_record = _read_record(record_path)
+            if old_record and old_record["focus"]["path"] != focus_rel:
+                raise ValueError(f"Existing focus requires a reviewed rename: {focus_rel}")
+            props = {"id": focus_id, "kind": "focus", "title": knowledge["title"],
+                     "knowledge_id": kid, "知识点": f"[[{relative}]]"}
+            front = "---\n" + "\n".join(f"{k}: {json.dumps(value, ensure_ascii=False)}" for k, value in props.items()) + "\n---\n\n"
+            original = focus_path.read_text(encoding="utf-8") if focus_path.is_file() else None
+            if original is not None and original != front + focus_text + "\n":
+                owner = _atom_metadata(original, focus_rel, "focus", "H")
+                if (not old_record or owner["id"] != focus_id
+                        or sha256_text(article_body(original)) != old_record["focus"]["body_sha256"]):
+                    raise ValueError(f"Focus already exists with unreviewed content: {focus_rel}")
+                front = FRONTMATTER_RE.match(original).group(0) + "\n"
+            focus_writes[focus_path] = (front + focus_text + "\n").encode("utf-8")
 
         decisions = {}
         for extraction in review["concepts"]:
@@ -156,6 +165,10 @@ def finalize(vault: Path, reviews: list[dict], *, output: str = "Mathmap", apply
         c_entries = planned.get("knowledge_concepts", {}).get(relative, {}).get("concepts", [])
         record = {"knowledge_id": record_path.stem, "article_sha256": article_hashes[relative], "focus": focus,
                   "concepts": [{**c, **decisions[c["title"]]} for c in c_entries]}
+        if focus is None:
+            record.pop("focus")
+            old = _read_record(record_path) or {}
+            record.update({key: old[key] for key in ("summary_paths", "focus") if key in old})
         record_writes[record_path] = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         results[relative] = record
 

@@ -2,7 +2,7 @@
   "name": "mathmap-curator-agent",
   "displayName": "MathMap 图谱治理与优化 Agent",
   "version": "2.0.0",
-  "description": "Audit, repair, and optimize the existing Mathmap knowledge graph vault across three pure governance modules: segmentation and document repairs, bidirectional backlink synchronization, and filename/static YAML schema normalization (single-source Canvas moved to book-llmwiki-chunks-agent; global Canvas fusion owned by mathmap-linker-agent).",
+  "description": "Audit, repair, and optimize the existing Mathmap knowledge graph vault across three pure governance modules: segmentation and document repairs, bidirectional backlink synchronization, and filename/static YAML schema normalization (single-source Canvas owned by book-cardification; global Canvas fusion owned by mathmap-linker-agent).",
   "author": "Oven",
   "suggestedPrompts": [
     "对 Mathmap 指定章节执行三阶段诊断与优化（切分修正 → 命名与静态属性 → 双向链接同步）",

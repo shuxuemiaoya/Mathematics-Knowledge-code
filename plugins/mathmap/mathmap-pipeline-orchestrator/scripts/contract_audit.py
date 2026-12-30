@@ -60,7 +60,7 @@ def plan_sync(vault, *, agent_document=AGENT_DOCUMENT):
         else:
             new = new.replace(
                 "`mathmap-curator-agent` 对新增章节增量生成 L4/L3/L2 画布并更新 L1 全书图、`canvas/索引.md` 与受影响文件的双向反向引用，手工调整过的旧章节画布布局 100% 保留。",
-                "`book-llmwiki-chunks-agent` 在上游创建新增章节的单源 L1–L4 画布，`mathmap-linker-agent` 无损迁移、更新 `canvas/索引.md` 并增量融合总图；`mathmap-curator-agent` 同步受影响笔记的反向引用。手工布局与连线保持不变。")
+                "`book-cardification` 在上游创建新增章节的单源 L1–L4 画布，`mathmap-linker-agent` 无损迁移、更新 `canvas/索引.md` 并增量融合总图；`mathmap-curator-agent` 同步受影响笔记的反向引用。手工布局与连线保持不变。")
         if new != old:
             changes.append({"path": str(p.resolve()), "before_sha256": file_sha(p), "text": new})
     return changes

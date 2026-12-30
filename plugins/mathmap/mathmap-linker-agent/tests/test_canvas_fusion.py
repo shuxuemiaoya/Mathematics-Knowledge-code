@@ -238,6 +238,74 @@ class TestCanvasFusion(unittest.TestCase):
             self.assertFalse(bad_audit["gate_passed"])
             self.assertTrue(any(i["code"] == "non_lesson_kp_forbidden" for i in bad_audit["issues"]))
 
+    def test_knowledge_graph_explanatory_dir_and_spec_normalization(self) -> None:
+        from fuse_master_canvas import _normalize_fusion_spec_kp_paths
+
+        norm = _normalize_fusion_spec_kp_paths(
+            {
+                "logic_edges": [
+                    {
+                        "from_kp": "知识点/知识点-甲.md",
+                        "to_kp": "讲解性知识点/知识点-乙.md",
+                        "bindings": [{"path": "知识点/知识点-甲.md"}],
+                    }
+                ]
+            },
+            "讲解性知识点",
+        )
+        edge = norm["logic_edges"][0]
+        self.assertEqual(edge["from_kp"], "讲解性知识点/知识点-甲.md")
+        self.assertEqual(edge["to_kp"], "讲解性知识点/知识点-乙.md")
+        self.assertEqual(edge["bindings"][0]["path"], "讲解性知识点/知识点-甲.md")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            kg = vault / "KnowledgeGraph"
+            (kg / "讲解性知识点").mkdir(parents=True)
+            (kg / "知识串联/人教A/第一章").mkdir(parents=True)
+            (kg / "canvas").mkdir(parents=True)
+            (kg / "讲解性知识点/知识点-甲.md").write_text(
+                '---\nid: "K1"\ntitle: "甲"\n---\n正文甲。\n', encoding="utf-8"
+            )
+            (kg / "讲解性知识点/知识点-乙.md").write_text(
+                '---\nid: "K2"\ntitle: "乙"\n---\n正文乙。\n', encoding="utf-8"
+            )
+            (kg / "知识串联/人教A/第一章/课时.md").write_text(
+                '---\norganizer_role: "lesson-unit"\nknowledge_ids: ["K1", "K2"]\n---\n'
+                "![](../../../讲解性知识点/知识点-甲.md)\n"
+                "![](../../../讲解性知识点/知识点-乙.md)\n",
+                encoding="utf-8",
+            )
+            collected = collect_vault_knowledge_points(vault, output_dir="KnowledgeGraph")
+            self.assertEqual(
+                set(collected["kps"].keys()),
+                {"讲解性知识点/知识点-甲.md", "讲解性知识点/知识点-乙.md"},
+            )
+            spec_file = kg / "fusion-spec.json"
+            spec_file.write_text(
+                json.dumps(
+                    {
+                        "disciplines": [
+                            {
+                                "id": "d1",
+                                "label": "代数",
+                                "topics": [{"id": "t1", "label": "第一章", "kps": ["知识点/知识点-甲.md", "讲解性知识点/知识点-乙.md"]}],
+                            }
+                        ],
+                        "logic_edges": [
+                            {"from_kp": "知识点/知识点-甲.md", "to_kp": "讲解性知识点/知识点-乙.md", "label": "推导"}
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            res = fuse_master_canvas(vault, output_dir="KnowledgeGraph", fusion_spec_path=spec_file, apply=True)
+            self.assertTrue(res["applied"])
+            aud = audit_master_canvas(vault, output_dir="KnowledgeGraph")
+            self.assertTrue(aud["gate_passed"], aud)
+            self.assertEqual(aud["lesson_covered"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

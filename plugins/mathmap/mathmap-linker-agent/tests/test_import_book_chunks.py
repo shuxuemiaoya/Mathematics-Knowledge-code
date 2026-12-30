@@ -9,9 +9,10 @@ import unittest
 from pathlib import Path
 
 LINKER_SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
-CHUNKS_SCRIPTS = Path(__file__).resolve().parents[2] / "book-llmwiki-chunks-agent/scripts"
-CHUNKS_TESTS = Path(__file__).resolve().parents[2] / "book-llmwiki-chunks-agent/tests"
-for p in (LINKER_SCRIPTS, CHUNKS_SCRIPTS, CHUNKS_TESTS):
+CHUNKS_SCRIPTS = Path(__file__).resolve().parents[2] / "book-cardification/scripts"
+LEGACY_CHUNKS_SCRIPTS = Path(__file__).resolve().parents[3] / "弃用/book-llmwiki-chunks-agent/scripts"
+LEGACY_CHUNKS_TESTS = Path(__file__).resolve().parents[3] / "弃用/book-llmwiki-chunks-agent/tests"
+for p in (LINKER_SCRIPTS, CHUNKS_SCRIPTS, LEGACY_CHUNKS_SCRIPTS, LEGACY_CHUNKS_TESTS):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 

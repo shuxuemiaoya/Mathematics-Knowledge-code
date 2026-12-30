@@ -12,11 +12,11 @@ from pathlib import Path
 from typing import Any
 
 from runtime_guard import MATHMAP_PLUGINS
-from subject_profiles import content_directory, linker_state_dir_name, master_canvas_rel
+from subject_profiles import content_directory, linker_state_dir_name, master_canvas_rel, canvas_root_rel, published_canvas
 
 ORCH_SCRIPTS = Path(__file__).resolve().parent
-CHUNKS_SCRIPTS = MATHMAP_PLUGINS / "book-llmwiki-chunks-agent/scripts"
 CARDIFICATION_SCRIPTS = MATHMAP_PLUGINS / "book-cardification/scripts"
+CHUNKS_SCRIPTS = MATHMAP_PLUGINS.parent / "弃用/book-llmwiki-chunks-agent/scripts"
 LINKER_SCRIPTS = MATHMAP_PLUGINS / "mathmap-linker-agent/scripts"
 CURATOR_SCRIPTS = MATHMAP_PLUGINS / "mathmap-curator-agent/scripts"
 BEAUTIFIER_SCRIPTS = MATHMAP_PLUGINS / "mathmap-beautifier-agent/scripts"
@@ -79,7 +79,10 @@ def _audit_source_canvas_handoff(
         or ".." in Path(p).parts or not p.endswith(".canvas") for p in declared
     ):
         return [{"code": "invalid_source_canvas_declaration", "source_id": sid}], summary
-    registry_path = vault / output_dir / ".mathmap-linker/source-canvas-registry.json"
+    state_name = linker_state_dir_name(vault, output_dir)
+    if not (vault / output_dir / state_name).is_dir() and (vault / output_dir / ".mathmap-linker").is_dir():
+        state_name = ".mathmap-linker"
+    registry_path = vault / output_dir / state_name / "source-canvas-registry.json"
     try:
         registry = _load_json(registry_path)
         files = registry["files"]
@@ -88,7 +91,8 @@ def _audit_source_canvas_handoff(
             raise ValueError("Canvas registry requires files map and per-source maps list")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return [{"code": "missing_or_invalid_source_canvas_registry", "source_id": sid, "detail": str(exc)}], summary
-    expected = sorted(f"{output_dir}/{p}" for p in declared)
+    root = canvas_root_rel(vault, output_dir)
+    expected = sorted(published_canvas(output_dir, root, p) for p in declared)
     if sorted(maps) != expected:
         issues.append({"code": "source_canvas_registry_scope_mismatch", "source_id": sid})
     for rel in expected:
@@ -110,7 +114,7 @@ def _audit_ledgers_and_provenance(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Validate Mathmap ledgers, import registry, and source provenance records."""
     mm = vault / output_dir
-    ml_dir = mm / ".mathmap-linker"
+    ml_dir = mm / linker_state_dir_name(vault, output_dir)
     issues: list[dict[str, Any]] = []
     summary: dict[str, Any] = {
         "knowledge_ledger_checked": False,
@@ -427,13 +431,15 @@ def evaluate_gate1_chunks(chunk_out: Path) -> dict[str, Any]:
         if audit.get("status") != "passed":
             blocking.append({"code": "cardification_validation_failed", "errors": audit.get("errors", [])[:15]})
             score = max(0, score - 20 * len(audit.get("errors", [])))
-        disk_canvases = sorted(str(p) for p in chunk_out.rglob("*.canvas") if p.is_file())
-        if disk_canvases:
-            blocking.append({"code": "zero_canvas_violation", "count": len(disk_canvases), "paths": disk_canvases[:15]})
+        manifest_data = _load_json(card_manifest)
+        allow_canvas = bool((manifest_data.get("book_profile") or {}).get("allow_canvas", False))
+        if not allow_canvas:
+            disk_canvases = sorted(str(p) for p in chunk_out.rglob("*.canvas") if p.is_file())
+            if disk_canvases:
+                blocking.append({"code": "zero_canvas_violation", "count": len(disk_canvases), "paths": disk_canvases[:15]})
         report_md = chunk_out / "_cardification" / "cardification-report.md"
         if not report_md.is_file():
             blocking.append({"code": "missing_cardification_report", "detail": str(report_md)})
-        manifest_data = _load_json(card_manifest)
         if str(LINKER_SCRIPTS) not in sys.path:
             sys.path.insert(0, str(LINKER_SCRIPTS))
         from cardification_review import knowledge_role, package_sha256
@@ -644,8 +650,8 @@ def evaluate_gate2_linker(
             blocking.append({"code": "missing_cardification_replay_package"})
         if res.get("body_immutability_policy") != "preserve-chunks-verbatim/v1":
             blocking.append({"code": "missing_verbatim_policy", "value": res.get("body_immutability_policy")})
-        if res.get("canvas_generated") is True or res.get("canvas_included") is True:
-            blocking.append({"code": "linker_generated_canvas", "detail": "book-cardification-v2 import must stay strictly zero-Canvas"})
+        if res.get("canvas_generated") is True:
+            blocking.append({"code": "linker_generated_canvas", "detail": "book-cardification-v2 atom import must not generate Canvas"})
         if not source_rec.is_file():
             blocking.append({"code": "missing_source_record", "path": str(source_rec)})
         idempotent = None
@@ -658,6 +664,47 @@ def evaluate_gate2_linker(
             idempotent = rep["summary"]["create"] == 0 and rep["summary"]["update"] == 0 and not rep["errors"]
             if not idempotent:
                 blocking.append({"code": "linker_not_idempotent", "summary": rep["summary"], "errors": rep["errors"]})
+        source_canvas_issues, source_canvas_audit = _audit_source_canvas_handoff(
+            vault, sdata or {}, output_dir=output_dir
+        )
+        blocking.extend(source_canvas_issues)
+        card_manifest_path = chunk_out / "_cardification/cardification-manifest.json" if chunk_out is not None else None
+        if card_manifest_path and card_manifest_path.is_file():
+            cm = _load_json(card_manifest_path)
+            declared = sorted(cm.get("canvas_files") or []) if cm.get("canvas_included") else []
+            source_canvas_audit["required"] |= bool(declared)
+            if declared != sorted((sdata or {}).get("source_canvas_files") or []):
+                blocking.append({"code": "source_canvas_declaration_mismatch"})
+            if declared:
+                try:
+                    from migrate_source_canvases import migrate_source_canvases
+
+                    replay = migrate_source_canvases(
+                        vault, chunk_out, source_id=source_id,
+                        system_name=(cm.get("textbook_structure") or {}).get("system_name"),
+                        output_dir=output_dir, apply=False,
+                    )
+                    source_canvas_audit["replay_status"] = replay.get("status")
+                    if replay.get("status") != "no_changes" or replay.get("changes") or replay.get("conflicts") or replay.get("unresolved_links"):
+                        blocking.append({"code": "source_canvas_migration_not_idempotent", "report": replay})
+                except Exception as exc:
+                    blocking.append({"code": "source_canvas_migration_audit_failed", "detail": str(exc)})
+        master_canvas_audit_c: dict[str, Any] | None = None
+        if source_canvas_audit["required"] and not (mm / master_canvas_rel(vault, output_dir)).is_file():
+            blocking.append({"code": "missing_master_canvas"})
+        if source_canvas_audit["required"] and (mm / master_canvas_rel(vault, output_dir)).is_file():
+            if str(LINKER_SCRIPTS) not in sys.path:
+                sys.path.insert(0, str(LINKER_SCRIPTS))
+            from fuse_master_canvas import audit_master_canvas
+
+            master_canvas_audit_c = audit_master_canvas(vault, output_dir=output_dir)
+            if not master_canvas_audit_c.get("gate_passed", False):
+                blocking.append(
+                    {
+                        "code": "master_canvas_audit_failed",
+                        "issues": master_canvas_audit_c.get("issues", [])[:10],
+                    }
+                )
         rework_agent = (
             "book-cardification-agent"
             if any(b["code"] == "upstream_defects_reported" for b in blocking)
@@ -671,6 +718,8 @@ def evaluate_gate2_linker(
             "passed": not blocking,
             "score": 100 if not blocking else 0,
             "idempotent": idempotent,
+            "source_canvas_audit": source_canvas_audit,
+            "master_canvas_audit": master_canvas_audit_c,
             "blocking_issues": blocking,
             "recommended_rework_agent": rework_agent,
         }
@@ -725,8 +774,8 @@ def evaluate_gate2_linker(
         chunk_report = _load_json(chunk_out / "chunking-report.json")
         declared = sorted(chunk_report.get("canvas_files") or [])
         source_canvas_audit["required"] |= bool(declared)
-        if declared != sorted((sdata or {}).get("source_canvas_files") or []):
-            blocking.append({"code": "source_canvas_declaration_mismatch"})
+        recorded = sorted((sdata or {}).get("source_canvas_files") or [])
+        published = []
         if declared:
             try:
                 from migrate_source_canvases import migrate_source_canvases
@@ -736,16 +785,26 @@ def evaluate_gate2_linker(
                     system_name=chunk_report["book"]["system_name"], output_dir=output_dir, apply=False,
                 )
                 source_canvas_audit["replay_status"] = replay.get("status")
+                if replay.get("status") == "no_changes":
+                    published = replay.get("published_canvases", [])
                 if replay.get("status") != "no_changes" or replay.get("changes") or replay.get("conflicts") or replay.get("unresolved_links"):
                     blocking.append({"code": "source_canvas_migration_not_idempotent", "report": replay})
             except Exception as exc:
                 blocking.append({"code": "source_canvas_migration_audit_failed", "detail": str(exc)})
 
+        if declared != recorded:
+            # A legacy package can retain the pre-rename filenames. Only a verified,
+            # unchanged replay matching every registered destination can reconcile them.
+            root = canvas_root_rel(vault, output_dir)
+            if (not published or source_canvas_issues or len(declared) != len(recorded)
+                    or sorted(published) != sorted(published_canvas(output_dir, root, p) for p in recorded)):
+                blocking.append({"code": "source_canvas_declaration_mismatch"})
+
     # Fusion is mandatory for the current Book Canvas handoff, optional for legacy zero-Canvas sources.
     master_canvas_audit: dict[str, Any] | None = None
-    if source_canvas_audit["required"] and not (mm / master_canvas_rel(vault)).is_file():
+    if source_canvas_audit["required"] and not (mm / master_canvas_rel(vault, output_dir)).is_file():
         blocking.append({"code": "missing_master_canvas"})
-    if (mm / master_canvas_rel(vault)).is_file():
+    if (mm / master_canvas_rel(vault, output_dir)).is_file():
         if str(LINKER_SCRIPTS) not in sys.path:
             sys.path.insert(0, str(LINKER_SCRIPTS))
         from fuse_master_canvas import audit_master_canvas
@@ -804,7 +863,7 @@ def evaluate_gate3_final(
     if identity_error:
         return {"gate": "gate3_final", "passed": False, "score": 0,
                 "blocking_issues": [identity_error]}
-    for p in (CHUNKS_SCRIPTS, LINKER_SCRIPTS, CURATOR_SCRIPTS):
+    for p in (CARDIFICATION_SCRIPTS, LINKER_SCRIPTS, CURATOR_SCRIPTS):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
     from backlink_sync import run_backlink_sync
@@ -871,10 +930,11 @@ def evaluate_gate3_final(
     from curator_core import path_in_scope
     mm = vault / output_dir
     explicit_canvas_scopes = canvas_scopes is not None
+    canvas_root = canvas_root_rel(vault, output_dir)
     if canvas_scopes is None:
         canvas_scopes = (
-            [f"{output_dir}/canvas/一层/canvas-{system_name}.canvas"] +
-            [f"{output_dir}/canvas/{level}/{system_name}" for level in ("二层", "三层", "四层", "五层", "六层")]
+            [f"{output_dir}/{canvas_root}/一层/canvas-{system_name}.canvas"] +
+            [f"{output_dir}/{canvas_root}/{level}/{system_name}" for level in ("二层", "三层", "四层", "五层", "六层")]
         ) if expect_canvas else scopes
     all_canvases = list((mm / "canvas").rglob("*.canvas")) if (mm / "canvas").is_dir() else []
     canvases_for_sys = [p for p in all_canvases if path_in_scope(p.relative_to(mm).as_posix(), canvas_scopes, output_dir)]
@@ -931,10 +991,10 @@ def evaluate_gate3_final(
         if not cv_audit.get("gate_passed", False):
             blocking.append({"code": "canvas_audit_failed", "issue_summary": cv_audit.get("issue_summary")})
         master_ok = True
-        if ledger_summary["canvas_handoff_required"] and not (mm / master_canvas_rel(vault)).is_file():
+        if ledger_summary["canvas_handoff_required"] and not (mm / master_canvas_rel(vault, output_dir)).is_file():
             master_ok = False
             blocking.append({"code": "missing_master_canvas"})
-        if (mm / master_canvas_rel(vault)).is_file():
+        if (mm / master_canvas_rel(vault, output_dir)).is_file():
             master_canvas_audit = audit_master_canvas(vault, output_dir=output_dir)
             master_ok = bool(master_canvas_audit.get("gate_passed", False))
             if not master_ok:
@@ -1044,7 +1104,7 @@ def evaluate_gate3_final(
         if "master_canvas_audit_failed" in codes:
             rework_agent = "mathmap-linker-agent"
         elif codes & {"canvas_audit_failed", "missing_textbook_canvas_levels"}:
-            rework_agent = "book-llmwiki-chunks-agent"
+            rework_agent = "book-cardification-agent"
         else:
             rework_agent = "mathmap-curator-agent"
 

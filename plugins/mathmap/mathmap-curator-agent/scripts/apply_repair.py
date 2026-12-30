@@ -45,7 +45,9 @@ from curator_core import (
     category_of,
     format_yaml_entry,
     get_yaml_map,
+    is_explanatory_kp_category,
     mask_non_link_spans,
+    resolve_kp_folder,
     sha256_file,
     split_frontmatter,
     update_frontmatter_keys,
@@ -54,6 +56,7 @@ from curator_core import (
 
 ATOM_SPECS: dict[str, tuple[str, str]] = {
     "knowledge": ("K", "知识点"),
+    "focus": ("H", "概念或公式/重点"),
     "problem": ("P", "问题袋"),
     "concept_formula": ("C", "概念或公式"),
     "convention": ("R", "约定与规定"),
@@ -103,6 +106,9 @@ def _render_new_atom(
         for opt_k in ("先修知识", "约定与规定", "小提示"):
             if op.get(opt_k):
                 lines.append(format_yaml_entry(opt_k, op[opt_k]))
+    elif kind == "focus":
+        lines.append(format_yaml_entry("knowledge_id", op["knowledge_id"]))
+        lines.append(format_yaml_entry("知识点", op["知识点"]))
     elif kind == "problem":
         lines.append(format_yaml_entry("引出知识点", op.get("引出知识点", [])))
         lines.append(format_yaml_entry("来源", op["来源"]))
@@ -238,6 +244,8 @@ def execute_repair_plan(
                 if kind not in ATOM_SPECS:
                     raise ValueError(f"op[{idx}]: unsupported atom kind {kind!r}")
                 prefix, folder = ATOM_SPECS[kind]
+                if kind == "knowledge":
+                    folder = resolve_kp_folder(index.mathmap_root)
                 title = str(op.get("title") or "").strip()
                 filename = str(op.get("filename") or f"{title}.md").strip()
                 if not filename.endswith(".md"):
@@ -249,6 +257,9 @@ def execute_repair_plan(
 
                 body = str(op.get("body") or "")
                 sources = op.get("来源")
+                if kind == "focus":
+                    if not str(op.get("knowledge_id") or "").strip() or not str(op.get("知识点") or "").strip():
+                        raise ValueError(f"op[{idx}]: focus requires 'knowledge_id' and '知识点'")
                 if kind in ("problem", "concept_formula", "convention", "tip"):
                     if not isinstance(sources, list) or not sources:
                         raise ValueError(f"op[{idx}]: {kind} requires non-empty '来源' list")
@@ -363,8 +374,8 @@ def execute_repair_plan(
                         insert_at = m_ex.start() if m_ex else (m_cb.start() if m_cb else len(new_text))
                         new_text = new_text[:insert_at].rstrip() + "\n\n" + snippet + "\n\n" + new_text[insert_at:].lstrip()
 
-                # Sync `knowledge_ids` if embedding a 知识点 atom
-                if category_of(target_rel) == "知识点":
+                # Sync `knowledge_ids` if embedding a 知识点/讲解性知识点 atom
+                if is_explanatory_kp_category(category_of(target_rel)):
                     kid = virtual_ids.get(target_rel) or index.rel_to_id.get(target_rel)
                     if kid:
                         ymap = get_yaml_map(new_text)
@@ -430,7 +441,22 @@ def execute_repair_plan(
                     ctitle = str(c.get("title") or Path(crel).stem)
                     verified.append({"id": cid, "title": ctitle, "path": f"{output_dir}/{crel}"})
                 co_path = index.linker_dir / "concept-ownership" / f"{kid}.json"
-                payload = {"knowledge_id": kid, "concepts": verified}
+                payload: dict[str, Any] = {}
+                if co_path.is_file():
+                    try:
+                        existing_co = json.loads(co_path.read_text(encoding="utf-8"))
+                        if isinstance(existing_co, dict):
+                            for keep_k in ("knowledge_path", "focus"):
+                                if keep_k in existing_co:
+                                    payload[keep_k] = existing_co[keep_k]
+                    except ValueError:
+                        pass
+                if op.get("knowledge_path"):
+                    payload["knowledge_path"] = str(op["knowledge_path"])
+                if op.get("focus") is not None:
+                    payload["focus"] = op["focus"]
+                payload["knowledge_id"] = kid
+                payload["concepts"] = verified
                 if tx is not None:
                     tx.write_text(co_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
                 op_results.append({"index": idx, "action": action, "knowledge_id": kid, "concept_count": len(verified)})

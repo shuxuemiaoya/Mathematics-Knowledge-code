@@ -5,14 +5,8 @@
     {
       "name": "book-cardification",
       "source": "./book-cardification",
-      "description": "MinerU 版面解析与宿主语义分组，生成扁平卡片、配图哈希池、审计图与原书顺序总书页。",
-      "version": "1.2.0"
-    },
-    {
-      "name": "book-llmwiki-chunks-agent",
-      "source": "./book-llmwiki-chunks-agent",
-      "description": "正式教材/讲义语义切分为 Mathmap 十二目录原子与课时单元，并创建单源 L1-L4 Canvas 与切分报告。",
-      "version": "1.1.0"
+      "description": "统一 PDF 卡片化与正式教材单源 L1–L4 Canvas 建图引擎（book-canvas-builder）：MinerU 块语义分组、书型自适应、开放分类、配图哈希池、审计图、原书顺序总书页；非教材/拓展单元严格零 Canvas。",
+      "version": "1.3.0"
     },
     {
       "name": "exam-paper-parser",
@@ -43,12 +37,6 @@
       "source": "./mathmap-pipeline-orchestrator",
       "description": "MathMap 六大 Agent 流水线总控：资料分流、Stage 0-8 状态机、Gate 1/2/3 质量门禁、打回重做与 GitHub 工作记录同步。",
       "version": "1.3.0"
-    },
-    {
-      "name": "question-type-graph",
-      "source": "./question-type-graph",
-      "description": "教辅、刷题库与真题的切分、题型树构建、题目与答案精确匹配，严格零 Canvas。",
-      "version": "1.1.0"
     }
   ]
 }

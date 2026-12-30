@@ -120,6 +120,26 @@ def _build_sample_cardification_pkg(root: Path) -> Path:
 
 
 class TestImportCardification(unittest.TestCase):
+    def test_pending_summary_preserves_book_reference_without_parent_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            write_json(vault / ".kg-vault.json", {"direct_summaries_only": True,
+                                                   "content_directory": "KnowledgeGraph"})
+            mm = vault / "KnowledgeGraph"
+            mm.mkdir()
+            book = _build_sample_cardification_pkg(vault)
+            cards = json.loads((book / "_cardification/cardification-manifest.json").read_text())["cards"]
+            card = next(c for c in cards if c["kind"] in {"summary_knowledge", "knowledge"})
+            review = {"status": "approved", "entries": [{"local_id": card["id"], "decision": "DEFER_HOLD_OUT"}]}
+            importer = CardificationImport(vault, book, output=mm.name, source_id="demo", alignment_review=review)
+            self.assertTrue(importer.apply(backup_dir=vault / "backup")["applied"])
+            text = (mm / "总结性知识点/总结-元素与集合的含义.md").read_text()
+            self.assertIn("link_status:", text)
+            self.assertNotIn("summarizes_extension:", text)
+            self.assertFalse(list(mm.rglob("重点-*.md")))
+            self.assertEqual(len(json.loads((importer.state_dir / "pending-knowledge-gaps.json").read_text())["gaps"]), 1)
+            self.assertEqual(importer.report()["changes"], [])
+
     def test_import_cardification_verbatim_and_idempotent(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -222,6 +242,146 @@ class TestImportCardification(unittest.TestCase):
             (vault / "Mathmap").mkdir(parents=True)
             res = CardificationImport(vault, pkg, output="Mathmap").report()
             self.assertTrue(any(e["code"] == "zero_canvas_violation" for e in res["errors"]))
+
+    def test_textbook_structure_import_and_idempotency(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "tb.pdf"
+            from PIL import Image
+            Image.new("RGB", (600, 800), color="white").save(pdf_path, "PDF", resolution=100.0)
+            pkg = root / "北师大七上"
+            work_dir = pkg / "_cardification"
+            from render_pdf_pages import render_pdf
+            from emit_cards import emit_book_cards
+            from common import write_json
+            render_pdf(pdf_path, work_dir, pages_spec="1", crop_dpi=150, vlm_max_dim=1000)
+            write_json(
+                work_dir / "windows" / "window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {"block_id": "p0001-b01", "reading_order": 1, "block_type": "heading", "heading_level": 1, "title": "第一章 几何", "bbox": [30, 50, 70, 900], "markdown": ""},
+                                {"block_id": "p0001-b02", "reading_order": 2, "block_type": "heading", "heading_level": 2, "title": "1 立体图形", "bbox": [80, 50, 120, 900], "markdown": ""},
+                                {"block_id": "p0001-b03", "reading_order": 3, "block_type": "knowledge", "title": "棱柱定义", "lesson_title": "认识棱柱", "bbox": [130, 50, 220, 900], "markdown": "底面是多边形。", "derived_conventions": [{"title": "直棱柱简称", "markdown": "简称棱柱。"}]},
+                                {"block_id": "p0001-b04", "reading_order": 4, "block_type": "heading", "heading_level": 3, "title": "随堂练习", "bbox": [230, 50, 270, 900], "markdown": ""},
+                                {"block_id": "p0001-b05", "reading_order": 5, "block_type": "question", "title": "随堂练习1-认棱柱", "bbox": [280, 50, 340, 900], "markdown": "1. 找出棱柱。", "custom_properties": {"原栏目": "随堂练习"}},
+                            ],
+                        }
+                    ],
+                },
+            )
+            emit_book_cards(
+                pkg,
+                book_title="北师大七上",
+                source_label="2024版《北师大版初中数学·七年级上册》",
+                book_type="textbook",
+                system_name="北师大-七年级上册",
+                render_overlays=False,
+            )
+            vault = root / "vault"
+            mm = vault / "KnowledgeGraph"
+            mm.mkdir(parents=True)
+            res = CardificationImport(vault, pkg, output="KnowledgeGraph", source_id="bsd-7a").apply()
+            self.assertTrue(res["applied"], json.dumps(res, ensure_ascii=False))
+            self.assertTrue((mm / "组织层/北师大-七年级上册.md").is_file())
+            lesson_path = mm / "知识串联/北师大-七年级上册/第一章 几何/1 立体图形/认识棱柱.md"
+            self.assertTrue(lesson_path.is_file())
+            self.assertIn("[[组织层/北师大-七年级上册.md#1 立体图形]]", lesson_path.read_text(encoding="utf-8"))
+            self.assertTrue((mm / "题型/按章节分类/北师大-七年级上册/第一章 几何/随堂练习.md").is_file())
+            self.assertTrue((mm / "约定与规定/约定-直棱柱简称.md").is_file())
+            ex_text = (mm / "题型/按章节分类/北师大-七年级上册/第一章 几何/随堂练习.md").read_text(encoding="utf-8")
+            self.assertIn("Q070000000001.md", ex_text)
+            replay = CardificationImport(vault, pkg, output="KnowledgeGraph", source_id="bsd-7a").report()
+            self.assertEqual(replay["errors"], [])
+            self.assertEqual(replay["summary"]["create"], 0)
+            self.assertEqual(replay["summary"]["update"], 0)
+
+
+    def test_textbook_cardification_with_canvas_import_migrate_fuse_and_idempotency(self) -> None:
+        from migrate_source_canvases import migrate_source_canvases
+        from fuse_master_canvas import fuse_master_canvas
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf = root / "tb.pdf"
+            _make_pdf(pdf)
+            book_dir = root / "人教A测试教材"
+            work_dir = book_dir / "_cardification"
+            render_pdf(pdf, work_dir, pages_spec="1", crop_dpi=120, vlm_max_dim=800)
+            write_json(
+                work_dir / "windows/window-0001-blocks.json",
+                {
+                    "schema_version": "book-cardification/v2",
+                    "window_id": "window-0001",
+                    "pages": [
+                        {
+                            "page_number": 1,
+                            "page_role": "content",
+                            "blocks": [
+                                {"block_id": "p0001-b01", "reading_order": 1, "block_type": "heading", "heading_level": 2, "title": "第一章 集合", "bbox": [30, 50, 70, 900], "markdown": ""},
+                                {"block_id": "p0001-b02", "reading_order": 2, "block_type": "heading", "heading_level": 3, "title": "1.1 集合的概念", "bbox": [80, 50, 120, 900], "markdown": ""},
+                                {"block_id": "p0001-b03", "reading_order": 3, "block_type": "problem", "title": "情境引入-集合", "placement": "section-intro", "bbox": [130, 50, 180, 900], "markdown": "观察几个具体对象。"},
+                                {"block_id": "p0001-b04", "reading_order": 4, "block_type": "knowledge", "title": "集合的定义", "learning_objective": "理解集合的概念。", "bbox": [190, 50, 300, 900], "markdown": "研究对象统称为元素，总体叫做集合。", "focus_summary": "确定性、互异性、无序性。"},
+                                {"block_id": "p0001-b05", "reading_order": 5, "block_type": "question", "question_role": "worked-example", "title": "例1", "related_block_ids": ["p0001-b04"], "bbox": [310, 50, 380, 900], "markdown": "判断能否构成集合。"},
+                                {"block_id": "p0001-b06", "reading_order": 6, "block_type": "answer", "pair_with_block_id": "p0001-b05", "title": "例1解析", "bbox": [390, 50, 450, 900], "markdown": "满足确定性即可构成集合。"},
+                            ],
+                        }
+                    ],
+                },
+            )
+            manifest = emit_book_cards(
+                book_dir,
+                book_title="人教A测试教材",
+                source_label="人教A版测试教材",
+                subject_code="070",
+                book_type="textbook",
+                system_name="人教A-测试教材",
+                render_overlays=False,
+            )
+            self.assertTrue(manifest["canvas_included"])
+            vault = root / "vault"
+            (vault / "Mathmap").mkdir(parents=True)
+            imp = CardificationImport(vault, book_dir, output="Mathmap", source_id="rja-tb-canvas")
+            res = imp.apply()
+            self.assertEqual(res["errors"], [], res)
+            self.assertTrue(res["applied"])
+            self.assertFalse(res["canvas_generated"])
+            self.assertTrue(res["canvas_included"])
+            self.assertTrue(list((vault / "Mathmap/.mathmap-linker/concept-ownership").glob("K*.json")))
+
+            mig = migrate_source_canvases(
+                vault,
+                book_dir,
+                source_id="rja-tb-canvas",
+                system_name="人教A-测试教材",
+                output_dir="Mathmap",
+                apply=True,
+            )
+            self.assertEqual(mig["status"], "applied", mig)
+            self.assertGreaterEqual(mig["migrated_count"], 4)
+
+            fused = fuse_master_canvas(vault, output_dir="Mathmap", apply=True)
+            self.assertTrue(fused.get("applied") or fused.get("status") in {"applied", "no_changes"}, fused)
+
+            # Repeat dry-runs must be strictly 0-change idempotent!
+            imp_rep = CardificationImport(vault, book_dir, output="Mathmap", source_id="rja-tb-canvas").report()
+            self.assertEqual(imp_rep["errors"], [], imp_rep)
+            self.assertEqual(imp_rep["summary"]["create"], 0, imp_rep)
+            self.assertEqual(imp_rep["summary"]["update"], 0, imp_rep)
+            mig_rep = migrate_source_canvases(
+                vault,
+                book_dir,
+                source_id="rja-tb-canvas",
+                system_name="人教A-测试教材",
+                output_dir="Mathmap",
+                apply=False,
+            )
+            self.assertEqual(mig_rep["status"], "no_changes", mig_rep)
 
 
 if __name__ == "__main__":

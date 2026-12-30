@@ -15,7 +15,7 @@ import sys
 from urllib.parse import quote
 from pypdf import PdfReader
 
-BASE = Path(__file__).resolve().parents[2]
+BASE = Path(__file__).resolve().parents[2].parent / "mathmap"
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(BASE / 'mathmap-linker-agent/scripts'))
 sys.path.insert(0, str(BASE / 'mathmap-curator-agent/scripts'))

@@ -34,36 +34,40 @@ PDF 试切按物理页，Markdown 按行，DOCX 按段落。已审模板命中�
 ```mermaid
 flowchart TB
     S0["S0 三维分流（5学科 × 知识点总结/讲解/无 × 例题与按题型/按章节/整卷）\n冲突或无正文挂起 review-required 待 triage-decision.json 绑定"] --> route{"默认上游交付路线"}
-    route -->|教材、专著、纯总结手册、刷题库或4类混合教辅（默认）| S1P["S1a 第一章试切 · book-cardification-agent\n按 processing-plan 书型对 MinerU 块 ID 分组，疑难页看预览（零 Canvas）"]
+    route -->|教材、专著、纯总结手册、刷题库或4类混合教辅（默认）| S1P["S1a 第一章试切 · book-cardification-agent\n按系列模板对 MinerU 块分组（正式教材同步构建单源 L1–L4 Canvas，其余书型严格零 Canvas）"]
     S1P --> PR["S1b pilot-chapter-review 独立评价与反馈修改\n五维审查：数学前提 / 分类属性 / 扁平导航 / 习题体验 / 视觉裁剪"]
     PR --> PRD{"首章评价裁决（用户确认）"}
     PRD -->|revise_pilot_only 局部修订| S1P
     PRD -->|upgrade_rules_and_rebuild_pilot 反哺规则升级| UPG["升级插件/规范与提示词 → 重建第一章复评"]
     UPG --> S1P
-    PRD -->|approve_for_full_book 放行全书| S1["S1c 全书切分 · book-cardification-agent\n复用审定策略切分其余章节（零 Canvas）"]
-    route -->|单份标准试卷| EX["exam-paper-parser-agent → 独立试卷审计 → 交付原子题库（零 Canvas）"]
+    PRD -->|approve_for_full_book 放行全书| S1["S1c 全书切分 · book-cardification-agent\n复用审定策略切分其余章节（教材产出单源 L1–L4 Canvas，其余零 Canvas）"]
+    route -->|单份标准试卷（外部 API 优先）| EX["exam-paper-parser-agent → MinerU Cloud v4 + LLM API\n→ 独立试卷审计 → 交付原子题库（零 Canvas / 标准库 unittest）"]
     route -->|已有 v2 summary-checklist| PKG["绑定 manifest 的学科与来源，复核全书包、总书页和审计图"]
     PKG --> PKGOK{"用户批准当前包版本？"}
     PKGOK -->|否| WAIT["暂停，保留原包"]
     PKGOK -->|是| G1
-    S1 --> G1{"S2 · Gate 1\n只读校验窗口覆盖、题解双向 ID、零 Canvas 与视觉审计图抽检"}
+    S1 --> G1{"S2 · Gate 1\n只读校验窗口覆盖、题解双向 ID、D1–D10、视觉审计图\n正式教材审计单源 Canvas，非教材核验严格零 Canvas"}
     G1 -->|不合格| R["指定责任 book-cardification-agent、缺陷、范围与重验条件"]
     R -->|上游缺陷| S1
     G1 -->|通过 + 用户审阅卡片包与总书页| S25["S2.5 入库前预检 · pre_ingest_audit.py\n比对大库总清单 / 习题与辅助去重 / 讲解与总结对齐 / 缺失讲解知识点缺口清单 / 虚拟可达性模拟"]
+    G1 -->|通过 + 明确要求停留在入库前| HOLD["停在入库前 · 交付切分包与 pre_ingest_audit 预检报告\n禁止 S3 Linker 入库、Gate 2/3、Curator 治理与美化发布"]
     S25 --> ALIGN["总结卡逐项复核 S→K 与缺口处置，按对齐表重算方案"]
     ALIGN --> OK{"用户批准且零孤岛、无暂缓依赖？"}
+    ALIGN -.-> DIRECT_SUMMARY["直接匹配才挂载，待补项单列，禁用重点卡"]
+    DIRECT_SUMMARY -.-> BOOK_ORDER["按原书顺序保留章节，补充拓展与小结的学习单元入口，核对知识图谱覆盖的总结卡"]
     OK -->|否| WAIT
     OK -->|是| LOCK["approve-pre-ingest 锁定方案和对齐表"]
     LOCK --> CHECK{"写入前核验包、路径及两份文件指纹"}
     CHECK -->|变化| WAIT
-    CHECK -->|一致| S3["S3 Linker import_cardification.py v3 多源共存零篡改入库（讲解性知识点/多源讲解 & 总结性知识点）"]
-    S3 --> G2{"S4 · Gate 2\n正文保真、零跨源覆写、全局台账、零 Canvas 与幂等校验"}
+    CHECK -->|一致| S3["S3 Linker import_cardification.py v3 多源共存零篡改入库\n（教材迁移 L1–L4，数学 KnowledgeGraph 按 BSBSRJA 登记哈希、核对串联总图与重放）"]
+    S3 --> G2{"S4 · Gate 2\n正文保真、零跨源覆写、全局台账、画布迁移/总图审计与幂等校验"}
     G2 -->|发现上游切分缺陷| R
     G2 -->|入库缺陷| S3
     G2 -->|通过| S5["S5 Curator 修正文档、规范属性、同步反链 + reachability_audit 零孤岛与 Canvas 准入审计"]
     S5 --> G3{"S6 · Gate 3 终审当前金库（含 --check-reachability & --check-catalog）"}
     G3 -->|治理缺陷| S5
     G3 -->|通过| CAT["同步全库比对总清单（知识库总清单 + 清单/*.md + vault-inventory.json），交付评分与溯源"]
+    CAT -.-> READERS["根目录四份清单 · 总结卡按直接对应与待补分列，讲解按表 4 反查正式串联，分列小提示和问题袋"]
     CAT -->|local_only| LOCAL["本地完成"]
     CAT -->|适用| S7{"S7 用户启用排版？"}
     S7 -->|是| B["美化、备份及 Gate 4 回验"]

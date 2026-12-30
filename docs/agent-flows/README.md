@@ -19,18 +19,27 @@ flowchart TB
     archive -.选取归档资料另起知识生产任务.-> plan["MathMap 总控 · 学科与书型"]
     request -->|已有教材、教辅、知识清单、刷题库、专著或试卷| plan
     request -->|扫描页要重排或要印刷版| layout["扫描试卷整理 → Markdown 与印刷 PDF"]
-    plan -->|教材、总结清单、混合教辅、刷题库或专著（默认）| cardify["book-cardification v2（默认唯一上游）\nMinerU 页面块 → 按 ID 分组试切第一章 → pilot-chapter-review 五维评价与反哺修订\n→ 批准后切全书（开放分类/审计图/扁平卡片/零 Canvas）"]
-    plan -->|单份标准试卷| exam["试卷解析 → 独立题库与审计（零 Canvas）"]
-    plan -.仅显式 --engine legacy 历史回放.-> legacy["[DEPRECATED] 旧教材切分 / 题型切分"]
+    plan -->|教材、总结清单、混合教辅、刷题库或专著（默认）| cardify["book-cardification v1.3（唯一默认上游）\n内置独立 MinerU 客户端 → recall_signals 召回 → 按 ID 分组试切第一章\n→ pilot-chapter-review 评价 → 批准后切全书（D1–D10 门禁/审计图/开放分类）"]
+    cardify --> cv_branch{"book_type == textbook？"}
+    cv_branch -->|是（正式教材）| tb_cv["book-canvas-builder 构建单源 L1–L4 Canvas\n（拓展/阅读/小结单元直链 .md 禁建三/四层）"]
+    cv_branch -->|否（清单/教辅/题库/专著）| zero_cv["严格扁平卡片 + 严禁 Canvas"]
+    plan -->|单份标准试卷（外部 API 优先）| exam["试卷解析 · MinerU Cloud v4 + LLM API（纯标准库 / 零 Canvas）\n→ 独立题库与审计"]
+    plan -.已归档 plugins/弃用/（仅历史回放）.-> legacy["plugins/弃用/（旧教材切分 / 题型切分）"]
     plan -->|已有 v2 总结清单目录或清单文件| prepared["绑定 manifest，复核现有全书卡片包和用户审核证据"]
     prepared --> review
-    cardify --> review["Gate 1 只读复核选页无漏无重、题解 ID 双向一致 + 视觉审计图与总书页人工审核"]
+    tb_cv --> review["Gate 1 只读复核窗口覆盖、题解双向 ID、D1–D10、视觉审计图\n正式教材同步运行 canvas_audit.py，非教材核验严格零 Canvas"]
+    zero_cv --> review
     legacy --> review
     review --> preingest["Stage 2.5 pre_ingest_audit.py 入库前预检\n目录比对 / 习题指纹去重 / 辅助消歧 / 讲解与总结对齐 / 缺失讲解缺口清单 / 虚拟可达性零孤岛预检"]
-    preingest --> confirmed{"对齐与缺口已审、无孤岛，方案和包指纹一致？"}
+    preingest --> hold_ingest{"明确要求停留在入库前？"}
+    hold_ingest -->|是，交付切分包与入库前预检报告| delivery
+    hold_ingest -->|否| confirmed{"对齐与缺口已审、无孤岛，方案和包指纹一致？"}
     confirmed -->|否，修订对齐或重验原包| review
-    confirmed -->|是，用户批准最终方案| linker["Linker · import_cardification.py v3 多源共存零篡改入库\n讲解性知识点（含多源讲解） / 总结性知识点 / 独立窗口迁移 Mathmap→KnowledgeGraph"]
-    linker --> curator["Gate 2 验收 → Curator 治理（含 使用方法/二次理解/知识图谱 + reachability_audit 零孤岛）→ S6 终审 & 全库比对总清单"]
+    confirmed -->|是，用户批准最终方案| linker["Linker · import_cardification.py v3 多源共存零篡改入库\n讲解性知识点（含多源讲解） / 总结性知识点 / concept-ownership + article-reviews"]
+    linker -->|正式教材含单源 Canvas| fuse["迁移 L1–L4，数学 KnowledgeGraph 写入 canvas/BSBSRJA/\n按组织页顺序生成知识串联总图，逐课核验覆盖"]
+    linker -.-> DIRECT_SUMMARY["按库策略校验直接总结与待补清单，不派生重点"]
+    fuse --> curator["Gate 2 验收 → Curator 治理（含 使用方法/二次理解/知识图谱 + reachability_audit 零孤岛）→ S6 终审 & 全库比对总清单"]
+    linker -->|非教材零 Canvas| curator
     curator -->|Gate 3 通过且适用| choose{"S7 是否启用笔记排版美化？"}
     choose -->|确认范围与主题| beauty["Beautifier · 预检、备份并美化笔记"]
     beauty -->|Gate 4 美化回验通过| release{"S8 是否记录并上传？"}
@@ -52,10 +61,9 @@ flowchart TB
 | 找某一版课本或下载平台习题 | [公开资源采集](data-acquisition.md) | 两个下载器、分卷合并、清单和本地暂存 |
 | 归位百度或夸克资料 | [网盘资料整理](pan-materials-organizer.md) | 分享转存、盘内整理、本地下载、QQ 收件与预检 |
 | 从无序扫描件制作可打印的卷面 | [扫描试卷整理](exam-paper-organizer.md) | 排序、强制 OCR、缺答案、图片备份、逐页视觉验收 |
-| 默认处理教材、总结清单、混合教辅、刷题库或专著 PDF（v2 唯一默认上游） | [PDF 视觉直切卡片化（默认上游）](book-cardification.md) | 书型自适应、开放分类（知识图谱/二次理解）、视觉审计图、扁平卡片与零 Canvas 校验 |
+| 默认处理教材、总结清单、混合教辅、刷题库或专著 PDF（v1.3 唯一默认上游） | [PDF 卡片化与教材单源画布](book-cardification.md) | 独立 MinerU、`recall_signals`、D1–D10 门禁、正式教材单源 L1–L4 Canvas、非教材严格零 Canvas |
 | 接手新书、续跑、质检或发布 | [MathMap 总控](mathmap-pipeline-orchestrator.md) | 三维分类、首章试切评价（`pilot-chapter-review`）、默认派发 book-cardification、Stage 0–8、独立交付 |
-| [DEPRECATED] 历史旧版教材切分回放 | [教材切分与单源画布（Legacy）](book-llmwiki-chunks-agent.md) | 仅 `--engine legacy` 历史回放与旧测试 |
-| [DEPRECATED] 历史旧版题型切分回放 | [题型切分与协作（Legacy）](question-type-graph.md) | 仅 `--engine legacy` 历史回放与旧测试 |
+| 已弃用归档（`plugins/弃用/`） | [旧教材切分（已弃用）](弃用/book-llmwiki-chunks-agent.md) · [旧题型切分（已弃用）](弃用/question-type-graph.md) | 仅作历史回放与参考，见 [`plugins/弃用/README.md`](../../plugins/弃用/README.md) |
 | 将标准试卷做成可检索题库 | [标准试卷解析](exam-paper-parser.md) | 原卷题号、元数据、独立答案与终点 |
 | 将审核后的包写入知识库 | [Linker 入库融合](mathmap-linker-agent.md) | 两类交接包、题型映射、全局编号、单源与总图 |
 | 修复库内笔记或链接 | [Curator 存量治理](mathmap-curator-agent.md) | 内容、静态属性、反链三个模块与复验 |

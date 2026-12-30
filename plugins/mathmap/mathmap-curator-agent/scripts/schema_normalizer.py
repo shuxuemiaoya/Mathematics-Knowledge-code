@@ -920,6 +920,9 @@ def run_normalizer(
                 new_stem_counts=new_stem_counts,
             )
 
+            if output_dir == "KnowledgeGraph":
+                result["registry_sync"]["cardification_lessons"] = tx.sync_cardification_provenance()
+
         # 5. Git safety gate: ensure ZERO unexpected deletions outside planned renames
         unexpected_deletes = tx.verify_git_safety(allowed_deletes=deleted_old_vrels)
         if unexpected_deletes:

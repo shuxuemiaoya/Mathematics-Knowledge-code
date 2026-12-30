@@ -25,11 +25,14 @@ import sys
 import zipfile
 from collections import Counter
 from pathlib import Path
+import sys as _policy_sys
+_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import direct_summary_policy as _summary_policy
 from typing import Any
 from urllib.parse import quote, unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from subject_profiles import content_directory, artifact_subject, subject_profile, vault_subject
+from subject_profiles import canvas_root_rel, published_canvas, content_directory, artifact_subject, subject_profile, vault_subject
 
 from atom_contract import (
     CHUNKS_CONTRACT,
@@ -178,6 +181,7 @@ class BookChunksImport:
 
         # Read and verify every input file against chunking-report.json inventory
         self.inputs: dict[str, bytes] = {}
+        self.canvas_root = canvas_root_rel(self.vault, self.output)
         self.source_canvas_files: list[str] = []
         all_inventory_bytes: dict[str, bytes] = {}
         for path in sorted(self.chunk_root.rglob("*")):
@@ -241,11 +245,11 @@ class BookChunksImport:
             canvas_registry_bytes = registry_file.read_bytes()
             canvas_registry = json.loads(canvas_registry_bytes)
             registered_maps = canvas_registry.get("sources", {}).get(self.sid, {}).get("maps", [])
-            if set(registered_maps) != {f"{self.output}/{rel}" for rel in self.source_canvas_files}:
+            if set(registered_maps) != {published_canvas(self.output, self.canvas_root, rel) for rel in self.source_canvas_files}:
                 raise ValueError("Published Canvas ownership differs from this source")
             self.canvas_update_preconditions[canvas_registry_path] = sha256_bytes(canvas_registry_bytes)
             for rel in self.source_canvas_files:
-                dest = f"{self.output}/{rel}"
+                dest = published_canvas(self.output, self.canvas_root, rel)
                 current = self.vault / dest
                 if not current.is_file() or canvas_registry.get("files", {}).get(dest) != sha256_bytes(current.read_bytes()):
                     raise ValueError("Published Canvas has unreviewed layout drift: " + dest)
@@ -313,6 +317,8 @@ class BookChunksImport:
                     self._inherited_shared_bindings.add(lid)
         identity_bindings = (self.migration_data or {}).get("identity_bindings", {})
         atoms = self.chunk_report["atoms"]
+        if _summary_policy.enabled(self.vault) and any(a["kind"] == "focus" for a in atoms):
+            raise ValueError("此库不再接收重点卡，请按目标库规则重新生成切分包")
 
         # Pass A: Allocate global IDs & destinations for all non-answer atoms first
         has_kp = False
@@ -425,7 +431,7 @@ class BookChunksImport:
         # Path handoff only: single-source Canvas bytes remain owned by the
         # separate migration transaction and are never emitted by this importer.
         for rel in self.source_canvas_files:
-            self.local_path_to_global_path[rel] = f"{self.output}/{rel}"
+            self.local_path_to_global_path[rel] = published_canvas(self.output, self.canvas_root, rel)
         org_rel = self.chunk_report["organization_page"]["path"]
         self.local_path_to_global_path[org_rel] = f"{self.output}/{org_rel}"
         reader = self.chunk_report.get("full_book_reader") or {}
@@ -482,8 +488,8 @@ class BookChunksImport:
             gkid = self.local_id_to_global_id[local_kid]
             kp_dest = self.units[local_kid]["destination"]
             kp_body_text = _split_frontmatter(self.outputs[kp_dest].decode("utf-8"))[1].strip()
-            focus_lid = co["focus_local_id"]
-            focus_unit = self.units[focus_lid]
+            focus_lid = co.get("focus_local_id")
+            focus_unit = self.units[focus_lid] if focus_lid else None
             concept_entries = []
             for clid in co.get("concept_local_ids", []):
                 cu = self.units[clid]
@@ -498,11 +504,11 @@ class BookChunksImport:
             ownership_payload = {
                 "knowledge_id": gkid,
                 "knowledge_path": kp_dest,
-                "focus": {
+                **({"focus": {
                     "id": focus_unit["global_id"],
                     "title": focus_unit["title"],
                     "path": focus_unit["destination"],
-                },
+                }} if focus_unit else {}),
                 "concepts": concept_entries,
             }
             self.outputs[f"{self.output}/.mathmap-linker/concept-ownership/{gkid}.json"] = _json_bytes(ownership_payload)
@@ -512,13 +518,13 @@ class BookChunksImport:
                 "knowledge_id": gkid,
                 "kp_file": kp_dest,
                 "article_sha256": sha256_text(kp_body_text),
-                "focus": {
+                **({"focus": {
                     "id": focus_unit["global_id"],
                     "title": focus_unit["title"],
                     "path": focus_unit["destination"],
                     "excerpt": ar.get("focus", {}).get("excerpt", ""),
                     "body_sha256": focus_unit["body_sha256"],
-                },
+                }} if focus_unit else {}),
                 "concepts": [
                     {
                         "id": self.units[c["local_id"]]["global_id"],
